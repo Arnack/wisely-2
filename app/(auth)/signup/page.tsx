@@ -49,7 +49,12 @@ export default function SignUpPage() {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { full_name: fullName.trim(), role } },
+        options: {
+          data: { full_name: fullName.trim(), role },
+          // The confirmation link comes back to the site it was requested from,
+          // so a local sign-up does not land on production.
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
       })
 
       if (error) {
@@ -182,7 +187,19 @@ export default function SignUpPage() {
 
       <OAuthButtons role={role} />
 
-      <p className="mt-6 text-sm text-muted-foreground">
+      <p className="mt-6 text-[0.8125rem] text-muted-foreground">
+        By creating an account you agree to the{" "}
+        <Link href="/terms" className="underline underline-offset-4 hover:text-foreground">
+          terms
+        </Link>{" "}
+        and the{" "}
+        <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
+          privacy policy
+        </Link>
+        .
+      </p>
+
+      <p className="mt-4 text-sm text-muted-foreground">
         Already have an account?{" "}
         <Link href="/login" className="font-medium text-brand underline-offset-4 hover:underline">
           Sign in

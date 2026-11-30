@@ -6,6 +6,8 @@ const LINKS = [
   { href: "/experts", label: "Find experts" },
   { href: "/signup", label: "Become an expert" },
   { href: "/login", label: "Sign in" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
 ]
 
 export function SiteFooter() {
