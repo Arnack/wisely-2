@@ -1,24 +1,16 @@
+import Link from "next/link"
+import { CalendarDays, CalendarPlus, Inbox, Star } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import Link from "next/link"
-import { 
-  Calendar, 
-  Users, 
-  MessageSquare, 
-  Clock, 
-  Star,
-  TrendingUp,
-  DollarSign,
-  BarChart3,
-  Settings,
-  Award,
-  CheckCircle,
-  AlertCircle,
-  Eye
-} from "lucide-react"
+import { PageHeader } from "@/components/page-header"
+import { StatStrip } from "@/components/stat-strip"
+import { EmptyState } from "@/components/empty-state"
+import { LocalTime } from "@/components/local-time"
+import { JoinCallButton } from "@/components/join-call-button"
+import { appointmentCallUrl } from "@/lib/call-window"
+import { firstName, formatMoney, initials, plural } from "@/lib/format"
 
 export default async function ExpertDashboardPage() {
   const supabase = await createClient()
@@ -41,16 +33,29 @@ export default async function ExpertDashboardPage() {
 
   if (!expertProfile) return null
 
-  // Get expert's appointments
-  const { data: appointments } = await supabase
-    .from("appointments")
-    .select(`
+  const appointmentFields = `
       *,
       users!inner(full_name, avatar_url)
-    `)
+    `
+
+  // Requests waiting for an answer, soonest first
+  const { data: pendingRows } = await supabase
+    .from("appointments")
+    .select(appointmentFields)
     .eq("expert_id", expertProfile.id)
+    .eq("status", "pending")
     .order("scheduled_at", { ascending: true })
-    .limit(10)
+    .limit(5)
+
+  // Confirmed sessions still ahead (or under way), soonest first
+  const { data: confirmedRows } = await supabase
+    .from("appointments")
+    .select(appointmentFields)
+    .eq("expert_id", expertProfile.id)
+    .eq("status", "approved")
+    .gte("scheduled_at", new Date(Date.now() - 3 * 60 * 60_000).toISOString())
+    .order("scheduled_at", { ascending: true })
+    .limit(5)
 
   // Get pending appointments
   const { count: pendingCount } = await supabase
@@ -73,20 +78,14 @@ export default async function ExpertDashboardPage() {
     .eq("expert_id", expertProfile.id)
     .eq("status", "completed")
 
-  const totalEarnings = completedAppointments?.reduce((total, apt) => {
-    const hours = (apt.duration_minutes || 60) / 60
-    return total + (hours * (expertProfile.hourly_rate || 0))
-  }, 0) || 0
+  const totalEarnings =
+    completedAppointments?.reduce((total: number, apt: any) => {
+      const hours = (apt.duration_minutes || 60) / 60
+      return total + hours * (expertProfile.hourly_rate || 0)
+    }, 0) || 0
 
-  // Get upcoming appointments
-  const upcomingAppointments = appointments?.filter(apt => 
-    apt.status === "approved" && new Date(apt.scheduled_at) > new Date()
-  ) || []
-
-  // Get pending appointment requests
-  const pendingAppointments = appointments?.filter(apt => 
-    apt.status === "pending"
-  ) || []
+  const upcomingAppointments: any[] = confirmedRows || []
+  const pendingAppointments: any[] = pendingRows || []
 
   // Get this month's completed appointments
   const thisMonth = new Date()
@@ -98,353 +97,153 @@ export default async function ExpertDashboardPage() {
     .eq("status", "completed")
     .gte("scheduled_at", thisMonth.toISOString())
 
+  const pending = pendingCount || 0
+
   return (
-    <div className="space-y-8">
-      {/* Welcome Section */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">
-            Welcome back, {userProfile?.full_name}! 🚀
-          </h1>
-          <p className="text-muted-foreground mt-2">
-            {expertProfile.title} • Your expertise is making a difference
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Badge variant={expertProfile.is_available ? "default" : "secondary"}>
-            {expertProfile.is_available ? "Available" : "Unavailable"}
-          </Badge>
-          <Badge variant="outline">
-            {expertProfile.subscription_type}
-          </Badge>
-        </div>
-      </div>
+    <div className="space-y-8 md:space-y-10">
+      <PageHeader
+        kicker={expertProfile.title || "Home"}
+        title={`Hello, ${firstName(userProfile?.full_name) || "there"}`}
+        description={
+          <span className="flex flex-wrap items-center gap-2">
+            <Badge variant={expertProfile.is_available ? "brand" : "muted"}>
+              <span
+                aria-hidden
+                className={`size-1.5 rounded-full ${expertProfile.is_available ? "bg-brand" : "bg-muted-foreground"}`}
+              />
+              {expertProfile.is_available ? "Taking bookings" : "Not taking bookings"}
+            </Badge>
+            <span className="text-sm">{formatMoney(expertProfile.hourly_rate)} per hour</span>
+          </span>
+        }
+      >
+        <Button variant="outline" asChild>
+          <Link href="/expert/calendar">
+            <CalendarPlus aria-hidden />
+            Add availability
+          </Link>
+        </Button>
+      </PageHeader>
 
-      {/* Key Metrics */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Earnings</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">${totalEarnings.toFixed(0)}</div>
-            <p className="text-xs text-muted-foreground">
-              From {completedCount || 0} consultations
-            </p>
-          </CardContent>
-        </Card>
+      <StatStrip
+        stats={[
+          {
+            label: "Earned",
+            value: formatMoney(Math.round(totalEarnings)),
+            hint: `From ${plural(completedCount || 0, "session")}`,
+          },
+          { label: "Requests", value: pending, hint: pending > 0 ? "Waiting for your reply" : "All answered" },
+          { label: "This month", value: thisMonthCount || 0, hint: "Sessions completed" },
+          {
+            label: "Rating",
+            value: (
+              <span className="inline-flex items-center gap-1.5">
+                {Number(expertProfile.rating ?? 0).toFixed(1)}
+                <Star className="size-5 fill-star text-star" aria-hidden />
+              </span>
+            ),
+            hint: plural(expertProfile.total_reviews || 0, "review"),
+          },
+        ]}
+      />
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Pending Requests</CardTitle>
-            <AlertCircle className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{pendingCount || 0}</div>
-            <p className="text-xs text-muted-foreground">
-              Awaiting your response
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">This Month</CardTitle>
-            <BarChart3 className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{thisMonthCount || 0}</div>
-            <p className="text-xs text-muted-foreground">
-              Completed sessions
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Rating</CardTitle>
-            <Star className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{expertProfile.rating}</div>
-            <p className="text-xs text-muted-foreground">
-              {expertProfile.total_reviews} reviews
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Quick Actions */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="hover:shadow-md transition-shadow">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Calendar className="h-5 w-5 text-blue-600" />
-              Manage Calendar
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <Button asChild className="w-full">
-              <Link href="/expert/calendar">Set Availability</Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-md transition-shadow">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Clock className="h-5 w-5 text-orange-600" />
-              Appointments
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <Button variant="outline" asChild className="w-full">
-              <Link href="/expert/appointments">
-                View Requests ({pendingCount || 0})
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-md transition-shadow">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Settings className="h-5 w-5 text-gray-600" />
-              Profile
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <Button variant="outline" asChild className="w-full">
-              <Link href="/expert/profile">Edit Profile</Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-md transition-shadow">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <MessageSquare className="h-5 w-5 text-green-600" />
-              Messages
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <Button variant="outline" asChild className="w-full">
-              <Link href="/messages">View Messages</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Pending Requests */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between">
-              <span>Pending Appointment Requests</span>
-              <Badge variant="destructive">{pendingCount || 0}</Badge>
-            </CardTitle>
-            <CardDescription>New consultation requests awaiting approval</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {pendingAppointments && pendingAppointments.length > 0 ? (
-              <div className="space-y-4">
-                {pendingAppointments.slice(0, 5).map((appointment) => (
-                  <div key={appointment.id} className="flex items-start space-x-4 p-3 rounded-lg border border-orange-200 bg-orange-50/50 dark:border-orange-800 dark:bg-orange-950/20">
-                    <Avatar>
-                      <AvatarImage src={appointment.users.avatar_url || ""} />
-                      <AvatarFallback>
-                        {appointment.users.full_name
-                          .split(" ")
-                          .map((n: string) => n[0])
-                          .join("")
-                          .toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 space-y-1">
-                      <p className="text-sm font-medium leading-none">{appointment.title}</p>
-                      <p className="text-sm text-muted-foreground">
-                        by {appointment.users.full_name}
-                      </p>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Clock className="h-3 w-3" />
-                        {new Date(appointment.scheduled_at).toLocaleDateString()} at{" "}
-                        {new Date(appointment.scheduled_at).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit"
-                        })}
-                      </div>
-                      {appointment.description && (
-                        <p className="text-xs text-muted-foreground mt-2">
-                          "{appointment.description}"
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex flex-col gap-2">
-                      <Button size="sm" asChild>
-                        <Link href={`/expert/appointments?id=${appointment.id}`}>Review</Link>
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-                <Button variant="outline" asChild className="w-full">
-                  <Link href="/expert/appointments">View All Requests</Link>
-                </Button>
-              </div>
-            ) : (
-              <div className="text-center py-6">
-                <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-3" />
-                <p className="text-sm text-muted-foreground mb-4">No pending requests</p>
-                <p className="text-xs text-muted-foreground">
-                  Great! You're all caught up
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Upcoming Sessions */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-blue-500" />
-              Upcoming Sessions
-            </CardTitle>
-            <CardDescription>Your confirmed consultations</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {upcomingAppointments && upcomingAppointments.length > 0 ? (
-              <div className="space-y-4">
-                {upcomingAppointments.slice(0, 5).map((appointment) => (
-                  <div key={appointment.id} className="flex items-start space-x-4 p-3 rounded-lg border border-blue-200 bg-blue-50/50 dark:border-blue-800 dark:bg-blue-950/20">
-                    <Avatar>
-                      <AvatarImage src={appointment.users.avatar_url || ""} />
-                      <AvatarFallback>
-                        {appointment.users.full_name
-                          .split(" ")
-                          .map((n: string) => n[0])
-                          .join("")
-                          .toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 space-y-1">
-                      <p className="text-sm font-medium leading-none">{appointment.title}</p>
-                      <p className="text-sm text-muted-foreground">
-                        with {appointment.users.full_name}
-                      </p>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Clock className="h-3 w-3" />
-                        {new Date(appointment.scheduled_at).toLocaleDateString()} at{" "}
-                        {new Date(appointment.scheduled_at).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit"
-                        })}
-                      </div>
-                    </div>
-                    <Badge variant="default">Confirmed</Badge>
-                  </div>
-                ))}
-                <Button variant="outline" asChild className="w-full">
-                  <Link href="/expert/appointments">View All Sessions</Link>
-                </Button>
-              </div>
-            ) : (
-              <div className="text-center py-6">
-                <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
-                <p className="text-sm text-muted-foreground mb-4">No upcoming sessions</p>
-                <Button asChild>
-                  <Link href="/expert/calendar">Set Your Availability</Link>
-                </Button>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Profile Performance */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-purple-600" />
-            Profile Performance
-          </CardTitle>
-          <CardDescription>Your profile metrics and opportunities</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Profile Completeness</span>
-                <span className="text-sm text-muted-foreground">85%</span>
-              </div>
-              <div className="w-full bg-muted rounded-full h-2">
-                <div className="bg-primary h-2 rounded-full" style={{ width: "85%" }}></div>
-              </div>
-              
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Response Rate</span>
-                <span className="text-sm text-muted-foreground">92%</span>
-              </div>
-              <div className="w-full bg-muted rounded-full h-2">
-                <div className="bg-green-500 h-2 rounded-full" style={{ width: "92%" }}></div>
-              </div>
-            </div>
-            
-            <div className="space-y-4">
-              <div className="p-4 rounded-lg border">
-                <div className="flex items-center gap-2 mb-2">
-                  <Eye className="h-4 w-4 text-blue-600" />
-                  <span className="text-sm font-medium">Profile Views</span>
-                </div>
-                <div className="text-2xl font-bold">127</div>
-                <p className="text-xs text-muted-foreground">This month</p>
-              </div>
-              
-              <div className="space-y-2">
-                <h4 className="text-sm font-medium">Quick Improvements</h4>
-                <ul className="space-y-1 text-xs text-muted-foreground">
-                  <li>• Add more expertise areas</li>
-                  <li>• Upload a professional photo</li>
-                  <li>• Complete your bio</li>
-                </ul>
-              </div>
-            </div>
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        {/* Requests: the thing to act on */}
+        <section aria-labelledby="requests">
+          <div className="mb-3 flex items-baseline justify-between gap-4">
+            <h2 id="requests" className="type-h3">
+              Requests to answer
+            </h2>
+            <Link
+              href="/expert/appointments"
+              className="text-sm font-medium text-brand underline-offset-4 hover:underline"
+            >
+              All appointments
+            </Link>
           </div>
-        </CardContent>
-      </Card>
+          {pendingAppointments.length > 0 ? (
+            <ul className={pending > 0 ? "panel-action divide-y overflow-hidden" : "row-list"}>
+              {pendingAppointments.map((appointment: any) => (
+                <li key={appointment.id} className="flex items-start gap-3 p-4">
+                  <Avatar>
+                    <AvatarImage src={appointment.users.avatar_url || ""} alt="" />
+                    <AvatarFallback>{initials(appointment.users.full_name)}</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{appointment.title}</p>
+                    <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">
+                      {appointment.users.full_name} ·{" "}
+                      <LocalTime iso={appointment.scheduled_at} variant="datetime" className="tabular-nums" />
+                    </p>
+                    {appointment.description && (
+                      <p className="mt-1.5 line-clamp-2 text-[0.8125rem] leading-5">{appointment.description}</p>
+                    )}
+                  </div>
+                  <Button size="sm" asChild className="shrink-0">
+                    <Link href={`/expert/appointments?id=${appointment.id}`}>Review</Link>
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="rounded-xl border bg-card">
+              <EmptyState icon={Inbox} title="No requests waiting" description="New booking requests appear here." />
+            </div>
+          )}
+        </section>
 
-      {/* Expert Tips */}
-      <Card className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-950/20 dark:to-emerald-950/20 border-green-200 dark:border-green-800">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Award className="h-5 w-5 text-green-600" />
-            Expert Success Tips
-          </CardTitle>
-          <CardDescription>
-            Best practices to maximize your consultation success
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium">Before Sessions</h4>
-              <ul className="text-xs text-muted-foreground space-y-1">
-                <li>• Review client background</li>
-                <li>• Prepare relevant materials</li>
-                <li>• Test your video setup</li>
-              </ul>
-            </div>
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium">During Sessions</h4>
-              <ul className="text-xs text-muted-foreground space-y-1">
-                <li>• Listen actively to needs</li>
-                <li>• Provide actionable advice</li>
-                <li>• Share relevant resources</li>
-              </ul>
-            </div>
+        {/* Confirmed sessions */}
+        <section aria-labelledby="sessions">
+          <div className="mb-3 flex items-baseline justify-between gap-4">
+            <h2 id="sessions" className="type-h3">
+              Confirmed sessions
+            </h2>
+            <Link href="/expert/calendar" className="text-sm font-medium text-brand underline-offset-4 hover:underline">
+              Open calendar
+            </Link>
           </div>
-        </CardContent>
-      </Card>
+          {upcomingAppointments.length > 0 ? (
+            <ul className="row-list">
+              {upcomingAppointments.map((appointment: any) => (
+                <li key={appointment.id} className="flex items-center gap-3 p-4">
+                  <Avatar>
+                    <AvatarImage src={appointment.users.avatar_url || ""} alt="" />
+                    <AvatarFallback>{initials(appointment.users.full_name)}</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{appointment.title}</p>
+                    <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">
+                      {appointment.users.full_name} ·{" "}
+                      <LocalTime iso={appointment.scheduled_at} variant="datetime" className="tabular-nums" />
+                    </p>
+                  </div>
+                  <div className="shrink-0">
+                    <JoinCallButton
+                      href={appointment.meeting_url || appointmentCallUrl(appointment.id)}
+                      scheduledAt={appointment.scheduled_at}
+                      durationMinutes={appointment.duration_minutes}
+                      size="sm"
+                      showHint={false}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="rounded-xl border bg-card">
+              <EmptyState
+                icon={CalendarDays}
+                title="No sessions confirmed"
+                description="Open some slots so clients can book you."
+              >
+                <Button variant="outline" asChild>
+                  <Link href="/expert/calendar">Add availability</Link>
+                </Button>
+              </EmptyState>
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   )
-} 
+}

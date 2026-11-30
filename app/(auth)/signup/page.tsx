@@ -5,20 +5,30 @@ import type React from "react"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { LoaderCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
+import { BRAND } from "@/lib/brand"
+import { cn } from "@/lib/utils"
+
+type Role = "user" | "expert"
+
+const ROLES: { value: Role; title: string; text: string }[] = [
+  { value: "user", title: "Book consultations", text: "Find an expert and book time with them." },
+  { value: "expert", title: "Offer consultations", text: "Set your rate and hours, and take bookings." },
+]
 
 export default function SignUpPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [fullName, setFullName] = useState("")
-  const [role, setRole] = useState<"user" | "expert">("user")
+  const [role, setRole] = useState<Role>("user")
   const [isLoading, setIsLoading] = useState(false)
+  const [sentTo, setSentTo] = useState<string | null>(null)
   const router = useRouter()
   const { toast } = useToast()
   const supabase = createClient()
@@ -28,67 +38,40 @@ export default function SignUpPage() {
     setIsLoading(true)
 
     try {
+      // The name and role travel as user metadata. A database trigger turns them
+      // into the profile rows, so this works with email confirmation on or off.
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
+        options: { data: { full_name: fullName.trim(), role } },
       })
 
       if (error) {
         toast({
-          title: "Error",
+          title: "Couldn't create your account",
           description: error.message,
           variant: "destructive",
         })
         return
       }
 
-      if (data.user) {
-        // Create user profile
-        const { error: profileError } = await supabase.from("users").insert({
-          id: data.user.id,
-          email,
-          full_name: fullName,
-          role,
-        })
-
-        if (profileError) {
-          toast({
-            title: "Error",
-            description: "Failed to create user profile. Please try again.",
-            variant: "destructive",
-          })
-          return
-        }
-
-        // If expert, create expert profile
-        if (role === "expert") {
-          const { error: expertError } = await supabase.from("expert_profiles").insert({
-            user_id: data.user.id,
-            title: "Expert",
-            description: "",
-            expertise_areas: [],
-          })
-
-          if (expertError) {
-            toast({
-              title: "Warning",
-              description: "Account created but expert profile setup failed. Please complete your profile.",
-            })
-          }
-        }
-
-        toast({
-          title: "Success",
-          description: "Account created successfully! Welcome to ConsultPro.",
-        })
-
-        router.push("/")
-        router.refresh()
+      // No session means the project asks people to confirm their email first.
+      if (!data.session) {
+        setSentTo(email)
+        return
       }
+
+      toast({
+        title: `Welcome to ${BRAND.name}`,
+        description: "Your account is ready.",
+      })
+
+      router.push("/")
+      router.refresh()
     } catch (error) {
       toast({
-        title: "Error",
-        description: "An unexpected error occurred. Please try again.",
+        title: "Couldn't create your account",
+        description: "Something went wrong on our side. Try again in a moment.",
         variant: "destructive",
       })
     } finally {
@@ -96,72 +79,107 @@ export default function SignUpPage() {
     }
   }
 
+  if (sentTo) {
+    return (
+      <div className="w-full max-w-sm">
+        <h1 className="type-h1">Check your email</h1>
+        <p className="mt-2 text-muted-foreground">
+          We sent a link to <span className="break-all font-medium text-foreground">{sentTo}</span>. Open it to confirm
+          your address, then sign in.
+        </p>
+        <Button variant="pen" size="lg" className="mt-8 w-full" asChild>
+          <Link href="/login">Go to sign in</Link>
+        </Button>
+      </div>
+    )
+  }
+
   return (
-    <div className="container flex h-screen w-screen flex-col items-center justify-center">
-      <Card className="w-full max-w-lg">
-        <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl text-center">Create an account</CardTitle>
-          <CardDescription className="text-center">Enter your details below to create your account</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="fullName">Full Name</Label>
-              <Input
-                id="fullName"
-                type="text"
-                placeholder="John Doe"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="name@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-3">
-              <Label>Account Type</Label>
-              <RadioGroup value={role} onValueChange={(value: "user" | "expert") => setRole(value)}>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="user" id="user" />
-                  <Label htmlFor="user">User - I want to book consultations</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="expert" id="expert" />
-                  <Label htmlFor="expert">Expert - I want to offer consultations</Label>
-                </div>
-              </RadioGroup>
-            </div>
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? "Creating account..." : "Create account"}
-            </Button>
-          </form>
-          <div className="mt-4 text-center text-sm">
-            Already have an account?{" "}
-            <Link href="/login" className="underline">
-              Sign in
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
+    <div className="w-full max-w-sm">
+      <h1 className="type-h1">Create your account</h1>
+      <p className="mt-2 text-muted-foreground">It takes a minute. You can change everything later.</p>
+
+      <form onSubmit={handleSubmit} className="mt-8 space-y-5 rounded-xl border bg-card p-5 sm:p-6">
+        <fieldset className="min-w-0 space-y-2">
+          <legend className="mb-2 text-sm font-medium leading-none">I want to</legend>
+          <RadioGroup value={role} onValueChange={(value: Role) => setRole(value)} className="gap-2">
+            {ROLES.map((option) => (
+              <Label
+                key={option.value}
+                htmlFor={`role-${option.value}`}
+                className={cn(
+                  "flex cursor-pointer items-start gap-3 rounded-md border p-3 leading-normal transition-colors duration-150",
+                  role === option.value ? "border-brand bg-brand-soft" : "border-input hover:bg-accent",
+                )}
+              >
+                <RadioGroupItem value={option.value} id={`role-${option.value}`} className="mt-0.5" />
+                <span>
+                  <span className="block text-sm font-medium">{option.title}</span>
+                  <span
+                    className={cn(
+                      "block text-[0.8125rem] font-normal",
+                      role === option.value ? "text-brand-soft-foreground" : "text-muted-foreground",
+                    )}
+                  >
+                    {option.text}
+                  </span>
+                </span>
+              </Label>
+            ))}
+          </RadioGroup>
+        </fieldset>
+
+        <div className="space-y-2">
+          <Label htmlFor="fullName">Full name</Label>
+          <Input
+            id="fullName"
+            type="text"
+            autoComplete="name"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            required
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="name@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="password">Password</Label>
+          <Input
+            id="password"
+            type="password"
+            autoComplete="new-password"
+            minLength={6}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            aria-describedby="password-hint"
+            required
+          />
+          <p id="password-hint" className="text-[0.8125rem] text-muted-foreground">
+            At least 6 characters.
+          </p>
+        </div>
+        <Button type="submit" variant="pen" size="lg" className="w-full" disabled={isLoading}>
+          {isLoading && <LoaderCircle className="animate-spin" aria-hidden />}
+          {isLoading ? "Creating account…" : "Create account"}
+        </Button>
+      </form>
+
+      <p className="mt-6 text-sm text-muted-foreground">
+        Already have an account?{" "}
+        <Link href="/login" className="font-medium text-brand underline-offset-4 hover:underline">
+          Sign in
+        </Link>
+      </p>
     </div>
   )
 }

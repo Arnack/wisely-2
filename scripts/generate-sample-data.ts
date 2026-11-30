@@ -118,6 +118,40 @@ function generateHourlyRate(): number {
   return getRandomElement(rates)
 }
 
+// Profiles hang off auth users, so each sample person is created through Auth.
+// The sign-up trigger adds the public.users row (and the expert profile);
+// the upsert then fills in the avatar.
+type SamplePerson = { email: string; full_name: string; role: 'user' | 'expert'; avatar_url: string }
+
+async function createAccounts(people: SamplePerson[]) {
+  const rows: (SamplePerson & { id: string })[] = []
+  for (const person of people) {
+    const { data, error } = await supabase.auth.admin.createUser({
+      email: person.email,
+      email_confirm: true,
+      user_metadata: { full_name: person.full_name, role: person.role },
+    })
+
+    if (error || !data.user) {
+      console.error(`Error creating ${person.email}:`, error ? error.message : 'no user returned')
+      continue
+    }
+
+    rows.push({ id: data.user.id, ...person })
+  }
+
+  if (rows.length === 0) return []
+
+  const { data, error } = await supabase.from('users').upsert(rows).select()
+
+  if (error) {
+    console.error('Error saving profiles:', error)
+    return []
+  }
+
+  return data
+}
+
 async function generateUsers() {
   console.log('Generating regular users...')
   
@@ -135,15 +169,7 @@ async function generateUsers() {
     })
   }
 
-  const { data, error } = await supabase
-    .from('users')
-    .insert(users)
-    .select()
-
-  if (error) {
-    console.error('Error inserting users:', error)
-    return []
-  }
+  const data = await createAccounts(users)
 
   console.log(`Generated ${data.length} regular users`)
   return data
@@ -166,19 +192,12 @@ async function generateExperts() {
     })
   }
 
-  const { data: expertUsers, error } = await supabase
-    .from('users')
-    .insert(experts)
-    .select()
-
-  if (error) {
-    console.error('Error inserting expert users:', error)
-    return []
-  }
+  const expertUsers = await createAccounts(experts)
+  if (expertUsers.length === 0) return []
 
   console.log(`Generated ${expertUsers.length} expert users`)
 
-  // Now create expert profiles
+  // The sign-up trigger already made a bare profile for each; fill them in.
   const expertProfiles = expertUsers.map((user, index) => ({
     user_id: user.id,
     title: expertTitles[index % expertTitles.length],
@@ -193,7 +212,7 @@ async function generateExperts() {
 
   const { data: profiles, error: profileError } = await supabase
     .from('expert_profiles')
-    .insert(expertProfiles)
+    .upsert(expertProfiles, { onConflict: 'user_id' })
     .select()
 
   if (profileError) {

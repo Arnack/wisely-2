@@ -16,20 +16,10 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { 
-  CalendarPlus, 
-  Clock, 
-  Users, 
-  DollarSign,
-  Trash2,
-  Edit,
-  CheckCircle,
-  XCircle,
-  CalendarDays,
-  Plus,
-  MousePointer,
-  Calendar
-} from "lucide-react"
+import { Check, Plus, Trash2, X } from "lucide-react"
+import { StatStrip } from "@/components/stat-strip"
+import { StatusBadge } from "@/components/status-badge"
+import { formatMoney, initials } from "@/lib/format"
 
 interface AvailabilitySlot {
   id: string
@@ -68,9 +58,8 @@ interface CalendarEvent {
   title: string
   start: string
   end: string
-  backgroundColor?: string
-  borderColor?: string
-  textColor?: string
+  /** Colours come from the `.ev-*` classes in globals.css, so they follow the theme. */
+  classNames?: string[]
   extendedProps?: {
     type: "availability" | "appointment"
     status?: string
@@ -145,12 +134,10 @@ export function ExpertCalendar({
     availabilitySlots.forEach(slot => {
       calendarEvents.push({
         id: `slot-${slot.id}`,
-        title: slot.is_booked ? "Booked" : "Available",
+        title: slot.is_booked ? "Booked" : "Open",
         start: slot.start_time,
         end: slot.end_time,
-        backgroundColor: slot.is_booked ? "#ef4444" : "#22c55e",
-        borderColor: slot.is_booked ? "#dc2626" : "#16a34a",
-        textColor: "#ffffff",
+        classNames: [slot.is_booked ? "ev-booked" : "ev-available"],
         extendedProps: {
           type: "availability",
           isBooked: slot.is_booked
@@ -160,24 +147,12 @@ export function ExpertCalendar({
 
     // Add appointments
     appointments.forEach(appointment => {
-      const statusColors = {
-        pending: { bg: "#f59e0b", border: "#d97706" },
-        approved: { bg: "#3b82f6", border: "#2563eb" },
-        declined: { bg: "#ef4444", border: "#dc2626" },
-        completed: { bg: "#10b981", border: "#059669" },
-        cancelled: { bg: "#6b7280", border: "#4b5563" }
-      }
-
-      const colors = statusColors[appointment.status] || statusColors.pending
-
       calendarEvents.push({
         id: `appointment-${appointment.id}`,
         title: `${appointment.title} - ${appointment.users.full_name}`,
         start: appointment.scheduled_at,
         end: new Date(new Date(appointment.scheduled_at).getTime() + appointment.duration_minutes * 60000).toISOString(),
-        backgroundColor: colors.bg,
-        borderColor: colors.border,
-        textColor: "#ffffff",
+        classNames: [`ev-${appointment.status}`],
         extendedProps: {
           type: "appointment",
           status: appointment.status,
@@ -226,9 +201,6 @@ export function ExpertCalendar({
       title: event.title,
       start: event.start.toISOString(),
       end: event.end ? event.end.toISOString() : event.start.toISOString(),
-      backgroundColor: event.backgroundColor,
-      borderColor: event.borderColor,
-      textColor: event.textColor,
       extendedProps: event.extendedProps
     }
     setSelectedEvent(calendarEvent)
@@ -283,8 +255,8 @@ export function ExpertCalendar({
       if (data) {
         setAvailabilitySlots(prev => [...prev, ...data])
         toast({
-          title: "Success",
-          description: `Created ${data.length} availability slot${data.length > 1 ? 's' : ''}`,
+          title: "Availability added",
+          description: `${data.length} slot${data.length > 1 ? 's' : ''} opened for booking.`,
         })
       }
 
@@ -299,8 +271,8 @@ export function ExpertCalendar({
     } catch (error) {
       console.error('Error creating availability:', error)
       toast({
-        title: "Error",
-        description: "Failed to create availability slots",
+        title: "Couldn't add availability",
+        description: "Nothing was saved. Try again in a moment.",
         variant: "destructive",
       })
     } finally {
@@ -370,8 +342,8 @@ export function ExpertCalendar({
       if (data) {
         setAvailabilitySlots(prev => [...prev, ...data])
         toast({
-          title: "Success",
-          description: `Created ${data.length} availability slots`,
+          title: "Availability added",
+          description: `${data.length} slot${data.length === 1 ? '' : 's'} opened for booking.`,
         })
       }
 
@@ -388,8 +360,8 @@ export function ExpertCalendar({
     } catch (error) {
       console.error('Error creating availability:', error)
       toast({
-        title: "Error",
-        description: "Failed to create availability slots",
+        title: "Couldn't add availability",
+        description: "Nothing was saved. Try again in a moment.",
         variant: "destructive",
       })
     } finally {
@@ -409,15 +381,15 @@ export function ExpertCalendar({
 
       setAvailabilitySlots(prev => prev.filter(slot => slot.id !== slotId))
       toast({
-        title: "Success",
-        description: "Availability slot deleted",
+        title: "Slot removed",
+        description: "Clients can no longer book that time.",
       })
       setIsEventDialogOpen(false)
     } catch (error) {
       console.error('Error deleting slot:', error)
       toast({
-        title: "Error",
-        description: "Failed to delete availability slot",
+        title: "Couldn't remove the slot",
+        description: "Nothing changed. Try again in a moment.",
         variant: "destructive",
       })
     }
@@ -440,15 +412,15 @@ export function ExpertCalendar({
       )
 
       toast({
-        title: "Success",
-        description: `Appointment ${status}`,
+        title: "Appointment updated",
+        description: `It is now ${status}.`,
       })
       setIsEventDialogOpen(false)
     } catch (error) {
       console.error('Error updating appointment:', error)
       toast({
-        title: "Error",
-        description: "Failed to update appointment",
+        title: "Couldn't update the appointment",
+        description: "Nothing changed. Try again in a moment.",
         variant: "destructive",
       })
     }
@@ -469,138 +441,84 @@ export function ExpertCalendar({
 
   return (
     <div className="space-y-4">
-      {/* Usage Instructions */}
+      {/* How it works */}
       {showInstructions && (
-        <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 border-blue-200 dark:border-blue-800">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <MousePointer className="h-4 w-4 text-blue-600" />
-              How to Use Your Calendar
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="grid gap-3 md:grid-cols-2">
-              <div className="space-y-1">
-                <h4 className="text-sm font-medium">Creating Availability</h4>
-                <ul className="text-xs text-muted-foreground space-y-0.5">
-                  <li>• <strong>Drag</strong> on the calendar to select time ranges</li>
-                  <li>• <strong>Click</strong> on a date for bulk scheduling</li>
-                  <li>• Use "Add Availability" button for advanced options</li>
-                </ul>
-              </div>
-              <div className="space-y-1">
-                <h4 className="text-sm font-medium">Managing Appointments</h4>
-                <ul className="text-xs text-muted-foreground space-y-0.5">
-                  <li>• <strong>Click</strong> any event to view details</li>
-                  <li>• Approve/decline pending appointments</li>
-                  <li>• Delete unused availability slots</li>
-                </ul>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="grid gap-4 rounded-xl bg-muted p-4 text-sm sm:grid-cols-2">
+          <div>
+            <p className="font-medium">Opening hours for booking</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5 text-muted-foreground">
+              <li>Drag across the calendar to open a block of time.</li>
+              <li>Click a date, or use Add availability, to repeat it weekly.</li>
+            </ul>
+          </div>
+          <div>
+            <p className="font-medium">Managing what is booked</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5 text-muted-foreground">
+              <li>Click any block to see it, approve it or decline it.</li>
+              <li>Open slots that nobody has booked can be removed.</li>
+            </ul>
+          </div>
+        </div>
       )}
 
-      {/* Calendar Stats */}
+      {/* Figures */}
       {showStats && (
-        <div className="grid gap-3 md:grid-cols-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
-              <CardTitle className="text-sm font-medium">Available Slots</CardTitle>
-              <CalendarDays className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent className="pt-1">
-              <div className="text-xl font-bold">
-                {availabilitySlots.filter(slot => !slot.is_booked).length}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Open for booking
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
-              <CardTitle className="text-sm font-medium">Booked Slots</CardTitle>
-              <CheckCircle className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent className="pt-1">
-              <div className="text-xl font-bold">
-                {availabilitySlots.filter(slot => slot.is_booked).length}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Currently booked
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
-              <CardTitle className="text-sm font-medium">Pending Appointments</CardTitle>
-              <Clock className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent className="pt-1">
-              <div className="text-xl font-bold">
-                {appointments.filter(apt => apt.status === "pending").length}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Awaiting response
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
-              <CardTitle className="text-sm font-medium">Hourly Rate</CardTitle>
-              <DollarSign className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent className="pt-1">
-              <div className="text-xl font-bold">${hourlyRate}</div>
-              <p className="text-xs text-muted-foreground">
-                Per consultation
-              </p>
-            </CardContent>
-          </Card>
-        </div>
+        <StatStrip
+          stats={[
+            {
+              label: "Open slots",
+              value: availabilitySlots.filter(slot => !slot.is_booked).length,
+              hint: "Free to book",
+            },
+            {
+              label: "Booked slots",
+              value: availabilitySlots.filter(slot => slot.is_booked).length,
+              hint: "Taken",
+            },
+            {
+              label: "Requests",
+              value: appointments.filter(apt => apt.status === "pending").length,
+              hint: "Waiting for your reply",
+            },
+            { label: "Hourly rate", value: formatMoney(hourlyRate), hint: "Per hour" },
+          ]}
+        />
       )}
 
       {/* Calendar Controls */}
       <Card>
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle className="text-lg">Calendar</CardTitle>
-              <CardDescription className="text-sm">
-                Drag to select time ranges, click dates for bulk scheduling, or click events to manage them.
-              </CardDescription>
-            </div>
-            <div className="flex items-center gap-2">
+        <CardHeader className="pb-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <CardDescription>Drag to open time. Click a block to manage it.</CardDescription>
+            <div className="flex flex-wrap items-center gap-2">
               <Button
-                variant="outline"
+                variant="ghost"
                 size="sm"
+                aria-pressed={showInstructions}
                 onClick={() => setShowInstructions(!showInstructions)}
               >
-                {showInstructions ? "Hide" : "Show"} Instructions
+                {showInstructions ? "Hide help" : "How it works"}
               </Button>
               <Button
-                variant="outline"
+                variant="ghost"
                 size="sm"
+                aria-pressed={showStats}
                 onClick={() => setShowStats(!showStats)}
               >
-                {showStats ? "Hide" : "Show"} Statistics
+                {showStats ? "Hide figures" : "Show figures"}
               </Button>
               <Dialog open={isBulkDialogOpen} onOpenChange={setIsBulkDialogOpen}>
                 <DialogTrigger asChild>
                   <Button size="sm">
-                    <Plus className="h-4 w-4 mr-2" />
-                    Add Availability
+                    <Plus aria-hidden />
+                    Add availability
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-md">
                   <DialogHeader>
-                    <DialogTitle>Add Availability Slots</DialogTitle>
+                    <DialogTitle>Add availability</DialogTitle>
                     <DialogDescription>
-                      Create availability slots for clients to book consultations
+                      Open a block of time and split it into slots clients can book.
                     </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4">
@@ -617,7 +535,7 @@ export function ExpertCalendar({
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="startTime">Start Time</Label>
+                        <Label htmlFor="startTime">From</Label>
                         <Input
                           id="startTime"
                           type="time"
@@ -626,7 +544,7 @@ export function ExpertCalendar({
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="endTime">End Time</Label>
+                        <Label htmlFor="endTime">Until</Label>
                         <Input
                           id="endTime"
                           type="time"
@@ -637,7 +555,7 @@ export function ExpertCalendar({
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="slotDuration">Slot Duration (minutes)</Label>
+                      <Label htmlFor="slotDuration">Slot length</Label>
                       <Select 
                         value={bulkForm.slotDuration.toString()} 
                         onValueChange={(value) => setBulkForm(prev => ({ ...prev, slotDuration: parseInt(value) }))}
@@ -661,22 +579,23 @@ export function ExpertCalendar({
                           checked={bulkForm.recurring}
                           onCheckedChange={(checked) => setBulkForm(prev => ({ ...prev, recurring: checked }))}
                         />
-                        <Label htmlFor="recurring">Recurring weekly</Label>
+                        <Label htmlFor="recurring">Repeat every week</Label>
                       </div>
                     </div>
 
                     {bulkForm.recurring && (
                       <>
                         <div className="space-y-2">
-                          <Label>Repeat on days</Label>
+                          <Label>On these days</Label>
                           <div className="grid grid-cols-7 gap-1">
                             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day, index) => (
                               <Button
                                 key={day}
                                 type="button"
-                                variant={bulkForm.recurringDays.includes(index.toString()) ? "default" : "outline"}
+                                variant={bulkForm.recurringDays.includes(index.toString()) ? "brand" : "outline"}
                                 size="sm"
-                                className="text-xs"
+                                aria-pressed={bulkForm.recurringDays.includes(index.toString())}
+                                className="px-0 text-xs"
                                 onClick={() => {
                                   const dayStr = index.toString()
                                   setBulkForm(prev => ({
@@ -694,7 +613,7 @@ export function ExpertCalendar({
                         </div>
 
                         <div className="space-y-2">
-                          <Label htmlFor="recurringWeeks">Number of weeks</Label>
+                          <Label htmlFor="recurringWeeks">For how long</Label>
                           <Select 
                             value={bulkForm.recurringWeeks.toString()} 
                             onValueChange={(value) => setBulkForm(prev => ({ ...prev, recurringWeeks: parseInt(value) }))}
@@ -719,7 +638,7 @@ export function ExpertCalendar({
                       disabled={isLoading || !bulkForm.date}
                       className="w-full"
                     >
-                      {isLoading ? "Creating..." : "Create Availability"}
+                      {isLoading ? "Adding…" : "Add availability"}
                     </Button>
                   </div>
                 </DialogContent>
@@ -741,7 +660,7 @@ export function ExpertCalendar({
               dateClick={handleDateClick}
               select={handleSelect}
               eventClick={handleEventClick}
-              height="500px"
+              height="620px"
               // slotMinTime="06:00:00"
               // slotMaxTime="22:00:00"
               // businessHours={{
@@ -768,12 +687,9 @@ export function ExpertCalendar({
         <Dialog open={isQuickCreateDialogOpen} onOpenChange={setIsQuickCreateDialogOpen}>
           <DialogContent className="max-w-sm">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-lg">
-                <Calendar className="h-4 w-4" />
-                Create Availability
-              </DialogTitle>
-              <DialogDescription className="text-sm">
-                {selectedTimeRange.start.toLocaleDateString()} • {selectedTimeRange.start.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} - {selectedTimeRange.end.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+              <DialogTitle>Open this time</DialogTitle>
+              <DialogDescription className="tabular-nums">
+                {selectedTimeRange.start.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}, {selectedTimeRange.start.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}–{selectedTimeRange.end.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-3">
@@ -790,7 +706,7 @@ export function ExpertCalendar({
 
               {quickCreateForm.splitIntoSlots && (
                 <div className="space-y-2">
-                  <Label htmlFor="quickSlotDuration" className="text-sm">Slot Duration (minutes)</Label>
+                  <Label htmlFor="quickSlotDuration">Slot length</Label>
                   <Select 
                     value={quickCreateForm.slotDuration.toString()} 
                     onValueChange={(value) => setQuickCreateForm(prev => ({ ...prev, slotDuration: parseInt(value) }))}
@@ -808,25 +724,22 @@ export function ExpertCalendar({
                 </div>
               )}
 
-              <div className="p-2 bg-muted rounded-lg">
-                <p className="text-xs text-muted-foreground">
-                  {quickCreateForm.splitIntoSlots ? (
-                    <>
-                      Will create{" "}
-                      <span className="font-medium">
-                        {Math.floor((selectedTimeRange.end.getTime() - selectedTimeRange.start.getTime()) / (quickCreateForm.slotDuration * 60 * 1000))}
-                      </span>{" "}
-                      slots of {quickCreateForm.slotDuration} minutes each
-                    </>
-                  ) : (
-                    <>
-                      Will create{" "}
-                      <span className="font-medium">1 slot</span>{" "}
-                      for the entire {Math.round((selectedTimeRange.end.getTime() - selectedTimeRange.start.getTime()) / (60 * 1000))} minute period
-                    </>
-                  )}
-                </p>
-              </div>
+              <p className="rounded-md bg-brand-soft p-3 text-sm text-brand-soft-foreground">
+                {quickCreateForm.splitIntoSlots ? (
+                  <>
+                    This opens{" "}
+                    <span className="font-semibold tabular-nums">
+                      {Math.floor((selectedTimeRange.end.getTime() - selectedTimeRange.start.getTime()) / (quickCreateForm.slotDuration * 60 * 1000))}
+                    </span>{" "}
+                    slots of {quickCreateForm.slotDuration} minutes.
+                  </>
+                ) : (
+                  <>
+                    This opens <span className="font-semibold">1 slot</span> of{" "}
+                    {Math.round((selectedTimeRange.end.getTime() - selectedTimeRange.start.getTime()) / (60 * 1000))} minutes.
+                  </>
+                )}
+              </p>
 
               <div className="flex gap-2">
                 <Button 
@@ -836,7 +749,6 @@ export function ExpertCalendar({
                     setSelectedTimeRange(null)
                   }}
                   className="flex-1"
-                  size="sm"
                 >
                   Cancel
                 </Button>
@@ -844,9 +756,8 @@ export function ExpertCalendar({
                   onClick={createQuickAvailability} 
                   disabled={isLoading}
                   className="flex-1"
-                  size="sm"
                 >
-                  {isLoading ? "Creating..." : "Create"}
+                  {isLoading ? "Opening…" : "Open slots"}
                 </Button>
               </div>
             </div>
@@ -859,32 +770,31 @@ export function ExpertCalendar({
         <Dialog open={isEventDialogOpen} onOpenChange={setIsEventDialogOpen}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle className="text-lg">
-                {selectedEvent.extendedProps?.type === "availability" ? "Availability Slot" : "Appointment"}
+              <DialogTitle>
+                {selectedEvent.extendedProps?.type === "availability" ? "Availability slot" : "Appointment"}
               </DialogTitle>
-              <DialogDescription className="text-sm">
-                {new Date(selectedEvent.start).toLocaleString()} - {new Date(selectedEvent.end).toLocaleString()}
+              <DialogDescription className="tabular-nums">
+                {new Date(selectedEvent.start).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}, {new Date(selectedEvent.start).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}–{new Date(selectedEvent.end).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
               </DialogDescription>
             </DialogHeader>
 
             {selectedEvent.extendedProps?.type === "availability" ? (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-medium text-sm">Status:</span>
-                  <Badge variant={selectedEvent.extendedProps.isBooked ? "destructive" : "default"}>
-                    {selectedEvent.extendedProps.isBooked ? "Booked" : "Available"}
+                  <span className="text-sm text-muted-foreground">Status</span>
+                  <Badge variant={selectedEvent.extendedProps.isBooked ? "secondary" : "brand"}>
+                    {selectedEvent.extendedProps.isBooked ? "Booked" : "Open"}
                   </Badge>
                 </div>
                 
                 {!selectedEvent.extendedProps.isBooked && (
                   <Button
-                    variant="destructive"
+                    variant="outline"
                     onClick={() => deleteAvailabilitySlot(selectedEvent.id.replace('slot-', ''))}
-                    className="w-full"
-                    size="sm"
+                    className="w-full border-destructive/50 text-destructive hover:bg-destructive-soft hover:text-destructive-soft-foreground"
                   >
-                    <Trash2 className="h-4 w-4 mr-2" />
-                    Delete Availability Slot
+                    <Trash2 aria-hidden />
+                    Remove this slot
                   </Button>
                 )}
               </div>
@@ -893,13 +803,7 @@ export function ExpertCalendar({
                 <div className="flex items-center space-x-3">
                   <Avatar className="h-8 w-8">
                     <AvatarImage src={selectedEvent.extendedProps?.clientAvatar || ""} />
-                    <AvatarFallback className="text-xs">
-                      {selectedEvent.extendedProps?.clientName
-                        ?.split(" ")
-                        .map((n: string) => n[0])
-                        .join("")
-                        .toUpperCase()}
-                    </AvatarFallback>
+                    <AvatarFallback>{initials(selectedEvent.extendedProps?.clientName)}</AvatarFallback>
                   </Avatar>
                   <div>
                     <p className="font-medium text-sm">{selectedEvent.extendedProps?.clientName}</p>
@@ -908,21 +812,12 @@ export function ExpertCalendar({
                 </div>
 
                 {selectedEvent.extendedProps?.description && (
-                  <div className="p-2 bg-muted rounded-lg">
-                    <p className="text-xs">{selectedEvent.extendedProps.description}</p>
-                  </div>
+                  <p className="rounded-md bg-muted p-3 text-sm">{selectedEvent.extendedProps.description}</p>
                 )}
 
                 <div className="flex items-center justify-between">
-                  <span className="font-medium text-sm">Status:</span>
-                  <Badge variant={
-                    selectedEvent.extendedProps?.status === "approved" ? "default" :
-                    selectedEvent.extendedProps?.status === "pending" ? "secondary" :
-                    selectedEvent.extendedProps?.status === "declined" ? "destructive" :
-                    selectedEvent.extendedProps?.status === "completed" ? "default" : "secondary"
-                  }>
-                    {selectedEvent.extendedProps?.status}
-                  </Badge>
+                  <span className="text-sm text-muted-foreground">Status</span>
+                  <StatusBadge status={selectedEvent.extendedProps?.status || "pending"} />
                 </div>
 
                 {selectedEvent.extendedProps?.status === "pending" && (
@@ -930,18 +825,16 @@ export function ExpertCalendar({
                     <Button
                       onClick={() => updateAppointmentStatus(selectedEvent.id.replace('appointment-', ''), 'approved')}
                       className="flex-1"
-                      size="sm"
                     >
-                      <CheckCircle className="h-4 w-4 mr-2" />
+                      <Check aria-hidden />
                       Approve
                     </Button>
                     <Button
-                      variant="destructive"
+                      variant="outline"
                       onClick={() => updateAppointmentStatus(selectedEvent.id.replace('appointment-', ''), 'declined')}
                       className="flex-1"
-                      size="sm"
                     >
-                      <XCircle className="h-4 w-4 mr-2" />
+                      <X aria-hidden />
                       Decline
                     </Button>
                   </div>
@@ -952,10 +845,9 @@ export function ExpertCalendar({
                     variant="outline"
                     onClick={() => updateAppointmentStatus(selectedEvent.id.replace('appointment-', ''), 'completed')}
                     className="w-full"
-                    size="sm"
                   >
-                    <CheckCircle className="h-4 w-4 mr-2" />
-                    Mark as Completed
+                    <Check aria-hidden />
+                    Mark as completed
                   </Button>
                 )}
               </div>
@@ -965,35 +857,20 @@ export function ExpertCalendar({
       )}
 
       {/* Legend */}
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">Calendar Legend</CardTitle>
-        </CardHeader>
-        <CardContent className="pt-0">
-          <div className="grid grid-cols-3 md:grid-cols-5 gap-3">
-            <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 bg-green-500 rounded"></div>
-              <span className="text-xs">Available</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 bg-red-500 rounded"></div>
-              <span className="text-xs">Booked</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 bg-yellow-500 rounded"></div>
-              <span className="text-xs">Pending</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 bg-blue-500 rounded"></div>
-              <span className="text-xs">Approved</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 bg-gray-500 rounded"></div>
-              <span className="text-xs">Completed</span>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[0.8125rem] leading-5 text-muted-foreground" aria-label="Calendar legend">
+        {[
+          { label: "Open", swatch: "border-brand bg-brand-soft" },
+          { label: "Booked or completed", swatch: "border-input bg-secondary" },
+          { label: "Awaiting your reply", swatch: "border-warning bg-warning-soft" },
+          { label: "Confirmed", swatch: "border-brand bg-brand" },
+          { label: "Declined", swatch: "border-destructive bg-destructive-soft" },
+        ].map((item) => (
+          <li key={item.label} className="flex items-center gap-2">
+            <span aria-hidden className={`size-3 rounded-[4px] border ${item.swatch}`} />
+            {item.label}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 } 

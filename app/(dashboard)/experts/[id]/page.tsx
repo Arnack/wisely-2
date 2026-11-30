@@ -1,18 +1,20 @@
-import { createClient } from "@/lib/supabase/server"
+import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { ChevronLeft, Star } from "lucide-react"
+import { createClient } from "@/lib/supabase/server"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Star, Clock, Calendar } from "lucide-react"
 import { BookingForm } from "@/components/booking-form"
+import { formatMoney, firstName, initials, plural } from "@/lib/format"
 
 interface ExpertProfilePageProps {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 export default async function ExpertProfilePage({ params }: ExpertProfilePageProps) {
+  const { id } = await params
   const supabase = await createClient()
 
   // Get expert profile with user data
@@ -26,7 +28,7 @@ export default async function ExpertProfilePage({ params }: ExpertProfilePagePro
         email
       )
     `)
-    .eq("id", params.id)
+    .eq("id", id)
     .single()
 
   if (!expert) {
@@ -40,94 +42,87 @@ export default async function ExpertProfilePage({ params }: ExpertProfilePagePro
   const { data: availableSlots } = await supabase
     .from("availability_slots")
     .select("*")
-    .eq("expert_id", params.id)
+    .eq("expert_id", id)
     .eq("is_booked", false)
     .gte("start_time", new Date().toISOString())
     .lte("start_time", thirtyDaysFromNow.toISOString())
     .order("start_time", { ascending: true })
 
+  const areas: string[] = expert.expertise_areas || []
+
   return (
-    <div className="space-y-8">
-      <div className="grid gap-8 md:grid-cols-3">
-        {/* Expert Info */}
-        <div className="md:col-span-2 space-y-6">
-          <Card>
-            <CardHeader>
-              <div className="flex items-center space-x-4">
-                <Avatar className="h-20 w-20">
-                  <AvatarImage src={expert.users.avatar_url || ""} />
-                  <AvatarFallback className="text-lg">
-                    {expert.users.full_name
-                      .split(" ")
-                      .map((n) => n[0])
-                      .join("")
-                      .toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex-1">
-                  <CardTitle className="text-2xl">{expert.users.full_name}</CardTitle>
-                  <CardDescription className="text-lg">{expert.title}</CardDescription>
-                  <div className="flex items-center space-x-4 mt-2">
-                    <div className="flex items-center">
-                      <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                      <span className="ml-1 font-medium">{expert.rating.toFixed(1)}</span>
-                      <span className="ml-1 text-muted-foreground">({expert.total_reviews} reviews)</span>
-                    </div>
-                    <Badge variant={expert.subscription_type === "premium" ? "default" : "outline"}>
-                      {expert.subscription_type}
+    <div className="space-y-6">
+      <Link
+        href="/experts"
+        className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ChevronLeft className="size-4" aria-hidden />
+        All experts
+      </Link>
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-12">
+        {/* Who they are */}
+        <article className="space-y-8">
+          <header className="flex items-start gap-4 sm:gap-5">
+            <Avatar className="size-16 text-lg sm:size-20 sm:text-xl">
+              <AvatarImage src={expert.users.avatar_url || ""} alt="" />
+              <AvatarFallback>{initials(expert.users.full_name)}</AvatarFallback>
+            </Avatar>
+            <div className="min-w-0 space-y-2">
+              <div>
+                <h1 className="type-h1 text-balance">{expert.users.full_name}</h1>
+                <p className="text-muted-foreground">{expert.title}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                <span className="inline-flex items-center gap-1 tabular-nums">
+                  <Star className="size-4 fill-star text-star" aria-hidden />
+                  <span className="font-medium">{Number(expert.rating ?? 0).toFixed(1)}</span>
+                  <span className="text-muted-foreground">({plural(expert.total_reviews || 0, "review")})</span>
+                </span>
+                <span>
+                  <span className="type-figure">{formatMoney(expert.hourly_rate)}</span>
+                  <span className="text-muted-foreground"> / hour</span>
+                </span>
+                {expert.subscription_type === "premium" && <Badge variant="brand">Premium</Badge>}
+              </div>
+            </div>
+          </header>
+
+          {expert.description && (
+            <section aria-labelledby="about">
+              <h2 id="about" className="type-h3">
+                About
+              </h2>
+              <p className="mt-2 max-w-prose whitespace-pre-line text-[1.0625rem] leading-7">{expert.description}</p>
+            </section>
+          )}
+
+          {areas.length > 0 && (
+            <section aria-labelledby="expertise">
+              <h2 id="expertise" className="type-h3">
+                Expertise
+              </h2>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {areas.map((area) => (
+                  <li key={area}>
+                    <Badge variant="secondary" className="px-2.5 py-1 text-[0.8125rem]">
+                      {area}
                     </Badge>
-                  </div>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center space-x-2">
-                <Clock className="h-4 w-4 text-muted-foreground" />
-                <span className="font-medium">${expert.hourly_rate}/hour</span>
-              </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </article>
 
-              {expert.description && (
-                <div>
-                  <h3 className="font-semibold mb-2">About</h3>
-                  <p className="text-muted-foreground">{expert.description}</p>
-                </div>
-              )}
-
-              {expert.expertise_areas && expert.expertise_areas.length > 0 && (
-                <div>
-                  <h3 className="font-semibold mb-2">Expertise Areas</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {expert.expertise_areas.map((area, index) => (
-                      <Badge key={index} variant="secondary">
-                        {area}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Booking Form */}
-        <div>
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Calendar className="h-5 w-5 mr-2" />
-                Book Consultation
-              </CardTitle>
-              <CardDescription>Select an available time slot to book your consultation</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <BookingForm
-                expertId={expert.id}
-                availableSlots={availableSlots || []}
-                hourlyRate={expert.hourly_rate || 0}
-              />
-            </CardContent>
-          </Card>
-        </div>
+        {/* Booking: the one panel that asks for action */}
+        <aside className="panel-action p-5 sm:p-6 lg:sticky lg:top-24">
+          <h2 className="type-h2">Book {firstName(expert.users.full_name)}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Pick a day, then a time. The expert confirms each request.</p>
+          <div className="mt-5">
+            <BookingForm expertId={expert.id} availableSlots={availableSlots || []} hourlyRate={expert.hourly_rate || 0} />
+          </div>
+        </aside>
       </div>
     </div>
   )

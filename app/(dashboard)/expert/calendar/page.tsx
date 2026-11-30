@@ -1,6 +1,9 @@
 import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 import { ExpertCalendar } from "@/components/expert-calendar"
+import { PageHeader } from "@/components/page-header"
+
+export const metadata = { title: "Calendar" }
 
 export default async function ExpertCalendarPage() {
   const supabase = await createClient()
@@ -57,12 +60,11 @@ export default async function ExpertCalendarPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Calendar Management</h1>
-        <p className="text-muted-foreground">
-          Manage your availability and view upcoming appointments
-        </p>
-      </div>
+      <PageHeader
+        kicker="Availability"
+        title="Calendar"
+        description="Open the hours you want to be booked, and see what is already in the diary."
+      />
 
       <ExpertCalendar
         expertId={expertProfile.id}

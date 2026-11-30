@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server"
 import { SiteHeader } from "@/components/site-header"
 import CustomerDashboard from "./(dashboard)/customer/dashboard/page"
 import ExpertDashboard from "./(dashboard)/expert/dashboard/page"
-import MarketingPage from "./(marketing)/page"
+import { MarketingPage } from "@/components/marketing-page"
 
 export default async function HomePage() {
   const supabase = await createClient()
@@ -23,9 +23,9 @@ export default async function HomePage() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="container py-6">
+      <main className="container pb-28 pt-6 md:pb-16 md:pt-10">
         {userProfile?.role === "expert" ? <ExpertDashboard /> : <CustomerDashboard />}
       </main>
     </div>
   )
-} 
+}

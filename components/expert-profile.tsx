@@ -13,26 +13,9 @@ import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { 
-  User, 
-  Mail, 
-  DollarSign, 
-  Star, 
-  Calendar, 
-  TrendingUp,
-  Edit,
-  Save,
-  X,
-  Plus,
-  Trash2,
-  Upload,
-  MapPin,
-  Briefcase,
-  Clock,
-  Users,
-  Award,
-  Target
-} from "lucide-react"
+import { LoaderCircle, Plus, Star, X } from "lucide-react"
+import { StatStrip } from "@/components/stat-strip"
+import { initials, plural } from "@/lib/format"
 
 interface ExpertProfileData {
   id: string
@@ -135,8 +118,8 @@ export function ExpertProfile({ expertProfile, stats }: ExpertProfileProps) {
       if (profileError) throw profileError
 
       toast({
-        title: "Success",
-        description: "Profile updated successfully",
+        title: "Profile saved",
+        description: "Clients see the new version straight away.",
       })
 
       // Refresh the page to show updated data
@@ -144,8 +127,8 @@ export function ExpertProfile({ expertProfile, stats }: ExpertProfileProps) {
     } catch (error) {
       console.error("Error updating profile:", error)
       toast({
-        title: "Error",
-        description: "Failed to update profile",
+        title: "Couldn't save your profile",
+        description: "Nothing changed. Try again in a moment.",
         variant: "destructive",
       })
     } finally {
@@ -173,204 +156,141 @@ export function ExpertProfile({ expertProfile, stats }: ExpertProfileProps) {
 
   return (
     <div className="space-y-6">
-      {/* Profile Stats */}
-      <div className="grid gap-4 md:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Consultations</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.totalAppointments}</div>
-            <p className="text-xs text-muted-foreground">
-              All time bookings
-            </p>
-          </CardContent>
-        </Card>
+      <StatStrip
+        stats={[
+          { label: "Bookings", value: stats.totalAppointments, hint: "All time" },
+          { label: "Completed", value: stats.completedAppointments, hint: "Sessions held" },
+          { label: "Upcoming", value: stats.upcomingAppointments, hint: "Requested or confirmed" },
+          {
+            label: "Rating",
+            value: (
+              <span className="inline-flex items-center gap-1.5">
+                {expertProfile.rating.toFixed(1)}
+                <Star className="size-5 fill-star text-star" aria-hidden />
+              </span>
+            ),
+            hint: plural(expertProfile.total_reviews, "review"),
+          },
+        ]}
+      />
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Completed Sessions</CardTitle>
-            <Award className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.completedAppointments}</div>
-            <p className="text-xs text-muted-foreground">
-              Successfully finished
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Upcoming Sessions</CardTitle>
-            <Clock className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.upcomingAppointments}</div>
-            <p className="text-xs text-muted-foreground">
-              Pending & approved
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Rating</CardTitle>
-            <Star className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold flex items-center gap-1">
-              {expertProfile.rating.toFixed(1)}
-              <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {expertProfile.total_reviews} reviews
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Profile Information */}
+      {/* What clients read */}
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle>Profile Information</CardTitle>
-              <CardDescription>
-                Manage your professional profile and contact information
-              </CardDescription>
-            </div>
-            <Button onClick={handleSave} disabled={isLoading}>
-              <Save className="h-4 w-4 mr-2" />
-              {isLoading ? "Saving..." : "Save Changes"}
-            </Button>
-          </div>
+          <CardTitle>About you</CardTitle>
+          <CardDescription>Your name, title, bio and rate, as shown on your public profile.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          {/* Avatar Section */}
-          <div className="flex items-center space-x-4">
-            <Avatar className="h-20 w-20">
-              <AvatarImage src={expertProfile.users.avatar_url || ""} />
-              <AvatarFallback className="text-lg">
-                {expertProfile.users.full_name
-                  .split(" ")
-                  .map(n => n[0])
-                  .join("")
-                  .toUpperCase()}
-              </AvatarFallback>
+          <div className="flex items-center gap-4">
+            <Avatar className="size-16 text-lg">
+              <AvatarImage src={expertProfile.users.avatar_url || ""} alt="" />
+              <AvatarFallback>{initials(formData.full_name)}</AvatarFallback>
             </Avatar>
-            <div className="space-y-2">
-              <h3 className="text-lg font-semibold">{formData.full_name}</h3>
-              <p className="text-sm text-muted-foreground flex items-center gap-1">
-                <Mail className="h-4 w-4" />
-                {expertProfile.users.email}
-              </p>
-              <Button variant="outline" size="sm">
-                <Upload className="h-4 w-4 mr-2" />
-                Change Photo
-              </Button>
+            <div className="min-w-0">
+              <p className="type-h3 truncate">{formData.full_name}</p>
+              <p className="truncate text-sm text-muted-foreground">{expertProfile.users.email}</p>
             </div>
           </div>
 
-          {/* Basic Information */}
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="full_name">Full Name</Label>
+              <Label htmlFor="full_name">Full name</Label>
               <Input
                 id="full_name"
+                autoComplete="name"
                 value={formData.full_name}
                 onChange={(e) => setFormData(prev => ({ ...prev, full_name: e.target.value }))}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="title">Professional Title</Label>
+              <Label htmlFor="title">Professional title</Label>
               <Input
                 id="title"
                 value={formData.title}
                 onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                placeholder="e.g., Senior Software Engineer"
+                placeholder="For example, Senior software engineer"
               />
             </div>
           </div>
 
-          {/* Description */}
           <div className="space-y-2">
-            <Label htmlFor="description">Professional Bio</Label>
+            <Label htmlFor="description">Bio</Label>
             <Textarea
               id="description"
               value={formData.description}
               onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-              placeholder="Tell clients about your experience, skills, and what you can help them with..."
-              rows={4}
+              placeholder="What you have done, and what you can help someone with."
+              rows={5}
             />
           </div>
 
-          {/* Hourly Rate */}
-          <div className="space-y-2">
-            <Label htmlFor="hourly_rate">Hourly Rate (USD)</Label>
+          <div className="space-y-2 md:max-w-xs">
+            <Label htmlFor="hourly_rate">Hourly rate (USD)</Label>
             <div className="relative">
-              <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <span
+                aria-hidden
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground"
+              >
+                $
+              </span>
               <Input
                 id="hourly_rate"
                 type="number"
+                inputMode="numeric"
                 min="0"
                 step="5"
                 value={formData.hourly_rate}
                 onChange={(e) => setFormData(prev => ({ ...prev, hourly_rate: parseInt(e.target.value) || 0 }))}
-                className="pl-10"
-                placeholder="150"
+                className="pl-7 tabular-nums"
               />
             </div>
           </div>
 
-          {/* Availability Status */}
-          <div className="space-y-2">
-            <Label>Availability Status</Label>
-            <div className="flex items-center space-x-2">
-              <Switch
-                checked={formData.is_available}
-                onCheckedChange={(checked) => setFormData(prev => ({ ...prev, is_available: checked }))}
-              />
-              <Label>
-                {formData.is_available ? "Available for new bookings" : "Not accepting new bookings"}
-              </Label>
+          <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
+            <div>
+              <Label htmlFor="is_available">Take new bookings</Label>
+              <p className="mt-1 text-[0.8125rem] leading-5 text-muted-foreground">
+                {formData.is_available
+                  ? "You appear in search and clients can request a time."
+                  : "You are hidden from search and nobody can book you."}
+              </p>
             </div>
+            <Switch
+              id="is_available"
+              checked={formData.is_available}
+              onCheckedChange={(checked) => setFormData(prev => ({ ...prev, is_available: checked }))}
+            />
           </div>
         </CardContent>
       </Card>
 
-      {/* Expertise Areas */}
+      {/* Expertise */}
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle>Expertise Areas</CardTitle>
-              <CardDescription>
-                Manage your skills and areas of expertise
-              </CardDescription>
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-1">
+              <CardTitle>Expertise</CardTitle>
+              <CardDescription>Clients filter by these when they search.</CardDescription>
             </div>
             <Dialog open={isSkillDialogOpen} onOpenChange={setIsSkillDialogOpen}>
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Skill
+                  <Plus aria-hidden />
+                  Add
                 </Button>
               </DialogTrigger>
-              <DialogContent>
+              <DialogContent className="max-w-sm">
                 <DialogHeader>
-                  <DialogTitle>Add New Skill</DialogTitle>
-                  <DialogDescription>
-                    Add a new area of expertise to your profile
-                  </DialogDescription>
+                  <DialogTitle>Add an area of expertise</DialogTitle>
+                  <DialogDescription>Pick the one that fits best. You can add more afterwards.</DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label>Select Skill</Label>
+                    <Label id="skill-label">Area</Label>
                     <Select value={newSkill} onValueChange={setNewSkill}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Choose a skill" />
+                      <SelectTrigger aria-labelledby="skill-label">
+                        <SelectValue placeholder="Choose one" />
                       </SelectTrigger>
                       <SelectContent>
                         {EXPERTISE_OPTIONS
@@ -385,11 +305,11 @@ export function ExpertProfile({ expertProfile, stats }: ExpertProfileProps) {
                     </Select>
                   </div>
                   <div className="flex gap-2">
-                    <Button onClick={addSkill} disabled={!newSkill} className="flex-1">
-                      Add Skill
-                    </Button>
                     <Button variant="outline" onClick={() => setIsSkillDialogOpen(false)} className="flex-1">
                       Cancel
+                    </Button>
+                    <Button onClick={addSkill} disabled={!newSkill} className="flex-1">
+                      Add
                     </Button>
                   </div>
                 </div>
@@ -398,71 +318,68 @@ export function ExpertProfile({ expertProfile, stats }: ExpertProfileProps) {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-wrap gap-2">
-            {formData.expertise_areas.map((skill) => (
-              <Badge key={skill} variant="secondary" className="px-3 py-1">
-                {skill}
-                <button
-                  onClick={() => removeSkill(skill)}
-                  className="ml-2 hover:text-destructive"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </Badge>
-            ))}
-            {formData.expertise_areas.length === 0 && (
-              <p className="text-sm text-muted-foreground">
-                No expertise areas added yet
-              </p>
-            )}
-          </div>
+          {formData.expertise_areas.length > 0 ? (
+            <ul className="flex flex-wrap gap-2">
+              {formData.expertise_areas.map((skill) => (
+                <li key={skill}>
+                  <Badge variant="secondary" className="gap-1 py-1 pl-2.5 pr-1 text-[0.8125rem]">
+                    {skill}
+                    <button
+                      type="button"
+                      onClick={() => removeSkill(skill)}
+                      aria-label={`Remove ${skill}`}
+                      className="rounded-[4px] p-0.5 text-muted-foreground transition-colors hover:bg-destructive-soft hover:text-destructive-soft-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <X aria-hidden />
+                    </button>
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">Nothing added yet. Add at least one so clients can find you.</p>
+          )}
         </CardContent>
       </Card>
 
-      {/* Account Information */}
+      {/* Account facts */}
       <Card>
         <CardHeader>
-          <CardTitle>Account Information</CardTitle>
-          <CardDescription>
-            View your account details and subscription status
-          </CardDescription>
+          <CardTitle>Account</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label>Account Type</Label>
-              <div className="px-3 py-2 border rounded-md bg-muted/50">
-                <Badge variant={expertProfile.subscription_type === "premium" ? "default" : "secondary"}>
-                  {expertProfile.subscription_type === "premium" ? "Premium Expert" : "Free Account"}
+        <CardContent>
+          <dl className="grid gap-4 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="type-overline">Plan</dt>
+              <dd className="mt-1.5">
+                <Badge variant={expertProfile.subscription_type === "premium" ? "brand" : "secondary"}>
+                  {expertProfile.subscription_type === "premium" ? "Premium" : "Free"}
                 </Badge>
-              </div>
+              </dd>
             </div>
-
-            <div className="space-y-2">
-              <Label>Member Since</Label>
-              <div className="px-3 py-2 border rounded-md bg-muted/50">
-                {new Date(expertProfile.users.created_at).toLocaleDateString()}
-              </div>
+            <div>
+              <dt className="type-overline">Member since</dt>
+              <dd className="mt-1.5 font-medium">
+                {new Date(expertProfile.users.created_at).toLocaleDateString("en-GB", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                  timeZone: "UTC",
+                })}
+              </dd>
             </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label>Profile Completion</Label>
-            <div className="space-y-2">
-              <div className="flex justify-between text-sm">
-                <span>Profile completion</span>
-                <span>85%</span>
-              </div>
-              <div className="w-full bg-secondary rounded-full h-2">
-                <div className="bg-primary h-2 rounded-full" style={{ width: '85%' }}></div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Add more skills and complete your bio to improve your profile visibility
-              </p>
-            </div>
-          </div>
+          </dl>
         </CardContent>
       </Card>
+
+      {/* Save: changes above are not kept until this is pressed */}
+      <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 flex items-center justify-between gap-4 rounded-xl border bg-card p-3 pl-4 shadow-up md:bottom-4">
+        <p className="text-sm text-muted-foreground">Changes are saved only when you press Save.</p>
+        <Button variant="pen" onClick={handleSave} disabled={isLoading} className="shrink-0">
+          {isLoading && <LoaderCircle className="animate-spin" aria-hidden />}
+          {isLoading ? "Saving…" : "Save profile"}
+        </Button>
+      </div>
     </div>
   )
-} 
+}

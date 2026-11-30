@@ -1,5 +1,8 @@
 import { createClient } from "@/lib/supabase/server"
 import { ExpertsSearch } from "@/components/experts-search"
+import { PageHeader } from "@/components/page-header"
+
+export const metadata = { title: "Find an expert" }
 
 export default async function ExpertsPage() {
   const supabase = await createClient()
@@ -24,25 +27,19 @@ export default async function ExpertsPage() {
     .select("expertise_areas")
     .eq("is_available", true)
 
-  const allExpertiseAreas = Array.from(
-    new Set(
-      allExperts?.flatMap(expert => expert.expertise_areas || []) || []
-    )
+  const allExpertiseAreas = (
+    Array.from(new Set(allExperts?.flatMap((expert: any) => expert.expertise_areas || []) || [])) as string[]
   ).sort()
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Find Experts</h1>
-        <p className="text-muted-foreground">
-          Browse and connect with verified experts in various fields
-        </p>
-      </div>
-
-      <ExpertsSearch 
-        initialExperts={experts || []} 
-        expertiseAreas={allExpertiseAreas}
+      <PageHeader
+        kicker="Experts"
+        title="Find an expert"
+        description="Every profile shows the hourly rate. You only pick a time once you have chosen who."
       />
+
+      <ExpertsSearch initialExperts={experts || []} expertiseAreas={allExpertiseAreas} />
     </div>
   )
 }

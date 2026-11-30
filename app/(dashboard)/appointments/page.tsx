@@ -1,10 +1,29 @@
+import Link from "next/link"
+import { CalendarPlus, Search, TriangleAlert } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { AppointmentCard } from "@/components/appointment-card"
 import { Button } from "@/components/ui/button"
-import { Calendar } from "lucide-react"
-import Link from "next/link"
+import { PageHeader } from "@/components/page-header"
+import { EmptyState } from "@/components/empty-state"
+import { callWindow } from "@/lib/call-window"
 
-export default async function AppointmentsPage() {
+export const metadata = { title: "Appointments" }
+
+// Why the call page sent someone back here.
+const CALL_ERRORS: Record<string, string> = {
+  "appointment-not-found": "We couldn't find that appointment.",
+  "access-denied": "That call belongs to a different appointment.",
+  "appointment-not-approved": "That booking isn't confirmed yet, so its call isn't open.",
+  "call-time-invalid": "That call isn't open right now. It opens 15 minutes before the start.",
+  "room-invalid": "That call link isn't valid.",
+}
+
+export default async function AppointmentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>
+}) {
+  const { error } = await searchParams
   const supabase = await createClient()
 
   const {
@@ -27,32 +46,76 @@ export default async function AppointmentsPage() {
     .eq("user_id", user.id)
     .order("scheduled_at", { ascending: false })
 
+  const now = Date.now()
+  const isUpcoming = (apt: any) =>
+    (apt.status === "pending" || apt.status === "approved") &&
+    callWindow(apt.scheduled_at, apt.duration_minutes).closesAt > now
+
+  const all: any[] = appointments || []
+  // Soonest first for what's ahead; most recent first for what's behind.
+  const upcoming = all.filter(isUpcoming).reverse()
+  const earlier = all.filter((apt) => !isUpcoming(apt))
+  const errorMessage = error ? CALL_ERRORS[error] : undefined
+
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">My Appointments</h1>
-        <p className="text-muted-foreground">Manage your consultation appointments</p>
-      </div>
+      <PageHeader kicker="Bookings" title="Appointments" description="Your requests, confirmed sessions and history.">
+        <Button variant="outline" asChild>
+          <Link href="/experts">
+            <Search aria-hidden />
+            Find an expert
+          </Link>
+        </Button>
+      </PageHeader>
 
-      {appointments && appointments.length > 0 ? (
-        <div className="space-y-4">
-          {appointments.map((appointment) => (
-            <AppointmentCard
-              key={appointment.id}
-              appointment={appointment}
-              isExpert={false}
-            />
-          ))}
+      {errorMessage && (
+        <p
+          role="alert"
+          className="flex items-start gap-2.5 rounded-lg bg-warning-soft p-3.5 text-sm text-warning-soft-foreground"
+        >
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {errorMessage}
+        </p>
+      )}
+
+      {all.length === 0 ? (
+        <div className="rounded-xl border bg-card">
+          <EmptyState
+            icon={CalendarPlus}
+            title="No appointments yet"
+            description="Find an expert, pick a time and say what you want to cover."
+          >
+            <Button variant="pen" asChild>
+              <Link href="/experts">Find an expert</Link>
+            </Button>
+          </EmptyState>
         </div>
       ) : (
-        <div className="text-center py-12">
-          <Calendar className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-          <h3 className="text-lg font-semibold mb-2">No appointments yet</h3>
-          <p className="text-muted-foreground mb-4">Start by finding an expert and booking your first consultation</p>
-          <Button asChild>
-            <Link href="/experts">Find Experts</Link>
-          </Button>
-        </div>
+        <>
+          <section aria-labelledby="upcoming" className="space-y-3">
+            <h2 id="upcoming" className="type-h3">
+              Upcoming
+            </h2>
+            {upcoming.length > 0 ? (
+              upcoming.map((appointment) => (
+                <AppointmentCard key={appointment.id} appointment={appointment} isExpert={false} />
+              ))
+            ) : (
+              <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">Nothing coming up.</p>
+            )}
+          </section>
+
+          {earlier.length > 0 && (
+            <section aria-labelledby="earlier" className="space-y-3">
+              <h2 id="earlier" className="type-h3">
+                Earlier
+              </h2>
+              {earlier.map((appointment) => (
+                <AppointmentCard key={appointment.id} appointment={appointment} isExpert={false} />
+              ))}
+            </section>
+          )}
+        </>
       )}
     </div>
   )

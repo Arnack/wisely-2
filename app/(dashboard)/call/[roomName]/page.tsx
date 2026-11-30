@@ -1,19 +1,32 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { VideoCall } from "@/components/video-call"
+import { APPOINTMENT_ROOM_PREFIX, TEST_ROOM_PREFIX, callWindowState } from "@/lib/call-window"
+
+export const metadata = { title: "Call" }
 
 interface CallPageProps {
-  params: {
+  params: Promise<{
     roomName: string
-  }
-  searchParams: {
+  }>
+  searchParams: Promise<{
     appointmentId?: string
-  }
+  }>
 }
 
+/**
+ * A call room. Two kinds of room exist:
+ *  - `appointment-<id>`: only the two people on that confirmed booking, only around its time.
+ *  - `test-<slug>`: any signed-in user, for trying the camera and connection.
+ * Anything else is turned away, so a room name can never be made up to reach a booking's call.
+ */
 export default async function CallPage({ params, searchParams }: CallPageProps) {
+  const { roomName: rawRoomName } = await params
+  const { appointmentId: queryAppointmentId } = await searchParams
+  const roomName = decodeURIComponent(rawRoomName)
+
   const supabase = await createClient()
-  
+
   // Get the current user
   const {
     data: { user },
@@ -24,64 +37,92 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
   }
 
   // Get user profile
-  const { data: userProfile } = await supabase
-    .from("users")
-    .select("*")
-    .eq("id", user.id)
-    .single()
+  const { data: userProfile } = await supabase.from("users").select("*").eq("id", user.id).single()
 
   if (!userProfile) {
     redirect("/login")
   }
 
-  // If appointmentId is provided, validate appointment access
-  if (searchParams.appointmentId) {
-    const { data: appointment } = await supabase
-      .from("appointments")
-      .select(`
-        *,
-        expert_profiles(
-          user_id,
-          users(id)
-        )
-      `)
-      .eq("id", searchParams.appointmentId)
-      .single()
+  const isExpert = userProfile.role === "expert"
+  const appointmentsPath = isExpert ? "/expert/appointments" : "/appointments"
 
-    if (!appointment) {
-      redirect("/appointments?error=appointment-not-found")
-    }
-
-    // Check if user is participant in this appointment
-    const isCustomer = appointment.user_id === user.id
-    const isExpert = appointment.expert_profiles?.users?.id === user.id
-
-    if (!isCustomer && !isExpert) {
-      redirect("/appointments?error=access-denied")
-    }
-
-    // Check if appointment is approved
-    if (appointment.status !== "approved") {
-      redirect("/appointments?error=appointment-not-approved")
-    }
-
-    // Check if appointment time is within valid range (15 min before to 30 min after)
-    const appointmentTime = new Date(appointment.scheduled_at)
-    const now = new Date()
-    const fifteenMinsBefore = new Date(appointmentTime.getTime() - 15 * 60 * 1000)
-    const thirtyMinsAfter = new Date(appointmentTime.getTime() + (appointment.duration_minutes || 60) * 60 * 1000 + 30 * 60 * 1000)
-
-    if (now < fifteenMinsBefore || now > thirtyMinsAfter) {
-      redirect("/appointments?error=call-time-invalid")
-    }
+  // A test call: no booking, nothing to check beyond being signed in.
+  if (roomName.startsWith(TEST_ROOM_PREFIX) && /^[a-z0-9-]{6,64}$/i.test(roomName)) {
+    return (
+      <VideoCall
+        roomName={roomName}
+        userId={user.id}
+        userName={userProfile.full_name}
+        userEmail={userProfile.email}
+        returnTo="/call-demo"
+      />
+    )
   }
+
+  if (!roomName.startsWith(APPOINTMENT_ROOM_PREFIX)) {
+    redirect(`${appointmentsPath}?error=room-invalid`)
+  }
+
+  // The room name carries the appointment id; a query parameter cannot point it elsewhere.
+  const appointmentId = roomName.slice(APPOINTMENT_ROOM_PREFIX.length)
+  if (queryAppointmentId && queryAppointmentId !== appointmentId) {
+    redirect(`${appointmentsPath}?error=access-denied`)
+  }
+
+  const { data: appointment } = await supabase
+    .from("appointments")
+    .select(`
+      *,
+      expert_profiles(
+        user_id,
+        users(id, full_name)
+      ),
+      users(full_name)
+    `)
+    .eq("id", appointmentId)
+    .single()
+
+  if (!appointment) {
+    redirect(`${appointmentsPath}?error=appointment-not-found`)
+  }
+
+  // Check if user is participant in this appointment
+  const isCustomer = appointment.user_id === user.id
+  const isBookedExpert =
+    appointment.expert_profiles?.user_id === user.id || appointment.expert_profiles?.users?.id === user.id
+
+  if (!isCustomer && !isBookedExpert) {
+    redirect(`${appointmentsPath}?error=access-denied`)
+  }
+
+  // Check if appointment is approved
+  if (appointment.status !== "approved") {
+    redirect(`${appointmentsPath}?error=appointment-not-approved`)
+  }
+
+  // Open from 15 minutes before the start until 30 minutes after the end
+  if (callWindowState(appointment.scheduled_at, appointment.duration_minutes) !== "open") {
+    redirect(`${appointmentsPath}?error=call-time-invalid`)
+  }
+
+  const peerName: string | undefined = isCustomer
+    ? appointment.expert_profiles?.users?.full_name
+    : appointment.users?.full_name
 
   return (
     <VideoCall
-      roomName={params.roomName}
+      roomName={roomName}
+      userId={user.id}
       userName={userProfile.full_name}
       userEmail={userProfile.email}
-      appointmentId={searchParams.appointmentId}
+      peerName={peerName}
+      returnTo={appointmentsPath}
+      appointment={{
+        id: appointment.id,
+        title: appointment.title,
+        scheduledAt: appointment.scheduled_at,
+        durationMinutes: appointment.duration_minutes || 60,
+      }}
     />
   )
-} 
+}

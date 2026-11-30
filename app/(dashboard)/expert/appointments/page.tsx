@@ -1,6 +1,9 @@
 import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 import { ExpertAppointments } from "@/components/expert-appointments"
+import { PageHeader } from "@/components/page-header"
+
+export const metadata = { title: "Appointments" }
 
 export default async function ExpertAppointmentsPage() {
   const supabase = await createClient()
@@ -56,12 +59,11 @@ export default async function ExpertAppointmentsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Appointments</h1>
-        <p className="text-muted-foreground">
-          Manage your consultation appointments and client requests
-        </p>
-      </div>
+      <PageHeader
+        kicker="Bookings"
+        title="Appointments"
+        description="Answer requests and keep track of your sessions."
+      />
 
       <ExpertAppointments
         appointments={appointments || []}

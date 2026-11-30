@@ -1,6 +1,9 @@
 import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 import { ExpertSettings } from "@/components/expert-settings"
+import { PageHeader } from "@/components/page-header"
+
+export const metadata = { title: "Settings" }
 
 export default async function ExpertSettingsPage() {
   const supabase = await createClient()
@@ -46,12 +49,7 @@ export default async function ExpertSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-        <p className="text-muted-foreground">
-          Manage your account settings, notifications, and preferences
-        </p>
-      </div>
+      <PageHeader kicker="Account" title="Settings" description="Your account, notifications, privacy and security." />
 
       <ExpertSettings
         expertProfile={expertProfile}

@@ -21,7 +21,8 @@ export default async function DashboardLayout({
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="container py-6">{children}</main>
+      {/* Bottom padding clears the mobile tab bar. */}
+      <main className="container pb-28 pt-6 md:pb-16 md:pt-10">{children}</main>
     </div>
   )
 }

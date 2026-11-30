@@ -1,22 +1,16 @@
-import { createClient } from "@/lib/supabase/server"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import Link from "next/link"
-import { 
-  Calendar, 
-  Users, 
-  MessageSquare, 
-  Clock, 
-  Star,
-  TrendingUp,
-  Search,
-  BookOpen,
-  Award,
-  ArrowRight,
-  Plus
-} from "lucide-react"
+import { CalendarPlus, ChevronRight, Search, Star } from "lucide-react"
+import { createClient } from "@/lib/supabase/server"
+import { Button } from "@/components/ui/button"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { PageHeader } from "@/components/page-header"
+import { StatStrip } from "@/components/stat-strip"
+import { StatusBadge } from "@/components/status-badge"
+import { EmptyState } from "@/components/empty-state"
+import { LocalTime } from "@/components/local-time"
+import { JoinCallButton } from "@/components/join-call-button"
+import { appointmentCallUrl, callWindow } from "@/lib/call-window"
+import { firstName, formatMoney, initials } from "@/lib/format"
 
 export default async function CustomerDashboardPage() {
   const supabase = await createClient()
@@ -30,10 +24,8 @@ export default async function CustomerDashboardPage() {
   // Get user profile
   const { data: userProfile } = await supabase.from("users").select("*").eq("id", user.id).single()
 
-  // Get user's appointments
-  const { data: appointments } = await supabase
-    .from("appointments")
-    .select(`
+  const now = Date.now()
+  const appointmentFields = `
       *,
       expert_profiles!inner(
         title,
@@ -41,10 +33,26 @@ export default async function CustomerDashboardPage() {
         rating,
         hourly_rate
       )
-    `)
+    `
+
+  // What is ahead: soonest first. Reaches back a few hours so a call in progress still shows.
+  const { data: upcomingRows } = await supabase
+    .from("appointments")
+    .select(appointmentFields)
     .eq("user_id", user.id)
+    .in("status", ["pending", "approved"])
+    .gte("scheduled_at", new Date(now - 6 * 60 * 60_000).toISOString())
     .order("scheduled_at", { ascending: true })
-    .limit(5)
+    .limit(6)
+
+  // What is behind: most recent first.
+  const { data: completedRows } = await supabase
+    .from("appointments")
+    .select(appointmentFields)
+    .eq("user_id", user.id)
+    .eq("status", "completed")
+    .order("scheduled_at", { ascending: false })
+    .limit(3)
 
   // Get recommended experts (top-rated and available)
   const { data: recommendedExperts } = await supabase
@@ -71,316 +79,200 @@ export default async function CustomerDashboardPage() {
     .eq("user_id", user.id)
     .in("status", ["pending", "approved"])
 
-  const upcomingAppointments = appointments?.filter(apt => 
-    apt.status === "pending" || apt.status === "approved"
-  ) || []
+  const upcomingAppointments: any[] = upcomingRows || []
+  const completedAppointments: any[] = completedRows || []
 
-  const completedAppointments = appointments?.filter(apt => 
-    apt.status === "completed"
-  ) || []
+  // The one thing to act on: the next session whose call hasn't closed yet.
+  const nextSession = upcomingAppointments.find(
+    (apt: any) => callWindow(apt.scheduled_at, apt.duration_minutes).closesAt > now,
+  )
+  const otherUpcoming = upcomingAppointments.filter((apt: any) => apt.id !== nextSession?.id)
 
   return (
-    <div className="space-y-8">
-      {/* Welcome Section */}
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">
-          Welcome back, {userProfile?.full_name}! 👋
-        </h1>
-        <p className="text-muted-foreground mt-2">
-          Ready to connect with experts and accelerate your growth?
-        </p>
-      </div>
+    <div className="space-y-8 md:space-y-10">
+      <PageHeader
+        kicker="Home"
+        title={`Hello, ${firstName(userProfile?.full_name) || "there"}`}
+        description="Your sessions and a few experts worth a look."
+      >
+        <Button variant="outline" asChild>
+          <Link href="/experts">
+            <Search aria-hidden />
+            Find an expert
+          </Link>
+        </Button>
+      </PageHeader>
 
-      {/* Quick Stats */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Consultations</CardTitle>
-            <BookOpen className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totalConsultations || 0}</div>
-            <p className="text-xs text-muted-foreground">
-              Completed sessions
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Upcoming Sessions</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{upcomingCount || 0}</div>
-            <p className="text-xs text-muted-foreground">
-              Scheduled consultations
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Expert Network</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">1000+</div>
-            <p className="text-xs text-muted-foreground">
-              Available experts
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Success Rate</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">95%</div>
-            <p className="text-xs text-muted-foreground">
-              Positive outcomes
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Quick Actions */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <Card className="hover:shadow-md transition-shadow">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Search className="h-5 w-5 text-primary" />
-              Find Experts
-            </CardTitle>
-            <CardDescription>
-              Discover verified experts in your field of interest
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild className="w-full">
-              <Link href="/experts">
-                Browse All Experts
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-md transition-shadow">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Plus className="h-5 w-5 text-green-600" />
-              Quick Book
-            </CardTitle>
-            <CardDescription>
-              Get instant help from available experts
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button variant="outline" asChild className="w-full">
-              <Link href="/experts?available=true">
-                Book Now
-                <Calendar className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-md transition-shadow">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <MessageSquare className="h-5 w-5 text-blue-600" />
-              Messages
-            </CardTitle>
-            <CardDescription>
-              Continue conversations with your experts
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button variant="outline" asChild className="w-full">
-              <Link href="/messages">View Messages</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Upcoming Appointments */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between">
-              <span>Upcoming Consultations</span>
-              <Badge variant="secondary">{upcomingCount || 0}</Badge>
-            </CardTitle>
-            <CardDescription>Your next scheduled sessions</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {upcomingAppointments && upcomingAppointments.length > 0 ? (
-              <div className="space-y-4">
-                {upcomingAppointments.map((appointment) => (
-                  <div key={appointment.id} className="flex items-start space-x-4 p-3 rounded-lg border">
-                    <Avatar>
-                      <AvatarImage src={appointment.expert_profiles.users.avatar_url || ""} />
-                      <AvatarFallback>
-                        {appointment.expert_profiles.users.full_name
-                          .split(" ")
-                          .map((n: string) => n[0])
-                          .join("")
-                          .toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 space-y-1">
-                      <p className="text-sm font-medium leading-none">{appointment.title}</p>
-                      <p className="text-sm text-muted-foreground">
-                        with {appointment.expert_profiles.users.full_name}
-                      </p>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Clock className="h-3 w-3" />
-                        {new Date(appointment.scheduled_at).toLocaleDateString()} at{" "}
-                        {new Date(appointment.scheduled_at).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit"
-                        })}
-                      </div>
-                    </div>
-                    <Badge variant={appointment.status === "approved" ? "default" : "secondary"}>
-                      {appointment.status}
-                    </Badge>
-                  </div>
-                ))}
-                <Button variant="outline" asChild className="w-full">
-                  <Link href="/appointments">View All Appointments</Link>
-                </Button>
+      {/* Next session: the one panel that asks for action */}
+      {nextSession ? (
+        <section aria-labelledby="next-session" className="panel-action p-5 sm:p-6">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0 space-y-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <p id="next-session" className="type-kicker">
+                  Next session
+                </p>
+                <StatusBadge status={nextSession.status} />
               </div>
-            ) : (
-              <div className="text-center py-6">
-                <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
-                <p className="text-sm text-muted-foreground mb-4">No upcoming consultations</p>
-                <Button asChild>
-                  <Link href="/experts">Book Your First Consultation</Link>
-                </Button>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Recommended Experts */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Award className="h-5 w-5 text-yellow-500" />
-              Recommended for You
-            </CardTitle>
-            <CardDescription>Top-rated experts ready to help</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {recommendedExperts && recommendedExperts.length > 0 ? (
-              <div className="space-y-4">
-                {recommendedExperts.map((expert) => (
-                  <div key={expert.id} className="flex items-center space-x-3 p-3 rounded-lg border hover:bg-muted/50 transition-colors">
-                    <Avatar>
-                      <AvatarImage src={expert.users.avatar_url || ""} />
-                      <AvatarFallback>
-                        {expert.users.full_name
-                          .split(" ")
-                          .map((n: string) => n[0])
-                          .join("")
-                          .toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 space-y-1">
-                      <p className="text-sm font-medium">{expert.users.full_name}</p>
-                      <p className="text-xs text-muted-foreground">{expert.title}</p>
-                      <div className="flex items-center gap-2">
-                        <div className="flex items-center">
-                          <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                          <span className="text-xs ml-1">{expert.rating}</span>
-                        </div>
-                        <span className="text-xs text-muted-foreground">
-                          ${expert.hourly_rate}/hr
-                        </span>
-                      </div>
-                    </div>
-                    <Button size="sm" asChild>
-                      <Link href={`/experts/${expert.id}`}>View</Link>
-                    </Button>
-                  </div>
-                ))}
-                <Button variant="outline" asChild className="w-full">
-                  <Link href="/experts">Explore All Experts</Link>
-                </Button>
-              </div>
-            ) : (
-              <div className="text-center py-6">
-                <Users className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
-                <p className="text-sm text-muted-foreground">Loading recommendations...</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Recent Activity */}
-      {completedAppointments && completedAppointments.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Recent Sessions</CardTitle>
-            <CardDescription>Your consultation history</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {completedAppointments.slice(0, 3).map((appointment) => (
-                <div key={appointment.id} className="flex items-center space-x-4 p-2 rounded-lg">
-                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                  <div className="flex-1">
-                    <p className="text-sm font-medium">{appointment.title}</p>
-                    <p className="text-xs text-muted-foreground">
-                      with {appointment.expert_profiles.users.full_name} • {" "}
-                      {new Date(appointment.scheduled_at).toLocaleDateString()}
-                    </p>
-                  </div>
-                  <Badge variant="outline">Completed</Badge>
+              <h2 className="type-h2 text-balance">{nextSession.title}</h2>
+              <div className="flex items-center gap-3">
+                <Avatar className="size-9">
+                  <AvatarImage src={nextSession.expert_profiles.users.avatar_url || ""} alt="" />
+                  <AvatarFallback>{initials(nextSession.expert_profiles.users.full_name)}</AvatarFallback>
+                </Avatar>
+                <div className="min-w-0 text-sm">
+                  <p className="truncate font-medium">{nextSession.expert_profiles.users.full_name}</p>
+                  <p className="type-figure font-medium text-muted-foreground">
+                    <LocalTime iso={nextSession.scheduled_at} variant="datetime" /> · {nextSession.duration_minutes || 60}{" "}
+                    min
+                  </p>
                 </div>
-              ))}
+              </div>
             </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Learning Resources */}
-      <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 border-blue-200 dark:border-blue-800">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-blue-600" />
-            Get the Most from Your Consultations
-          </CardTitle>
-          <CardDescription>
-            Tips and resources to maximize your expert sessions
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium">Before Your Session</h4>
-              <ul className="text-xs text-muted-foreground space-y-1">
-                <li>• Prepare specific questions</li>
-                <li>• Share relevant background</li>
-                <li>• Set clear objectives</li>
-              </ul>
-            </div>
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium">During Your Session</h4>
-              <ul className="text-xs text-muted-foreground space-y-1">
-                <li>• Take detailed notes</li>
-                <li>• Ask follow-up questions</li>
-                <li>• Request specific examples</li>
-              </ul>
+            <div className="shrink-0 sm:max-w-56 sm:text-right">
+              {nextSession.status === "approved" ? (
+                <JoinCallButton
+                  href={nextSession.meeting_url || appointmentCallUrl(nextSession.id)}
+                  scheduledAt={nextSession.scheduled_at}
+                  durationMinutes={nextSession.duration_minutes}
+                  variant="pen"
+                  size="lg"
+                  className="w-full sm:w-auto"
+                />
+              ) : (
+                <p className="text-[0.8125rem] leading-5 text-muted-foreground">
+                  Waiting for the expert to confirm. Nothing to do yet.
+                </p>
+              )}
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </section>
+      ) : (
+        <section className="rounded-xl border bg-card">
+          <EmptyState
+            icon={CalendarPlus}
+            title="No sessions booked"
+            description="Pick an expert, choose a time and say what you want to cover."
+          >
+            <Button variant="pen" asChild>
+              <Link href="/experts">Find an expert</Link>
+            </Button>
+          </EmptyState>
+        </section>
+      )}
+
+      <StatStrip
+        stats={[
+          { label: "Upcoming", value: upcomingCount || 0, hint: "Booked or awaiting reply" },
+          { label: "Completed", value: totalConsultations || 0, hint: "Sessions so far" },
+        ]}
+      />
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        {/* Upcoming */}
+        <section aria-labelledby="upcoming">
+          <div className="mb-3 flex items-baseline justify-between gap-4">
+            <h2 id="upcoming" className="type-h3">
+              {nextSession ? "Also coming up" : "Upcoming"}
+            </h2>
+            <Link href="/appointments" className="text-sm font-medium text-brand underline-offset-4 hover:underline">
+              All appointments
+            </Link>
+          </div>
+          {otherUpcoming.length > 0 ? (
+            <ul className="row-list">
+              {otherUpcoming.map((appointment: any) => (
+                <li key={appointment.id} className="flex items-center gap-3 p-4">
+                  <Avatar>
+                    <AvatarImage src={appointment.expert_profiles.users.avatar_url || ""} alt="" />
+                    <AvatarFallback>{initials(appointment.expert_profiles.users.full_name)}</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{appointment.title}</p>
+                    <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">
+                      {appointment.expert_profiles.users.full_name} ·{" "}
+                      <LocalTime iso={appointment.scheduled_at} variant="datetime" className="tabular-nums" />
+                    </p>
+                  </div>
+                  <StatusBadge status={appointment.status} className="shrink-0" />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">
+              Nothing else in the diary.
+            </p>
+          )}
+        </section>
+
+        {/* Recommended experts */}
+        <section aria-labelledby="recommended">
+          <div className="mb-3 flex items-baseline justify-between gap-4">
+            <h2 id="recommended" className="type-h3">
+              Top-rated experts
+            </h2>
+            <Link href="/experts" className="text-sm font-medium text-brand underline-offset-4 hover:underline">
+              Browse all
+            </Link>
+          </div>
+          {recommendedExperts && recommendedExperts.length > 0 ? (
+            <ul className="row-list">
+              {recommendedExperts.map((expert: any) => (
+                <li key={expert.id}>
+                  <Link
+                    href={`/experts/${expert.id}`}
+                    className="flex items-center gap-3 p-4 transition-colors duration-150 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+                  >
+                    <Avatar>
+                      <AvatarImage src={expert.users.avatar_url || ""} alt="" />
+                      <AvatarFallback>{initials(expert.users.full_name)}</AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{expert.users.full_name}</p>
+                      <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">{expert.title}</p>
+                    </div>
+                    <div className="shrink-0 text-right text-sm">
+                      <p className="type-figure">{formatMoney(expert.hourly_rate)}/hr</p>
+                      <p className="flex items-center justify-end gap-1 text-[0.8125rem] leading-5 text-muted-foreground tabular-nums">
+                        <Star className="size-3.5 fill-star text-star" aria-hidden />
+                        {Number(expert.rating ?? 0).toFixed(1)}
+                      </p>
+                    </div>
+                    <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">
+              No experts are taking bookings right now.
+            </p>
+          )}
+        </section>
+      </div>
+
+      {/* Recent sessions */}
+      {completedAppointments.length > 0 && (
+        <section aria-labelledby="recent">
+          <h2 id="recent" className="type-h3 mb-3">
+            Recent sessions
+          </h2>
+          <ul className="row-list">
+            {completedAppointments.map((appointment: any) => (
+              <li key={appointment.id} className="flex items-center gap-3 p-4">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{appointment.title}</p>
+                  <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">
+                    {appointment.expert_profiles.users.full_name} ·{" "}
+                    <LocalTime iso={appointment.scheduled_at} variant="date" />
+                  </p>
+                </div>
+                <StatusBadge status="completed" className="shrink-0" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   )
-} 
+}

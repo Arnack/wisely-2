@@ -1,40 +1,38 @@
 "use client"
 
-import { useState, useMemo, useCallback } from "react"
+import type React from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
+import Link from "next/link"
+import {
+  ChevronDown,
+  ChevronRight,
+  LayoutGrid,
+  List,
+  LoaderCircle,
+  Search,
+  SlidersHorizontal,
+  Star,
+  UserSearch,
+  X,
+} from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Slider } from "@/components/ui/slider"
 import { Label } from "@/components/ui/label"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { 
-  Search, 
-  Filter, 
-  Star, 
-  Clock, 
-  Grid, 
-  List, 
-  SlidersHorizontal,
-  MapPin,
-  TrendingUp,
-  Users,
-  DollarSign,
-  Award,
-  ChevronDown,
-  X,
-  Loader2,
-  Calendar,
-  MessageSquare,
-  RotateCcw
-} from "lucide-react"
-import Link from "next/link"
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { EmptyState } from "@/components/empty-state"
+import { formatMoney, initials, plural } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
 interface ExpertData {
   id: string
@@ -72,38 +70,155 @@ interface SearchFilters {
 }
 
 const ITEMS_PER_PAGE = 12
+const MAX_RATE = 500
+
+const DEFAULT_FILTERS: SearchFilters = {
+  searchTerm: "",
+  selectedExpertise: [],
+  minRating: 0,
+  maxHourlyRate: MAX_RATE,
+  subscriptionType: "all",
+  sortBy: "rating",
+  sortOrder: "desc",
+}
+
+/** Filters that narrow the results (sorting does not). */
+function countActive(filters: SearchFilters) {
+  return (
+    (filters.searchTerm ? 1 : 0) +
+    filters.selectedExpertise.length +
+    (filters.minRating > 0 ? 1 : 0) +
+    (filters.maxHourlyRate < MAX_RATE ? 1 : 0) +
+    (filters.subscriptionType !== "all" ? 1 : 0)
+  )
+}
+
+function Rating({ expert }: { expert: ExpertData }) {
+  return (
+    <span className="inline-flex items-center gap-1 text-sm tabular-nums">
+      <Star className="size-4 fill-star text-star" aria-hidden />
+      <span className="font-medium">{Number(expert.rating ?? 0).toFixed(1)}</span>
+      <span className="text-muted-foreground">({expert.total_reviews})</span>
+    </span>
+  )
+}
+
+function ExpertCard({ expert }: { expert: ExpertData }) {
+  const areas = expert.expertise_areas || []
+  return (
+    <Link
+      href={`/experts/${expert.id}`}
+      className="group flex h-full flex-col rounded-xl border bg-card p-5 transition-[border-color,box-shadow] duration-150 hover:border-input hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+    >
+      <div className="flex items-center gap-3">
+        <Avatar className="size-12">
+          <AvatarImage src={expert.users.avatar_url || ""} alt="" />
+          <AvatarFallback>{initials(expert.users.full_name)}</AvatarFallback>
+        </Avatar>
+        <div className="min-w-0 flex-1">
+          <h3 className="type-h3 truncate">{expert.users.full_name}</h3>
+          <p className="truncate text-sm text-muted-foreground">{expert.title}</p>
+        </div>
+      </div>
+
+      {expert.description && (
+        <p className="mt-4 line-clamp-2 text-sm leading-6 text-muted-foreground">{expert.description}</p>
+      )}
+
+      {areas.length > 0 && (
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {areas.slice(0, 3).map((area) => (
+            <Badge key={area} variant="secondary">
+              {area}
+            </Badge>
+          ))}
+          {areas.length > 3 && <Badge variant="outline">+{areas.length - 3}</Badge>}
+        </div>
+      )}
+
+      <div className="mt-auto flex items-end justify-between gap-3 pt-5">
+        <Rating expert={expert} />
+        <p className="text-right">
+          <span className="type-figure text-lg">{formatMoney(expert.hourly_rate)}</span>
+          <span className="text-sm text-muted-foreground"> / hour</span>
+        </p>
+      </div>
+    </Link>
+  )
+}
+
+function ExpertRow({ expert }: { expert: ExpertData }) {
+  const areas = expert.expertise_areas || []
+  return (
+    <Link
+      href={`/experts/${expert.id}`}
+      className="flex items-center gap-4 p-4 transition-colors duration-150 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+    >
+      <Avatar className="size-12">
+        <AvatarImage src={expert.users.avatar_url || ""} alt="" />
+        <AvatarFallback>{initials(expert.users.full_name)}</AvatarFallback>
+      </Avatar>
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate font-medium">{expert.users.full_name}</h3>
+        <p className="truncate text-sm text-muted-foreground">{expert.title}</p>
+        {areas.length > 0 && (
+          <div className="mt-2 hidden flex-wrap gap-1.5 sm:flex">
+            {areas.slice(0, 4).map((area) => (
+              <Badge key={area} variant="secondary">
+                {area}
+              </Badge>
+            ))}
+            {areas.length > 4 && <Badge variant="outline">+{areas.length - 4}</Badge>}
+          </div>
+        )}
+      </div>
+      <div className="shrink-0 text-right">
+        <p>
+          <span className="type-figure">{formatMoney(expert.hourly_rate)}</span>
+          <span className="text-sm text-muted-foreground"> / hour</span>
+        </p>
+        <Rating expert={expert} />
+      </div>
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+    </Link>
+  )
+}
 
 export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const supabase = createClient()
+
   const [experts, setExperts] = useState<ExpertData[]>(initialExperts)
   const [isLoading, setIsLoading] = useState(false)
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
   const [currentPage, setCurrentPage] = useState(1)
-  
-  // Current search filters (what user is editing)
-  const [filters, setFilters] = useState<SearchFilters>({
+  const [showFilters, setShowFilters] = useState(false)
+
+  // Filters in force. Every change applies straight away.
+  const [filters, setFilters] = useState<SearchFilters>(() => ({
     searchTerm: searchParams.get("search") || "",
     selectedExpertise: searchParams.get("expertise")?.split(",").filter(Boolean) || [],
     minRating: Number(searchParams.get("minRating")) || 0,
-    maxHourlyRate: Number(searchParams.get("maxRate")) || 500,
-    subscriptionType: (searchParams.get("type") as "all" | "free" | "premium") || "all",
-    sortBy: (searchParams.get("sortBy") as "rating" | "price" | "reviews" | "newest") || "rating",
-    sortOrder: (searchParams.get("sortOrder") as "asc" | "desc") || "desc"
-  })
+    maxHourlyRate: Number(searchParams.get("maxRate")) || MAX_RATE,
+    subscriptionType: (searchParams.get("type") as SearchFilters["subscriptionType"]) || "all",
+    sortBy: (searchParams.get("sortBy") as SearchFilters["sortBy"]) || "rating",
+    sortOrder: (searchParams.get("sortOrder") as SearchFilters["sortOrder"]) || "desc",
+  }))
 
-  // Applied filters (what's actually being used for search)
-  const [appliedFilters, setAppliedFilters] = useState<SearchFilters>(filters)
-
-  const supabase = createClient()
+  // What is being typed or dragged, before it is applied.
+  const [searchInput, setSearchInput] = useState(filters.searchTerm)
+  const [ratingDraft, setRatingDraft] = useState(filters.minRating)
+  const [rateDraft, setRateDraft] = useState(filters.maxHourlyRate)
 
   // Fetch experts with filters
-  const fetchExperts = useCallback(async (searchFilters: SearchFilters) => {
-    setIsLoading(true)
-    try {
-      let query = supabase
-        .from("expert_profiles")
-        .select(`
+  const fetchExperts = useCallback(
+    async (searchFilters: SearchFilters) => {
+      setIsLoading(true)
+      try {
+        let query = supabase
+          .from("expert_profiles")
+          .select(`
           *,
           users!inner(
             full_name,
@@ -111,565 +226,441 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
             email
           )
         `)
-        .eq("is_available", true)
+          .eq("is_available", true)
 
-      // Apply filters
-      if (searchFilters.minRating > 0) {
-        query = query.gte("rating", searchFilters.minRating)
-      }
+        // Apply filters
+        if (searchFilters.minRating > 0) {
+          query = query.gte("rating", searchFilters.minRating)
+        }
 
-      if (searchFilters.maxHourlyRate < 500) {
-        query = query.lte("hourly_rate", searchFilters.maxHourlyRate)
-      }
+        if (searchFilters.maxHourlyRate < MAX_RATE) {
+          query = query.lte("hourly_rate", searchFilters.maxHourlyRate)
+        }
 
-      if (searchFilters.subscriptionType !== "all") {
-        query = query.eq("subscription_type", searchFilters.subscriptionType)
-      }
+        if (searchFilters.subscriptionType !== "all") {
+          query = query.eq("subscription_type", searchFilters.subscriptionType)
+        }
 
-      // Apply sorting
-      const sortColumn = searchFilters.sortBy === "price" ? "hourly_rate" : 
-                        searchFilters.sortBy === "reviews" ? "total_reviews" :
-                        searchFilters.sortBy === "newest" ? "created_at" : "rating"
-      
-      query = query.order(sortColumn, { ascending: searchFilters.sortOrder === "asc" })
+        // Apply sorting
+        const sortColumn =
+          searchFilters.sortBy === "price"
+            ? "hourly_rate"
+            : searchFilters.sortBy === "reviews"
+              ? "total_reviews"
+              : searchFilters.sortBy === "newest"
+                ? "created_at"
+                : "rating"
 
-      const { data, error } = await query
+        query = query.order(sortColumn, { ascending: searchFilters.sortOrder === "asc" })
 
-      if (error) throw error
+        const { data, error } = await query
 
-      let filteredData = data || []
+        if (error) throw error
 
-      // Apply text search and expertise filters on client side for better UX
-      if (searchFilters.searchTerm) {
-        const searchLower = searchFilters.searchTerm.toLowerCase()
-        filteredData = filteredData.filter(expert =>
-          expert.users.full_name.toLowerCase().includes(searchLower) ||
-          expert.title.toLowerCase().includes(searchLower) ||
-          expert.description?.toLowerCase().includes(searchLower) ||
-          expert.expertise_areas.some((area: string) => area.toLowerCase().includes(searchLower))
-        )
-      }
+        let filteredData: ExpertData[] = data || []
 
-      if (searchFilters.selectedExpertise.length > 0) {
-        filteredData = filteredData.filter(expert =>
-          searchFilters.selectedExpertise.some(skill =>
-            expert.expertise_areas.includes(skill)
+        // Apply text search and expertise filters on client side for better UX
+        if (searchFilters.searchTerm) {
+          const searchLower = searchFilters.searchTerm.toLowerCase()
+          filteredData = filteredData.filter(
+            (expert) =>
+              expert.users.full_name.toLowerCase().includes(searchLower) ||
+              expert.title.toLowerCase().includes(searchLower) ||
+              expert.description?.toLowerCase().includes(searchLower) ||
+              (expert.expertise_areas || []).some((area: string) => area.toLowerCase().includes(searchLower)),
           )
-        )
+        }
+
+        if (searchFilters.selectedExpertise.length > 0) {
+          filteredData = filteredData.filter((expert) =>
+            searchFilters.selectedExpertise.some((skill) => (expert.expertise_areas || []).includes(skill)),
+          )
+        }
+
+        setExperts(filteredData)
+      } catch (error) {
+        console.error("Error fetching experts:", error)
+      } finally {
+        setIsLoading(false)
       }
+    },
+    [supabase],
+  )
 
-      setExperts(filteredData)
-    } catch (error) {
-      console.error("Error fetching experts:", error)
-    } finally {
-      setIsLoading(false)
+  const applyFilters = useCallback(
+    (next: SearchFilters) => {
+      setFilters(next)
+      setSearchInput(next.searchTerm)
+      setRatingDraft(next.minRating)
+      setRateDraft(next.maxHourlyRate)
+      setCurrentPage(1)
+      fetchExperts(next)
+
+      // Keep the URL shareable
+      const params = new URLSearchParams()
+      if (next.searchTerm) params.set("search", next.searchTerm)
+      if (next.selectedExpertise.length > 0) params.set("expertise", next.selectedExpertise.join(","))
+      if (next.minRating > 0) params.set("minRating", next.minRating.toString())
+      if (next.maxHourlyRate < MAX_RATE) params.set("maxRate", next.maxHourlyRate.toString())
+      if (next.subscriptionType !== "all") params.set("type", next.subscriptionType)
+      if (next.sortBy !== "rating") params.set("sortBy", next.sortBy)
+      if (next.sortOrder !== "desc") params.set("sortOrder", next.sortOrder)
+
+      const newUrl = params.toString() ? `?${params.toString()}` : ""
+      router.replace(`/experts${newUrl}`, { scroll: false })
+    },
+    [fetchExperts, router],
+  )
+
+  // A link such as /experts?search=Design arrives with filters already set: honour them.
+  const appliedFromUrl = useRef(false)
+  useEffect(() => {
+    if (appliedFromUrl.current) return
+    appliedFromUrl.current = true
+    if (countActive(filters) > 0 || filters.sortBy !== "rating" || filters.sortOrder !== "desc") {
+      fetchExperts(filters)
     }
-  }, [supabase])
+  }, [filters, fetchExperts])
 
-  // Apply search when button is clicked
-  const handleSearch = useCallback(() => {
-    setAppliedFilters(filters)
-    setCurrentPage(1)
-    fetchExperts(filters)
-    
-    // Update URL
-    const params = new URLSearchParams()
-    if (filters.searchTerm) params.set("search", filters.searchTerm)
-    if (filters.selectedExpertise.length > 0) params.set("expertise", filters.selectedExpertise.join(","))
-    if (filters.minRating > 0) params.set("minRating", filters.minRating.toString())
-    if (filters.maxHourlyRate < 500) params.set("maxRate", filters.maxHourlyRate.toString())
-    if (filters.subscriptionType !== "all") params.set("type", filters.subscriptionType)
-    if (filters.sortBy !== "rating") params.set("sortBy", filters.sortBy)
-    if (filters.sortOrder !== "desc") params.set("sortOrder", filters.sortOrder)
+  const update = (patch: Partial<SearchFilters>) => applyFilters({ ...filters, ...patch })
+  const clearFilters = () => applyFilters(DEFAULT_FILTERS)
 
-    const newUrl = params.toString() ? `?${params.toString()}` : ""
-    router.replace(`/experts${newUrl}`, { scroll: false })
-  }, [filters, fetchExperts, router])
-
-  // Handle Enter key in search input
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      handleSearch()
-    }
-  }
-
-  // Filtered and paginated results
-  const paginatedExperts = useMemo(() => {
-    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE
-    const endIndex = startIndex + ITEMS_PER_PAGE
-    return experts.slice(startIndex, endIndex)
-  }, [experts, currentPage])
-
-  const totalPages = Math.ceil(experts.length / ITEMS_PER_PAGE)
-
-  const updateFilter = (key: keyof SearchFilters, value: any) => {
-    setFilters(prev => ({ ...prev, [key]: value }))
-  }
-
-  const clearFilters = () => {
-    const defaultFilters = {
-      searchTerm: "",
-      selectedExpertise: [],
-      minRating: 0,
-      maxHourlyRate: 500,
-      subscriptionType: "all" as const,
-      sortBy: "rating" as const,
-      sortOrder: "desc" as const
-    }
-    setFilters(defaultFilters)
-    setAppliedFilters(defaultFilters)
-    setCurrentPage(1)
-    fetchExperts(defaultFilters)
-    router.replace("/experts", { scroll: false })
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    update({ searchTerm: searchInput.trim() })
   }
 
   const toggleExpertise = (expertise: string) => {
-    const newSelected = filters.selectedExpertise.includes(expertise)
-      ? filters.selectedExpertise.filter(e => e !== expertise)
-      : [...filters.selectedExpertise, expertise]
-    updateFilter("selectedExpertise", newSelected)
+    update({
+      selectedExpertise: filters.selectedExpertise.includes(expertise)
+        ? filters.selectedExpertise.filter((e) => e !== expertise)
+        : [...filters.selectedExpertise, expertise],
+    })
   }
 
-  const ExpertCard = ({ expert, isListView = false }: { expert: ExpertData, isListView?: boolean }) => {
-    if (isListView) {
-      return (
-        <Card className="hover:shadow-md transition-shadow">
-          <CardContent className="p-6">
-            <div className="flex items-center space-x-4">
-              <Avatar className="h-16 w-16">
-                <AvatarImage src={expert.users.avatar_url || ""} />
-                <AvatarFallback className="text-lg">
-                  {expert.users.full_name
-                    .split(" ")
-                    .map(n => n[0])
-                    .join("")
-                    .toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              
-              <div className="flex-1 space-y-2">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-xl font-semibold">{expert.users.full_name}</h3>
-                    <p className="text-muted-foreground">{expert.title}</p>
-                  </div>
-                  <div className="text-right">
-                    <div className="flex items-center space-x-2">
-                      <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                      <span className="font-medium">{expert.rating.toFixed(1)}</span>
-                      <span className="text-sm text-muted-foreground">({expert.total_reviews})</span>
-                    </div>
-                    <p className="text-lg font-semibold">${expert.hourly_rate}/hour</p>
-                  </div>
-                </div>
+  const paginatedExperts = useMemo(() => {
+    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE
+    return experts.slice(startIndex, startIndex + ITEMS_PER_PAGE)
+  }, [experts, currentPage])
 
-                {expert.description && (
-                  <p className="text-sm text-muted-foreground line-clamp-2">
-                    {expert.description}
-                  </p>
-                )}
+  const totalPages = Math.ceil(experts.length / ITEMS_PER_PAGE)
+  const activeCount = countActive(filters)
 
-                <div className="flex items-center justify-between">
-                  <div className="flex flex-wrap gap-1">
-                    {expert.expertise_areas.slice(0, 4).map((area, index) => (
-                      <Badge key={index} variant="secondary" className="text-xs">
-                        {area}
-                      </Badge>
-                    ))}
-                    {expert.expertise_areas.length > 4 && (
-                      <Badge variant="outline" className="text-xs">
-                        +{expert.expertise_areas.length - 4}
-                      </Badge>
-                    )}
-                  </div>
-                  
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" asChild>
-                      <Link href={`/experts/${expert.id}`}>
-                        <MessageSquare className="h-4 w-4 mr-1" />
-                        Message
-                      </Link>
-                    </Button>
-                    <Button size="sm" asChild>
-                      <Link href={`/experts/${expert.id}`}>
-                        <Calendar className="h-4 w-4 mr-1" />
-                        Book Now
-                      </Link>
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )
-    }
-
-    return (
-      <Card className="hover:shadow-lg transition-shadow">
-        <CardHeader>
-          <div className="flex items-center space-x-4">
-            <Avatar className="h-12 w-12">
-              <AvatarImage src={expert.users.avatar_url || ""} />
-              <AvatarFallback>
-                {expert.users.full_name
-                  .split(" ")
-                  .map(n => n[0])
-                  .join("")
-                  .toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex-1">
-              <CardTitle className="text-lg">{expert.users.full_name}</CardTitle>
-              <CardDescription>{expert.title}</CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center space-x-2">
-            <div className="flex items-center">
-              <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-              <span className="ml-1 text-sm font-medium">{expert.rating.toFixed(1)}</span>
-            </div>
-            <span className="text-sm text-muted-foreground">({expert.total_reviews} reviews)</span>
-          </div>
-
-          {expert.description && (
-            <p className="text-sm text-muted-foreground line-clamp-3">
-              {expert.description}
-            </p>
-          )}
-
-          {expert.expertise_areas && expert.expertise_areas.length > 0 && (
-            <div className="flex flex-wrap gap-1">
-              {expert.expertise_areas.slice(0, 3).map((area, index) => (
-                <Badge key={index} variant="secondary" className="text-xs">
-                  {area}
-                </Badge>
-              ))}
-              {expert.expertise_areas.length > 3 && (
-                <Badge variant="outline" className="text-xs">
-                  +{expert.expertise_areas.length - 3} more
-                </Badge>
-              )}
-            </div>
-          )}
-
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <Clock className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">${expert.hourly_rate}/hour</span>
-            </div>
-            <Badge variant={expert.subscription_type === "premium" ? "default" : "outline"}>
-              {expert.subscription_type}
-            </Badge>
-          </div>
-
-          <Button asChild className="w-full">
-            <Link href={`/experts/${expert.id}`}>View Profile</Link>
-          </Button>
-        </CardContent>
-      </Card>
-    )
-  }
-
-  // Check if filters have changes that aren't applied yet
-  const hasUnappliedChanges = JSON.stringify(filters) !== JSON.stringify(appliedFilters)
+  // One removable chip per filter in force
+  const chips: { key: string; label: string; remove: () => void }[] = [
+    ...(filters.searchTerm
+      ? [{ key: "search", label: `“${filters.searchTerm}”`, remove: () => update({ searchTerm: "" }) }]
+      : []),
+    ...filters.selectedExpertise.map((skill) => ({
+      key: `skill-${skill}`,
+      label: skill,
+      remove: () => toggleExpertise(skill),
+    })),
+    ...(filters.minRating > 0
+      ? [{ key: "rating", label: `${filters.minRating}+ rating`, remove: () => update({ minRating: 0 }) }]
+      : []),
+    ...(filters.maxHourlyRate < MAX_RATE
+      ? [
+          {
+            key: "rate",
+            label: `Up to ${formatMoney(filters.maxHourlyRate)} / hour`,
+            remove: () => update({ maxHourlyRate: MAX_RATE }),
+          },
+        ]
+      : []),
+    ...(filters.subscriptionType !== "all"
+      ? [
+          {
+            key: "type",
+            label: filters.subscriptionType === "premium" ? "Premium experts" : "Free experts",
+            remove: () => update({ subscriptionType: "all" }),
+          },
+        ]
+      : []),
+  ]
 
   return (
-    <div className="space-y-6">
-      {/* Search Bar */}
-      <div className="flex gap-3">
-        <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+    <div className="space-y-5">
+      {/* Search */}
+      <form onSubmit={handleSubmit} role="search" className="flex gap-2">
+        <div className="relative flex-1">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
           <Input
-            placeholder="Search experts by name, title, or skills..."
-            value={filters.searchTerm}
-            onChange={(e) => updateFilter("searchTerm", e.target.value)}
-            onKeyPress={handleKeyPress}
+            type="search"
+            aria-label="Search experts"
+            placeholder="Name, title or skill"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             className="pl-9"
           />
         </div>
-        <Button 
-          onClick={handleSearch}
-          disabled={isLoading}
-          className="shrink-0"
-        >
-          {isLoading ? (
-            <Loader2 className="h-4 w-4 animate-spin mr-2" />
-          ) : (
-            <Search className="h-4 w-4 mr-2" />
-          )}
-          Search
+        <Button type="submit" disabled={isLoading} className="shrink-0">
+          {isLoading ? <LoaderCircle className="animate-spin" aria-hidden /> : <Search aria-hidden />}
+          <span className="hidden sm:inline">Search</span>
+          <span className="sr-only sm:hidden">Search</span>
         </Button>
-        {hasUnappliedChanges && (
-          <Button 
-            variant="outline"
-            onClick={clearFilters}
-            className="shrink-0"
-          >
-            <RotateCcw className="h-4 w-4 mr-2" />
-            Reset
-          </Button>
-        )}
-      </div>
+        <Button
+          type="button"
+          variant="outline"
+          className="shrink-0 md:hidden"
+          aria-expanded={showFilters}
+          aria-controls="expert-filters"
+          onClick={() => setShowFilters((open) => !open)}
+        >
+          <SlidersHorizontal aria-hidden />
+          Filters
+          {activeCount > 0 && <span className="tabular-nums text-brand">{activeCount}</span>}
+        </Button>
+      </form>
 
-      {/* Filters Row */}
-      <div className="grid gap-4 md:grid-cols-5 p-4 bg-muted/30 rounded-lg border">
-        {/* Expertise Areas */}
+      {/* Filters */}
+      <div
+        id="expert-filters"
+        className={cn(
+          "grid-cols-1 gap-x-4 gap-y-5 rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-5",
+          showFilters ? "grid" : "hidden md:grid",
+        )}
+      >
         <div className="space-y-2">
-          <Label className="text-sm font-medium">Expertise</Label>
-          <Select 
-            value={filters.selectedExpertise.length > 0 ? "selected" : "all"}
-            onValueChange={(value) => {
-              if (value === "all") {
-                updateFilter("selectedExpertise", [])
-              }
-            }}
-          >
-            <SelectTrigger className="h-9">
-              <div className="flex items-center gap-2">
-                {filters.selectedExpertise.length > 0 ? (
-                  <Badge variant="secondary" className="text-xs">
-                    {filters.selectedExpertise.length} selected
-                  </Badge>
-                ) : (
-                  "All areas"
-                )}
-              </div>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All areas</SelectItem>
-              <div className="border-t my-1" />
-              <div className="px-2 py-1 max-h-48 overflow-y-auto">
-                <div className="grid gap-2">
-                  {expertiseAreas.map(area => (
-                    <div key={area} className="flex items-center space-x-2">
-                      <Checkbox
-                        id={`filter-${area}`}
-                        checked={filters.selectedExpertise.includes(area)}
-                        onCheckedChange={() => toggleExpertise(area)}
-                      />
-                      <Label htmlFor={`filter-${area}`} className="text-sm cursor-pointer">
-                        {area}
-                      </Label>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </SelectContent>
-          </Select>
+          <Label id="filter-expertise">Expertise</Label>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                aria-labelledby="filter-expertise"
+                className="w-full justify-between px-3 font-normal"
+              >
+                <span className="truncate">
+                  {filters.selectedExpertise.length > 0
+                    ? `${filters.selectedExpertise.length} selected`
+                    : "All areas"}
+                </span>
+                <ChevronDown className="opacity-50" aria-hidden />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="max-h-72 w-64 overflow-y-auto">
+              {expertiseAreas.length === 0 && (
+                <p className="px-2 py-1.5 text-sm text-muted-foreground">No areas yet</p>
+              )}
+              {expertiseAreas.map((area) => (
+                <DropdownMenuCheckboxItem
+                  key={area}
+                  checked={filters.selectedExpertise.includes(area)}
+                  onCheckedChange={() => toggleExpertise(area)}
+                  onSelect={(e) => e.preventDefault()}
+                >
+                  {area}
+                </DropdownMenuCheckboxItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
-        {/* Rating Filter */}
         <div className="space-y-2">
-          <Label className="text-sm font-medium">
-            Min Rating: {filters.minRating > 0 ? `${filters.minRating}+` : 'Any'}
+          <Label id="filter-rating" className="flex justify-between">
+            Minimum rating
+            <span className="font-normal tabular-nums text-muted-foreground">
+              {ratingDraft > 0 ? `${ratingDraft}+` : "Any"}
+            </span>
           </Label>
-          <div className="px-3">
+          <div className="flex h-10 items-center">
             <Slider
-              value={[filters.minRating]}
-              onValueChange={([value]) => updateFilter("minRating", value)}
+              aria-labelledby="filter-rating"
+              value={[ratingDraft]}
+              onValueChange={([value]) => setRatingDraft(value)}
+              onValueCommit={([value]) => update({ minRating: value })}
               max={5}
               min={0}
               step={0.5}
-              className="w-full"
             />
           </div>
         </div>
 
-        {/* Price Range */}
         <div className="space-y-2">
-          <Label className="text-sm font-medium">
-            Max Rate: ${filters.maxHourlyRate}{filters.maxHourlyRate >= 500 ? '+' : ''}
+          <Label id="filter-rate" className="flex justify-between">
+            Hourly rate
+            <span className="font-normal tabular-nums text-muted-foreground">
+              {rateDraft >= MAX_RATE ? "Any" : `Up to ${formatMoney(rateDraft)}`}
+            </span>
           </Label>
-          <div className="px-3">
+          <div className="flex h-10 items-center">
             <Slider
-              value={[filters.maxHourlyRate]}
-              onValueChange={([value]) => updateFilter("maxHourlyRate", value)}
-              max={500}
+              aria-labelledby="filter-rate"
+              value={[rateDraft]}
+              onValueChange={([value]) => setRateDraft(value)}
+              onValueCommit={([value]) => update({ maxHourlyRate: value })}
+              max={MAX_RATE}
               min={25}
               step={25}
-              className="w-full"
             />
           </div>
         </div>
 
-        {/* Account Type */}
         <div className="space-y-2">
-          <Label className="text-sm font-medium">Account Type</Label>
-          <Select 
-            value={filters.subscriptionType} 
-            onValueChange={(value) => updateFilter("subscriptionType", value)}
+          <Label id="filter-type">Account</Label>
+          <Select
+            value={filters.subscriptionType}
+            onValueChange={(value) => update({ subscriptionType: value as SearchFilters["subscriptionType"] })}
           >
-            <SelectTrigger className="h-9">
+            <SelectTrigger aria-labelledby="filter-type">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Types</SelectItem>
-              <SelectItem value="free">Free Experts</SelectItem>
-              <SelectItem value="premium">Premium Experts</SelectItem>
+              <SelectItem value="all">All experts</SelectItem>
+              <SelectItem value="free">Free experts</SelectItem>
+              <SelectItem value="premium">Premium experts</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
-        {/* Sort */}
         <div className="space-y-2">
-          <Label className="text-sm font-medium">Sort By</Label>
-          <Select 
+          <Label id="filter-sort">Sort by</Label>
+          <Select
             value={`${filters.sortBy}-${filters.sortOrder}`}
             onValueChange={(value) => {
-              const [sortBy, sortOrder] = value.split("-") as [typeof filters.sortBy, typeof filters.sortOrder]
-              updateFilter("sortBy", sortBy)
-              updateFilter("sortOrder", sortOrder)
+              const [sortBy, sortOrder] = value.split("-") as [SearchFilters["sortBy"], SearchFilters["sortOrder"]]
+              update({ sortBy, sortOrder })
             }}
           >
-            <SelectTrigger className="h-9">
+            <SelectTrigger aria-labelledby="filter-sort">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="rating-desc">Highest Rated</SelectItem>
-              <SelectItem value="rating-asc">Lowest Rated</SelectItem>
-              <SelectItem value="price-asc">Price: Low to High</SelectItem>
-              <SelectItem value="price-desc">Price: High to Low</SelectItem>
-              <SelectItem value="reviews-desc">Most Reviews</SelectItem>
-              <SelectItem value="newest-desc">Newest First</SelectItem>
+              <SelectItem value="rating-desc">Highest rated</SelectItem>
+              <SelectItem value="rating-asc">Lowest rated</SelectItem>
+              <SelectItem value="price-asc">Price: low to high</SelectItem>
+              <SelectItem value="price-desc">Price: high to low</SelectItem>
+              <SelectItem value="reviews-desc">Most reviews</SelectItem>
+              <SelectItem value="newest-desc">Newest</SelectItem>
             </SelectContent>
           </Select>
         </div>
       </div>
 
-      {/* Active Applied Filters */}
-      {(appliedFilters.selectedExpertise.length > 0 || appliedFilters.searchTerm || 
-        appliedFilters.minRating > 0 || appliedFilters.maxHourlyRate < 500 || 
-        appliedFilters.subscriptionType !== "all") && (
-        <div className="flex flex-wrap gap-2">
-          <span className="text-sm text-muted-foreground">Active filters:</span>
-          {appliedFilters.searchTerm && (
-            <Badge variant="secondary" className="px-3 py-1">
-              Search: "{appliedFilters.searchTerm}"
-            </Badge>
-          )}
-          {appliedFilters.selectedExpertise.map(skill => (
-            <Badge key={skill} variant="secondary" className="px-3 py-1">
-              {skill}
-            </Badge>
+      {/* Filters in force */}
+      {chips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          {chips.map((chip) => (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={chip.remove}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-soft pl-3 pr-2 text-[0.8125rem] font-medium text-brand-soft-foreground transition-colors duration-150 hover:bg-brand-soft/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              {chip.label}
+              <X className="size-3.5" aria-hidden />
+              <span className="sr-only">Remove filter</span>
+            </button>
           ))}
-          {appliedFilters.minRating > 0 && (
-            <Badge variant="secondary" className="px-3 py-1">
-              {appliedFilters.minRating}+ Rating
-            </Badge>
-          )}
-          {appliedFilters.maxHourlyRate < 500 && (
-            <Badge variant="secondary" className="px-3 py-1">
-              Under ${appliedFilters.maxHourlyRate}/hr
-            </Badge>
-          )}
-          {appliedFilters.subscriptionType !== "all" && (
-            <Badge variant="secondary" className="px-3 py-1">
-              {appliedFilters.subscriptionType} Only
-            </Badge>
-          )}
+          <Button variant="link" size="sm" onClick={clearFilters} className="px-1">
+            Clear all
+          </Button>
         </div>
       )}
 
-      {/* Results Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <span className="text-sm text-muted-foreground">
-            {isLoading ? "Loading..." : `${experts.length} experts found`}
-          </span>
-          {hasUnappliedChanges && (
-            <Badge variant="outline" className="text-xs">
-              Filters changed - click Search to apply
-            </Badge>
-          )}
-        </div>
+      {/* Results header */}
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          {isLoading ? "Searching…" : plural(experts.length, "expert")}
+        </p>
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant={viewMode === "grid" ? "default" : "outline"}
-            size="sm"
-            onClick={() => setViewMode("grid")}
-          >
-            <Grid className="h-4 w-4" />
-          </Button>
-          <Button
-            variant={viewMode === "list" ? "default" : "outline"}
-            size="sm"
-            onClick={() => setViewMode("list")}
-          >
-            <List className="h-4 w-4" />
-          </Button>
+        <div role="group" aria-label="Layout" className="inline-flex rounded-md bg-secondary p-1">
+          {(
+            [
+              { mode: "grid", label: "Grid", icon: LayoutGrid },
+              { mode: "list", label: "List", icon: List },
+            ] as const
+          ).map(({ mode, label, icon: Icon }) => (
+            <button
+              key={mode}
+              type="button"
+              aria-pressed={viewMode === mode}
+              onClick={() => setViewMode(mode)}
+              className={cn(
+                "inline-flex size-8 items-center justify-center rounded-[6px] text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                viewMode === mode && "bg-card text-foreground shadow-xs",
+              )}
+            >
+              <Icon className="size-4" aria-hidden />
+              <span className="sr-only">{label} view</span>
+            </button>
+          ))}
         </div>
       </div>
 
       {/* Results */}
-      {isLoading ? (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin" />
-          <span className="ml-2">Loading experts...</span>
+      {paginatedExperts.length > 0 ? (
+        <div className={cn("transition-opacity duration-150", isLoading && "opacity-60")}>
+          {viewMode === "grid" ? (
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {paginatedExperts.map((expert) => (
+                <li key={expert.id}>
+                  <ExpertCard expert={expert} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul className="row-list">
+              {paginatedExperts.map((expert) => (
+                <li key={expert.id}>
+                  <ExpertRow expert={expert} />
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-      ) : paginatedExperts.length > 0 ? (
-        <div className={viewMode === "grid" ? "grid gap-6 md:grid-cols-2 lg:grid-cols-3" : "space-y-4"}>
-          {paginatedExperts.map(expert => (
-            <ExpertCard key={expert.id} expert={expert} isListView={viewMode === "list"} />
-          ))}
+      ) : isLoading ? (
+        <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
+          <LoaderCircle className="size-4 animate-spin" aria-hidden />
+          Searching…
         </div>
       ) : (
-        <div className="text-center py-12">
-          <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-          <h3 className="text-lg font-semibold mb-2">No experts found</h3>
-          <p className="text-muted-foreground mb-4">
-            Try adjusting your search criteria or filters
-          </p>
-          <Button onClick={clearFilters} variant="outline">
-            Clear All Filters
-          </Button>
+        <div className="rounded-xl border bg-card">
+          <EmptyState
+            icon={UserSearch}
+            title="No experts match"
+            description={
+              activeCount > 0
+                ? "Try a broader search, or remove a filter."
+                : "No experts are taking bookings right now."
+            }
+          >
+            {activeCount > 0 && (
+              <Button onClick={clearFilters} variant="outline">
+                Clear all filters
+              </Button>
+            )}
+          </EmptyState>
         </div>
       )}
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-center space-x-2">
+        <nav aria-label="Pages" className="flex items-center justify-center gap-3">
           <Button
             variant="outline"
-            onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+            size="sm"
+            onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
             disabled={currentPage === 1}
           >
             Previous
           </Button>
-          
-          <div className="flex space-x-1">
-            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-              const pageNum = currentPage <= 3 ? i + 1 : 
-                           currentPage >= totalPages - 2 ? totalPages - 4 + i :
-                           currentPage - 2 + i
-              
-              if (pageNum < 1 || pageNum > totalPages) return null
-              
-              return (
-                <Button
-                  key={pageNum}
-                  variant={currentPage === pageNum ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setCurrentPage(pageNum)}
-                >
-                  {pageNum}
-                </Button>
-              )
-            })}
-          </div>
-          
+          <p className="text-sm tabular-nums text-muted-foreground">
+            Page {currentPage} of {totalPages}
+          </p>
           <Button
             variant="outline"
-            onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+            size="sm"
+            onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
             disabled={currentPage === totalPages}
           >
             Next
           </Button>
-        </div>
+        </nav>
       )}
     </div>
   )
-} 
+}

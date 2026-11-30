@@ -1,19 +1,20 @@
 "use client"
 
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { CalendarCheck, LogOut, Settings, User, Video } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { createClient } from "@/lib/supabase/client"
-import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
+import { initials } from "@/lib/format"
 
 interface UserNavProps {
   user: {
@@ -29,6 +30,7 @@ export function UserNav({ user }: UserNavProps) {
   const router = useRouter()
   const { toast } = useToast()
   const supabase = createClient()
+  const isExpert = user.role === "expert"
 
   const handleSignOut = async () => {
     try {
@@ -37,71 +39,64 @@ export function UserNav({ user }: UserNavProps) {
       router.refresh()
     } catch (error) {
       toast({
-        title: "Error",
-        description: "Failed to sign out. Please try again.",
+        title: "Couldn't sign you out",
+        description: "Check your connection and try again.",
         variant: "destructive",
       })
     }
   }
 
-  const getInitials = (name: string) => {
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-  }
-
-  // Role-specific navigation paths
-  const getProfilePath = () => {
-    return user.role === "expert" ? "/expert/profile" : "/customer/profile"
-  }
-
-  const getSettingsPath = () => {
-    return user.role === "expert" ? "/expert/settings" : "/customer/settings"
-  }
-
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-          <Avatar className="h-8 w-8">
-            <AvatarImage src={user.avatar_url || ""} alt={user.full_name} />
-            <AvatarFallback>{getInitials(user.full_name)}</AvatarFallback>
-          </Avatar>
-        </Button>
+      <DropdownMenuTrigger
+        aria-label="Account menu"
+        className="ml-1 rounded-full ring-offset-background transition-opacity duration-150 hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      >
+        <Avatar className="size-9">
+          <AvatarImage src={user.avatar_url || ""} alt="" />
+          <AvatarFallback>{initials(user.full_name)}</AvatarFallback>
+        </Avatar>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56" align="end" forceMount>
+      <DropdownMenuContent className="w-60" align="end">
         <DropdownMenuLabel className="font-normal">
-          <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user.full_name}</p>
-            <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
-            <p className="text-xs leading-none text-muted-foreground capitalize">
-              {user.role === "expert" ? "Expert Account" : "Customer Account"}
-            </p>
-          </div>
+          <p className="truncate text-sm font-medium">{user.full_name}</p>
+          <p className="truncate text-[0.8125rem] text-muted-foreground">{user.email}</p>
+          <p className="type-overline mt-2">{isExpert ? "Expert account" : "Customer account"}</p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuItem onClick={() => router.push(getProfilePath())}>
-            Profile
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => router.push(getSettingsPath())}>
-            Settings
-          </DropdownMenuItem>
-          {user.role === "expert" && (
-            <DropdownMenuItem onClick={() => router.push("/expert/appointments")}>
-              My Appointments
+        {isExpert && (
+          <>
+            <DropdownMenuItem asChild>
+              <Link href="/expert/profile">
+                <User aria-hidden />
+                Profile
+              </Link>
             </DropdownMenuItem>
-          )}
-          {user.role === "user" && (
-            <DropdownMenuItem onClick={() => router.push("/appointments")}>
-              My Appointments
+            <DropdownMenuItem asChild>
+              <Link href="/expert/settings">
+                <Settings aria-hidden />
+                Settings
+              </Link>
             </DropdownMenuItem>
-          )}
-        </DropdownMenuGroup>
+          </>
+        )}
+        <DropdownMenuItem asChild>
+          <Link href={isExpert ? "/expert/appointments" : "/appointments"}>
+            <CalendarCheck aria-hidden />
+            Appointments
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/call-demo">
+            <Video aria-hidden />
+            Test a call
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={handleSignOut}>Log out</DropdownMenuItem>
+        <DropdownMenuItem onClick={handleSignOut}>
+          <LogOut aria-hidden />
+          Sign out
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

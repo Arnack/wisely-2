@@ -1,434 +1,783 @@
 "use client"
 
-import { useEffect, useState, useCallback } from "react"
+import type React from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Room, RoomEvent, DisconnectReason } from "livekit-client"
 import {
-  LiveKitRoom,
-  VideoConference,
-  RoomAudioRenderer,
-  ConnectionStateToast,
-} from "@livekit/components-react"
-import "@livekit/components-styles"
+  ArrowLeft,
+  Copy,
+  LoaderCircle,
+  MessageSquare,
+  Mic,
+  MicOff,
+  MonitorUp,
+  PhoneOff,
+  Play,
+  RotateCcw,
+  SendHorizontal,
+  TriangleAlert,
+  Video,
+  VideoOff,
+  X,
+} from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { 
-  Phone, 
-  PhoneOff, 
-  Mic, 
-  MicOff, 
-  Video, 
-  VideoOff,
-  Monitor,
-  MessageSquare,
-  Users,
-  Clock,
-  AlertCircle,
-  CheckCircle
-} from "lucide-react"
+import { usePeerCall, type MediaState } from "@/hooks/use-peer-call"
+import { BRAND } from "@/lib/brand"
+import { firstName, initials } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
 interface VideoCallProps {
   roomName: string
+  userId: string
   userName: string
   userEmail: string
-  appointmentId?: string
+  /** The booking this call belongs to. Absent for a test call. */
+  appointment?: {
+    id: string
+    title: string
+    scheduledAt: string
+    durationMinutes: number
+  } | null
+  /** The other person's name, when we know it before they join. */
+  peerName?: string
+  /** Where "Leave" and "Back" go. */
+  returnTo: string
 }
 
-// LiveKit server URL - needs NEXT_PUBLIC_ prefix for client-side access
-const LIVEKIT_URL = process.env.NEXT_PUBLIC_LIVEKIT_URL || ""
+type MediaAccess = "asking" | "ready" | "audio-only" | "blocked" | "unavailable"
 
-export function VideoCall({ roomName, userName, userEmail, appointmentId }: VideoCallProps) {
-  const [token, setToken] = useState<string>("")
-  const [isConnected, setIsConnected] = useState(false)
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [callDuration, setCallDuration] = useState(0)
-  const [participantCount, setParticipantCount] = useState(1)
-  const [showChat, setShowChat] = useState(false)
-  const [appointment, setAppointment] = useState<any>(null)
+/** Camera and microphone for this tab. Tracks are stopped when the room closes. */
+function useLocalMedia() {
+  const [stream, setStream] = useState<MediaStream | null>(null)
+  const [access, setAccess] = useState<MediaAccess>("asking")
+  const [micOn, setMicOn] = useState(true)
+  const [cameraOn, setCameraOn] = useState(true)
+  const streamRef = useRef<MediaStream | null>(null)
+  const requestId = useRef(0)
 
+  const request = useCallback(async () => {
+    const id = ++requestId.current
+    setAccess("asking")
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setAccess("unavailable")
+      return
+    }
+
+    let next: MediaStream | null = null
+    let result: MediaAccess = "ready"
+    try {
+      next = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+      })
+    } catch (error) {
+      // No camera, or the camera alone was refused: a voice call is still a call.
+      try {
+        next = await navigator.mediaDevices.getUserMedia({ audio: true })
+        result = "audio-only"
+      } catch (audioError) {
+        const name = (audioError as DOMException)?.name
+        result = name === "NotAllowedError" || name === "SecurityError" ? "blocked" : "unavailable"
+      }
+    }
+
+    // A newer request (or the room closing) overtook this one.
+    if (id !== requestId.current) {
+      next?.getTracks().forEach((track) => track.stop())
+      return
+    }
+
+    streamRef.current?.getTracks().forEach((track) => track.stop())
+    streamRef.current = next
+    setStream(next)
+    setMicOn(true)
+    setCameraOn(true)
+    setAccess(result)
+  }, [])
+
+  useEffect(() => {
+    request()
+    return () => {
+      requestId.current++
+      streamRef.current?.getTracks().forEach((track) => track.stop())
+      streamRef.current = null
+    }
+  }, [request])
+
+  const hasMic = !!stream?.getAudioTracks().length
+  const hasCamera = !!stream?.getVideoTracks().length
+
+  const toggleMic = () => {
+    if (!hasMic) return
+    stream!.getAudioTracks().forEach((track) => (track.enabled = !micOn))
+    setMicOn(!micOn)
+  }
+
+  const toggleCamera = () => {
+    if (!hasCamera) return
+    stream!.getVideoTracks().forEach((track) => (track.enabled = !cameraOn))
+    setCameraOn(!cameraOn)
+  }
+
+  return {
+    stream,
+    access,
+    request,
+    hasMic,
+    hasCamera,
+    micOn: hasMic && micOn,
+    cameraOn: hasCamera && cameraOn,
+    toggleMic,
+    toggleCamera,
+  }
+}
+
+/**
+ * A <video> bound to a MediaStream.
+ * Browsers may refuse to start playback with sound until the person has tapped
+ * something (for example when they joined without a camera or microphone and the
+ * other side arrives later). When that happens, offer one tap to start it.
+ */
+function StreamVideo({
+  stream,
+  muted,
+  mirrored,
+  className,
+}: {
+  stream: MediaStream | null
+  muted?: boolean
+  mirrored?: boolean
+  className?: string
+}) {
+  const ref = useRef<HTMLVideoElement>(null)
+  const [blocked, setBlocked] = useState(false)
+
+  const play = useCallback(() => {
+    const video = ref.current
+    if (!video || !video.srcObject) return
+    video.play().then(
+      () => setBlocked(false),
+      (error: DOMException) => {
+        // AbortError just means a newer stream replaced this one mid-start.
+        if (error?.name === "NotAllowedError") setBlocked(true)
+      },
+    )
+  }, [])
+
+  useEffect(() => {
+    const video = ref.current
+    if (!video) return
+    if (video.srcObject !== stream) video.srcObject = stream
+    if (stream) play()
+    else setBlocked(false)
+  }, [stream, play])
+
+  return (
+    <>
+      <video ref={ref} autoPlay playsInline muted={muted} className={cn(mirrored && "-scale-x-100", className)} />
+      {blocked && !muted && (
+        <button
+          type="button"
+          onClick={play}
+          className="absolute inset-0 z-[1] flex flex-col items-center justify-center gap-3 bg-room/70 text-room-foreground backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-room-accent"
+        >
+          <span className="flex size-14 items-center justify-center rounded-full bg-room-accent text-room-accent-foreground">
+            <Play className="size-6 translate-x-0.5" aria-hidden />
+          </span>
+          <span className="text-sm font-medium">Tap to start video and sound</span>
+        </button>
+      )}
+    </>
+  )
+}
+
+function Initials({ name, className }: { name: string; className?: string }) {
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        "flex items-center justify-center rounded-full bg-white/10 font-heading text-room-foreground",
+        className,
+      )}
+    >
+      {initials(name)}
+    </div>
+  )
+}
+
+function ControlButton({
+  label,
+  pressed,
+  tone = "default",
+  className,
+  children,
+  ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  label: string
+  pressed?: boolean
+  /** off: something is switched off (muted). active: something extra is on (sharing, chat open). */
+  tone?: "default" | "off" | "active"
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={pressed}
+      title={label}
+      className={cn(
+        "relative flex size-12 shrink-0 items-center justify-center rounded-full transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent focus-visible:ring-offset-2 focus-visible:ring-offset-room disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-5",
+        tone === "default" && "bg-room-surface text-room-foreground hover:bg-white/15",
+        tone === "off" && "bg-room-foreground text-room hover:bg-room-foreground/85",
+        tone === "active" && "bg-room-accent text-room-accent-foreground hover:bg-room-accent/85",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </button>
+  )
+}
+
+const clock = (seconds: number) =>
+  `${Math.floor(seconds / 60)
+    .toString()
+    .padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`
+
+export function VideoCall({ roomName, userId, userName, userEmail, appointment, peerName, returnTo }: VideoCallProps) {
   const router = useRouter()
   const { toast } = useToast()
-  const supabase = createClient()
+  const media = useLocalMedia()
 
-  // Check if we have a real LiveKit server configured
-  const hasRealLiveKit = LIVEKIT_URL && LIVEKIT_URL !== ""
+  const [sharing, setSharing] = useState(false)
+  const [canShare, setCanShare] = useState(false)
+  const [chatOpen, setChatOpen] = useState(false)
+  const [draft, setDraft] = useState("")
+  const [seenCount, setSeenCount] = useState(0)
+  const [seconds, setSeconds] = useState(0)
+  const [leaving, setLeaving] = useState(false)
+  const screenStream = useRef<MediaStream | null>(null)
+  const chatEnd = useRef<HTMLDivElement>(null)
 
-  // Fetch appointment details if appointmentId is provided
+  const mediaState = useMemo<MediaState>(
+    () => ({ mic: media.micOn, camera: media.cameraOn || sharing, screen: sharing }),
+    [media.micOn, media.cameraOn, sharing],
+  )
+
+  const call = usePeerCall({ roomName, userId, userName, localStream: media.stream, mediaState })
+  const { phase } = call
+  const inRoom = phase !== "idle" && phase !== "full"
+  const isTest = !appointment
+  const title = appointment?.title ?? "Test call"
+  const otherName = call.peer?.name || peerName || ""
+
   useEffect(() => {
-    if (appointmentId) {
-      fetchAppointmentDetails()
+    setCanShare(typeof navigator !== "undefined" && !!navigator.mediaDevices?.getDisplayMedia)
+  }, [])
+
+  // The clock counts time actually spent connected.
+  useEffect(() => {
+    if (phase !== "connected") return
+    const timer = setInterval(() => setSeconds((value) => value + 1), 1000)
+    return () => clearInterval(timer)
+  }, [phase])
+
+  // Chat: keep the newest message in view, and count what arrived while it was closed.
+  useEffect(() => {
+    if (chatOpen) {
+      setSeenCount(call.messages.length)
+      chatEnd.current?.scrollIntoView({ block: "end" })
     }
-  }, [appointmentId])
+  }, [chatOpen, call.messages.length])
+  const unread = chatOpen ? 0 : call.messages.slice(seenCount).filter((message) => !message.mine).length
 
-  const fetchAppointmentDetails = async () => {
+  const stopSharing = useCallback(() => {
+    screenStream.current?.getTracks().forEach((track) => track.stop())
+    screenStream.current = null
+    call.setVideoOverride(null)
+    setSharing(false)
+  }, [call])
+
+  const startSharing = async () => {
     try {
-      const { data } = await supabase
-        .from("appointments")
-        .select(`
-          *,
-          expert_profiles(
-            title,
-            users(full_name)
-          ),
-          users(full_name)
-        `)
-        .eq("id", appointmentId)
-        .single()
-
-      if (data) {
-        setAppointment(data)
-      }
-    } catch (error) {
-      console.error("Error fetching appointment:", error)
+      const display = await navigator.mediaDevices.getDisplayMedia({ video: true })
+      const track = display.getVideoTracks()[0]
+      if (!track) return
+      // The browser's own "Stop sharing" bar ends the track.
+      track.onended = stopSharing
+      screenStream.current = display
+      call.setVideoOverride(track)
+      setSharing(true)
+    } catch {
+      // The picker was dismissed. Nothing to do.
     }
   }
 
-  // Generate access token for LiveKit
-  const generateToken = useCallback(async () => {
-    try {
-      setIsLoading(true)
-      
-      // Only try to generate real token if we have a LiveKit server configured
-      if (hasRealLiveKit) {
-        const response = await fetch("/api/livekit/token", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            roomName,
-            participantName: userName,
-            participantIdentity: userEmail,
-          }),
-        })
+  // Stop the screen capture if the room closes while sharing.
+  useEffect(() => () => screenStream.current?.getTracks().forEach((track) => track.stop()), [])
 
-        if (response.ok) {
-          const data = await response.json()
-          setToken(data.token)
-          setIsLoading(false)
-          return
+  const handleJoin = () => {
+    call.join()
+    // Keep a record of who joined which call. Never blocks the call itself.
+    createClient()
+      .from("call_logs")
+      .insert({
+        room_name: roomName,
+        participant_identity: userEmail,
+        participant_name: userName,
+        user_id: userId,
+        started_at: new Date().toISOString(),
+      })
+      .then(
+        () => {},
+        () => {},
+      )
+  }
+
+  const handleLeave = async () => {
+    setLeaving(true)
+    stopSharing()
+    call.leave()
+
+    // A session counts as held once it has run to (nearly) its scheduled end.
+    // Leaving earlier keeps it open, so either side can come back in.
+    if (appointment && seconds > 60) {
+      const end = new Date(appointment.scheduledAt).getTime() + appointment.durationMinutes * 60_000
+      if (Date.now() >= end - 5 * 60_000) {
+        const { error } = await createClient()
+          .from("appointments")
+          .update({ status: "completed", updated_at: new Date().toISOString() })
+          .eq("id", appointment.id)
+        if (!error) {
+          toast({ title: "Session completed", description: "It has moved to your history." })
         }
       }
-      
-      // Fallback to mock token if no real server or if request failed
-      console.log("Using mock token - LiveKit server not configured or unavailable")
-      setToken("mock-token-for-demo")
-    } catch (error) {
-      console.error("Error generating token:", error)
-      // Use mock token as fallback
-      setToken("mock-token-for-demo")
-    } finally {
-      setIsLoading(false)
     }
-  }, [roomName, userName, userEmail, hasRealLiveKit])
 
-  useEffect(() => {
-    generateToken()
-  }, [generateToken])
-
-  // Track call duration
-  useEffect(() => {
-    let interval: NodeJS.Timeout
-    if (isConnected) {
-      interval = setInterval(() => {
-        setCallDuration(prev => prev + 1)
-      }, 1000)
-    }
-    return () => clearInterval(interval)
-  }, [isConnected])
-
-  const formatDuration = (seconds: number) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
+    router.push(returnTo)
+    router.refresh()
   }
 
-  const handleDisconnect = useCallback(async () => {
-    // Update appointment status or log call completion
-    if (appointmentId && callDuration > 60) { // Only if call lasted more than 1 minute
-      try {
-        await supabase
-          .from("appointments")
-          .update({ 
-            status: "completed",
-            updated_at: new Date().toISOString()
-          })
-          .eq("id", appointmentId)
-
-        toast({
-          title: "Call Completed",
-          description: "The consultation has been marked as completed.",
-        })
-      } catch (error) {
-        console.error("Error updating appointment:", error)
-      }
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href)
+      toast({ title: "Link copied", description: "Open it in another browser or on another device." })
+    } catch {
+      toast({ title: "Couldn't copy the link", variant: "destructive" })
     }
+  }
 
-    router.push("/appointments")
-  }, [appointmentId, callDuration, router, supabase, toast])
+  const submitMessage = (event: React.FormEvent) => {
+    event.preventDefault()
+    if (call.sendMessage(draft)) setDraft("")
+  }
 
-  const handleRoomConnected = useCallback(() => {
-    setIsConnected(true)
-    setError(null)
-    
-    toast({
-      title: "Connected",
-      description: "You've successfully joined the call",
-    })
-  }, [toast])
+  const mediaNotice =
+    media.access === "blocked"
+      ? "Your browser is blocking the camera and microphone. Allow them from the address bar, then try again."
+      : media.access === "unavailable"
+        ? "No camera or microphone was found. You can still join to watch and listen."
+        : media.access === "audio-only"
+          ? "No camera found, so you'll join with sound only."
+          : ""
 
-  const handleRoomDisconnected = useCallback(() => {
-    setIsConnected(false)
-    handleDisconnect()
-  }, [handleDisconnect])
-
-  if (isLoading) {
+  if (leaving) {
     return (
-      <div className="h-screen flex items-center justify-center bg-gray-900">
-        <Card className="w-96">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Video className="h-5 w-5" />
-              Joining Call...
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="animate-pulse space-y-2">
-                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Preparing your video call experience...
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="fixed inset-0 z-50 flex items-center justify-center gap-2 bg-room text-sm text-room-muted">
+        <LoaderCircle className="size-4 animate-spin" aria-hidden />
+        Leaving the call…
       </div>
     )
   }
 
-  if (error) {
+  /* ───────────── Before joining ───────────── */
+  if (!inRoom) {
     return (
-      <div className="h-screen flex items-center justify-center bg-gray-900">
-        <Card className="w-96">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-destructive">
-              <AlertCircle className="h-5 w-5" />
-              Connection Error
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <p className="text-sm">{error}</p>
-              <div className="flex gap-2">
-                <Button onClick={generateToken} className="flex-1">
-                  Try Again
-                </Button>
-                <Button variant="outline" onClick={() => router.back()} className="flex-1">
-                  Go Back
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    )
-  }
+      <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-room text-room-foreground">
+        <header className="flex h-14 shrink-0 items-center justify-between px-4">
+          <p className="inline-flex items-baseline gap-1 font-heading text-xl leading-none">
+            {BRAND.name}
+            <span aria-hidden className="size-1.5 rounded-full bg-room-accent" />
+          </p>
+          <button
+            type="button"
+            onClick={() => router.push(returnTo)}
+            className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-room-muted transition-colors hover:bg-white/10 hover:text-room-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent"
+          >
+            <ArrowLeft className="size-4" aria-hidden />
+            Back
+          </button>
+        </header>
 
-  // Real LiveKit implementation (when server is configured)
-  if (hasRealLiveKit && token !== "mock-token-for-demo") {
-    return (
-      <div className="h-screen">
-        <LiveKitRoom
-          video={true}
-          audio={true}
-          token={token}
-          serverUrl={LIVEKIT_URL}
-          data-lk-theme="default"
-          style={{ height: "100vh" }}
-          onConnected={handleRoomConnected}
-          onDisconnected={handleRoomDisconnected}
-        >
-          {/* Call Header */}
-          <div className="absolute top-0 left-0 right-0 z-10 bg-black/50 text-white p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <h1 className="text-lg font-semibold">Video Call</h1>
-                {appointment && (
-                  <span className="text-sm opacity-90">{appointment.title}</span>
-                )}
-              </div>
-              
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4" />
-                  <span className="text-sm font-mono">{formatDuration(callDuration)}</span>
+        <main className="flex flex-1 items-center justify-center p-4 pb-10">
+          <div className="grid w-full max-w-4xl grid-cols-1 items-center gap-8 md:grid-cols-[minmax(0,1fr)_19rem]">
+            {/* How the other person will see you */}
+            <div className="relative aspect-video overflow-hidden rounded-xl bg-room-surface">
+              {media.cameraOn ? (
+                <StreamVideo stream={media.stream} muted mirrored className="size-full object-cover" />
+              ) : (
+                <div className="flex size-full flex-col items-center justify-center gap-3">
+                  {media.access === "asking" ? (
+                    <LoaderCircle className="size-6 animate-spin text-room-muted" aria-hidden />
+                  ) : (
+                    <Initials name={userName} className="size-20 text-2xl" />
+                  )}
+                  <p className="text-sm text-room-muted">
+                    {media.access === "asking" ? "Asking for your camera and microphone…" : "Your camera is off"}
+                  </p>
                 </div>
-                <Badge variant="secondary">
-                  <Users className="h-3 w-3 mr-1" />
-                  {participantCount}
-                </Badge>
+              )}
+              <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2">
+                <ControlButton
+                  label={media.micOn ? "Mute microphone" : "Unmute microphone"}
+                  pressed={!media.micOn}
+                  tone={media.micOn ? "default" : "off"}
+                  disabled={!media.hasMic}
+                  onClick={media.toggleMic}
+                  className={media.micOn ? "bg-room/70 backdrop-blur" : undefined}
+                >
+                  {media.micOn ? <Mic aria-hidden /> : <MicOff aria-hidden />}
+                </ControlButton>
+                <ControlButton
+                  label={media.cameraOn ? "Turn camera off" : "Turn camera on"}
+                  pressed={!media.cameraOn}
+                  tone={media.cameraOn ? "default" : "off"}
+                  disabled={!media.hasCamera}
+                  onClick={media.toggleCamera}
+                  className={media.cameraOn ? "bg-room/70 backdrop-blur" : undefined}
+                >
+                  {media.cameraOn ? <Video aria-hidden /> : <VideoOff aria-hidden />}
+                </ControlButton>
+              </div>
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold uppercase leading-4 tracking-[0.08em] text-room-accent">
+                {isTest ? "Test call" : "Your session"}
+              </p>
+              <h1 className="type-h1 mt-3 text-balance">{isTest ? "Check your setup" : title}</h1>
+              <p className="mt-2 text-room-muted">
+                {isTest
+                  ? "Open this page in a second browser or on your phone to see both sides."
+                  : otherName
+                    ? `With ${otherName}. You'll join with the camera and microphone as shown.`
+                    : "You'll join with the camera and microphone as shown."}
+              </p>
+
+              {phase === "full" ? (
+                <p role="alert" className="mt-6 flex items-start gap-2.5 rounded-lg bg-white/10 p-3.5 text-sm">
+                  <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+                  Two people are already in this call. If one of them is you, close the other tab first.
+                </p>
+              ) : (
+                mediaNotice && (
+                  <div className="mt-6 rounded-lg bg-white/10 p-3.5 text-sm">
+                    <p className="flex items-start gap-2.5">
+                      <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+                      {mediaNotice}
+                    </p>
+                    {media.access !== "audio-only" && (
+                      <button
+                        type="button"
+                        onClick={media.request}
+                        className="ml-[1.625rem] mt-2 inline-flex items-center gap-1.5 font-medium text-room-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent"
+                      >
+                        <RotateCcw className="size-3.5" aria-hidden />
+                        Try again
+                      </button>
+                    )}
+                  </div>
+                )
+              )}
+
+              <div className="mt-6 flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={handleJoin}
+                  disabled={media.access === "asking"}
+                  className="inline-flex h-[3.25rem] items-center justify-center gap-2 rounded-md bg-room-accent px-6 text-base font-medium text-room-accent-foreground shadow-[3px_3px_0_oklch(var(--room-foreground))] transition-[background-color,box-shadow,transform] duration-150 hover:bg-room-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent focus-visible:ring-offset-2 focus-visible:ring-offset-room active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_oklch(var(--room-foreground))] disabled:pointer-events-none disabled:opacity-50"
+                >
+                  <Video className="size-5" aria-hidden />
+                  {phase === "full" ? "Try to join again" : "Join call"}
+                </button>
+                {isTest && (
+                  <button
+                    type="button"
+                    onClick={copyLink}
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-md text-sm font-medium text-room-muted transition-colors hover:bg-white/10 hover:text-room-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent"
+                  >
+                    <Copy className="size-4" aria-hidden />
+                    Copy link to this test call
+                  </button>
+                )}
               </div>
             </div>
           </div>
-
-          {/* Main Video Conference */}
-          <VideoConference />
-          
-          {/* Audio Renderer */}
-          <RoomAudioRenderer />
-          
-          {/* Connection Toast */}
-          <ConnectionStateToast />
-        </LiveKitRoom>
+        </main>
       </div>
     )
   }
 
-  // Mock implementation for demo - used when no real LiveKit server is configured
+  /* ───────────── In the room ───────────── */
+  const remoteShowsVideo =
+    phase === "connected" || phase === "reconnecting"
+      ? call.remoteMedia.camera && call.remoteHasVideo
+      : false
+
   return (
-    <div className="h-screen bg-gray-900 flex flex-col">
-      {/* Header */}
-      <div className="bg-white border-b p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <Video className="h-5 w-5 text-primary" />
-              <h1 className="text-lg font-semibold">Video Call</h1>
-              {!hasRealLiveKit && (
-                <Badge variant="outline" className="text-xs">
-                  Demo Mode
-                </Badge>
+    <div className="fixed inset-0 z-50 flex flex-col bg-room text-room-foreground">
+      <header className="flex h-14 shrink-0 items-center gap-3 px-4">
+        <span aria-hidden className="size-2 shrink-0 rounded-full bg-room-accent" />
+        <p className="min-w-0 truncate text-sm font-medium">
+          {title}
+          {otherName && <span className="font-normal text-room-muted"> · {otherName}</span>}
+        </p>
+        <p className="ml-auto shrink-0 text-sm tabular-nums text-room-muted" aria-label="Time connected">
+          {clock(seconds)}
+        </p>
+      </header>
+
+      <div className="relative flex min-h-0 flex-1 gap-3 px-3 sm:px-4">
+        {/* Stage */}
+        <section
+          aria-label="Call"
+          className="relative min-w-0 flex-1 overflow-hidden rounded-xl bg-room-surface"
+        >
+          {/* Always mounted so their audio keeps playing when the camera is off. */}
+          <StreamVideo
+            stream={call.remoteStream}
+            className={cn(
+              "size-full bg-room-surface",
+              call.remoteMedia.screen ? "object-contain" : "object-cover",
+              !remoteShowsVideo && "invisible",
+            )}
+          />
+
+          {!remoteShowsVideo && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
+              {phase === "waiting" && (
+                <>
+                  <Initials name={otherName || "?"} className="size-20 text-2xl" />
+                  <div>
+                    <p className="type-h3">
+                      {otherName ? `Waiting for ${firstName(otherName)} to join` : "Waiting for the other person"}
+                    </p>
+                    <p className="mt-1 text-sm text-room-muted">
+                      {isTest ? "Open this link somewhere else to connect." : "The call starts as soon as they arrive."}
+                    </p>
+                  </div>
+                  {isTest && (
+                    <button
+                      type="button"
+                      onClick={copyLink}
+                      className="inline-flex h-10 items-center gap-2 rounded-md bg-white/10 px-4 text-sm font-medium transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent"
+                    >
+                      <Copy className="size-4" aria-hidden />
+                      Copy link
+                    </button>
+                  )}
+                </>
+              )}
+
+              {phase === "connecting" && (
+                <>
+                  <LoaderCircle className="size-6 animate-spin text-room-accent" aria-hidden />
+                  <p className="type-h3">Connecting to {firstName(otherName) || "the other person"}…</p>
+                </>
+              )}
+
+              {phase === "failed" && (
+                <>
+                  <TriangleAlert className="size-6 text-warning" aria-hidden />
+                  <div className="max-w-sm">
+                    <p className="type-h3">Couldn't connect</p>
+                    <p className="mt-1 text-sm text-room-muted">
+                      The call runs directly between the two of you, and one of the networks is blocking that. Try
+                      again, or switch to another network such as mobile data.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={call.retry}
+                    className="inline-flex h-10 items-center gap-2 rounded-md bg-room-accent px-4 text-sm font-medium text-room-accent-foreground transition-colors hover:bg-room-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent focus-visible:ring-offset-2 focus-visible:ring-offset-room-surface"
+                  >
+                    <RotateCcw className="size-4" aria-hidden />
+                    Try again
+                  </button>
+                </>
+              )}
+
+              {(phase === "connected" || phase === "reconnecting") && (
+                <>
+                  <Initials name={otherName || "?"} className="size-24 text-3xl" />
+                  <p className="text-sm text-room-muted">
+                    {otherName ? `${firstName(otherName)}'s camera is off` : "Their camera is off"}
+                  </p>
+                </>
               )}
             </div>
-            {appointment && (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span>•</span>
-                <span>{appointment.title}</span>
-                {appointment.expert_profiles && (
+          )}
+
+          {/* Their name */}
+          {(phase === "connected" || phase === "reconnecting") && otherName && (
+            <p className="absolute bottom-3 left-3 inline-flex max-w-[60%] items-center gap-1.5 rounded-md bg-room/70 px-2.5 py-1 text-[0.8125rem] font-medium backdrop-blur">
+              {!call.remoteMedia.mic && <MicOff className="size-3.5 shrink-0" aria-label="Muted" />}
+              <span className="truncate">{otherName}</span>
+            </p>
+          )}
+
+          {/* Trouble */}
+          {(phase === "reconnecting" || call.signalError) && (
+            <p
+              role="status"
+              className="absolute left-1/2 top-3 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-warning px-3.5 py-1.5 text-[0.8125rem] font-medium text-warning-foreground"
+            >
+              <LoaderCircle className="size-3.5 animate-spin" aria-hidden />
+              {phase === "reconnecting" ? "Connection dropped. Reconnecting…" : "Reaching the server…"}
+            </p>
+          )}
+
+          {/* You */}
+          <div className="absolute bottom-3 right-3 aspect-video w-28 overflow-hidden rounded-lg bg-room shadow-lg ring-1 ring-white/15 sm:w-52 sm:rounded-xl">
+            {media.cameraOn && !sharing ? (
+              <StreamVideo stream={media.stream} muted mirrored className="size-full object-cover" />
+            ) : (
+              <div className="flex size-full flex-col items-center justify-center gap-1">
+                {sharing ? (
                   <>
-                    <span>with</span>
-                    <span className="font-medium">{appointment.expert_profiles.users.full_name}</span>
+                    <MonitorUp className="size-5 text-room-accent" aria-hidden />
+                    <p className="hidden text-xs text-room-muted sm:block">Sharing your screen</p>
                   </>
+                ) : (
+                  <Initials name={userName} className="size-9 text-sm sm:size-12 sm:text-base" />
                 )}
               </div>
             )}
+            {!media.micOn && (
+              <span className="absolute bottom-1.5 left-1.5 flex size-6 items-center justify-center rounded-full bg-room/80">
+                <MicOff className="size-3.5" aria-label="You are muted" />
+              </span>
+            )}
           </div>
-          
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4" />
-              <span className="text-sm font-mono">{formatDuration(callDuration)}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              <span className="text-sm">{participantCount}</span>
-            </div>
-            <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-              <CheckCircle className="h-3 w-3 mr-1" />
-              Connected
-            </Badge>
-          </div>
-        </div>
-      </div>
+        </section>
 
-      {/* Video Area */}
-      <div className="flex-1 flex">
-        {/* Main Video */}
-        <div className="flex-1 bg-gray-800 relative">
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="text-center text-white space-y-4">
-              <div className="w-32 h-32 bg-gray-700 rounded-full flex items-center justify-center mx-auto">
-                <Video className="h-16 w-16 text-gray-400" />
-              </div>
-              <div>
-                <h3 className="text-xl font-semibold">{userName}</h3>
-                <p className="text-gray-400">
-                  {hasRealLiveKit ? "Connecting to LiveKit..." : "Demo Video Call Interface"}
+        {/* Chat */}
+        {chatOpen && (
+          <aside
+            aria-label="Chat"
+            className="flex flex-col overflow-hidden rounded-xl bg-room-surface max-md:absolute max-md:inset-x-3 max-md:inset-y-0 max-md:z-10 md:w-80 md:shrink-0"
+          >
+            <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/10 pl-4 pr-2">
+              <h2 className="type-h3">Chat</h2>
+              <button
+                type="button"
+                onClick={() => setChatOpen(false)}
+                aria-label="Close chat"
+                className="flex size-9 items-center justify-center rounded-md text-room-muted transition-colors hover:bg-white/10 hover:text-room-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent"
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            </div>
+            <div className="flex-1 space-y-2 overflow-y-auto p-4" aria-live="polite">
+              {call.messages.length === 0 && (
+                <p className="text-sm text-room-muted">
+                  {call.chatReady
+                    ? "Messages go straight to the other person and are not saved."
+                    : "Chat opens once you are both connected."}
                 </p>
-                <p className="text-sm text-gray-500 mt-2">
-                  {hasRealLiveKit 
-                    ? "Please wait while we connect you to the video call..." 
-                    : "This is a demo interface. Configure LiveKit server for real video calls."
-                  }
+              )}
+              {call.messages.map((message) => (
+                <p
+                  key={message.id}
+                  className={cn(
+                    "w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-sm",
+                    message.mine ? "ml-auto bg-room-accent text-room-accent-foreground" : "bg-white/10",
+                  )}
+                >
+                  {message.text}
                 </p>
-              </div>
+              ))}
+              <div ref={chatEnd} />
             </div>
-          </div>
-
-          {/* Participant Video (Demo) */}
-          <div className="absolute top-4 right-4 w-48 h-36 bg-gray-700 rounded-lg border-2 border-white">
-            <div className="h-full flex items-center justify-center text-white text-sm">
-              Participant Video
-            </div>
-          </div>
-        </div>
-
-        {/* Chat Panel */}
-        {showChat && (
-          <div className="w-80 bg-white border-l flex flex-col">
-            <div className="p-4 border-b">
-              <h3 className="font-semibold flex items-center gap-2">
-                <MessageSquare className="h-4 w-4" />
-                Chat
-              </h3>
-            </div>
-            <div className="flex-1 p-4 space-y-3 text-sm">
-              <div className="bg-gray-100 p-2 rounded">
-                <strong>System:</strong> Call started
-              </div>
-              <div className="bg-blue-50 p-2 rounded">
-                <strong>You:</strong> Hello! Ready for our consultation.
-              </div>
-            </div>
-            <div className="p-4 border-t">
-              <div className="flex gap-2">
-                <input 
-                  type="text" 
-                  placeholder="Type a message..." 
-                  className="flex-1 px-3 py-2 border rounded text-sm"
-                />
-                <Button size="sm">Send</Button>
-              </div>
-            </div>
-          </div>
+            <form onSubmit={submitMessage} className="flex gap-2 border-t border-white/10 p-3">
+              <input
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                disabled={!call.chatReady}
+                aria-label="Message"
+                placeholder={call.chatReady ? "Write a message" : "Not connected yet"}
+                className="h-10 min-w-0 flex-1 rounded-md border border-white/20 bg-room px-3 text-base text-room-foreground placeholder:text-room-muted focus-visible:border-room-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-room-accent/25 disabled:opacity-50 md:text-sm"
+              />
+              <button
+                type="submit"
+                disabled={!call.chatReady || !draft.trim()}
+                aria-label="Send message"
+                className="flex size-10 shrink-0 items-center justify-center rounded-md bg-room-accent text-room-accent-foreground transition-colors hover:bg-room-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent focus-visible:ring-offset-2 focus-visible:ring-offset-room-surface disabled:opacity-40"
+              >
+                <SendHorizontal className="size-4" aria-hidden />
+              </button>
+            </form>
+          </aside>
         )}
       </div>
 
       {/* Controls */}
-      <div className="bg-white border-t p-4">
-        <div className="flex items-center justify-center gap-4">
-          <Button variant="outline" size="sm">
-            <Mic className="h-4 w-4" />
-          </Button>
-          <Button variant="outline" size="sm">
-            <Video className="h-4 w-4" />
-          </Button>
-          <Button variant="outline" size="sm">
-            <Monitor className="h-4 w-4" />
-          </Button>
-          <Button 
-            variant="outline" 
-            size="sm"
-            onClick={() => setShowChat(!showChat)}
+      <footer className="flex shrink-0 items-center justify-center gap-2 px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:gap-3">
+        <ControlButton
+          label={media.micOn ? "Mute microphone" : "Unmute microphone"}
+          pressed={!media.micOn}
+          tone={media.micOn ? "default" : "off"}
+          disabled={!media.hasMic}
+          onClick={media.toggleMic}
+        >
+          {media.micOn ? <Mic aria-hidden /> : <MicOff aria-hidden />}
+        </ControlButton>
+        <ControlButton
+          label={media.cameraOn ? "Turn camera off" : "Turn camera on"}
+          pressed={!media.cameraOn}
+          tone={media.cameraOn ? "default" : "off"}
+          disabled={!media.hasCamera}
+          onClick={media.toggleCamera}
+        >
+          {media.cameraOn ? <Video aria-hidden /> : <VideoOff aria-hidden />}
+        </ControlButton>
+        {canShare && (
+          <ControlButton
+            label={sharing ? "Stop sharing your screen" : "Share your screen"}
+            pressed={sharing}
+            tone={sharing ? "active" : "default"}
+            onClick={sharing ? stopSharing : startSharing}
           >
-            <MessageSquare className="h-4 w-4" />
-          </Button>
-          <Button 
-            variant="destructive" 
-            size="sm"
-            onClick={handleDisconnect}
-          >
-            <PhoneOff className="h-4 w-4 mr-2" />
-            End Call
-          </Button>
-        </div>
-      </div>
+            <MonitorUp aria-hidden />
+          </ControlButton>
+        )}
+        <ControlButton
+          label={chatOpen ? "Close chat" : unread > 0 ? `Open chat, ${unread} new` : "Open chat"}
+          pressed={chatOpen}
+          tone={chatOpen ? "active" : "default"}
+          onClick={() => setChatOpen((open) => !open)}
+        >
+          <MessageSquare aria-hidden />
+          {unread > 0 && (
+            <span
+              aria-hidden
+              className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-room-accent px-1 text-[0.6875rem] font-semibold tabular-nums text-room-accent-foreground"
+            >
+              {unread}
+            </span>
+          )}
+        </ControlButton>
+        <button
+          type="button"
+          onClick={handleLeave}
+          disabled={leaving}
+          className="ml-1 inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-[oklch(0.58_0.2_27)] px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[oklch(0.53_0.2_27)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-room disabled:opacity-60 sm:ml-3"
+        >
+          {leaving ? <LoaderCircle className="size-5 animate-spin" aria-hidden /> : <PhoneOff className="size-5" aria-hidden />}
+          Leave
+        </button>
+      </footer>
     </div>
   )
-} 
+}

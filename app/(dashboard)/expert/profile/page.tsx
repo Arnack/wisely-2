@@ -1,6 +1,9 @@
 import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 import { ExpertProfile } from "@/components/expert-profile"
+import { PageHeader } from "@/components/page-header"
+
+export const metadata = { title: "Profile" }
 
 export default async function ExpertProfilePage() {
   const supabase = await createClient()
@@ -70,12 +73,11 @@ export default async function ExpertProfilePage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Profile Settings</h1>
-        <p className="text-muted-foreground">
-          Manage your professional profile and preferences
-        </p>
-      </div>
+      <PageHeader
+        kicker="Public profile"
+        title="Profile"
+        description="This is what clients read before they book you."
+      />
 
       <ExpertProfile
         expertProfile={expertProfile}
