@@ -2,13 +2,14 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { LoaderCircle } from "lucide-react"
+import { LoaderCircle, TriangleAlert } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { OAuthButtons } from "@/components/oauth-buttons"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 
@@ -16,9 +17,16 @@ export default function LoginPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+  const [signInFailed, setSignInFailed] = useState(false)
   const router = useRouter()
   const { toast } = useToast()
   const supabase = createClient()
+
+  // /auth/callback sends people here with ?error= when a Google, Apple or
+  // email-link sign-in did not complete.
+  useEffect(() => {
+    setSignInFailed(new URLSearchParams(window.location.search).has("error"))
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -57,6 +65,16 @@ export default function LoginPage() {
       <h1 className="type-h1">Welcome back</h1>
       <p className="mt-2 text-muted-foreground">Sign in to see your bookings.</p>
 
+      {signInFailed && (
+        <p
+          role="alert"
+          className="mt-6 flex items-start gap-2.5 rounded-lg bg-warning-soft p-3.5 text-sm text-warning-soft-foreground"
+        >
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          We couldn't finish signing you in. Try again.
+        </p>
+      )}
+
       <form onSubmit={handleSubmit} className="mt-8 space-y-5 rounded-xl border bg-card p-5 sm:p-6">
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
@@ -86,6 +104,8 @@ export default function LoginPage() {
           {isLoading ? "Signing in…" : "Sign in"}
         </Button>
       </form>
+
+      <OAuthButtons />
 
       <p className="mt-6 text-sm text-muted-foreground">
         New here?{" "}

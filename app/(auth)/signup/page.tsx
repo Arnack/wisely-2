@@ -10,9 +10,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { OAuthButtons } from "@/components/oauth-buttons"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { BRAND } from "@/lib/brand"
+import { SIGNUP_ROLE_COOKIE } from "@/lib/auth"
 import { cn } from "@/lib/utils"
 
 type Role = "user" | "expert"
@@ -38,6 +40,10 @@ export default function SignUpPage() {
     setIsLoading(true)
 
     try {
+      // A role left over from an abandoned Google or Apple attempt must not
+      // apply to this account when its confirmation link comes back.
+      document.cookie = `${SIGNUP_ROLE_COOKIE}=; path=/; max-age=0; samesite=lax`
+
       // The name and role travel as user metadata. A database trigger turns them
       // into the profile rows, so this works with email confirmation on or off.
       const { data, error } = await supabase.auth.signUp({
@@ -173,6 +179,8 @@ export default function SignUpPage() {
           {isLoading ? "Creating account…" : "Create account"}
         </Button>
       </form>
+
+      <OAuthButtons role={role} />
 
       <p className="mt-6 text-sm text-muted-foreground">
         Already have an account?{" "}
