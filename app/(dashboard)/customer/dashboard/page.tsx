@@ -62,6 +62,7 @@ export default async function CustomerDashboardPage() {
       users!inner(full_name, avatar_url)
     `)
     .eq("is_available", true)
+    .order("subscription_type", { ascending: false })
     .order("rating", { ascending: false })
     .limit(4)
 

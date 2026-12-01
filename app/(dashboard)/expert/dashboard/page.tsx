@@ -35,7 +35,7 @@ export default async function ExpertDashboardPage() {
 
   const appointmentFields = `
       *,
-      users!inner(full_name, avatar_url)
+      users!inner(full_name, avatar_url, is_pro)
     `
 
   // Requests waiting for an answer, soonest first
@@ -44,6 +44,7 @@ export default async function ExpertDashboardPage() {
     .select(appointmentFields)
     .eq("expert_id", expertProfile.id)
     .eq("status", "pending")
+    .order("users(is_pro)", { ascending: false })
     .order("scheduled_at", { ascending: true })
     .limit(5)
 

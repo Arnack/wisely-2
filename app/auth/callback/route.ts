@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { cookies } from "next/headers"
 import { createClient } from "@/lib/supabase/server"
 import { SIGNUP_ROLE_COOKIE, safeNextPath } from "@/lib/auth"
+import { siteOrigin } from "@/lib/site"
 
 /**
  * Where Google, Apple and email-confirmation links land.
@@ -9,7 +10,7 @@ import { SIGNUP_ROLE_COOKIE, safeNextPath } from "@/lib/auth"
  */
 export async function GET(request: Request) {
   const url = new URL(request.url)
-  const origin = siteOrigin(request, url)
+  const origin = siteOrigin(request)
   const next = safeNextPath(url.searchParams.get("next"))
   const code = url.searchParams.get("code")
 
@@ -42,13 +43,4 @@ export async function GET(request: Request) {
   }
 
   return NextResponse.redirect(`${origin}${next}`)
-}
-
-/** Behind a proxy (Vercel and the like) the public host arrives in a header. */
-function siteOrigin(request: Request, url: URL): string {
-  const forwardedHost = request.headers.get("x-forwarded-host")
-  if (process.env.NODE_ENV !== "development" && forwardedHost) {
-    return `https://${forwardedHost}`
-  }
-  return url.origin
 }

@@ -5,6 +5,7 @@ import { Check, Copy, LoaderCircle, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { StatusBadge } from "@/components/status-badge"
+import { Badge } from "@/components/ui/badge"
 import { JoinCallButton } from "@/components/join-call-button"
 import { useToast } from "@/hooks/use-toast"
 import { appointmentCallUrl } from "@/lib/call-window"
@@ -32,6 +33,8 @@ interface AppointmentCardProps {
     users?: {
       full_name: string
       avatar_url: string | null
+      /** The client has Client Pro. Only shown to the expert. */
+      is_pro?: boolean
     }
   }
   isExpert?: boolean
@@ -132,7 +135,10 @@ export function AppointmentCard({ appointment, isExpert = false, onStatusChange 
               <AvatarFallback>{initials(person.full_name)}</AvatarFallback>
             </Avatar>
             <div className="min-w-0 text-sm">
-              <p className="truncate font-medium">{person.full_name}</p>
+              <p className="flex items-center gap-2 font-medium">
+                <span className="truncate">{person.full_name}</span>
+                {isExpert && appointment.users?.is_pro && <Badge variant="brand">Pro</Badge>}
+              </p>
               {!isExpert && appointment.expert_profiles && (
                 <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">
                   {appointment.expert_profiles.title} · {formatMoney(appointment.expert_profiles.hourly_rate)} / hour

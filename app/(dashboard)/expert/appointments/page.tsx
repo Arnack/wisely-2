@@ -47,7 +47,8 @@ export default async function ExpertAppointmentsPage() {
         id,
         full_name,
         email,
-        avatar_url
+        avatar_url,
+        is_pro
       ),
       availability_slots(
         start_time,

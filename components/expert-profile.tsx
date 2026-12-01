@@ -353,7 +353,7 @@ export function ExpertProfile({ expertProfile, stats }: ExpertProfileProps) {
               <dt className="type-overline">Plan</dt>
               <dd className="mt-1.5">
                 <Badge variant={expertProfile.subscription_type === "premium" ? "brand" : "secondary"}>
-                  {expertProfile.subscription_type === "premium" ? "Premium" : "Free"}
+                  {expertProfile.subscription_type === "premium" ? "Pro" : "Free"}
                 </Badge>
               </dd>
             </div>

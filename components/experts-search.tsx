@@ -251,6 +251,9 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
                 ? "created_at"
                 : "rating"
 
+        if (searchFilters.sortBy === "rating") {
+          query = query.order("subscription_type", { ascending: false })
+        }
         query = query.order(sortColumn, { ascending: searchFilters.sortOrder === "asc" })
 
         const { data, error } = await query
@@ -372,7 +375,7 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
       ? [
           {
             key: "type",
-            label: filters.subscriptionType === "premium" ? "Premium experts" : "Free experts",
+            label: filters.subscriptionType === "premium" ? "Pro experts" : "Free experts",
             remove: () => update({ subscriptionType: "all" }),
           },
         ]
@@ -511,7 +514,7 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
             <SelectContent>
               <SelectItem value="all">All experts</SelectItem>
               <SelectItem value="free">Free experts</SelectItem>
-              <SelectItem value="premium">Premium experts</SelectItem>
+              <SelectItem value="premium">Pro experts</SelectItem>
             </SelectContent>
           </Select>
         </div>

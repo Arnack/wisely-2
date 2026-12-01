@@ -30,6 +30,7 @@ interface AppointmentData {
     full_name: string
     email: string
     avatar_url: string | null
+    is_pro?: boolean
   }
   availability_slots: {
     start_time: string
@@ -111,6 +112,10 @@ export function ExpertAppointments({ appointments: initialAppointments }: Expert
 
       {TABS.map((tab) => {
         const rows = appointments.filter((appointment) => tab.match(appointment.status))
+        // Requests from Pro clients come first; the rest keep their order.
+        if (tab.value === "pending") {
+          rows.sort((a, b) => Number(b.users.is_pro ?? false) - Number(a.users.is_pro ?? false))
+        }
         return (
           <TabsContent key={tab.value} value={tab.value} className="space-y-3">
             {rows.length > 0 ? (

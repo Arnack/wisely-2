@@ -292,7 +292,7 @@ export function ExpertSettings({ expertProfile, user }: ExpertSettingsProps) {
                 <dt className="type-overline">Plan</dt>
                 <dd className="mt-1.5">
                   <Badge variant={expertProfile.subscription_type === "premium" ? "brand" : "secondary"}>
-                    {expertProfile.subscription_type === "premium" ? "Premium" : "Free"}
+                    {expertProfile.subscription_type === "premium" ? "Pro" : "Free"}
                   </Badge>
                 </dd>
               </div>
@@ -365,18 +365,6 @@ export function ExpertSettings({ expertProfile, user }: ExpertSettingsProps) {
                   help="Desktop notifications for important updates."
                   checked={notificationSettings.pushNotifications}
                   onChange={(checked) => setNotificationSettings(prev => ({ ...prev, pushNotifications: checked }))}
-                />
-                <SettingRow
-                  id="smsReminders"
-                  label="Text message reminders"
-                  help={
-                    expertProfile.subscription_type === "free"
-                      ? "Available on the Premium plan."
-                      : "A text before each appointment."
-                  }
-                  checked={notificationSettings.smsReminders}
-                  disabled={expertProfile.subscription_type === "free"}
-                  onChange={(checked) => setNotificationSettings(prev => ({ ...prev, smsReminders: checked }))}
                 />
               </div>
             </section>

@@ -83,7 +83,7 @@ export default async function ExpertProfilePage({ params }: ExpertProfilePagePro
                   <span className="type-figure">{formatMoney(expert.hourly_rate)}</span>
                   <span className="text-muted-foreground"> / hour</span>
                 </span>
-                {expert.subscription_type === "premium" && <Badge variant="brand">Premium</Badge>}
+                {expert.subscription_type === "premium" && <Badge variant="brand">Pro</Badge>}
               </div>
             </div>
           </header>

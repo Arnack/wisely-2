@@ -19,6 +19,7 @@ export default async function ExpertsPage() {
       )
     `)
     .eq("is_available", true)
+    .order("subscription_type", { ascending: false })
     .order("rating", { ascending: false })
 
   // Get all unique expertise areas for filters
