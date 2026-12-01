@@ -282,7 +282,9 @@ export default async function ExpertPayoutsPage({
 
           <p className="mt-5 border-t pt-4 text-[0.8125rem] leading-5 text-muted-foreground">
             The fee on a booking is set when the client sends the request and does not change afterwards. It is never
-            more than half the session price.
+            more than half the session price. A paid session costs at least {formatCents(terms.min_price_cents)}: a
+            shorter or cheaper time can&apos;t be booked, and only sessions at that price or more count towards the
+            discounts.
           </p>
         </section>
       )}

@@ -28,6 +28,8 @@ export interface FeeTerms {
   bps: number
   /** Null until the expert has chosen the country they are paid in. */
   fixed_cents: number | null
+  /** The least a paid session can cost, in US cents. */
+  min_price_cents: number
   rail: PayoutRail | null
   country: string | null
   active: boolean
@@ -37,6 +39,9 @@ export interface FeeTerms {
 
 /** How often an expert on the global rail is paid, at most. Kept in step with the database. */
 export const GLOBAL_PAYOUT_EVERY_DAYS = 7
+
+/** The least a paid session can cost, in US cents. The database enforces it; kept in step with it. */
+export const MIN_PAID_SESSION_CENTS = 300
 
 /** How long before the start a client can still cancel a paid session for a full refund. */
 export const FREE_CANCEL_HOURS = 24

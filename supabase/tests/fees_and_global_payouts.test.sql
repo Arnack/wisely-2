@@ -42,7 +42,9 @@ from (values
   ('nz', interval '4 days', interval '60 minutes'),
   ('nz', interval '5 days', interval '60 minutes'),
   ('cheap', interval '2 days', interval '60 minutes'),
-  ('cheap', interval '3 days', interval '5 minutes')
+  ('cheap', interval '3 days', interval '5 minutes'),
+  ('cheap', interval '4 days', interval '25 minutes'),
+  ('cheap', interval '5 days', interval '30 minutes')
 ) as s(who, starts, len);
 
 insert into t_ids
@@ -150,12 +152,22 @@ begin
   r := public.booking_create(t, c1, cheap, (select v from t_ids where k = 'cheap1'), 'Cheap', null);
   assert (r ->> 'price_cents')::int = 600 and (r ->> 'expert_cents')::int = 300, 'fee capped at half';
 
-  -- too little to charge a card at all: 5 minutes at $6 an hour is 50 cents
+  -- a paid session costs at least $3: 5 minutes at $6 an hour is 50 cents, 25 minutes is $2.50
   begin
     perform public.booking_create(t, c1, cheap, (select v from t_ids where k = 'cheap2'), 'Tiny', null);
     raise exception 'TEST FAILED: booked a 50 cent session';
   exception when check_violation then null;
   end;
+  begin
+    perform public.booking_create(t, c1, cheap, (select v from t_ids where k = 'cheap3'), 'Small', null);
+    raise exception 'TEST FAILED: booked a $2.50 session';
+  exception when check_violation then
+    assert sqlerrm = 'A paid session costs at least $3.00', 'the refusal says what the minimum is: ' || sqlerrm;
+  end;
+  -- and exactly $3 is allowed (30 minutes); the fee is capped at half of it
+  r := public.booking_create(t, c1, cheap, (select v from t_ids where k = 'cheap4'), 'Least', null);
+  assert (r ->> 'paid')::boolean and (r ->> 'price_cents')::int = 300 and (r ->> 'expert_cents')::int = 150, 'a $3 session is the smallest paid one';
+  assert (public.payouts_terms(t, cheapu) ->> 'min_price_cents')::int = 300, 'the terms say what the minimum is';
 end $$;
 reset role;
 
@@ -187,6 +199,17 @@ begin
   assert (public.payouts_terms(l, gbu) ->> 'bps')::int = 1262, 'test sessions earn nothing on the live site';
 end $$;
 reset role;
+
+-- a session that cost less than the minimum does not count towards the record
+update public.appointments set price_cents = 299 where title = 'Past 7' and expert_id = (select v from t_ids where k = 'gb');
+do $$
+declare
+  terms jsonb := public.payouts_terms('fixture-test-secret-0123456789abcdef0123', '00000000-0000-4000-8000-0000000000a1');
+begin
+  assert (terms -> 'record' ->> 'sessions')::int = 9 and not (terms -> 'record' ->> 'earned')::boolean
+    and (terms ->> 'bps')::int = 1262, 'nine sessions at the minimum or more are not ten';
+end $$;
+update public.appointments set price_cents = 9000 where title = 'Past 7' and expert_id = (select v from t_ids where k = 'gb');
 
 update public.appointments set disputed_at = now() - interval '10 days'
 where title = 'Past 3' and expert_id = (select v from t_ids where k = 'gb');

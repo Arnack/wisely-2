@@ -230,6 +230,17 @@ begin
     and (terms -> 'rating' ->> 'earned')::boolean and (terms ->> 'bps')::int = 1162, 'one review per client, the latest: 5.0 from ten takes a point off';
 end $$;
 
+-- a review of a session that cost less than the minimum does not count towards the fee
+update public.appointments set price_cents = 299 where title = 'fan 3';
+do $$
+declare
+  terms jsonb := public.payouts_terms('fixture-test-secret-0123456789abcdef0123', '00000000-0000-4000-8000-0000000000d1');
+begin
+  assert (terms -> 'rating' ->> 'reviews')::int = 9 and not (terms -> 'rating' ->> 'earned')::boolean,
+    'nine reviews of sessions at the minimum or more are not ten';
+end $$;
+update public.appointments set price_cents = 9000 where title = 'fan 3';
+
 -- one fan writes five more reviews of five more sessions: still one client
 insert into public.appointments (user_id, expert_id, title, scheduled_at, duration_minutes, status, price_cents, payment_status, payment_livemode)
 select '00000000-0000-4000-8000-000000002001', (select v from t_ids where k = 'x1'), 'again ' || n, now() - make_interval(hours => n + 2), 30, 'completed', 4500, 'captured', false

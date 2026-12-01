@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { formatMoney } from "@/lib/format"
+import { MIN_PAID_SESSION_CENTS, formatCents } from "@/lib/payouts"
 import { cn } from "@/lib/utils"
 
 interface Slot {
@@ -85,6 +86,8 @@ export function BookingForm({ expertId, expertName, availableSlots, hourlyRate, 
   const slot = availableSlots.find((s) => s.id === selectedSlot)
   const minutes = slot ? slotMinutes(slot) : 0
   const price = slot ? (hourlyRate * minutes) / 60 : 0
+  // A paid session has a minimum price; the server refuses one under it, so say so before they try.
+  const tooCheap = paid && slot !== undefined && Math.round(price * 100) < MIN_PAID_SESSION_CENTS
   const timeZone = mounted ? Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g, " ") : ""
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -137,7 +140,12 @@ export function BookingForm({ expertId, expertName, availableSlots, hourlyRate, 
           title: "Couldn't send your request",
           description: "Nothing was booked. Try again in a moment.",
         }
-        toast({ ...failure, variant: "destructive" })
+        // For a time that can't be booked the server says why (it has passed, it costs under the minimum).
+        const why =
+          body.error === "slot-invalid" && typeof body.detail === "string" && body.detail
+            ? { title: "That time can't be booked", description: `${body.detail}. Nothing was booked.` }
+            : failure
+        toast({ ...why, variant: "destructive" })
         if (body.error === "slot-taken" || body.error === "slot-invalid") {
           setSelectedSlot("")
           router.refresh()
@@ -323,13 +331,20 @@ export function BookingForm({ expertId, expertName, availableSlots, hourlyRate, 
           variant="pen"
           size="lg"
           className="w-full"
-          disabled={!selectedSlot || !title.trim() || isLoading}
+          disabled={!selectedSlot || !title.trim() || isLoading || tooCheap}
         >
           {isLoading && <LoaderCircle className="animate-spin" aria-hidden />}
           {isLoading ? (paid ? "Opening payment…" : "Sending request…") : paid ? "Continue to payment" : "Request booking"}
         </Button>
 
-        {paid && hourlyRate > 0 && (
+        {tooCheap && (
+          <p role="alert" className="text-[0.8125rem] leading-5 text-destructive">
+            This time costs less than {formatCents(MIN_PAID_SESSION_CENTS)}, the least a paid session can cost. Pick a
+            longer one.
+          </p>
+        )}
+
+        {paid && hourlyRate > 0 && !tooCheap && (
           <p className="flex items-start gap-2 text-[0.8125rem] leading-5 text-muted-foreground">
             <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
             <span>
