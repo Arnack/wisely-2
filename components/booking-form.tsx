@@ -2,9 +2,9 @@
 
 import type React from "react"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { CalendarX, Globe, LoaderCircle } from "lucide-react"
+import { CalendarX, Globe, LoaderCircle, Lock } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -23,8 +23,21 @@ interface Slot {
 
 interface BookingFormProps {
   expertId: string
+  expertName: string
   availableSlots: Slot[]
   hourlyRate: number
+  /** The expert takes payment: the request opens Stripe, which holds the price on the client's card. */
+  paid: boolean
+}
+
+// What our server says went wrong, in words for the person booking.
+const FAILURES: Record<string, { title: string; description: string }> = {
+  "slot-taken": { title: "That time has just been taken", description: "Pick another time. Nothing was booked." },
+  "slot-invalid": { title: "That time has gone", description: "Pick another time. Nothing was booked." },
+  "payment-unavailable": {
+    title: "Couldn't open the payment page",
+    description: "Nothing was booked and your card was not touched. Try again in a moment.",
+  },
 }
 
 /** Local calendar day of a slot, as a sortable key. */
@@ -38,7 +51,7 @@ const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "2-di
 const slotMinutes = (slot: Slot) =>
   Math.max(0, Math.round((new Date(slot.end_time).getTime() - new Date(slot.start_time).getTime()) / 60_000))
 
-export function BookingForm({ expertId, availableSlots, hourlyRate }: BookingFormProps) {
+export function BookingForm({ expertId, expertName, availableSlots, hourlyRate, paid }: BookingFormProps) {
   const [selectedDay, setSelectedDay] = useState("")
   const [selectedSlot, setSelectedSlot] = useState("")
   const [title, setTitle] = useState("")
@@ -46,6 +59,7 @@ export function BookingForm({ expertId, availableSlots, hourlyRate }: BookingFor
   const [isLoading, setIsLoading] = useState(false)
   // Days and times depend on the viewer's time zone, so group them in the browser only.
   const [mounted, setMounted] = useState(false)
+  const leaving = useRef(false)
   const router = useRouter()
   const { toast } = useToast()
   const supabase = createClient()
@@ -104,28 +118,37 @@ export function BookingForm({ expertId, availableSlots, hourlyRate }: BookingFor
         return
       }
 
-      // The database checks the slot is still free, takes the time and length
-      // from it, and marks it booked. See supabase/migrations.
-      const { error } = await supabase.from("appointments").insert({
-        user_id: user.id,
-        expert_id: expertId,
-        availability_slot_id: selectedSlot,
-        title: title.trim(),
-        description: description.trim() || null,
-        scheduled_at: slot.start_time,
-        duration_minutes: slotMinutes(slot) || 60,
-        status: "pending",
+      // Our server makes the booking. The database checks the slot is still free
+      // and works out the price; see app/api/bookings and supabase/migrations.
+      const response = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          expertId,
+          slotId: selectedSlot,
+          title: title.trim(),
+          description: description.trim() || null,
+        }),
       })
+      const body = await response.json().catch(() => ({}))
 
-      if (error) {
-        // 23505: someone else booked this slot a moment ago.
-        const taken = error.code === "23505"
-        toast({
-          title: taken ? "That time has just been taken" : "Couldn't send your request",
-          description: taken ? "Pick another time. Nothing was booked." : "Nothing was booked. Try again in a moment.",
-          variant: "destructive",
-        })
-        if (taken) router.refresh()
+      if (!response.ok) {
+        const failure = FAILURES[body.error] ?? {
+          title: "Couldn't send your request",
+          description: "Nothing was booked. Try again in a moment.",
+        }
+        toast({ ...failure, variant: "destructive" })
+        if (body.error === "slot-taken" || body.error === "slot-invalid") {
+          setSelectedSlot("")
+          router.refresh()
+        }
+        return
+      }
+
+      // A paid session: Stripe holds the price on the card, then brings them back.
+      if (typeof body.checkoutUrl === "string") {
+        leaving.current = true
+        window.location.assign(body.checkoutUrl)
         return
       }
 
@@ -142,7 +165,8 @@ export function BookingForm({ expertId, availableSlots, hourlyRate }: BookingFor
         variant: "destructive",
       })
     } finally {
-      setIsLoading(false)
+      // Leaving for Stripe takes a moment; keep the button busy until the page goes.
+      if (!leaving.current) setIsLoading(false)
     }
   }
 
@@ -302,8 +326,18 @@ export function BookingForm({ expertId, availableSlots, hourlyRate }: BookingFor
           disabled={!selectedSlot || !title.trim() || isLoading}
         >
           {isLoading && <LoaderCircle className="animate-spin" aria-hidden />}
-          {isLoading ? "Sending request…" : "Request booking"}
+          {isLoading ? (paid ? "Opening payment…" : "Sending request…") : paid ? "Continue to payment" : "Request booking"}
         </Button>
+
+        {paid && hourlyRate > 0 && (
+          <p className="flex items-start gap-2 text-[0.8125rem] leading-5 text-muted-foreground">
+            <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+            <span>
+              Your card is held, not charged, until {expertName} confirms. If they decline, or don&apos;t answer in 5
+              days, the hold is released. Free cancellation up to 24 hours before the start.
+            </span>
+          </p>
+        )}
       </div>
     </form>
   )

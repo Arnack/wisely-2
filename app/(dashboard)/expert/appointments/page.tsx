@@ -67,7 +67,11 @@ export default async function ExpertAppointmentsPage() {
       />
 
       <ExpertAppointments
-        appointments={appointments || []}
+        // A request the client never paid for never reached this expert; the
+        // database hides those too, this keeps the list right either way.
+        appointments={(appointments || []).filter(
+          (apt: any) => !(apt.payment_status === "released" && !apt.stripe_payment_intent_id),
+        )}
         expertId={expertProfile.id}
       />
     </div>

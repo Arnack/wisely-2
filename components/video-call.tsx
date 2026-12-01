@@ -345,11 +345,12 @@ export function VideoCall({ roomName, userId, userName, userEmail, appointment, 
     if (appointment && seconds > 60) {
       const end = new Date(appointment.scheduledAt).getTime() + appointment.durationMinutes * 60_000
       if (Date.now() >= end - 5 * 60_000) {
-        const { error } = await createClient()
-          .from("appointments")
-          .update({ status: "completed", updated_at: new Date().toISOString() })
-          .eq("id", appointment.id)
-        if (!error) {
+        const response = await fetch(`/api/bookings/${appointment.id}`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action: "complete" }),
+        }).catch(() => null)
+        if (response?.ok) {
           toast({ title: "Session completed", description: "It has moved to your history." })
         }
       }

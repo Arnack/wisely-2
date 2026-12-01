@@ -1,11 +1,22 @@
 /**
- * The public origin of the site for this request, for building absolute URLs.
- * Behind a proxy (Vercel and the like) the public host arrives in a header.
+ * The public origin of the site for this request, for building absolute URLs
+ * and for checking that a request came from our own pages.
  */
 export function siteOrigin(request: Request): string {
-  const forwardedHost = request.headers.get("x-forwarded-host")
-  if (process.env.NODE_ENV !== "development" && forwardedHost) {
-    return `https://${forwardedHost}`
+  const url = new URL(request.url)
+
+  if (process.env.NODE_ENV === "development") {
+    // The dev server names itself "localhost" whatever address the browser
+    // used (127.0.0.1, a LAN address), so go by the Host header instead.
+    const host = request.headers.get("host")
+    return host ? `${url.protocol}//${host}` : url.origin
   }
-  return new URL(request.url).origin
+
+  // Behind a proxy (Vercel and the like) the public host and scheme arrive in
+  // headers the proxy sets. The scheme is https there; a production build run
+  // locally reports http, and must not be mistaken for https.
+  const forwardedHost = request.headers.get("x-forwarded-host")
+  if (!forwardedHost) return url.origin
+  const scheme = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || "https"
+  return `${scheme}://${forwardedHost}`
 }

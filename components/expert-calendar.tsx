@@ -398,12 +398,14 @@ export function ExpertCalendar({
   // Update appointment status
   const updateAppointmentStatus = async (appointmentId: string, status: string) => {
     try {
-      const { error } = await supabase
-        .from('appointments')
-        .update({ status })
-        .eq('id', appointmentId)
-
-      if (error) throw error
+      // The server makes the change: it also charges, releases or refunds the client's card.
+      const action = { approved: 'approve', declined: 'decline', completed: 'complete', cancelled: 'cancel' }[status]
+      const response = await fetch(`/api/bookings/${appointmentId}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action }),
+      })
+      if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || 'failed')
 
       setAppointments(prev => 
         prev.map(apt => 

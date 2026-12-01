@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { CalendarPlus, Search, TriangleAlert } from "lucide-react"
+import { CalendarPlus, CircleCheck, Search, TriangleAlert } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { AppointmentCard } from "@/components/appointment-card"
 import { Button } from "@/components/ui/button"
@@ -21,9 +21,9 @@ const CALL_ERRORS: Record<string, string> = {
 export default async function AppointmentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>
+  searchParams: Promise<{ error?: string; booking?: string }>
 }) {
-  const { error } = await searchParams
+  const { error, booking } = await searchParams
   const supabase = await createClient()
 
   const {
@@ -51,7 +51,11 @@ export default async function AppointmentsPage({
     (apt.status === "pending" || apt.status === "approved") &&
     callWindow(apt.scheduled_at, apt.duration_minutes).closesAt > now
 
-  const all: any[] = appointments || []
+  // A request whose payment was never finished and has been dropped is not shown:
+  // nothing was held and the expert never saw it.
+  const all: any[] = (appointments || []).filter(
+    (apt: any) => !(apt.payment_status === "released" && !apt.stripe_payment_intent_id),
+  )
   // Soonest first for what's ahead; most recent first for what's behind.
   const upcoming = all.filter(isUpcoming).reverse()
   const earlier = all.filter((apt) => !isUpcoming(apt))
@@ -75,6 +79,15 @@ export default async function AppointmentsPage({
         >
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           {errorMessage}
+        </p>
+      )}
+
+      {(booking === "held" || booking === "processing") && (
+        <p role="status" className="flex items-start gap-2.5 rounded-lg bg-brand-soft p-3.5 text-sm text-brand-soft-foreground">
+          <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {booking === "held"
+            ? "Request sent. Your card is held, not charged: you pay only if the expert confirms."
+            : "Thanks. Your request will show as sent here in a moment; reload if it doesn't."}
         </p>
       )}
 

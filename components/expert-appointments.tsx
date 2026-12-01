@@ -1,9 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Inbox } from "lucide-react"
-import { createClient } from "@/lib/supabase/client"
-import { useToast } from "@/hooks/use-toast"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { AppointmentCard } from "@/components/appointment-card"
 import { EmptyState } from "@/components/empty-state"
@@ -23,6 +21,9 @@ interface AppointmentData {
   meeting_url: string | null
   livekit_room_name?: string | null
   meeting_room_name?: string | null
+  price_cents?: number | null
+  payment_status?: string | null
+  payout_status?: string | null
   created_at: string
   updated_at: string
   users: {
@@ -59,37 +60,17 @@ const TABS: { value: string; label: string; empty: string; match: (status: strin
 
 export function ExpertAppointments({ appointments: initialAppointments }: ExpertAppointmentsProps) {
   const [appointments, setAppointments] = useState(initialAppointments)
-  const { toast } = useToast()
-  const supabase = createClient()
 
-  const handleStatusChange = async (appointmentId: string, status: string) => {
-    try {
-      const { error } = await supabase
-        .from("appointments")
-        .update({
-          status,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", appointmentId)
+  // The server sends fresh rows after each change (price, payment, call link).
+  useEffect(() => setAppointments(initialAppointments), [initialAppointments])
 
-      if (error) throw error
-
-      // Update local state
-      setAppointments((prev) =>
-        prev.map((appointment) =>
-          appointment.id === appointmentId ? { ...appointment, status: status as AppointmentStatus } : appointment,
-        ),
-      )
-
-      toast(
-        status === "approved"
-          ? { title: "Booking confirmed", description: "The call link is on the appointment." }
-          : { title: "Request declined", description: "The client will see it as declined." },
-      )
-    } catch (error) {
-      console.error("Error updating appointment status:", error)
-      throw error
-    }
+  // Move the card to its new tab straight away; the refreshed rows follow.
+  const handleChanged = (appointmentId: string, status: string) => {
+    setAppointments((prev) =>
+      prev.map((appointment) =>
+        appointment.id === appointmentId ? { ...appointment, status: status as AppointmentStatus } : appointment,
+      ),
+    )
   }
 
   const hasRequests = appointments.some((appointment) => appointment.status === "pending")
@@ -124,7 +105,7 @@ export function ExpertAppointments({ appointments: initialAppointments }: Expert
                   key={appointment.id}
                   appointment={appointment}
                   isExpert={true}
-                  onStatusChange={handleStatusChange}
+                  onChanged={handleChanged}
                 />
               ))
             ) : (

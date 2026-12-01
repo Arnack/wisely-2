@@ -1,4 +1,4 @@
-import { Ban, Check, CircleCheck, CircleX, Clock, type LucideIcon } from "lucide-react"
+import { Ban, Check, CircleCheck, CircleX, Clock, CreditCard, type LucideIcon } from "lucide-react"
 import { Badge, type BadgeProps } from "@/components/ui/badge"
 
 type StatusStyle = { label: string; variant: BadgeProps["variant"]; icon: LucideIcon }
@@ -7,6 +7,8 @@ type StatusStyle = { label: string; variant: BadgeProps["variant"]; icon: Lucide
 // Colour is never the only signal: each one has an icon and a word.
 const STATUS: Record<string, StatusStyle> = {
   pending: { label: "Awaiting reply", variant: "warning", icon: Clock },
+  // Not a database status: a pending request whose card hold was never completed.
+  unpaid: { label: "Payment not finished", variant: "muted", icon: CreditCard },
   approved: { label: "Confirmed", variant: "success", icon: CircleCheck },
   declined: { label: "Declined", variant: "destructive", icon: CircleX },
   rejected: { label: "Declined", variant: "destructive", icon: CircleX },

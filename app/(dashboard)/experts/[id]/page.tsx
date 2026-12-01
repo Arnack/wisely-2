@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { BookingForm } from "@/components/booking-form"
+import { expertTakesPayment } from "@/lib/bookings-server"
 import { formatMoney, firstName, initials, plural } from "@/lib/format"
 
 interface ExpertProfilePageProps {
@@ -49,6 +50,8 @@ export default async function ExpertProfilePage({ params }: ExpertProfilePagePro
     .order("start_time", { ascending: true })
 
   const areas: string[] = expert.expertise_areas || []
+  // Paid when the expert has a rate and can be paid out; otherwise requests stay free.
+  const paid = (expert.hourly_rate || 0) > 0 && (await expertTakesPayment(expert.id))
 
   return (
     <div className="space-y-6">
@@ -120,7 +123,13 @@ export default async function ExpertProfilePage({ params }: ExpertProfilePagePro
           <h2 className="type-h2">Book {firstName(expert.users.full_name)}</h2>
           <p className="mt-1 text-sm text-muted-foreground">Pick a day, then a time. The expert confirms each request.</p>
           <div className="mt-5">
-            <BookingForm expertId={expert.id} availableSlots={availableSlots || []} hourlyRate={expert.hourly_rate || 0} />
+            <BookingForm
+              expertId={expert.id}
+              expertName={firstName(expert.users.full_name) || "the expert"}
+              availableSlots={availableSlots || []}
+              hourlyRate={expert.hourly_rate || 0}
+              paid={paid}
+            />
           </div>
         </aside>
       </div>

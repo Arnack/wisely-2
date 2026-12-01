@@ -1,15 +1,30 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Check, Copy, LoaderCircle, X } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { Check, Copy, CreditCard, LoaderCircle, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { StatusBadge } from "@/components/status-badge"
 import { Badge } from "@/components/ui/badge"
 import { JoinCallButton } from "@/components/join-call-button"
 import { useToast } from "@/hooks/use-toast"
 import { appointmentCallUrl } from "@/lib/call-window"
 import { formatMoney, initials } from "@/lib/format"
+import { EXPERT_SHARE_PERCENT, FREE_CANCEL_HOURS, formatCents } from "@/lib/payouts"
+
+type Action = "approve" | "decline" | "cancel"
 
 interface AppointmentCardProps {
   appointment: {
@@ -22,6 +37,12 @@ interface AppointmentCardProps {
     status: string
     meeting_url: string | null
     meeting_room_name?: string | null
+    /** The agreed price in cents; 0 for a free booking. */
+    price_cents?: number | null
+    /** none | awaiting | authorized | captured | released | refunded */
+    payment_status?: string | null
+    /** none | due | paid */
+    payout_status?: string | null
     expert_profiles?: {
       title: string
       hourly_rate: number
@@ -38,7 +59,8 @@ interface AppointmentCardProps {
     }
   }
   isExpert?: boolean
-  onStatusChange?: (appointmentId: string, status: string) => void | Promise<void>
+  /** Called after the booking changed, with its new status. */
+  onChanged?: (appointmentId: string, status: string) => void
 }
 
 /** "in 2 h 15 min", for sessions starting within a day. Empty otherwise. */
@@ -50,11 +72,62 @@ function startsIn(startMs: number, nowMs: number) {
   return hours < 1 ? `Starts in ${minutes} min` : `Starts in ${hours} h ${minutes} min`
 }
 
-export function AppointmentCard({ appointment, isExpert = false, onStatusChange }: AppointmentCardProps) {
-  const [pendingAction, setPendingAction] = useState<string | null>(null)
+/** Where the money for this booking stands, in a few words for the person looking. */
+function moneyLine(price: string, payment: string, payout: string, status: string, isExpert: boolean): string {
+  // Cancelled too late for a refund: the client paid and the expert is still paid.
+  if (payment === "captured" && status === "cancelled") {
+    if (!isExpert) return `${price} paid · not refunded, cancelled less than ${FREE_CANCEL_HOURS} hours before the start`
+    return payout === "paid"
+      ? `${price} paid · cancelled late by the client, your ${EXPERT_SHARE_PERCENT}% has been sent`
+      : `${price} paid · cancelled late by the client, your ${EXPERT_SHARE_PERCENT}% is still sent`
+  }
+
+  switch (payment) {
+    case "awaiting":
+      return `${price} · payment not finished`
+    case "authorized":
+      return isExpert
+        ? `${price} held on the client's card · you receive ${EXPERT_SHARE_PERCENT}% after the session`
+        : `${price} held on your card · charged only if confirmed`
+    case "captured":
+      if (!isExpert) return `${price} paid`
+      return payout === "paid"
+        ? `${price} paid · your ${EXPERT_SHARE_PERCENT}% has been sent`
+        : `${price} paid · your ${EXPERT_SHARE_PERCENT}% is sent after the session`
+    case "released":
+      return isExpert ? `${price} · hold released, nothing charged` : `${price} · hold released, you were not charged`
+    case "refunded":
+      return isExpert ? `${price} refunded to the client` : `${price} refunded`
+    default:
+      return ""
+  }
+}
+
+// What our server says went wrong, in words for the person.
+function failure(error: string | undefined, detail: string | null | undefined) {
+  switch (error) {
+    case "hold-lost":
+      return {
+        title: "The hold on the card ran out",
+        description: "The request was closed and nothing was charged. The time is open again.",
+      }
+    case "not-now":
+      return { title: "That can't be done any more", description: detail || "The booking has moved on. Nothing changed." }
+    case "changed":
+      return { title: "This booking has just changed", description: "Nothing was done. Look at it again and retry." }
+    case "payment-unavailable":
+      return { title: "Payments aren't available right now", description: "Nothing changed. Try again in a moment." }
+    default:
+      return { title: "Couldn't update the appointment", description: "Nothing changed. Try again in a moment." }
+  }
+}
+
+export function AppointmentCard({ appointment, isExpert = false, onChanged }: AppointmentCardProps) {
+  const [pendingAction, setPendingAction] = useState<Action | null>(null)
   // Dates are shown in the viewer's zone, which only the browser knows.
   const [now, setNow] = useState<number | null>(null)
   const { toast } = useToast()
+  const router = useRouter()
 
   useEffect(() => {
     setNow(Date.now())
@@ -63,6 +136,7 @@ export function AppointmentCard({ appointment, isExpert = false, onStatusChange 
   }, [])
 
   const start = new Date(appointment.scheduled_at)
+  const end = start.getTime() + appointment.duration_minutes * 60_000
   const mounted = now !== null
   const hidden = mounted ? undefined : ({ visibility: "hidden" } as const)
   const person = isExpert ? appointment.users : appointment.expert_profiles?.users
@@ -71,18 +145,72 @@ export function AppointmentCard({ appointment, isExpert = false, onStatusChange 
     appointment.status === "approved" ? appointment.meeting_url || appointmentCallUrl(appointment.id) : null
   const soon = now ? startsIn(start.getTime(), now) : ""
 
-  const handleStatusChange = async (status: string) => {
-    if (!onStatusChange) return
+  const payment = appointment.payment_status ?? "none"
+  const paid = payment !== "none" && (appointment.price_cents ?? 0) > 0
+  const price = formatCents(appointment.price_cents ?? 0)
+  const money = paid ? moneyLine(price, payment, appointment.payout_status ?? "none", appointment.status, isExpert) : ""
+  const unpaid = appointment.status === "pending" && payment === "awaiting"
 
-    setPendingAction(status)
+  // The client can withdraw a request or cancel a confirmed session; the expert
+  // can cancel a confirmed one (a request they decline instead). Not after the end.
+  const canCancel =
+    mounted &&
+    now < end &&
+    (appointment.status === "approved" || (!isExpert && appointment.status === "pending"))
+
+  // What cancelling does to the money, said before they confirm.
+  let cancelNote = "The time opens up for someone else."
+  if (paid && payment === "awaiting") {
+    cancelNote = "Nothing was held on your card. The time opens up for someone else."
+  } else if (paid && payment === "authorized") {
+    cancelNote = "The hold on your card is released and you are not charged."
+  } else if (paid && payment === "captured") {
+    if (isExpert) {
+      cancelNote = `The client is refunded the full ${price}, and you are not paid for this session.`
+    } else if (mounted && start.getTime() - now >= FREE_CANCEL_HOURS * 60 * 60_000) {
+      cancelNote = `You get a full refund of ${price}.`
+    } else {
+      cancelNote = `It starts in less than ${FREE_CANCEL_HOURS} hours, so the ${price} is not refunded.`
+    }
+  }
+
+  const act = async (action: Action) => {
+    setPendingAction(action)
     try {
-      await onStatusChange(appointment.id, status)
-    } catch (error) {
-      toast({
-        title: "Couldn't update the appointment",
-        description: "Nothing changed. Try again in a moment.",
-        variant: "destructive",
+      const response = await fetch(`/api/bookings/${appointment.id}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action }),
       })
+      const body = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        toast({ ...failure(body.error, body.detail), variant: "destructive" })
+        // The card may be showing a state that has moved on.
+        if (body.error !== "payment-unavailable") router.refresh()
+        return
+      }
+
+      if (action === "approve") {
+        toast({
+          title: "Booking confirmed",
+          description: paid
+            ? "The client's card has been charged. The call link is on the appointment."
+            : "The call link is on the appointment.",
+        })
+      } else if (action === "decline") {
+        toast({
+          title: "Request declined",
+          description: paid ? "The hold on the client's card is released." : "The client will see it as declined.",
+        })
+      } else {
+        toast({ title: isExpert ? "Session cancelled" : "Booking cancelled", description: cancelNote })
+      }
+
+      onChanged?.(appointment.id, typeof body.status === "string" ? body.status : appointment.status)
+      router.refresh()
+    } catch {
+      toast({ ...failure(undefined, null), variant: "destructive" })
     } finally {
       setPendingAction(null)
     }
@@ -97,6 +225,31 @@ export function AppointmentCard({ appointment, isExpert = false, onStatusChange 
       toast({ title: "Couldn't copy the link", variant: "destructive" })
     }
   }
+
+  const cancelButton = canCancel && (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button variant="ghost" size="sm" disabled={pendingAction !== null}>
+          {pendingAction === "cancel" ? <LoaderCircle className="animate-spin" aria-hidden /> : <X aria-hidden />}
+          {appointment.status === "pending" ? "Cancel request" : isExpert ? "Cancel session" : "Cancel booking"}
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {appointment.status === "pending" ? "Cancel this request?" : "Cancel this session?"}
+          </AlertDialogTitle>
+          <AlertDialogDescription>{cancelNote}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep it</AlertDialogCancel>
+          <AlertDialogAction onClick={() => act("cancel")}>
+            {appointment.status === "pending" ? "Cancel request" : "Cancel session"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
 
   return (
     <article className="flex gap-4 rounded-xl border bg-card p-4 sm:gap-5 sm:p-5">
@@ -125,7 +278,7 @@ export function AppointmentCard({ appointment, isExpert = false, onStatusChange 
               {soon && <span className="text-brand"> · {soon}</span>}
             </p>
           </div>
-          <StatusBadge status={appointment.status} />
+          <StatusBadge status={unpaid ? "unpaid" : appointment.status} />
         </div>
 
         {person && (
@@ -141,11 +294,19 @@ export function AppointmentCard({ appointment, isExpert = false, onStatusChange 
               </p>
               {!isExpert && appointment.expert_profiles && (
                 <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">
-                  {appointment.expert_profiles.title} · {formatMoney(appointment.expert_profiles.hourly_rate)} / hour
+                  {appointment.expert_profiles.title}
+                  {!paid && <> · {formatMoney(appointment.expert_profiles.hourly_rate)} / hour</>}
                 </p>
               )}
             </div>
           </div>
+        )}
+
+        {money && (
+          <p className="flex items-start gap-2 text-sm text-muted-foreground">
+            <CreditCard className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <span className="tabular-nums">{money}</span>
+          </p>
         )}
 
         {appointment.description && (
@@ -161,24 +322,45 @@ export function AppointmentCard({ appointment, isExpert = false, onStatusChange 
               durationMinutes={appointment.duration_minutes}
               variant="pen"
             />
-            <Button variant="ghost" size="sm" onClick={copyMeetingLink} className="ml-auto">
-              <Copy aria-hidden />
-              Copy call link
-            </Button>
+            <div className="ml-auto flex flex-wrap items-center gap-1">
+              {cancelButton}
+              <Button variant="ghost" size="sm" onClick={copyMeetingLink}>
+                <Copy aria-hidden />
+                Copy call link
+              </Button>
+            </div>
           </div>
         )}
 
         {/* The expert answers a request */}
-        {isExpert && appointment.status === "pending" && onStatusChange && (
+        {isExpert && appointment.status === "pending" && (
           <div className="flex flex-wrap gap-2 border-t pt-3">
-            <Button onClick={() => handleStatusChange("approved")} disabled={pendingAction !== null}>
-              {pendingAction === "approved" ? <LoaderCircle className="animate-spin" aria-hidden /> : <Check aria-hidden />}
-              Approve
+            <Button onClick={() => act("approve")} disabled={pendingAction !== null}>
+              {pendingAction === "approve" ? <LoaderCircle className="animate-spin" aria-hidden /> : <Check aria-hidden />}
+              {paid ? `Approve and charge ${price}` : "Approve"}
             </Button>
-            <Button variant="outline" onClick={() => handleStatusChange("declined")} disabled={pendingAction !== null}>
-              {pendingAction === "declined" ? <LoaderCircle className="animate-spin" aria-hidden /> : <X aria-hidden />}
+            <Button variant="outline" onClick={() => act("decline")} disabled={pendingAction !== null}>
+              {pendingAction === "decline" ? <LoaderCircle className="animate-spin" aria-hidden /> : <X aria-hidden />}
               Decline
             </Button>
+          </div>
+        )}
+
+        {/* The client finishes paying for, or withdraws, a request */}
+        {!isExpert && appointment.status === "pending" && (unpaid || canCancel) && (
+          <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+            {unpaid && (
+              <Button variant="pen" asChild>
+                <a href={`/api/bookings/${appointment.id}/pay`}>Finish payment</a>
+              </Button>
+            )}
+            {cancelButton}
+            {unpaid && (
+              <p className="basis-full text-[0.8125rem] leading-5 text-muted-foreground">
+                The expert sees your request once your card is held. An unfinished payment is dropped after half an
+                hour.
+              </p>
+            )}
           </div>
         )}
       </div>
