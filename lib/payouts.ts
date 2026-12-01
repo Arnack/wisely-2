@@ -57,7 +57,7 @@ export function countryName(code: string): string {
   }
 }
 
-/** "12.62%" from 1262 hundredths of a percent. */
+/** "12.5%" from 1250 hundredths of a percent. */
 export function formatPercent(bps: number): string {
   return `${Number((bps / 100).toFixed(2))}%`
 }

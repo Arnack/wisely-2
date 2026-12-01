@@ -205,7 +205,7 @@ export default async function ExpertPayoutsPage({
           {!configured ? (
             <p className="text-sm text-muted-foreground">Paid sessions are not switched on yet.</p>
           ) : !account ? (
-            <PayoutSetup countries={countries} feeBps={terms?.bps ?? 1262} />
+            <PayoutSetup countries={countries} feeBps={terms?.bps ?? 1250} />
           ) : active ? (
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
               {global ? <PayoutBankButton /> : <PayoutDashboardButton />}

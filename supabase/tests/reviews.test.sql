@@ -185,7 +185,7 @@ begin
   -- test mode: one client paid with test money and gave 1
   terms := public.payouts_terms(t, '00000000-0000-4000-8000-0000000000d1');
   assert (terms -> 'rating' ->> 'reviews')::int = 1 and (terms -> 'rating' ->> 'rating')::numeric = 1, 'in test mode only test-paid reviews count';
-  assert not (terms -> 'rating' ->> 'earned')::boolean and (terms ->> 'bps')::int = 1262, 'and one review earns nothing';
+  assert not (terms -> 'rating' ->> 'earned')::boolean and (terms ->> 'bps')::int = 1250, 'and one review earns nothing';
 end $$;
 
 -- nine more clients pay with test money and give five stars; the first one's 1 still counts
@@ -227,7 +227,7 @@ declare
 begin
   terms := public.payouts_terms(t, '00000000-0000-4000-8000-0000000000d1');
   assert (terms -> 'rating' ->> 'reviews')::int = 10 and (terms -> 'rating' ->> 'rating')::numeric = 5
-    and (terms -> 'rating' ->> 'earned')::boolean and (terms ->> 'bps')::int = 1162, 'one review per client, the latest: 5.0 from ten takes a point off';
+    and (terms -> 'rating' ->> 'earned')::boolean and (terms ->> 'bps')::int = 1150, 'one review per client, the latest: 5.0 from ten takes a point off';
 end $$;
 
 -- a review of a session that cost less than the minimum does not count towards the fee
@@ -258,7 +258,7 @@ declare
 begin
   terms := public.payouts_terms(t, '00000000-0000-4000-8000-0000000000d1');
   assert (terms -> 'rating' ->> 'reviews')::int = 9 and not (terms -> 'rating' ->> 'earned')::boolean
-    and (terms ->> 'bps')::int = 1262, 'many reviews from one client are one; a refunded session is none';
+    and (terms ->> 'bps')::int = 1250, 'many reviews from one client are one; a refunded session is none';
 end $$;
 
 -- ---- the expert reads what was written about them; a removed session takes its review along
