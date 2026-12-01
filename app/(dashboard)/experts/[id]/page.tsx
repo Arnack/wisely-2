@@ -5,8 +5,18 @@ import { createClient } from "@/lib/supabase/server"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { BookingForm } from "@/components/booking-form"
+import { Stars } from "@/components/session-review"
 import { expertTakesPayment } from "@/lib/bookings-server"
 import { formatMoney, firstName, initials, plural } from "@/lib/format"
+
+/** A review as the profile shows it: no name, only what was said and when. */
+interface PublicReview {
+  rating: number
+  comment: string | null
+  created_at: string
+  /** The session was paid for. */
+  paid: boolean
+}
 
 interface ExpertProfilePageProps {
   params: Promise<{
@@ -48,6 +58,10 @@ export default async function ExpertProfilePage({ params }: ExpertProfilePagePro
     .gte("start_time", new Date().toISOString())
     .lte("start_time", thirtyDaysFromNow.toISOString())
     .order("start_time", { ascending: true })
+
+  // The latest reviews, without the reviewers' names.
+  const { data: reviewRows } = await supabase.rpc("reviews_for_expert", { p_expert_id: id, p_limit: 10 })
+  const reviews = (reviewRows ?? []) as PublicReview[]
 
   const areas: string[] = expert.expertise_areas || []
   // Paid when the expert has a rate and can be paid out; otherwise requests stay free.
@@ -114,6 +128,38 @@ export default async function ExpertProfilePage({ params }: ExpertProfilePagePro
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+
+          {reviews.length > 0 && (
+            <section aria-labelledby="reviews">
+              <h2 id="reviews" className="type-h3">
+                Reviews
+              </h2>
+              <ul className="row-list mt-3">
+                {reviews.map((review, index) => (
+                  <li key={index} className="space-y-1.5 p-4">
+                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                      <Stars value={review.rating} />
+                      <span className="sr-only">{review.rating} out of 5</span>
+                      <span className="text-muted-foreground">
+                        {new Date(review.created_at).toLocaleDateString("en", {
+                          month: "long",
+                          year: "numeric",
+                          timeZone: "UTC",
+                        })}
+                      </span>
+                      {review.paid && <Badge variant="muted">Paid session</Badge>}
+                    </p>
+                    {review.comment && <p className="max-w-prose whitespace-pre-line leading-6">{review.comment}</p>}
+                  </li>
+                ))}
+              </ul>
+              {(expert.total_reviews || 0) > reviews.length && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  The latest {reviews.length} of {plural(expert.total_reviews, "review")}.
+                </p>
+              )}
             </section>
           )}
         </article>

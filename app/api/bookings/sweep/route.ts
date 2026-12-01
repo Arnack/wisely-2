@@ -2,6 +2,8 @@ import { NextResponse } from "next/server"
 import { sweepBookings } from "@/lib/bookings-server"
 
 export const runtime = "nodejs"
+// Bank payouts wait a few seconds for money to arrive in the account they are paid from.
+export const maxDuration = 60
 
 /**
  * The scheduled clean-up: releases holds nobody answered and pays experts for

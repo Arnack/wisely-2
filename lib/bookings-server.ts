@@ -1,8 +1,10 @@
 import type Stripe from "stripe"
 import type { SupabaseClient } from "@supabase/supabase-js"
-import { createServerDbClient, customerParam, ensureCustomer } from "@/lib/billing-server"
+import { customerParam, ensureCustomer } from "@/lib/billing-server"
+import { BookingError, bookingServer, call, type BookingServer } from "@/lib/booking-db"
 import { getStripe } from "@/lib/stripe"
-import { expertShare } from "@/lib/payouts"
+import { expertPart } from "@/lib/payouts"
+import { sweepGlobalPayouts, type GlobalDue, type PayoutBatch } from "@/lib/payouts-global"
 import { firstName } from "@/lib/format"
 
 /**
@@ -15,6 +17,8 @@ import { firstName } from "@/lib/format"
  * state, so doing the same thing twice changes nothing.
  */
 
+export { BookingError, bookingServer, type BookingErrorReason, type BookingServer } from "@/lib/booking-db"
+
 export type BookingAction = "approve" | "decline" | "cancel" | "complete"
 export const BOOKING_ACTIONS: readonly BookingAction[] = ["approve", "decline", "cancel", "complete"]
 
@@ -24,64 +28,6 @@ export const STATUS_AFTER: Record<BookingAction, string> = {
   decline: "declined",
   cancel: "cancelled",
   complete: "completed",
-}
-
-export type BookingErrorReason =
-  | "slot-taken"
-  | "slot-invalid"
-  | "forbidden"
-  | "not-now"
-  | "changed"
-  | "hold-lost"
-  | "payment-unavailable"
-  | "failed"
-
-/** Why a booking request could not be carried out. `detail` is safe to show to the person. */
-export class BookingError extends Error {
-  constructor(
-    public readonly reason: BookingErrorReason,
-    public readonly detail?: string,
-  ) {
-    super(detail ?? reason)
-  }
-}
-
-/** Database error codes raised by the booking functions, as reasons. */
-function fromDatabase(error: { code?: string; message: string }): BookingError {
-  switch (error.code) {
-    case "23505":
-      return new BookingError("slot-taken")
-    case "23514":
-      return new BookingError("slot-invalid", error.message)
-    case "42501":
-      return new BookingError("forbidden")
-    case "55000":
-      return new BookingError("not-now", error.message)
-    case "40001":
-      return new BookingError("changed")
-    default:
-      console.error("[bookings] database error", error.code, error.message)
-      return new BookingError("failed")
-  }
-}
-
-/** The database as the server sees it: no signed-in user, plus the secret the booking functions ask for. */
-export interface BookingServer {
-  db: SupabaseClient
-  secret: string
-}
-
-/** Null when this deployment has no server secret; bookings then go the old way, as the signed-in person. */
-export function bookingServer(): BookingServer | null {
-  const secret = process.env.BILLING_SERVER_SECRET
-  const db = createServerDbClient()
-  return secret && db ? { db, secret } : null
-}
-
-async function call<T>(server: BookingServer, fn: string, args: Record<string, unknown> = {}): Promise<T> {
-  const { data, error } = await server.db.rpc(fn, { p_secret: server.secret, ...args })
-  if (error) throw fromDatabase(error)
-  return data as T
 }
 
 export interface NewBooking {
@@ -365,7 +311,11 @@ export async function expertTakesPayment(expertId: string): Promise<boolean> {
 
 interface Due {
   lapsed: { id: string; checkout_session: string | null; payment_intent: string | null }[]
-  payouts: { id: string; payment_intent: string; account: string }[]
+  /** Sessions paid through Stripe Connect, each with a transfer of its own. */
+  payouts: { id: string; payment_intent: string; account: string; price_cents: number; expert_cents: number }[]
+  /** Experts paid to their bank instead, and the payouts to them already under way. */
+  global: GlobalDue[]
+  batches: PayoutBatch[]
 }
 
 export interface SweepResult {
@@ -379,8 +329,9 @@ const SWEEP_EVERY_MS = 5 * 60_000
 
 /**
  * The periodic clean-up: give up requests whose hold or checkout ran out, and
- * pay experts for sessions that ended over an hour ago. Runs from a daily cron
- * and, at most every few minutes, after booking activity. Safe to run twice.
+ * pay experts for sessions that ended over an hour ago (by transfer where
+ * Stripe Connect reaches, by a weekly bank payout elsewhere). Runs from a daily
+ * cron and, at most every few minutes, after booking activity. Safe to run twice.
  */
 export async function sweepBookings(force = false): Promise<SweepResult | null> {
   const server = bookingServer()
@@ -423,6 +374,12 @@ export async function sweepBookings(force = false): Promise<SweepResult | null> 
     }
   }
 
+  if (due.global.length > 0 || due.batches.length > 0) {
+    const bank = await sweepGlobalPayouts(stripe, server, due)
+    result.paidOut += bank.paidOut
+    result.failed += bank.failed
+  }
+
   return result
 }
 
@@ -447,7 +404,7 @@ async function payExpert(stripe: Stripe, server: BookingServer, row: Due["payout
   const settled = charge.balance_transaction
   if (!settled || typeof settled === "string") throw new Error("The charge has not settled")
 
-  const amount = expertShare(settled.amount)
+  const amount = expertPart(settled.amount, row.expert_cents, row.price_cents)
   const transfer = await stripe.transfers.create(
     {
       amount,

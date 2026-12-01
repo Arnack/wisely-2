@@ -41,7 +41,8 @@ export default async function AppointmentsPage({
         title,
         hourly_rate,
         users!inner(full_name, avatar_url)
-      )
+      ),
+      reviews(rating, comment)
     `)
     .eq("user_id", user.id)
     .order("scheduled_at", { ascending: false })

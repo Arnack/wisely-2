@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
-import { dashboardUrl, payoutAccountFor } from "@/lib/payouts-server"
+import { dashboardUrl, detailsUrl, payoutAccountFor } from "@/lib/payouts-server"
 import { getStripe } from "@/lib/stripe"
 import { siteOrigin } from "@/lib/site"
 
 export const runtime = "nodejs"
 
-/** A one-time link to the signed-in expert's own Stripe dashboard, or null. */
+/**
+ * A one-time link to where the signed-in expert manages being paid, or null:
+ * their Stripe dashboard, or, for an expert paid straight to their bank,
+ * Stripe's page for changing the bank account.
+ */
 async function linkForSignedInExpert(origin: string): Promise<string | null> {
   const stripe = getStripe()
   if (!stripe) return null
@@ -20,10 +24,12 @@ async function linkForSignedInExpert(origin: string): Promise<string | null> {
   // Row level security returns only the person's own payout account.
   const account = await payoutAccountFor(supabase, user.id)
   if (!account) return null
-  return dashboardUrl(stripe, account.stripe_account_id, origin)
+  return account.rail === "global"
+    ? detailsUrl(stripe, account.stripe_account_id, origin)
+    : dashboardUrl(stripe, account.stripe_account_id, origin)
 }
 
-/** Open the expert's Stripe dashboard, where they see payouts and change bank details. */
+/** Open the expert's Stripe pages, where they change bank details (and, with a dashboard, see payouts). */
 export async function POST(request: Request) {
   const origin = siteOrigin(request)
   const from = request.headers.get("origin")

@@ -53,7 +53,8 @@ export default async function ExpertAppointmentsPage() {
       availability_slots(
         start_time,
         end_time
-      )
+      ),
+      reviews(rating, comment)
     `)
     .eq("expert_id", expertProfile.id)
     .order("scheduled_at", { ascending: false })

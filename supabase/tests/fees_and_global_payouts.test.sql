@@ -1,0 +1,627 @@
+-- Fees by expert and country, and payouts on the global rail.
+--
+-- Run with supabase/tests/run.sh. The secrets below are fixtures.
+
+insert into private.server_secrets (name, sha256) values
+  ('billing:test', encode(sha256(convert_to('fixture-test-secret-0123456789abcdef0123', 'UTF8')), 'hex')),
+  ('billing:live', encode(sha256(convert_to('fixture-live-secret-0123456789abcdef0123', 'UTF8')), 'hex'))
+on conflict (name) do update set sha256 = excluded.sha256;
+
+insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data) values
+  ('00000000-0000-4000-8000-0000000000c1', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'c1@fixture.invalid', '{"full_name":"Client One","role":"user"}'),
+  ('00000000-0000-4000-8000-0000000000a1', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'gb@fixture.invalid', '{"full_name":"British Expert","role":"expert"}'),
+  ('00000000-0000-4000-8000-0000000000a2', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'nz@fixture.invalid', '{"full_name":"Kiwi Expert","role":"expert"}'),
+  ('00000000-0000-4000-8000-0000000000a3', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'cheap@fixture.invalid', '{"full_name":"Cheap Expert","role":"expert"}');
+
+-- ten more clients, for sessions and reviews made directly
+insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data)
+select ('00000000-0000-4000-8000-' || lpad((1000 + n)::text, 12, '0'))::uuid, '00000000-0000-0000-0000-000000000000',
+  'authenticated', 'authenticated', 'past' || n || '@fixture.invalid', '{"full_name":"Past Client","role":"user"}'
+from generate_series(1, 10) as n;
+
+update public.expert_profiles set hourly_rate = 90 where user_id in ('00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-0000000000a2');
+update public.expert_profiles set hourly_rate = 6 where user_id = '00000000-0000-4000-8000-0000000000a3';
+
+create temporary table t_ids (k text primary key, v uuid) on commit drop;
+grant all on t_ids to anon, authenticated;
+
+insert into t_ids
+select 'gb', e.id from public.expert_profiles e where e.user_id = '00000000-0000-4000-8000-0000000000a1'
+union all select 'nz', e.id from public.expert_profiles e where e.user_id = '00000000-0000-4000-8000-0000000000a2'
+union all select 'cheap', e.id from public.expert_profiles e where e.user_id = '00000000-0000-4000-8000-0000000000a3';
+
+-- slots, named <expert><n> by start time
+insert into public.availability_slots (expert_id, start_time, end_time)
+select (select v from t_ids where k = s.who), now() + s.starts, now() + s.starts + s.len
+from (values
+  ('gb', interval '2 days', interval '60 minutes'),
+  ('gb', interval '3 days', interval '60 minutes'),
+  ('gb', interval '4 days', interval '60 minutes'),
+  ('nz', interval '2 days', interval '30 minutes'),
+  ('nz', interval '3 days', interval '60 minutes'),
+  ('nz', interval '4 days', interval '60 minutes'),
+  ('nz', interval '5 days', interval '60 minutes'),
+  ('cheap', interval '2 days', interval '60 minutes'),
+  ('cheap', interval '3 days', interval '5 minutes')
+) as s(who, starts, len);
+
+insert into t_ids
+select x.who || row_number() over (partition by x.who order by x.start_time), x.id
+from (
+  select s.id, s.start_time, (select k from t_ids where v = s.expert_id) as who
+  from public.availability_slots s
+) x;
+
+-- ---- countries and fees ------------------------------------------------------
+-- The server calls below run as the test's own role, so the rows can be read back;
+-- that the public key may call them, and only them, is checked first.
+do $$ begin
+  assert has_function_privilege('anon', 'public.payouts_terms(text, uuid)', 'execute')
+    and has_function_privilege('anon', 'public.payout_batch_reserve(text, uuid, text, jsonb)', 'execute')
+    and has_function_privilege('anon', 'public.payout_batch_note(text, uuid, text, text)', 'execute')
+    and has_function_privilege('anon', 'public.payout_batch_settle(text, uuid, text)', 'execute'), 'the server can call the new functions with the public key';
+  assert not has_function_privilege('anon', 'private.expert_terms(uuid, boolean)', 'execute')
+    and not has_function_privilege('authenticated', 'private.expert_terms(uuid, boolean)', 'execute')
+    and not has_function_privilege('authenticated', 'private.resync_payouts_ready(uuid)', 'execute'), 'the private helpers stay private';
+end $$;
+
+set local role anon;
+do $$ begin
+  begin
+    perform public.payouts_terms('wrong-secret-wrong-secret-wrong-secret-xx', '00000000-0000-4000-8000-0000000000a1');
+    raise exception 'TEST FAILED: wrong secret accepted';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.payout_batch_settle('wrong-secret-wrong-secret-wrong-secret-xx', gen_random_uuid(), 'paid');
+    raise exception 'TEST FAILED: wrong secret accepted';
+  exception when insufficient_privilege then null;
+  end;
+  assert public.payouts_terms('fixture-test-secret-0123456789abcdef0123', '00000000-0000-4000-8000-0000000000a1') is not null, 'the public key with the secret is enough';
+end $$;
+reset role;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+
+do $$
+declare
+  t constant text := 'fixture-test-secret-0123456789abcdef0123';
+  l constant text := 'fixture-live-secret-0123456789abcdef0123';
+  c1 constant uuid := '00000000-0000-4000-8000-0000000000c1';
+  gbu constant uuid := '00000000-0000-4000-8000-0000000000a1';
+  nzu constant uuid := '00000000-0000-4000-8000-0000000000a2';
+  cheapu constant uuid := '00000000-0000-4000-8000-0000000000a3';
+  gb uuid := (select v from t_ids where k = 'gb');
+  nz uuid := (select v from t_ids where k = 'nz');
+  cheap uuid := (select v from t_ids where k = 'cheap');
+  r jsonb;
+  terms jsonb;
+  b public.appointments%rowtype;
+begin
+  assert (select count(*) from public.payout_countries) = 40, 'anyone can read the country list';
+
+  -- a country nobody can be paid in
+  begin
+    perform public.payouts_link_account(t, gbu, 'acct_cn', 'CN');
+    raise exception 'TEST FAILED: linked an account in an unsupported country';
+  exception when check_violation then null;
+  end;
+
+  -- the global rail is off on the live site
+  begin
+    perform public.payouts_link_account(l, nzu, 'acct_live_nz', 'NZ');
+    raise exception 'TEST FAILED: linked a live account on the global rail';
+  exception when check_violation then null;
+  end;
+
+  perform public.payouts_link_account(t, gbu, 'acct_gb', 'GB');
+  perform public.payouts_link_account(t, nzu, 'acct_nz', 'nz');
+  perform public.payouts_link_account(t, cheapu, 'acct_cheap', 'NZ');
+
+  -- before the accounts can be paid: terms are known, bookings are free
+  terms := public.payouts_terms(t, nzu);
+  assert (terms ->> 'bps')::int = 1262 and (terms ->> 'fixed_cents')::int = 350 and terms ->> 'rail' = 'global'
+    and terms ->> 'country' = 'NZ' and not (terms ->> 'active')::boolean, 'terms before payouts are active';
+  assert not public.payouts_expert_ready(t, nz), 'not ready until Stripe says so';
+
+  perform public.payouts_set_active(t, 'acct_gb', true);
+  perform public.payouts_set_active(t, 'acct_nz', true);
+  perform public.payouts_set_active(t, 'acct_cheap', true);
+  assert public.payouts_expert_ready(t, nz) and public.payouts_expert_ready(t, gb), 'ready in test mode';
+  assert not public.payouts_expert_ready(l, nz), 'and not on the live site';
+
+  terms := public.payouts_terms(t, gbu);
+  assert (terms ->> 'bps')::int = 1262 and (terms ->> 'fixed_cents')::int = 50 and terms ->> 'rail' = 'connect'
+    and (terms ->> 'active')::boolean, 'a Connect country carries the small fixed fee';
+  assert public.payouts_terms(t, c1) is null, 'a client has no terms';
+
+  -- G1: Britain, $90 for an hour: 12.62% is 1135.8, rounded to 1136, plus 50
+  r := public.booking_create(t, c1, gb, (select v from t_ids where k = 'gb1'), 'G1', null);
+  assert (r ->> 'paid')::boolean and (r ->> 'price_cents')::int = 9000 and (r ->> 'expert_cents')::int = 7814, 'G1 share';
+  insert into t_ids values ('g1', (r ->> 'id')::uuid);
+  select * into b from public.appointments where id = (r ->> 'id')::uuid;
+  assert b.fee_bps = 1262 and b.fee_fixed_cents = 50 and b.expert_cents = 7814, 'G1 fee is written on the booking';
+
+  -- N1: New Zealand, $45 for half an hour: 12.62% is 567.9, rounded to 568, plus 350
+  r := public.booking_create(t, c1, nz, (select v from t_ids where k = 'nz1'), 'N1', null);
+  assert (r ->> 'price_cents')::int = 4500 and (r ->> 'expert_cents')::int = 3582, 'N1 share';
+  insert into t_ids values ('n1', (r ->> 'id')::uuid);
+
+  -- the fee is never more than half the price: $6, where 12.62% plus 350 would be 426
+  r := public.booking_create(t, c1, cheap, (select v from t_ids where k = 'cheap1'), 'Cheap', null);
+  assert (r ->> 'price_cents')::int = 600 and (r ->> 'expert_cents')::int = 300, 'fee capped at half';
+
+  -- too little to charge a card at all: 5 minutes at $6 an hour is 50 cents
+  begin
+    perform public.booking_create(t, c1, cheap, (select v from t_ids where k = 'cheap2'), 'Tiny', null);
+    raise exception 'TEST FAILED: booked a 50 cent session';
+  exception when check_violation then null;
+  end;
+end $$;
+reset role;
+
+-- ---- the percentage falls with a clean record and a high rating ---------------
+-- ten sessions paid out in test mode, each with a different client, made directly
+insert into public.appointments (user_id, expert_id, title, scheduled_at, duration_minutes, status,
+  price_cents, payment_status, payment_livemode, payout_status, fee_bps, fee_fixed_cents, expert_cents)
+select ('00000000-0000-4000-8000-' || lpad((1000 + n)::text, 12, '0'))::uuid, (select v from t_ids where k = 'gb'), 'Past ' || n,
+  now() - make_interval(days => n + 2), 60, 'completed', 9000, 'captured', false, 'paid', 1250, 50, 7825
+from generate_series(1, 10) as n;
+
+-- and ten charged in test mode with the New Zealand expert, not yet owed to them
+insert into public.appointments (user_id, expert_id, title, scheduled_at, duration_minutes, status,
+  price_cents, payment_status, payment_livemode, payout_status)
+select ('00000000-0000-4000-8000-' || lpad((1000 + n)::text, 12, '0'))::uuid, (select v from t_ids where k = 'nz'), 'Kiwi past ' || n,
+  now() - make_interval(days => n + 2), 60, 'completed', 9000, 'captured', false, 'none'
+from generate_series(1, 10) as n;
+
+do $$
+declare
+  t constant text := 'fixture-test-secret-0123456789abcdef0123';
+  l constant text := 'fixture-live-secret-0123456789abcdef0123';
+  gbu constant uuid := '00000000-0000-4000-8000-0000000000a1';
+  terms jsonb;
+begin
+  terms := public.payouts_terms(t, gbu);
+  assert (terms ->> 'bps')::int = 1112 and (terms -> 'record' ->> 'earned')::boolean
+    and (terms -> 'record' ->> 'sessions')::int = 10, 'ten clean sessions take 1.5 points off';
+  assert (public.payouts_terms(l, gbu) ->> 'bps')::int = 1262, 'test sessions earn nothing on the live site';
+end $$;
+reset role;
+
+update public.appointments set disputed_at = now() - interval '10 days'
+where title = 'Past 3' and expert_id = (select v from t_ids where k = 'gb');
+
+do $$
+declare
+  t constant text := 'fixture-test-secret-0123456789abcdef0123';
+  terms jsonb;
+begin
+  terms := public.payouts_terms(t, '00000000-0000-4000-8000-0000000000a1');
+  assert (terms ->> 'bps')::int = 1262 and (terms -> 'record' ->> 'disputed')::boolean
+    and not (terms -> 'record' ->> 'earned')::boolean, 'a dispute within the year takes the discount away';
+end $$;
+reset role;
+
+update public.appointments set disputed_at = now() - interval '400 days'
+where title = 'Past 3' and expert_id = (select v from t_ids where k = 'gb');
+-- nine clients who paid give five stars
+insert into public.reviews (appointment_id, expert_id, user_id, rating)
+select a.id, a.expert_id, a.user_id, 5
+from public.appointments a
+where a.expert_id = (select v from t_ids where k = 'gb') and a.title ~ '^Past [1-9]$';
+
+do $$
+declare
+  t constant text := 'fixture-test-secret-0123456789abcdef0123';
+begin
+  assert (public.payouts_terms(t, '00000000-0000-4000-8000-0000000000a1') ->> 'bps')::int = 1112,
+    'an old dispute no longer counts; nine reviews are not enough';
+end $$;
+reset role;
+
+-- the tenth gives four: 4.9 from ten. The New Zealand expert gets ten fives.
+insert into public.reviews (appointment_id, expert_id, user_id, rating)
+select a.id, a.expert_id, a.user_id, 4
+from public.appointments a
+where a.expert_id = (select v from t_ids where k = 'gb') and a.title = 'Past 10';
+
+insert into public.reviews (appointment_id, expert_id, user_id, rating)
+select a.id, a.expert_id, a.user_id, 5
+from public.appointments a
+where a.expert_id = (select v from t_ids where k = 'nz') and a.title like 'Kiwi past %';
+
+do $$ begin
+  assert (select rating = 0 and total_reviews = 0 from public.expert_profiles where id = (select v from t_ids where k = 'gb')),
+    'reviews of sessions paid with test money stay off the public profile';
+end $$;
+
+do $$
+declare
+  t constant text := 'fixture-test-secret-0123456789abcdef0123';
+  c1 constant uuid := '00000000-0000-4000-8000-0000000000c1';
+  r jsonb;
+  b public.appointments%rowtype;
+begin
+  assert (public.payouts_terms(t, '00000000-0000-4000-8000-0000000000a1') ->> 'bps')::int = 1012,
+    'record and rating together reach the floor of 10.12%';
+  assert (public.payouts_terms(t, '00000000-0000-4000-8000-0000000000a2') ->> 'bps')::int = 1162,
+    'rating alone takes 1 point off';
+
+  -- G2 carries the lower fee: 10.12% of 9000 is 910.8, rounded to 911, plus 50
+  r := public.booking_create(t, c1, (select v from t_ids where k = 'gb'), (select v from t_ids where k = 'gb2'), 'G2', null);
+  assert (r ->> 'expert_cents')::int = 8039, 'G2 share at the lower fee';
+  select * into b from public.appointments where id = (r ->> 'id')::uuid;
+  assert b.fee_bps = 1012 and b.fee_fixed_cents = 50, 'G2 fee on the booking';
+
+  -- and G1, made earlier, keeps the fee it was booked with
+  assert (select expert_cents = 7814 and fee_bps = 1262 from public.appointments where id = (select v from t_ids where k = 'g1')),
+    'a booking already made keeps its fee';
+end $$;
+reset role;
+
+delete from public.reviews where expert_id = (select v from t_ids where k = 'nz');
+
+-- ---- disputes are remembered ----------------------------------------------------
+do $$
+declare
+  t constant text := 'fixture-test-secret-0123456789abcdef0123';
+  c1 constant uuid := '00000000-0000-4000-8000-0000000000c1';
+  gbu constant uuid := '00000000-0000-4000-8000-0000000000a1';
+  g1 uuid := (select v from t_ids where k = 'g1');
+  b public.appointments%rowtype;
+begin
+  perform public.booking_attach_checkout(t, g1, 'cs_g1');
+  assert public.booking_payment_authorized(t, 'cs_g1', 'pi_g1', null) = 'held';
+  perform public.booking_apply(t, g1, gbu, 'approve', 'capture');
+
+  assert public.booking_record_risk(t, 'pi_g1', 'charge.dispute.created'), 'dispute recorded';
+  assert public.booking_record_risk(t, 'pi_g1', 'charge.refunded'), 'refund after it recorded';
+  select * into b from public.appointments where id = g1;
+  assert b.risk_event = 'charge.dispute.created' and b.disputed_at is not null, 'a refund does not write over a dispute';
+
+  assert (public.payouts_terms(t, gbu) ->> 'bps')::int = 1162, 'the new dispute costs the record discount, not the rating one';
+end $$;
+reset role;
+
+-- ---- the live flag follows the country switch ---------------------------------
+do $$
+declare
+  l constant text := 'fixture-live-secret-0123456789abcdef0123';
+begin
+  perform public.payouts_link_account(l, '00000000-0000-4000-8000-0000000000a1', 'acct_live_gb', 'GB');
+  perform public.payouts_set_active(l, 'acct_live_gb', true);
+end $$;
+reset role;
+
+do $$ begin
+  assert (select payouts_ready from public.expert_profiles where id = (select v from t_ids where k = 'gb')), 'live Connect account sets the public flag';
+  assert not (select payouts_ready from public.expert_profiles where id = (select v from t_ids where k = 'nz')), 'a test account does not';
+end $$;
+
+update public.payout_countries set live_enabled = false where code = 'GB';
+do $$ begin
+  assert not (select payouts_ready from public.expert_profiles where id = (select v from t_ids where k = 'gb')), 'switching the country off clears the flag';
+end $$;
+do $$ begin
+  assert not public.payouts_expert_ready('fixture-live-secret-0123456789abcdef0123', (select v from t_ids where k = 'gb')), 'and bookings there are free again';
+end $$;
+reset role;
+update public.payout_countries set live_enabled = true where code = 'GB';
+do $$ begin
+  assert (select payouts_ready from public.expert_profiles where id = (select v from t_ids where k = 'gb')), 'switching it back on restores it';
+end $$;
+
+-- ---- the global rail: sessions are reserved into one payout ---------------------
+do $$
+declare
+  t constant text := 'fixture-test-secret-0123456789abcdef0123';
+  c1 constant uuid := '00000000-0000-4000-8000-0000000000c1';
+  gbu constant uuid := '00000000-0000-4000-8000-0000000000a1';
+  nzu constant uuid := '00000000-0000-4000-8000-0000000000a2';
+  nz uuid := (select v from t_ids where k = 'nz');
+  r jsonb;
+  id uuid;
+  n int;
+begin
+  -- N1 exists already (4500, share 3582); N2 to N4: $90 for an hour, share 9000 - 1136 - 350 = 7514
+  for n in 2..4 loop
+    r := public.booking_create(t, c1, nz, (select v from t_ids where k = 'nz' || n), 'N' || n, null);
+    assert (r ->> 'expert_cents')::int = 7514, 'N share';
+    insert into t_ids values ('n' || n, (r ->> 'id')::uuid);
+  end loop;
+
+  for n in 1..4 loop
+    id := (select v from t_ids where k = 'n' || n);
+    perform public.booking_attach_checkout(t, id, 'cs_n' || n);
+    assert public.booking_payment_authorized(t, 'cs_n' || n, 'pi_n' || n, null) = 'held';
+    perform public.booking_apply(t, id, nzu, 'approve', 'capture');
+  end loop;
+
+  -- G2, for the Connect expert, is charged too
+  id := (select v from t_ids where k = 'gb2');
+end $$;
+reset role;
+
+insert into t_ids select 'g2', a.id from public.appointments a where a.title = 'G2';
+
+do $$
+declare
+  t constant text := 'fixture-test-secret-0123456789abcdef0123';
+  g2 uuid := (select v from t_ids where k = 'g2');
+begin
+  perform public.booking_attach_checkout(t, g2, 'cs_g2');
+  assert public.booking_payment_authorized(t, 'cs_g2', 'pi_g2', null) = 'held';
+  perform public.booking_apply(t, g2, '00000000-0000-4000-8000-0000000000a1', 'approve', 'capture');
+end $$;
+reset role;
+
+-- N1, N2 and G2 ended hours ago; N3 and N4 are still ahead. N4 gets a refund note.
+update public.appointments set scheduled_at = now() - interval '5 hours'
+where id in (select v from t_ids where k in ('n1', 'n2', 'g2'));
+
+do $$
+declare
+  t constant text := 'fixture-test-secret-0123456789abcdef0123';
+  l constant text := 'fixture-live-secret-0123456789abcdef0123';
+  c1 constant uuid := '00000000-0000-4000-8000-0000000000c1';
+  gbu constant uuid := '00000000-0000-4000-8000-0000000000a1';
+  nzu constant uuid := '00000000-0000-4000-8000-0000000000a2';
+  n1 uuid := (select v from t_ids where k = 'n1');
+  n2 uuid := (select v from t_ids where k = 'n2');
+  n3 uuid := (select v from t_ids where k = 'n3');
+  g2 uuid := (select v from t_ids where k = 'g2');
+  due jsonb;
+  r jsonb;
+  batch uuid;
+  x public.payout_batches%rowtype;
+begin
+  due := public.bookings_due(t);
+  assert jsonb_array_length(due -> 'payouts') = 1 and (due -> 'payouts' -> 0 ->> 'id')::uuid = g2, 'only the Connect session is paid by transfer';
+  assert (due -> 'payouts' -> 0 ->> 'price_cents')::int = 9000 and (due -> 'payouts' -> 0 ->> 'expert_cents')::int = 8039, 'with its share';
+  assert jsonb_array_length(due -> 'global') = 1 and (due -> 'global' -> 0 ->> 'user_id')::uuid = nzu
+    and due -> 'global' -> 0 ->> 'account' = 'acct_nz', 'one expert is due on the global rail';
+  assert jsonb_array_length(due -> 'global' -> 0 -> 'sessions') = 2, 'with the two sessions that have ended';
+  assert jsonb_array_length(due -> 'batches') = 0, 'no payouts yet';
+
+  -- a session that has not ended cannot be reserved, and takes the whole request down
+  begin
+    perform public.payout_batch_reserve(t, nzu, 'eur', jsonb_build_array(
+      jsonb_build_object('id', n1, 'settled_cents', 4123), jsonb_build_object('id', n3, 'settled_cents', 8264)));
+    raise exception 'TEST FAILED: reserved a session that has not ended';
+  exception when serialization_failure then null;
+  end;
+  assert (select payout_status = 'due' from public.appointments where id = n1), 'nothing was reserved';
+
+  -- the same session twice
+  begin
+    perform public.payout_batch_reserve(t, nzu, 'eur', jsonb_build_array(
+      jsonb_build_object('id', n1, 'settled_cents', 4123), jsonb_build_object('id', n1, 'settled_cents', 4123)));
+    raise exception 'TEST FAILED: reserved one session twice';
+  exception when serialization_failure then null;
+  end;
+
+  -- another expert's session
+  begin
+    perform public.payout_batch_reserve(t, nzu, 'eur', jsonb_build_array(jsonb_build_object('id', g2, 'settled_cents', 8264)));
+    raise exception 'TEST FAILED: reserved another expert''s session';
+  exception when serialization_failure then null;
+  end;
+
+  -- a settled amount that is missing or nonsense
+  begin
+    perform public.payout_batch_reserve(t, nzu, 'eur', jsonb_build_array(jsonb_build_object('id', n1, 'settled_cents', 0)));
+    raise exception 'TEST FAILED: reserved with no settled amount';
+  exception when serialization_failure then null;
+  end;
+
+  -- a Connect expert is not paid this way; nor does the live server know these sessions
+  begin
+    perform public.payout_batch_reserve(t, gbu, 'eur', jsonb_build_array(jsonb_build_object('id', g2, 'settled_cents', 8264)));
+    raise exception 'TEST FAILED: global payout for a Connect expert';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+  begin
+    perform public.payout_batch_reserve(l, nzu, 'eur', jsonb_build_array(jsonb_build_object('id', n1, 'settled_cents', 4123)));
+    raise exception 'TEST FAILED: the live server reserved test sessions';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+
+  -- the real thing. N1: 4123 * 3582 / 4500 = 3281.9 -> 3281. N2: 8264 * 7514 / 9000 = 6899.5 -> 6899.
+  r := public.payout_batch_reserve(t, nzu, 'EUR', jsonb_build_array(
+    jsonb_build_object('id', n1, 'settled_cents', 4123), jsonb_build_object('id', n2, 'settled_cents', 8264)));
+  batch := (r ->> 'id')::uuid;
+  insert into t_ids values ('batch1', batch);
+  assert (r ->> 'amount_cents')::int = 10180 and r ->> 'currency' = 'eur' and r ->> 'account' = 'acct_nz', 'the payout is the sum of the shares';
+  assert (select payout_status = 'batched' and payout_batch_id = batch and payout_cents = 3281 and payout_currency = 'eur'
+    from public.appointments where id = n1), 'N1 reserved with its share';
+  assert (select payout_cents = 6899 from public.appointments where id = n2), 'N2 reserved with its share';
+
+  -- no second payout while one is open, and none of these sessions is offered again
+  begin
+    perform public.payout_batch_reserve(t, nzu, 'eur', jsonb_build_array(jsonb_build_object('id', n1, 'settled_cents', 4123)));
+    raise exception 'TEST FAILED: reserved again';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+  due := public.bookings_due(t);
+  assert jsonb_array_length(due -> 'global') = 0, 'nothing more is due on the global rail';
+  assert jsonb_array_length(due -> 'batches') = 1 and (due -> 'batches' -> 0 ->> 'id')::uuid = batch
+    and due -> 'batches' -> 0 ->> 'status' = 'open' and due -> 'batches' -> 0 -> 'intent' = 'null'::jsonb, 'the open payout is listed for the server';
+  assert jsonb_array_length(public.bookings_due(l) -> 'batches') = 0, 'not for the live server';
+
+  -- a reserved session is not also paid by transfer
+  perform public.booking_mark_paid_out(t, n1, 'tr_n1', 1, 'eur');
+  assert (select payout_status = 'batched' and stripe_transfer_id is null from public.appointments where id = n1), 'a reserved session takes no transfer';
+
+  -- nothing counts as sent before its Stripe payout is on record
+  begin
+    perform public.payout_batch_settle(t, batch, 'sent');
+    raise exception 'TEST FAILED: sent with no Stripe payout';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+
+  -- the first Stripe payout written down is the only one, whatever comes later
+  assert public.payout_batch_note(t, batch, null, 'waiting-for-funds') is null, 'a note with no payout yet';
+  assert public.payout_batch_note(t, batch, 'poi_one', null) = 'poi_one', 'the payout is written down';
+  assert public.payout_batch_note(t, batch, 'poi_two', null) = 'poi_one', 'and never replaced';
+  begin
+    perform public.payout_batch_note(l, batch, 'poi_live', null);
+    raise exception 'TEST FAILED: the live server touched a test payout';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.payout_batch_settle(l, batch, 'paid');
+    raise exception 'TEST FAILED: the live server settled a test payout';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+
+  perform public.payout_batch_settle(t, batch, 'sent');
+  select * into x from public.payout_batches where id = batch;
+  assert x.status = 'sent' and x.sent_at is not null and x.paid_at is null, 'sent';
+  assert (select payout_status = 'batched' from public.appointments where id = n1), 'sessions wait until it has left';
+
+  perform public.payout_batch_settle(t, batch, 'paid');
+  select * into x from public.payout_batches where id = batch;
+  assert x.status = 'paid' and x.paid_at is not null, 'paid';
+  assert (select count(*) from public.appointments where payout_batch_id = batch and payout_status = 'paid') = 2, 'both sessions are paid';
+  assert (public.payouts_terms(t, nzu) -> 'record' ->> 'sessions')::int = 2, 'and count towards the record';
+
+  -- the bank sent it back: owed again through the same payout, with the reason on record
+  perform public.payout_batch_settle(t, batch, 'open');
+  assert public.payout_batch_note(t, batch, null, 'payout_method_closed') = 'poi_one';
+  select * into x from public.payout_batches where id = batch;
+  assert x.status = 'open' and x.paid_at is null and x.failure = 'payout_method_closed' and x.stripe_payout_intent_id = 'poi_one', 'returned';
+  assert (select count(*) from public.appointments where payout_batch_id = batch and payout_status = 'batched') = 2, 'sessions are owed again';
+  assert jsonb_array_length(public.bookings_due(t) -> 'global') = 0, 'but not offered for a second payout';
+
+  perform public.payout_batch_settle(t, batch, 'paid');
+  select * into x from public.payout_batches where id = batch;
+  assert x.status = 'paid' and x.failure is null, 'paid at the second attempt';
+
+  begin
+    perform public.payout_batch_settle(t, batch, 'gone');
+    raise exception 'TEST FAILED: unknown status accepted';
+  exception when invalid_parameter_value then null;
+  end;
+end $$;
+reset role;
+
+-- ---- at most one payout a week, and never for a contested payment ---------------
+update public.appointments set scheduled_at = now() - interval '5 hours'
+where id in (select v from t_ids where k in ('n3', 'n4'));
+
+do $$
+declare
+  t constant text := 'fixture-test-secret-0123456789abcdef0123';
+  nzu constant uuid := '00000000-0000-4000-8000-0000000000a2';
+begin
+  assert jsonb_array_length(public.bookings_due(t) -> 'global') = 0, 'paid this week: the next sessions wait';
+  begin
+    perform public.payout_batch_reserve(t, nzu, 'eur', jsonb_build_array(jsonb_build_object('id', (select v from t_ids where k = 'n3'), 'settled_cents', 8264)));
+    raise exception 'TEST FAILED: second payout within the week';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+  assert public.booking_record_risk(t, 'pi_n4', 'charge.refunded'), 'N4 refunded at Stripe';
+end $$;
+reset role;
+
+update public.payout_batches set created_at = now() - interval '8 days' where id = (select v from t_ids where k = 'batch1');
+
+do $$
+declare
+  t constant text := 'fixture-test-secret-0123456789abcdef0123';
+  nzu constant uuid := '00000000-0000-4000-8000-0000000000a2';
+  n3 uuid := (select v from t_ids where k = 'n3');
+  n4 uuid := (select v from t_ids where k = 'n4');
+  due jsonb;
+  r jsonb;
+begin
+  due := public.bookings_due(t);
+  assert jsonb_array_length(due -> 'global') = 1 and jsonb_array_length(due -> 'global' -> 0 -> 'sessions') = 1
+    and (due -> 'global' -> 0 -> 'sessions' -> 0 ->> 'id')::uuid = n3, 'a week on, N3 is due and the refunded N4 is not';
+  assert jsonb_array_length(due -> 'batches') = 1, 'the payout made lately is still watched for a return';
+
+  begin
+    perform public.payout_batch_reserve(t, nzu, 'eur', jsonb_build_array(
+      jsonb_build_object('id', n3, 'settled_cents', 8264), jsonb_build_object('id', n4, 'settled_cents', 8264)));
+    raise exception 'TEST FAILED: reserved a refunded session';
+  exception when serialization_failure then null;
+  end;
+
+  -- a session already paid in the first payout cannot ride along in the second
+  begin
+    perform public.payout_batch_reserve(t, nzu, 'eur', jsonb_build_array(
+      jsonb_build_object('id', n3, 'settled_cents', 8264),
+      jsonb_build_object('id', (select v from t_ids where k = 'n1'), 'settled_cents', 4123)));
+    raise exception 'TEST FAILED: reserved a session that was already paid';
+  exception when serialization_failure then null;
+  end;
+
+  r := public.payout_batch_reserve(t, nzu, 'eur', jsonb_build_array(jsonb_build_object('id', n3, 'settled_cents', 8264)));
+  assert (r ->> 'amount_cents')::int = 6899, 'the second payout';
+  insert into t_ids values ('batch2', (r ->> 'id')::uuid);
+  perform public.payout_batch_settle(t, (r ->> 'id')::uuid, 'held');
+  assert jsonb_array_length(public.bookings_due(t) -> 'batches') = 1, 'a held payout is left to a person, not retried';
+end $$;
+reset role;
+
+-- a payout stopped being watched two weeks after it left
+update public.payout_batches set paid_at = now() - interval '15 days' where id = (select v from t_ids where k = 'batch1');
+do $$ begin
+  assert jsonb_array_length(public.bookings_due('fixture-test-secret-0123456789abcdef0123') -> 'batches') = 0, 'old payouts are no longer checked';
+end $$;
+reset role;
+
+-- ---- what people can read and change themselves ---------------------------------
+select set_config('wisely.server_call', '', true);
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a2","role":"authenticated"}', true);
+do $$
+declare n int;
+begin
+  assert (select count(*) from public.payout_batches) = 2, 'an expert reads their own payouts';
+  assert (select count(*) from public.payout_countries where rail = 'global') = 8, 'and the country list';
+  assert (select count(*) from public.appointments where expert_cents is not null) = 4, 'and their share on each booking';
+
+  begin
+    insert into public.payout_batches (user_id, livemode, stripe_account_id, amount_cents, currency, sessions)
+    values ('00000000-0000-4000-8000-0000000000a2', false, 'acct_nz', 100000, 'eur', 1);
+    raise exception 'TEST FAILED: an expert made a payout';
+  exception when insufficient_privilege then null;
+  end;
+
+  update public.payout_batches set amount_cents = 999999;
+  get diagnostics n = row_count;
+  assert n = 0, 'an expert cannot change a payout';
+exception when insufficient_privilege then null;
+end $$;
+
+do $$
+declare n int;
+begin
+  begin
+    update public.payout_countries set live_enabled = true, fee_fixed_cents = 0 where code = 'NZ';
+    get diagnostics n = row_count;
+    assert n = 0, 'an expert cannot switch a country on';
+  exception when insufficient_privilege then null;
+  end;
+
+  -- a paid booking cannot be re-priced from the browser
+  begin
+    update public.appointments set expert_cents = price_cents where expert_cents is not null;
+    get diagnostics n = row_count;
+    assert n = 0, 'an expert cannot raise their share';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000c1","role":"authenticated"}', true);
+do $$ begin
+  assert (select count(*) from public.payout_batches) = 0, 'a client reads nobody''s payouts';
+end $$;
+reset role;
+
+do $$ begin
+  assert (select live_enabled = false and fee_fixed_cents = 350 from public.payout_countries where code = 'NZ'), 'the country is as it was';
+  assert (select count(*) from public.appointments a where a.expert_cents = a.price_cents and a.price_cents > 0) = 0, 'no share was raised';
+  assert (select amount_cents = 10180 from public.payout_batches where id = (select v from t_ids where k = 'batch1')), 'the payout is as it was';
+end $$;

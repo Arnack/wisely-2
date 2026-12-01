@@ -19,10 +19,11 @@ import {
 import { StatusBadge } from "@/components/status-badge"
 import { Badge } from "@/components/ui/badge"
 import { JoinCallButton } from "@/components/join-call-button"
+import { SessionReview, Stars, type Review } from "@/components/session-review"
 import { useToast } from "@/hooks/use-toast"
 import { appointmentCallUrl } from "@/lib/call-window"
-import { formatMoney, initials } from "@/lib/format"
-import { EXPERT_SHARE_PERCENT, FREE_CANCEL_HOURS, formatCents } from "@/lib/payouts"
+import { firstName, formatMoney, initials } from "@/lib/format"
+import { FREE_CANCEL_HOURS, formatCents } from "@/lib/payouts"
 
 type Action = "approve" | "decline" | "cancel"
 
@@ -41,8 +42,12 @@ interface AppointmentCardProps {
     price_cents?: number | null
     /** none | awaiting | authorized | captured | released | refunded */
     payment_status?: string | null
-    /** none | due | paid */
+    /** What the expert receives out of the price, in cents. */
+    expert_cents?: number | null
+    /** none | due | batched (on its way to the expert's bank) | paid */
     payout_status?: string | null
+    /** The client's review of the session, once it has taken place. */
+    reviews?: Review | Review[] | null
     expert_profiles?: {
       title: string
       hourly_rate: number
@@ -72,14 +77,25 @@ function startsIn(startMs: number, nowMs: number) {
   return hours < 1 ? `Starts in ${minutes} min` : `Starts in ${hours} h ${minutes} min`
 }
 
-/** Where the money for this booking stands, in a few words for the person looking. */
-function moneyLine(price: string, payment: string, payout: string, status: string, isExpert: boolean): string {
+/**
+ * Where the money for this booking stands, in a few words for the person
+ * looking. `share` is what the expert receives ("$78.25"), empty when unknown.
+ */
+function moneyLine(
+  price: string,
+  share: string,
+  payment: string,
+  payout: string,
+  status: string,
+  isExpert: boolean,
+): string {
+  const yours = share ? `your ${share}` : "your share"
+  const sent = payout === "paid" ? "has been sent" : payout === "batched" ? "is in a payout to your bank" : ""
+
   // Cancelled too late for a refund: the client paid and the expert is still paid.
   if (payment === "captured" && status === "cancelled") {
     if (!isExpert) return `${price} paid · not refunded, cancelled less than ${FREE_CANCEL_HOURS} hours before the start`
-    return payout === "paid"
-      ? `${price} paid · cancelled late by the client, your ${EXPERT_SHARE_PERCENT}% has been sent`
-      : `${price} paid · cancelled late by the client, your ${EXPERT_SHARE_PERCENT}% is still sent`
+    return `${price} paid · cancelled late by the client, ${yours} ${sent || "is still sent"}`
   }
 
   switch (payment) {
@@ -87,13 +103,11 @@ function moneyLine(price: string, payment: string, payout: string, status: strin
       return `${price} · payment not finished`
     case "authorized":
       return isExpert
-        ? `${price} held on the client's card · you receive ${EXPERT_SHARE_PERCENT}% after the session`
+        ? `${price} held on the client's card · you receive ${share || "your share"} after the session`
         : `${price} held on your card · charged only if confirmed`
     case "captured":
       if (!isExpert) return `${price} paid`
-      return payout === "paid"
-        ? `${price} paid · your ${EXPERT_SHARE_PERCENT}% has been sent`
-        : `${price} paid · your ${EXPERT_SHARE_PERCENT}% is sent after the session`
+      return `${price} paid · ${yours} ${sent || "is sent after the session"}`
     case "released":
       return isExpert ? `${price} · hold released, nothing charged` : `${price} · hold released, you were not charged`
     case "refunded":
@@ -148,8 +162,16 @@ export function AppointmentCard({ appointment, isExpert = false, onChanged }: Ap
   const payment = appointment.payment_status ?? "none"
   const paid = payment !== "none" && (appointment.price_cents ?? 0) > 0
   const price = formatCents(appointment.price_cents ?? 0)
-  const money = paid ? moneyLine(price, payment, appointment.payout_status ?? "none", appointment.status, isExpert) : ""
+  const share = isExpert && appointment.expert_cents != null ? formatCents(appointment.expert_cents) : ""
+  const money = paid
+    ? moneyLine(price, share, payment, appointment.payout_status ?? "none", appointment.status, isExpert)
+    : ""
   const unpaid = appointment.status === "pending" && payment === "awaiting"
+
+  // A session can be reviewed once it has taken place: completed, or confirmed and over.
+  const review = Array.isArray(appointment.reviews) ? (appointment.reviews[0] ?? null) : (appointment.reviews ?? null)
+  const tookPlace =
+    appointment.status === "completed" || (appointment.status === "approved" && mounted && now >= end)
 
   // The client can withdraw a request or cancel a confirmed session; the expert
   // can cancel a confirmed one (a request they decline instead). Not after the end.
@@ -343,6 +365,24 @@ export function AppointmentCard({ appointment, isExpert = false, onChanged }: Ap
               {pendingAction === "decline" ? <LoaderCircle className="animate-spin" aria-hidden /> : <X aria-hidden />}
               Decline
             </Button>
+          </div>
+        )}
+
+        {/* Afterwards: the client says how it went; the expert reads it */}
+        {!isExpert && tookPlace && (
+          <SessionReview
+            appointmentId={appointment.id}
+            expertName={firstName(person?.full_name) || "the expert"}
+            initial={review}
+          />
+        )}
+        {isExpert && review && (
+          <div className="space-y-1.5 border-t pt-3 text-sm">
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <Stars value={review.rating} />
+              <span className="font-medium">The client rated this session {review.rating} out of 5</span>
+            </p>
+            {review.comment && <p className="max-w-prose leading-6 text-muted-foreground">{review.comment}</p>}
           </div>
         )}
 

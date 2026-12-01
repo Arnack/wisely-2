@@ -4,14 +4,79 @@ import { createClient } from "@/lib/supabase/server"
 import { getStripe, stripeLivemode } from "@/lib/stripe"
 import { billingConfigured } from "@/lib/billing-server"
 import { bookingServer } from "@/lib/bookings-server"
-import { payoutAccountFor, refreshPayoutStatus, type PayoutStatus } from "@/lib/payouts-server"
-import { EXPERT_SHARE_PERCENT, FREE_CANCEL_HOURS, PAYOUT_COUNTRIES } from "@/lib/payouts"
+import {
+  feeTerms,
+  payoutAccountFor,
+  payoutCountries,
+  refreshPayoutStatus,
+  type PayoutStatus,
+} from "@/lib/payouts-server"
+import {
+  FREE_CANCEL_HOURS,
+  GLOBAL_PAYOUT_EVERY_DAYS,
+  countryName,
+  formatCents,
+  formatCurrency,
+  formatPercent,
+  type FeeTerms,
+  type PayoutCountry,
+} from "@/lib/payouts"
+import { plural } from "@/lib/format"
 import { Badge } from "@/components/ui/badge"
 import { PageHeader } from "@/components/page-header"
 import { PenTick } from "@/components/pen-marks"
-import { AwaitPayouts, PayoutContinue, PayoutDashboardButton, PayoutSetup } from "@/components/payout-actions"
+import {
+  AwaitPayouts,
+  PayoutBankButton,
+  PayoutContinue,
+  PayoutDashboardButton,
+  PayoutSetup,
+} from "@/components/payout-actions"
 
 export const metadata = { title: "Payouts" }
+
+interface PayoutRow {
+  id: string
+  amount_cents: number
+  currency: string
+  sessions: number
+  status: "open" | "sent" | "paid" | "held"
+  failure: string | null
+  created_at: string
+}
+
+/** Where a payout to the expert's bank stands, in words for the expert. */
+function payoutState(row: PayoutRow): { label: string; tone: "brand" | "warning" | "muted"; note?: string } {
+  if (row.status === "paid") return { label: "Paid", tone: "brand" }
+  if (row.status === "sent") return { label: "On its way", tone: "muted" }
+  if (row.status === "held") {
+    return { label: "Being checked", tone: "warning", note: "We are looking at this payout. You don't need to do anything." }
+  }
+  switch (row.failure) {
+    case null:
+    case "waiting_for_funds":
+      return { label: "Being prepared", tone: "muted", note: "Waiting for the clients' payments to clear." }
+    case "no_bank_account":
+      return { label: "Needs a bank account", tone: "warning", note: "Add a bank account on Stripe and it will be sent." }
+    case "needs_review":
+    case "mismatch":
+    case "canceled":
+      return { label: "Being checked", tone: "warning", note: "We are looking at this payout. You don't need to do anything." }
+    default:
+      return {
+        label: "Not accepted by your bank",
+        tone: "warning",
+        note: "Check your bank details. It is sent again once they change.",
+      }
+  }
+}
+
+/** The fee as one sentence: "12.5% of the session price plus $0.50 a session". */
+function feeSentence(terms: FeeTerms): string {
+  const percent = `${formatPercent(terms.bps)} of the session price`
+  if (terms.fixed_cents === null) return `${percent} plus a fixed amount per session that depends on your country`
+  return terms.fixed_cents > 0 ? `${percent} plus ${formatCents(terms.fixed_cents)} a session` : percent
+}
 
 export default async function ExpertPayoutsPage({
   searchParams,
@@ -51,9 +116,45 @@ export default async function ExpertPayoutsPage({
     }
   }
 
+  let terms: FeeTerms | null = null
+  let countries: PayoutCountry[] = []
+  let history: PayoutRow[] = []
+  if (configured && server) {
+    try {
+      terms = await feeTerms(server, user.id)
+      if (!account) countries = await payoutCountries(supabase)
+      if (account?.rail === "global") {
+        // Row level security returns only the expert's own payouts.
+        const { data } = await supabase
+          .from("payout_batches")
+          .select("id, amount_cents, currency, sessions, status, failure, created_at")
+          .eq("livemode", livemode)
+          .order("created_at", { ascending: false })
+          .limit(12)
+        history = (data ?? []) as PayoutRow[]
+      }
+    } catch (error) {
+      console.error("[payouts] could not read the fee terms", error)
+    }
+  }
+
   const active = status?.active ?? false
-  const country = account ? PAYOUT_COUNTRIES.find((c) => c.code.toLowerCase() === account.country)?.name : null
+  const global = account?.rail === "global"
+  const country = account ? countryName(account.country) : null
   const noRate = !(Number(expert?.hourly_rate) > 0)
+
+  const rules = [
+    "A client's card is held when they send a request, and charged when you approve it.",
+    terms
+      ? `Wisely's fee is ${feeSentence(terms)}. Card fees are paid from it; you receive the rest.`
+      : "Wisely keeps a fee from each session and pays the card fees from it; you receive the rest.",
+    !account
+      ? "Your share is sent after the session. How it reaches your bank depends on your country."
+      : global
+        ? `Your share is paid to your bank account at most once every ${GLOBAL_PAYOUT_EVERY_DAYS} days, for all sessions whose payment has cleared (about a week after each session).`
+        : "Your share is sent within a day of the session ending, then paid to your bank by Stripe.",
+    `A client can cancel free of charge up to ${FREE_CANCEL_HOURS} hours before the start. Later than that, you are still paid.`,
+  ]
 
   return (
     <div className="space-y-6">
@@ -62,7 +163,9 @@ export default async function ExpertPayoutsPage({
         title="Payouts"
         description={
           active
-            ? "You take paid bookings. Your share is sent after each session."
+            ? global
+              ? "You take paid bookings. Your share is paid to your bank account."
+              : "You take paid bookings. Your share is sent after each session."
             : "Set up payouts to charge for your sessions. Until then, clients book you free."
         }
       />
@@ -90,12 +193,7 @@ export default async function ExpertPayoutsPage({
         </div>
 
         <ul className="mt-5 space-y-2.5">
-          {[
-            "A client's card is held when they send a request, and charged when you approve it.",
-            `You receive ${EXPERT_SHARE_PERCENT}% of the session price. Wisely keeps the rest and pays the card fees from it.`,
-            "Your share is sent within a day of the session ending, then paid to your bank by Stripe.",
-            `A client can cancel free of charge up to ${FREE_CANCEL_HOURS} hours before the start. Later than that, you are still paid.`,
-          ].map((line) => (
+          {rules.map((line) => (
             <li key={line} className="flex items-start gap-2.5 text-sm">
               <PenTick className="mt-px" />
               {line}
@@ -107,12 +205,13 @@ export default async function ExpertPayoutsPage({
           {!configured ? (
             <p className="text-sm text-muted-foreground">Paid sessions are not switched on yet.</p>
           ) : !account ? (
-            <PayoutSetup />
+            <PayoutSetup countries={countries} feeBps={terms?.bps ?? 1262} />
           ) : active ? (
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-              <PayoutDashboardButton />
+              {global ? <PayoutBankButton /> : <PayoutDashboardButton />}
               <p className="text-sm text-muted-foreground">
-                {country ? `Paid in ${country}. ` : ""}Payouts and bank details live on Stripe.
+                {country ? `Paid in ${country}. ` : ""}
+                {global ? "Your bank details are kept by Stripe." : "Payouts and bank details live on Stripe."}
               </p>
             </div>
           ) : (
@@ -128,9 +227,8 @@ export default async function ExpertPayoutsPage({
 
         {configured && !account && (
           <p className="mt-5 border-t pt-4 text-[0.8125rem] leading-5 text-muted-foreground">
-            Payouts are available to experts in the EU, the UK, Switzerland, Norway, Liechtenstein and Gibraltar. Stripe
-            handles the setup: you enter your
-            identity and bank details on its pages, not here.
+            Payouts are available in the countries on the list. Stripe handles the setup: you enter your identity and
+            bank details on its pages, not here.
           </p>
         )}
 
@@ -140,6 +238,82 @@ export default async function ExpertPayoutsPage({
           </p>
         )}
       </section>
+
+      {terms && (
+        <section className="max-w-2xl rounded-xl border bg-card p-6 sm:p-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 className="type-h2">Your fee</h2>
+            <p className="text-sm text-muted-foreground">
+              Now {formatPercent(terms.bps)}
+              {terms.fixed_cents ? ` + ${formatCents(terms.fixed_cents)}` : ""} a session
+            </p>
+          </div>
+
+          <ul className="mt-5 space-y-3 text-sm">
+            <li>
+              <p className="font-medium">
+                {terms.record.bps / 100} points lower with a clean record
+                {terms.record.earned ? " · earned" : ""}
+              </p>
+              <p className="mt-0.5 text-muted-foreground">
+                After {terms.record.needed} paid sessions, with no payment disputed by a client&apos;s bank in the past
+                year.{" "}
+                {terms.record.disputed
+                  ? "A payment was disputed in the past year."
+                  : terms.record.earned
+                    ? ""
+                    : `You have ${plural(terms.record.sessions, "paid session")}.`}
+              </p>
+            </li>
+            <li>
+              <p className="font-medium">
+                {terms.rating.bps / 100} {terms.rating.bps === 100 ? "point" : "points"} lower with a high rating
+                {terms.rating.earned ? " · earned" : ""}
+              </p>
+              <p className="mt-0.5 text-muted-foreground">
+                With a rating of {terms.rating.min_rating} or higher from {terms.rating.min_reviews} or more clients who
+                paid for their session (the latest review from each).{" "}
+                {terms.rating.reviews > 0
+                  ? `Yours is ${Number(terms.rating.rating).toFixed(1)} from ${plural(terms.rating.reviews, "paying client")}.`
+                  : "No paying client has reviewed you yet."}
+              </p>
+            </li>
+          </ul>
+
+          <p className="mt-5 border-t pt-4 text-[0.8125rem] leading-5 text-muted-foreground">
+            The fee on a booking is set when the client sends the request and does not change afterwards. It is never
+            more than half the session price.
+          </p>
+        </section>
+      )}
+
+      {global && history.length > 0 && (
+        <section className="max-w-2xl rounded-xl border bg-card p-6 sm:p-8">
+          <h2 className="type-h2">Payouts to your bank</h2>
+          <ul className="mt-4 divide-y">
+            {history.map((row) => {
+              const state = payoutState(row)
+              return (
+                <li key={row.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 text-sm">
+                  <div>
+                    <p className="font-medium tabular-nums">{formatCurrency(row.amount_cents, row.currency)}</p>
+                    <p className="text-muted-foreground">
+                      {new Date(row.created_at).toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}
+                      {" · "}
+                      {plural(row.sessions, "session")}
+                    </p>
+                    {state.note && <p className="mt-1 max-w-prose text-muted-foreground">{state.note}</p>}
+                  </div>
+                  <Badge variant={state.tone}>{state.label}</Badge>
+                </li>
+              )
+            })}
+          </ul>
+          <p className="mt-4 text-[0.8125rem] leading-5 text-muted-foreground">
+            Amounts are in the currency Wisely holds them in; your bank receives them in your own.
+          </p>
+        </section>
+      )}
     </div>
   )
 }

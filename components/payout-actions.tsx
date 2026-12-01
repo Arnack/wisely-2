@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useToast } from "@/hooks/use-toast"
-import { PAYOUT_COUNTRIES } from "@/lib/payouts"
+import { countryName, formatCents, formatPercent, type PayoutCountry } from "@/lib/payouts"
 
 /** Asks our server for a one-time Stripe link and goes there. */
 function useStripeLink() {
@@ -73,10 +73,15 @@ export function AwaitPayouts() {
   )
 }
 
-/** First step: choose the country of the bank account, then continue on Stripe. */
-export function PayoutSetup() {
+/**
+ * First step: choose the country the expert is paid in, then continue on
+ * Stripe. The country decides the fixed part of the fee and how payouts
+ * arrive, so both are shown before the choice is made final.
+ */
+export function PayoutSetup({ countries, feeBps }: { countries: PayoutCountry[]; feeBps: number }) {
   const [country, setCountry] = useState("")
   const { pending, go } = useStripeLink()
+  const chosen = countries.find((option) => option.code === country)
 
   return (
     <div className="space-y-4">
@@ -87,9 +92,9 @@ export function PayoutSetup() {
             <SelectValue placeholder="Choose a country" />
           </SelectTrigger>
           <SelectContent>
-            {PAYOUT_COUNTRIES.map((option) => (
+            {countries.map((option) => (
               <SelectItem key={option.code} value={option.code}>
-                {option.name}
+                {countryName(option.code)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -98,6 +103,16 @@ export function PayoutSetup() {
           Where you live or your business is registered. It can&apos;t be changed later.
         </p>
       </div>
+
+      {chosen && (
+        <p role="status" className="max-w-prose rounded-lg bg-brand-soft p-3.5 text-sm text-brand-soft-foreground">
+          In {countryName(chosen.code)} Wisely&apos;s fee is {formatPercent(feeBps)} of the session price plus{" "}
+          {formatCents(chosen.fee_fixed_cents)} a session.{" "}
+          {chosen.rail === "global"
+            ? "Your share is paid to your bank account once a week."
+            : "Your share is sent after each session."}
+        </p>
+      )}
 
       <Button
         variant="pen"
@@ -130,6 +145,17 @@ export function PayoutDashboardButton() {
     <Button variant="outline" disabled={pending} onClick={() => go("/api/payouts/dashboard")}>
       {pending ? <LoaderCircle className="animate-spin" aria-hidden /> : <ExternalLink aria-hidden />}
       Open Stripe dashboard
+    </Button>
+  )
+}
+
+/** For an expert paid straight to their bank: Stripe's page for changing the bank account. */
+export function PayoutBankButton() {
+  const { pending, go } = useStripeLink()
+  return (
+    <Button variant="outline" disabled={pending} onClick={() => go("/api/payouts/dashboard")}>
+      {pending ? <LoaderCircle className="animate-spin" aria-hidden /> : <ExternalLink aria-hidden />}
+      Change bank details
     </Button>
   )
 }

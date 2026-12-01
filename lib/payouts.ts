@@ -1,68 +1,86 @@
 /**
  * Paid sessions: what the client pays, what the expert receives, and where
  * experts can be paid. Safe to import in the browser.
+ *
+ * The numbers themselves (the percentage, what lowers it, the fixed amount for
+ * each country) live in the database, which works out the fee when a booking
+ * is made. This file only describes and formats them.
  */
-
-/** Wisely's fee on a session, in hundredths of a percent: 12.5%. Card fees are paid out of it. */
-export const PLATFORM_FEE_BPS = 1250
-
-/** The share of the session price the expert receives, for showing to people: 87.5. */
-export const EXPERT_SHARE_PERCENT = (10_000 - PLATFORM_FEE_BPS) / 100
-
-/** Whole-cent share of an amount for the expert. Works in integers, so no rounding drift. */
-export function expertShare(amountCents: number): number {
-  return Math.floor((amountCents * (10_000 - PLATFORM_FEE_BPS)) / 10_000)
-}
 
 /**
- * Where an expert can be paid. Wisely's Stripe account is in the UK; Stripe lets
- * it open payout accounts for people in the EU, the UK, Gibraltar, Switzerland,
- * Norway and Liechtenstein (checked against Stripe; Iceland is refused).
+ * How an expert is paid. "connect": a Stripe account of their own, paid after
+ * each session. "global": a payout to their bank from Wisely's Stripe account,
+ * at most once a week.
  */
-export const PAYOUT_COUNTRIES: { code: string; name: string }[] = [
-  { code: "AT", name: "Austria" },
-  { code: "BE", name: "Belgium" },
-  { code: "BG", name: "Bulgaria" },
-  { code: "HR", name: "Croatia" },
-  { code: "CY", name: "Cyprus" },
-  { code: "CZ", name: "Czechia" },
-  { code: "DK", name: "Denmark" },
-  { code: "EE", name: "Estonia" },
-  { code: "FI", name: "Finland" },
-  { code: "FR", name: "France" },
-  { code: "DE", name: "Germany" },
-  { code: "GI", name: "Gibraltar" },
-  { code: "GR", name: "Greece" },
-  { code: "HU", name: "Hungary" },
-  { code: "IE", name: "Ireland" },
-  { code: "IT", name: "Italy" },
-  { code: "LV", name: "Latvia" },
-  { code: "LI", name: "Liechtenstein" },
-  { code: "LT", name: "Lithuania" },
-  { code: "LU", name: "Luxembourg" },
-  { code: "MT", name: "Malta" },
-  { code: "NL", name: "Netherlands" },
-  { code: "NO", name: "Norway" },
-  { code: "PL", name: "Poland" },
-  { code: "PT", name: "Portugal" },
-  { code: "RO", name: "Romania" },
-  { code: "SK", name: "Slovakia" },
-  { code: "SI", name: "Slovenia" },
-  { code: "ES", name: "Spain" },
-  { code: "SE", name: "Sweden" },
-  { code: "CH", name: "Switzerland" },
-  { code: "GB", name: "United Kingdom" },
-]
+export type PayoutRail = "connect" | "global"
 
-export function isPayoutCountry(code: unknown): code is string {
-  return typeof code === "string" && PAYOUT_COUNTRIES.some((country) => country.code === code)
+/** A country experts can be paid in, as the database lists it. */
+export interface PayoutCountry {
+  code: string
+  rail: PayoutRail
+  /** The fixed part of the fee on each session, in US cents. */
+  fee_fixed_cents: number
 }
+
+/** The fee an expert's next booking carries, and what would lower it. From the database. */
+export interface FeeTerms {
+  base_bps: number
+  bps: number
+  /** Null until the expert has chosen the country they are paid in. */
+  fixed_cents: number | null
+  rail: PayoutRail | null
+  country: string | null
+  active: boolean
+  record: { bps: number; earned: boolean; sessions: number; needed: number; disputed: boolean }
+  rating: { bps: number; earned: boolean; rating: number; reviews: number; min_rating: number; min_reviews: number }
+}
+
+/** How often an expert on the global rail is paid, at most. Kept in step with the database. */
+export const GLOBAL_PAYOUT_EVERY_DAYS = 7
 
 /** How long before the start a client can still cancel a paid session for a full refund. */
 export const FREE_CANCEL_HOURS = 24
+
+const regionNames = new Intl.DisplayNames(["en"], { type: "region" })
+
+/** "New Zealand" from "NZ". */
+export function countryName(code: string): string {
+  try {
+    return regionNames.of(code.toUpperCase()) ?? code.toUpperCase()
+  } catch {
+    return code.toUpperCase()
+  }
+}
+
+/** "12.62%" from 1262 hundredths of a percent. */
+export function formatPercent(bps: number): string {
+  return `${Number((bps / 100).toFixed(2))}%`
+}
 
 /** "$90" or "$45.50" from a price in cents. */
 export function formatCents(cents: number): string {
   const value = cents / 100
   return `$${Number.isInteger(value) ? value : value.toFixed(2)}`
+}
+
+/** "€36.07" from an amount in the smallest unit of a currency. */
+export function formatCurrency(cents: number, currency: string): string {
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency: currency.toUpperCase() }).format(cents / 100)
+  } catch {
+    return `${(cents / 100).toFixed(2)} ${currency.toUpperCase()}`
+  }
+}
+
+/**
+ * The expert's part of what a session payment settled at: the same share of it
+ * as their share of the price, rounded down to the cent. The settled amount is
+ * in the platform's currency, which need not be the one the client paid in.
+ */
+export function expertPart(settledCents: number, expertCents: number, priceCents: number): number {
+  if (!(priceCents > 0) || expertCents < 0 || expertCents > priceCents) {
+    throw new Error("A booking with no usable price or share cannot be paid out")
+  }
+  // BigInt keeps the product exact whatever the amounts.
+  return Number((BigInt(settledCents) * BigInt(expertCents)) / BigInt(priceCents))
 }

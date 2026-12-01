@@ -291,7 +291,7 @@ begin
   -- B2 is owed; B5 is disputed, so it waits
   assert jsonb_array_length(due -> 'payouts') = 1 and (due -> 'payouts' -> 0 ->> 'id')::uuid = (select v from t_ids where k = 'b2'), 'one payout due';
   assert due -> 'payouts' -> 0 ->> 'account' = 'acct_test_e1' and due -> 'payouts' -> 0 ->> 'payment_intent' = 'pi_b2', 'payout names the account and payment';
-  assert public.bookings_due(l) = '{"lapsed": [], "payouts": []}'::jsonb, 'the live server sees none of the test work';
+  assert public.bookings_due(l) = '{"lapsed": [], "payouts": [], "global": [], "batches": []}'::jsonb, 'the live server sees none of the test work';
 
   assert public.booking_give_up(t, (select v from t_ids where k = 'b6'), null) = 'pi_b6', 'giving up a hold returns the payment to release';
   perform public.booking_mark_paid_out(t, (select v from t_ids where k = 'b2'), 'tr_b2', 4050, 'EUR');

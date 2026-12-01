@@ -2,8 +2,7 @@ import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { billingConfigured } from "@/lib/billing-server"
 import { bookingServer } from "@/lib/bookings-server"
-import { ensurePayoutAccount, onboardingUrl, payoutAccountFor } from "@/lib/payouts-server"
-import { isPayoutCountry } from "@/lib/payouts"
+import { ensurePayoutAccount, onboardingUrl, payoutAccountFor, payoutCountries } from "@/lib/payouts-server"
 import { getStripe } from "@/lib/stripe"
 import { siteOrigin } from "@/lib/site"
 
@@ -45,7 +44,9 @@ export async function POST(request: Request) {
     let account = await payoutAccountFor(supabase, user.id)
     if (!account) {
       const body = await request.json().catch(() => null)
-      if (!isPayoutCountry(body?.country)) {
+      // The country decides how the expert is paid, so it must be one offered here.
+      const country = (await payoutCountries(supabase)).find((option) => option.code === body?.country)
+      if (!country) {
         return NextResponse.json({ error: "country-unsupported" }, { status: 400 })
       }
       account = await ensurePayoutAccount(
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
         server,
         supabase,
         { id: user.id, email: user.email, name: profile.full_name },
-        body.country,
+        country,
       )
     }
     return NextResponse.json({ url: await onboardingUrl(stripe, account.stripe_account_id, origin) })

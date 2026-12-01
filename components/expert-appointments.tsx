@@ -22,6 +22,8 @@ interface AppointmentData {
   livekit_room_name?: string | null
   meeting_room_name?: string | null
   price_cents?: number | null
+  expert_cents?: number | null
+  reviews?: { rating: number; comment: string | null } | { rating: number; comment: string | null }[] | null
   payment_status?: string | null
   payout_status?: string | null
   created_at: string
