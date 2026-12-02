@@ -5,7 +5,7 @@ import { LoaderCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
-import { SIGNUP_ROLE_COOKIE } from "@/lib/auth"
+import { SIGNUP_ROLE_COOKIE, rememberNextPath } from "@/lib/auth"
 
 type Provider = "google" | "apple"
 
@@ -59,7 +59,7 @@ async function enabledProviders(): Promise<Provider[]> {
  * "Continue with Google / Apple", under the email form.
  * Pass `role` on the sign-up page so the choice made there is kept.
  */
-export function OAuthButtons({ role }: { role?: "user" | "expert" }) {
+export function OAuthButtons({ role, next }: { role?: "user" | "expert"; next?: string }) {
   const [providers, setProviders] = useState<Provider[]>([])
   const [pending, setPending] = useState<Provider | null>(null)
   const { toast } = useToast()
@@ -92,6 +92,8 @@ export function OAuthButtons({ role }: { role?: "user" | "expert" }) {
       role === "expert"
         ? `${SIGNUP_ROLE_COOKIE}=expert; path=/; max-age=900; samesite=lax`
         : `${SIGNUP_ROLE_COOKIE}=; path=/; max-age=0; samesite=lax`
+    // The page to come back to (an expert's profile, say) waits the same way.
+    rememberNextPath(next)
 
     const { error } = await createClient().auth.signInWithOAuth({
       provider,

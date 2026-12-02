@@ -14,7 +14,7 @@ import { OAuthButtons } from "@/components/oauth-buttons"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { BRAND } from "@/lib/brand"
-import { SIGNUP_ROLE_COOKIE } from "@/lib/auth"
+import { SIGNUP_ROLE_COOKIE, rememberNextPath, safeNextPath } from "@/lib/auth"
 import { cn } from "@/lib/utils"
 
 type Role = "user" | "expert"
@@ -31,13 +31,17 @@ export default function SignUpPage() {
   const [role, setRole] = useState<Role>("user")
   const [isLoading, setIsLoading] = useState(false)
   const [sentTo, setSentTo] = useState<string | null>(null)
+  // Where to go once the account exists: the page the visitor came from, or home.
+  const [next, setNext] = useState("/")
   const router = useRouter()
   const { toast } = useToast()
   const supabase = createClient()
 
   // "Become an expert" links arrive with ?role=expert: start on that choice.
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("role") === "expert") setRole("expert")
+    const params = new URLSearchParams(window.location.search)
+    if (params.get("role") === "expert") setRole("expert")
+    setNext(safeNextPath(params.get("next")))
   }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -48,6 +52,8 @@ export default function SignUpPage() {
       // A role left over from an abandoned Google or Apple attempt must not
       // apply to this account when its confirmation link comes back.
       document.cookie = `${SIGNUP_ROLE_COOKIE}=; path=/; max-age=0; samesite=lax`
+      // The confirmation link comes back through /auth/callback, which reads this.
+      rememberNextPath(next)
 
       // The name and role travel as user metadata. A database trigger turns them
       // into the profile rows, so this works with email confirmation on or off.
@@ -82,7 +88,7 @@ export default function SignUpPage() {
         description: "Your account is ready.",
       })
 
-      router.push("/")
+      router.push(next)
       router.refresh()
     } catch (error) {
       toast({
@@ -190,7 +196,7 @@ export default function SignUpPage() {
         </Button>
       </form>
 
-      <OAuthButtons role={role} />
+      <OAuthButtons role={role} next={next} />
 
       <p className="mt-6 text-[0.8125rem] text-muted-foreground">
         By creating an account you agree to the{" "}
@@ -206,7 +212,10 @@ export default function SignUpPage() {
 
       <p className="mt-4 text-sm text-muted-foreground">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-brand underline-offset-4 hover:underline">
+        <Link
+          href={next === "/" ? "/login" : `/login?next=${encodeURIComponent(next)}`}
+          className="font-medium text-brand underline-offset-4 hover:underline"
+        >
           Sign in
         </Link>
       </p>

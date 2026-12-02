@@ -33,6 +33,10 @@ export async function SiteHeader() {
               <UserNav user={userProfile} />
             ) : (
               <>
+                {/* The directory is open to visitors. */}
+                <Button variant="ghost" asChild className="hidden sm:inline-flex">
+                  <Link href="/experts">Find experts</Link>
+                </Button>
                 <Button variant="ghost" asChild>
                   <Link href="/login">Sign in</Link>
                 </Button>

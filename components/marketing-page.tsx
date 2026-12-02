@@ -122,9 +122,8 @@ export function MarketingPage() {
                     <ArrowRight aria-hidden />
                   </Link>
                 </Button>
-                {/* Experts are shown to signed-in people, so this stays on the page instead of meeting a sign-in wall. */}
                 <Button variant="outline" size="lg" asChild>
-                  <a href="#how-it-works">See how it works</a>
+                  <Link href="/experts">Browse experts</Link>
                 </Button>
               </div>
 
@@ -171,12 +170,15 @@ export function MarketingPage() {
           <div className="container py-12 md:py-16">
             <p className="type-kicker">Fields</p>
             <h2 className="type-h2 mt-3">Find help with</h2>
-            {/* Plain words, not links: the directory opens once you have an account. */}
-            <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-[1.0625rem]">
+            <ul className="mt-6 flex flex-wrap gap-2">
               {FIELDS.map((field) => (
-                <li key={field} className="flex items-center gap-2.5">
-                  <span aria-hidden className="size-1.5 rounded-full bg-brand" />
-                  {field}
+                <li key={field}>
+                  <Link
+                    href={`/experts?search=${encodeURIComponent(field)}`}
+                    className="inline-flex h-10 items-center rounded-full border border-input bg-card px-4 text-sm font-medium transition-colors duration-150 hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  >
+                    {field}
+                  </Link>
                 </li>
               ))}
             </ul>

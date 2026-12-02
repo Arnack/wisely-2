@@ -4,6 +4,7 @@ import { BRAND } from "@/lib/brand"
 
 // Shown to people who are not signed in, so nothing here leads to a sign-in wall.
 const LINKS = [
+  { href: "/experts", label: "Find experts" },
   { href: "/#how-it-works", label: "How it works" },
   { href: "/signup?role=expert", label: "Become an expert" },
   { href: "/login", label: "Sign in" },

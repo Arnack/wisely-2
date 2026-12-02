@@ -51,8 +51,9 @@ insert into t_ids select title, id from made;
 do $$ begin
   assert has_function_privilege('authenticated', 'public.review_submit(uuid, integer, text)', 'execute')
     and has_function_privilege('authenticated', 'public.reviews_for_expert(uuid, integer)', 'execute'), 'signed-in people can call the review functions';
+  -- Reading reviews is open to visitors too (the public directory); leaving one is not.
+  assert has_function_privilege('anon', 'public.reviews_for_expert(uuid, integer)', 'execute'), 'visitors can read reviews';
   assert not has_function_privilege('anon', 'public.review_submit(uuid, integer, text)', 'execute')
-    and not has_function_privilege('anon', 'public.reviews_for_expert(uuid, integer)', 'execute')
     and not has_function_privilege('authenticated', 'private.refresh_expert_rating(uuid)', 'execute'), 'nobody else can';
 end $$;
 

@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { BookingForm } from "@/components/booking-form"
+import { Button } from "@/components/ui/button"
+import { LocalTime } from "@/components/local-time"
 import { Stars } from "@/components/session-review"
 import { expertTakesPayment } from "@/lib/bookings-server"
 import { formatMoney, firstName, initials, plural } from "@/lib/format"
@@ -27,6 +29,12 @@ interface ExpertProfilePageProps {
 export default async function ExpertProfilePage({ params }: ExpertProfilePageProps) {
   const { id } = await params
   const supabase = await createClient()
+
+  // The page is open to everyone; booking needs an account.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  const here = `/experts/${id}`
 
   // Get expert profile with user data
   const { data: expert } = await supabase
@@ -166,15 +174,59 @@ export default async function ExpertProfilePage({ params }: ExpertProfilePagePro
         {/* Booking: the one panel that asks for action */}
         <aside className="panel-action p-5 sm:p-6 lg:sticky lg:top-24">
           <h2 className="type-h2">Book {firstName(expert.users.full_name)}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Pick a day, then a time. The expert confirms each request.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {user
+              ? "Pick a day, then a time. The expert confirms each request."
+              : "Create an account to pick a time. The expert confirms each request."}
+          </p>
           <div className="mt-5">
-            <BookingForm
-              expertId={expert.id}
-              expertName={firstName(expert.users.full_name) || "the expert"}
-              availableSlots={availableSlots || []}
-              hourlyRate={expert.hourly_rate || 0}
-              paid={paid}
-            />
+            {user ? (
+              <BookingForm
+                expertId={expert.id}
+                expertName={firstName(expert.users.full_name) || "the expert"}
+                availableSlots={availableSlots || []}
+                hourlyRate={expert.hourly_rate || 0}
+                paid={paid}
+              />
+            ) : (
+              <div className="space-y-4">
+                {(availableSlots || []).length > 0 ? (
+                  <div>
+                    <p className="type-overline">Next open times</p>
+                    <ul className="mt-2 space-y-2">
+                      {(availableSlots || []).slice(0, 3).map((slot: any) => (
+                        <li
+                          key={slot.id}
+                          className="flex h-11 items-center rounded-md border border-input px-3 text-sm font-medium tabular-nums"
+                        >
+                          <LocalTime iso={slot.start_time} variant="datetime" />
+                        </li>
+                      ))}
+                    </ul>
+                    {(availableSlots || []).length > 3 && (
+                      <p className="mt-2 text-[0.8125rem] leading-5 text-muted-foreground">
+                        and {(availableSlots || []).length - 3} more in the next 30 days, shown in your time zone
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">No open times in the next 30 days.</p>
+                )}
+
+                <Button variant="pen" size="lg" asChild className="w-full">
+                  <Link href={`/signup?next=${encodeURIComponent(here)}`}>Create an account to book</Link>
+                </Button>
+                <p className="text-center text-sm text-muted-foreground">
+                  Already have one?{" "}
+                  <Link
+                    href={`/login?next=${encodeURIComponent(here)}`}
+                    className="font-medium text-brand underline-offset-4 hover:underline"
+                  >
+                    Sign in
+                  </Link>
+                </p>
+              </div>
+            )}
           </div>
         </aside>
       </div>

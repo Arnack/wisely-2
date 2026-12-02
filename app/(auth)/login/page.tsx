@@ -12,12 +12,15 @@ import { Label } from "@/components/ui/label"
 import { OAuthButtons } from "@/components/oauth-buttons"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
+import { safeNextPath } from "@/lib/auth"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [signInFailed, setSignInFailed] = useState(false)
+  // Where to go after signing in: the page the visitor came from, or home.
+  const [next, setNext] = useState("/")
   const router = useRouter()
   const { toast } = useToast()
   const supabase = createClient()
@@ -25,7 +28,9 @@ export default function LoginPage() {
   // /auth/callback sends people here with ?error= when a Google, Apple or
   // email-link sign-in did not complete.
   useEffect(() => {
-    setSignInFailed(new URLSearchParams(window.location.search).has("error"))
+    const params = new URLSearchParams(window.location.search)
+    setSignInFailed(params.has("error"))
+    setNext(safeNextPath(params.get("next")))
   }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -47,7 +52,7 @@ export default function LoginPage() {
         return
       }
 
-      router.push("/")
+      router.push(next)
       router.refresh()
     } catch (error) {
       toast({
@@ -105,11 +110,14 @@ export default function LoginPage() {
         </Button>
       </form>
 
-      <OAuthButtons />
+      <OAuthButtons next={next} />
 
       <p className="mt-6 text-sm text-muted-foreground">
         New here?{" "}
-        <Link href="/signup" className="font-medium text-brand underline-offset-4 hover:underline">
+        <Link
+          href={next === "/" ? "/signup" : `/signup?next=${encodeURIComponent(next)}`}
+          className="font-medium text-brand underline-offset-4 hover:underline"
+        >
           Create an account
         </Link>
       </p>

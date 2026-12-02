@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { cookies } from "next/headers"
 import { createClient } from "@/lib/supabase/server"
-import { SIGNUP_ROLE_COOKIE, safeNextPath } from "@/lib/auth"
+import { AUTH_NEXT_COOKIE, SIGNUP_ROLE_COOKIE, safeNextPath } from "@/lib/auth"
 import { siteOrigin } from "@/lib/site"
 
 /**
@@ -11,10 +11,13 @@ import { siteOrigin } from "@/lib/site"
 export async function GET(request: Request) {
   const url = new URL(request.url)
   const origin = siteOrigin(request)
-  const next = safeNextPath(url.searchParams.get("next"))
   const code = url.searchParams.get("code")
 
   const cookieStore = await cookies()
+  // Where the person was before signing in: from the link, or remembered in a cookie.
+  const remembered = cookieStore.get(AUTH_NEXT_COOKIE)?.value
+  const next = safeNextPath(url.searchParams.get("next") ?? (remembered ? decodeURIComponent(remembered) : null))
+  cookieStore.delete(AUTH_NEXT_COOKIE)
   const wantsExpert = cookieStore.get(SIGNUP_ROLE_COOKIE)?.value === "expert"
   cookieStore.delete(SIGNUP_ROLE_COOKIE)
 
