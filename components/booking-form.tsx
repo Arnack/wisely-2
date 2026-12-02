@@ -314,7 +314,9 @@ export function BookingForm({ expertId, expertName, availableSlots, hourlyRate, 
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-muted-foreground">
-                Price <span className="tabular-nums">({minutes} min at {formatMoney(hourlyRate)} / hour)</span>
+                {/* Without payments here the figure is the expert's rate, not something this form charges. */}
+                {paid ? "Price" : "Expert's rate"}{" "}
+                <span className="tabular-nums">({minutes} min at {formatMoney(hourlyRate)} / hour)</span>
               </dt>
               <dd className="type-figure">${price.toFixed(2)}</dd>
             </div>
@@ -341,6 +343,12 @@ export function BookingForm({ expertId, expertName, availableSlots, hourlyRate, 
           <p role="alert" className="text-[0.8125rem] leading-5 text-destructive">
             This time costs less than {formatCents(MIN_PAID_SESSION_CENTS)}, the least a paid session can cost. Pick a
             longer one.
+          </p>
+        )}
+
+        {!paid && hourlyRate > 0 && (
+          <p className="text-[0.8125rem] leading-5 text-muted-foreground">
+            No payment is taken on Wisely for this request.
           </p>
         )}
 

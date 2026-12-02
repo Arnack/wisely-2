@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { CalendarCheck, CalendarDays, Home, Search, Settings, User, type LucideIcon } from "lucide-react"
+import { CalendarCheck, CalendarDays, Home, Search, User, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export type Role = "user" | "expert"
@@ -15,6 +15,8 @@ interface NavItem {
   icon: LucideIcon
 }
 
+// The places people go every day. Account things (settings, payouts, plan) are
+// in the menu behind the avatar, so neither list repeats the other.
 const NAV: Record<Role, NavItem[]> = {
   user: [
     { href: "/", label: "Home", icon: Home },
@@ -26,7 +28,6 @@ const NAV: Record<Role, NavItem[]> = {
     { href: "/expert/calendar", label: "Calendar", icon: CalendarDays },
     { href: "/expert/appointments", label: "Appointments", short: "Bookings", icon: CalendarCheck },
     { href: "/expert/profile", label: "Profile", icon: User },
-    { href: "/expert/settings", label: "Settings", icon: Settings },
   ],
 }
 

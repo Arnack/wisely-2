@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { LoaderCircle } from "lucide-react"
@@ -34,6 +34,11 @@ export default function SignUpPage() {
   const router = useRouter()
   const { toast } = useToast()
   const supabase = createClient()
+
+  // "Become an expert" links arrive with ?role=expert: start on that choice.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("role") === "expert") setRole("expert")
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

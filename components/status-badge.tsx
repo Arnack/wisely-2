@@ -9,6 +9,8 @@ const STATUS: Record<string, StatusStyle> = {
   pending: { label: "Awaiting reply", variant: "warning", icon: Clock },
   // Not a database status: a pending request whose card hold was never completed.
   unpaid: { label: "Payment not finished", variant: "muted", icon: CreditCard },
+  // Not a database status: a request whose time came before the expert answered.
+  lapsed: { label: "Not answered in time", variant: "muted", icon: Clock },
   approved: { label: "Confirmed", variant: "success", icon: CircleCheck },
   declined: { label: "Declined", variant: "destructive", icon: CircleX },
   rejected: { label: "Declined", variant: "destructive", icon: CircleX },

@@ -5,7 +5,7 @@ import { AppointmentCard } from "@/components/appointment-card"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/page-header"
 import { EmptyState } from "@/components/empty-state"
-import { callWindow } from "@/lib/call-window"
+import { isAhead } from "@/lib/call-window"
 
 export const metadata = { title: "Appointments" }
 
@@ -48,9 +48,7 @@ export default async function AppointmentsPage({
     .order("scheduled_at", { ascending: false })
 
   const now = Date.now()
-  const isUpcoming = (apt: any) =>
-    (apt.status === "pending" || apt.status === "approved") &&
-    callWindow(apt.scheduled_at, apt.duration_minutes).closesAt > now
+  const isUpcoming = (apt: any) => isAhead(apt, now)
 
   // A request whose payment was never finished and has been dropped is not shown:
   // nothing was held and the expert never saw it.

@@ -14,8 +14,7 @@ export default async function ExpertsPage() {
       *,
       users!inner(
         full_name,
-        avatar_url,
-        email
+        avatar_url
       )
     `)
     .eq("is_available", true)

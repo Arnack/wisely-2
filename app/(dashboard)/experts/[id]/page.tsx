@@ -35,8 +35,7 @@ export default async function ExpertProfilePage({ params }: ExpertProfilePagePro
       *,
       users!inner(
         full_name,
-        avatar_url,
-        email
+        avatar_url
       )
     `)
     .eq("id", id)

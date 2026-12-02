@@ -4,27 +4,41 @@ import { Button } from "@/components/ui/button"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
 import { PenTick, PenUnderline } from "@/components/pen-marks"
+import { billingConfigured } from "@/lib/billing-server"
+import { FREE_CANCEL_HOURS } from "@/lib/payouts"
 
-const PROMISES = [
-  "The price is on every profile",
-  "The expert confirms each booking",
-  "The call runs in your browser, nothing to install",
-]
-
-const STEPS = [
-  {
-    title: "Find your expert",
-    text: "Search by name, skill or price. Every profile shows the hourly rate, the rating and the number of reviews.",
-  },
-  {
-    title: "Pick a time",
-    text: "Choose an open slot and say what you want to cover. The expert reads it and confirms.",
-  },
-  {
-    title: "Meet in your browser",
-    text: "The call opens 15 minutes before the start. No downloads and no extra accounts.",
-  },
-]
+/**
+ * What the page promises. Anything about cards and refunds is said only where
+ * this deployment actually takes payments.
+ */
+function copy(paid: boolean) {
+  return {
+    promises: [
+      "The price is on every profile",
+      paid ? "You are charged only when the expert confirms" : "The expert confirms each booking",
+      "The call runs in your browser, nothing to install",
+    ],
+    steps: [
+      {
+        title: "Find your expert",
+        text: "Search by name, skill or price. Every profile shows the hourly rate, the rating and the reviews.",
+      },
+      {
+        title: "Pick a time",
+        text: paid
+          ? `Choose an open slot and say what you want to cover. Your card is held, and charged only when the expert confirms. Cancel free up to ${FREE_CANCEL_HOURS} hours before.`
+          : "Choose an open slot and say what you want to cover. The expert reads it and confirms.",
+      },
+      {
+        title: "Meet in your browser",
+        text: "The call opens 15 minutes before the start. No downloads and no extra accounts.",
+      },
+    ],
+    experts: paid
+      ? "Set your rate, open the hours that suit you and confirm the bookings you want. You are paid after each session."
+      : "Set your rate, open the hours that suit you and confirm the bookings you want.",
+  }
+}
 
 const FIELDS = ["Technology", "Business", "Design", "Marketing", "Finance", "Legal", "Career", "Healthcare"]
 
@@ -76,6 +90,8 @@ function ExampleBooking() {
 
 /** The signed-out home page. Rendered by app/page.tsx, which owns the "/" route. */
 export function MarketingPage() {
+  const { promises, steps, experts } = copy(billingConfigured())
+
   return (
     <div className="min-h-screen">
       <SiteHeader />
@@ -106,13 +122,14 @@ export function MarketingPage() {
                     <ArrowRight aria-hidden />
                   </Link>
                 </Button>
+                {/* Experts are shown to signed-in people, so this stays on the page instead of meeting a sign-in wall. */}
                 <Button variant="outline" size="lg" asChild>
-                  <Link href="/experts">Browse experts</Link>
+                  <a href="#how-it-works">See how it works</a>
                 </Button>
               </div>
 
               <ul className="mt-10 space-y-2.5">
-                {PROMISES.map((promise) => (
+                {promises.map((promise) => (
                   <li key={promise} className="flex items-start gap-2.5 text-sm">
                     <PenTick className="mt-px" />
                     {promise}
@@ -126,13 +143,16 @@ export function MarketingPage() {
         </section>
 
         {/* How it works */}
-        <section className="container grid grid-cols-1 gap-8 py-16 md:py-24 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-16">
+        <section
+          id="how-it-works"
+          className="container grid scroll-mt-16 grid-cols-1 gap-8 py-16 md:py-24 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-16"
+        >
           <div>
             <p className="type-kicker">How it works</p>
             <h2 className="type-h1 mt-3 text-balance">From question to answer in three steps</h2>
           </div>
           <ol className="row-list">
-            {STEPS.map((step, index) => (
+            {steps.map((step, index) => (
               <li key={step.title} className="flex gap-5 p-5 sm:p-6">
                 <span aria-hidden className="font-heading text-3xl leading-none text-brand tabular-nums">
                   {index + 1}
@@ -151,15 +171,12 @@ export function MarketingPage() {
           <div className="container py-12 md:py-16">
             <p className="type-kicker">Fields</p>
             <h2 className="type-h2 mt-3">Find help with</h2>
-            <ul className="mt-6 flex flex-wrap gap-2">
+            {/* Plain words, not links: the directory opens once you have an account. */}
+            <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-[1.0625rem]">
               {FIELDS.map((field) => (
-                <li key={field}>
-                  <Link
-                    href={`/experts?search=${encodeURIComponent(field)}`}
-                    className="inline-flex h-10 items-center rounded-full border border-input bg-card px-4 text-sm font-medium transition-colors duration-150 hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                  >
-                    {field}
-                  </Link>
+                <li key={field} className="flex items-center gap-2.5">
+                  <span aria-hidden className="size-1.5 rounded-full bg-brand" />
+                  {field}
                 </li>
               ))}
             </ul>
@@ -172,12 +189,10 @@ export function MarketingPage() {
             <div className="max-w-xl">
               <p className="type-kicker">For experts</p>
               <h2 className="type-h1 mt-3 text-balance">Share what you know, on your own hours</h2>
-              <p className="mt-3 text-muted-foreground">
-                Set your rate, open the slots that suit you and confirm the bookings you want.
-              </p>
+              <p className="mt-3 text-muted-foreground">{experts}</p>
             </div>
             <Button size="lg" asChild className="shrink-0">
-              <Link href="/signup">
+              <Link href="/signup?role=expert">
                 Become an expert
                 <ArrowRight aria-hidden />
               </Link>

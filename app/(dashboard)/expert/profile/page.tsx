@@ -47,30 +47,6 @@ export default async function ExpertProfilePage() {
     redirect("/expert/dashboard")
   }
 
-  // Fetch some stats for the profile
-  const { data: totalAppointments } = await supabase
-    .from("appointments")
-    .select("id")
-    .eq("expert_id", expertProfile.id)
-
-  const { data: completedAppointments } = await supabase
-    .from("appointments")
-    .select("id")
-    .eq("expert_id", expertProfile.id)
-    .eq("status", "completed")
-
-  const { data: upcomingAppointments } = await supabase
-    .from("appointments")
-    .select("id")
-    .eq("expert_id", expertProfile.id)
-    .in("status", ["pending", "approved"])
-
-  const stats = {
-    totalAppointments: totalAppointments?.length || 0,
-    completedAppointments: completedAppointments?.length || 0,
-    upcomingAppointments: upcomingAppointments?.length || 0,
-  }
-
   return (
     <div className="space-y-6">
       <PageHeader
@@ -79,10 +55,7 @@ export default async function ExpertProfilePage() {
         description="This is what clients read before they book you."
       />
 
-      <ExpertProfile
-        expertProfile={expertProfile}
-        stats={stats}
-      />
+      <ExpertProfile expertProfile={expertProfile} />
     </div>
   )
 } 

@@ -13,9 +13,8 @@ import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { LoaderCircle, Plus, Star, X } from "lucide-react"
-import { StatStrip } from "@/components/stat-strip"
-import { initials, plural } from "@/lib/format"
+import { LoaderCircle, Plus, X } from "lucide-react"
+import { initials } from "@/lib/format"
 
 interface ExpertProfileData {
   id: string
@@ -39,15 +38,8 @@ interface ExpertProfileData {
   }
 }
 
-interface ProfileStats {
-  totalAppointments: number
-  completedAppointments: number
-  upcomingAppointments: number
-}
-
 interface ExpertProfileProps {
   expertProfile: ExpertProfileData
-  stats: ProfileStats
 }
 
 const EXPERTISE_OPTIONS = [
@@ -71,7 +63,7 @@ const EXPERTISE_OPTIONS = [
   "Career Coach"
 ]
 
-export function ExpertProfile({ expertProfile, stats }: ExpertProfileProps) {
+export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [newSkill, setNewSkill] = useState("")
   const [isSkillDialogOpen, setIsSkillDialogOpen] = useState(false)
@@ -156,24 +148,6 @@ export function ExpertProfile({ expertProfile, stats }: ExpertProfileProps) {
 
   return (
     <div className="space-y-6">
-      <StatStrip
-        stats={[
-          { label: "Bookings", value: stats.totalAppointments, hint: "All time" },
-          { label: "Completed", value: stats.completedAppointments, hint: "Sessions held" },
-          { label: "Upcoming", value: stats.upcomingAppointments, hint: "Requested or confirmed" },
-          {
-            label: "Rating",
-            value: (
-              <span className="inline-flex items-center gap-1.5">
-                {expertProfile.rating.toFixed(1)}
-                <Star className="size-5 fill-star text-star" aria-hidden />
-              </span>
-            ),
-            hint: plural(expertProfile.total_reviews, "review"),
-          },
-        ]}
-      />
-
       {/* What clients read */}
       <Card>
         <CardHeader>

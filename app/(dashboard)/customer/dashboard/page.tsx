@@ -4,12 +4,11 @@ import { createClient } from "@/lib/supabase/server"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { PageHeader } from "@/components/page-header"
-import { StatStrip } from "@/components/stat-strip"
 import { StatusBadge } from "@/components/status-badge"
 import { EmptyState } from "@/components/empty-state"
 import { LocalTime } from "@/components/local-time"
 import { JoinCallButton } from "@/components/join-call-button"
-import { appointmentCallUrl, callWindow } from "@/lib/call-window"
+import { appointmentCallUrl, isAhead, tookPlace } from "@/lib/call-window"
 import { firstName, formatMoney, initials } from "@/lib/format"
 
 export default async function CustomerDashboardPage() {
@@ -45,14 +44,16 @@ export default async function CustomerDashboardPage() {
     .order("scheduled_at", { ascending: true })
     .limit(6)
 
-  // What is behind: most recent first.
-  const { data: completedRows } = await supabase
+  // What is behind: most recent first. A confirmed session counts once it is over,
+  // whether or not anyone marked it completed.
+  const { data: pastRows } = await supabase
     .from("appointments")
     .select(appointmentFields)
     .eq("user_id", user.id)
-    .eq("status", "completed")
+    .in("status", ["approved", "completed"])
+    .lt("scheduled_at", new Date(now).toISOString())
     .order("scheduled_at", { ascending: false })
-    .limit(3)
+    .limit(8)
 
   // Get recommended experts (top-rated and available)
   const { data: recommendedExperts } = await supabase
@@ -66,28 +67,12 @@ export default async function CustomerDashboardPage() {
     .order("rating", { ascending: false })
     .limit(4)
 
-  // Get recent consultations count
-  const { count: totalConsultations } = await supabase
-    .from("appointments")
-    .select("*", { count: "exact" })
-    .eq("user_id", user.id)
-    .eq("status", "completed")
+  const upcomingAppointments: any[] = (upcomingRows || []).filter((apt: any) => isAhead(apt, now))
+  const completedAppointments: any[] = (pastRows || []).filter((apt: any) => tookPlace(apt, now)).slice(0, 3)
 
-  // Get upcoming appointments count
-  const { count: upcomingCount } = await supabase
-    .from("appointments")
-    .select("*", { count: "exact" })
-    .eq("user_id", user.id)
-    .in("status", ["pending", "approved"])
-
-  const upcomingAppointments: any[] = upcomingRows || []
-  const completedAppointments: any[] = completedRows || []
-
-  // The one thing to act on: the next session whose call hasn't closed yet.
-  const nextSession = upcomingAppointments.find(
-    (apt: any) => callWindow(apt.scheduled_at, apt.duration_minutes).closesAt > now,
-  )
-  const otherUpcoming = upcomingAppointments.filter((apt: any) => apt.id !== nextSession?.id)
+  // The one thing to act on: the next session.
+  const nextSession = upcomingAppointments[0]
+  const otherUpcoming = upcomingAppointments.slice(1)
 
   return (
     <div className="space-y-8 md:space-y-10">
@@ -96,12 +81,15 @@ export default async function CustomerDashboardPage() {
         title={`Hello, ${firstName(userProfile?.full_name) || "there"}`}
         description="Your sessions and a few experts worth a look."
       >
-        <Button variant="outline" asChild>
-          <Link href="/experts">
-            <Search aria-hidden />
-            Find an expert
-          </Link>
-        </Button>
+        {/* With nothing booked, the panel below already offers this. */}
+        {nextSession && (
+          <Button variant="outline" asChild>
+            <Link href="/experts">
+              <Search aria-hidden />
+              Find an expert
+            </Link>
+          </Button>
+        )}
       </PageHeader>
 
       {/* Next session: the one panel that asks for action */}
@@ -162,25 +150,18 @@ export default async function CustomerDashboardPage() {
         </section>
       )}
 
-      <StatStrip
-        stats={[
-          { label: "Upcoming", value: upcomingCount || 0, hint: "Booked or awaiting reply" },
-          { label: "Completed", value: totalConsultations || 0, hint: "Sessions so far" },
-        ]}
-      />
-
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        {/* Upcoming */}
-        <section aria-labelledby="upcoming">
-          <div className="mb-3 flex items-baseline justify-between gap-4">
-            <h2 id="upcoming" className="type-h3">
-              {nextSession ? "Also coming up" : "Upcoming"}
-            </h2>
-            <Link href="/appointments" className="text-sm font-medium text-brand underline-offset-4 hover:underline">
-              All appointments
-            </Link>
-          </div>
-          {otherUpcoming.length > 0 ? (
+        {/* The rest of the diary, when there is any */}
+        {otherUpcoming.length > 0 && (
+          <section aria-labelledby="upcoming">
+            <div className="mb-3 flex items-baseline justify-between gap-4">
+              <h2 id="upcoming" className="type-h3">
+                Also coming up
+              </h2>
+              <Link href="/appointments" className="text-sm font-medium text-brand underline-offset-4 hover:underline">
+                All appointments
+              </Link>
+            </div>
             <ul className="row-list">
               {otherUpcoming.map((appointment: any) => (
                 <li key={appointment.id} className="flex items-center gap-3 p-4">
@@ -199,15 +180,11 @@ export default async function CustomerDashboardPage() {
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">
-              Nothing else in the diary.
-            </p>
-          )}
-        </section>
+          </section>
+        )}
 
         {/* Recommended experts */}
-        <section aria-labelledby="recommended">
+        <section aria-labelledby="recommended" className={otherUpcoming.length > 0 ? undefined : "lg:col-span-2"}>
           <div className="mb-3 flex items-baseline justify-between gap-4">
             <h2 id="recommended" className="type-h3">
               Top-rated experts
@@ -255,9 +232,14 @@ export default async function CustomerDashboardPage() {
       {/* Recent sessions */}
       {completedAppointments.length > 0 && (
         <section aria-labelledby="recent">
-          <h2 id="recent" className="type-h3 mb-3">
-            Recent sessions
-          </h2>
+          <div className="mb-3 flex items-baseline justify-between gap-4">
+            <h2 id="recent" className="type-h3">
+              Recent sessions
+            </h2>
+            <Link href="/appointments" className="text-sm font-medium text-brand underline-offset-4 hover:underline">
+              Rate and review
+            </Link>
+          </div>
           <ul className="row-list">
             {completedAppointments.map((appointment: any) => (
               <li key={appointment.id} className="flex items-center gap-3 p-4">

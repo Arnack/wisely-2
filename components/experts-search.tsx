@@ -6,9 +6,6 @@ import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import {
   ChevronDown,
-  ChevronRight,
-  LayoutGrid,
-  List,
   LoaderCircle,
   Search,
   SlidersHorizontal,
@@ -50,7 +47,6 @@ interface ExpertData {
   users: {
     full_name: string
     avatar_url: string | null
-    email: string
   }
 }
 
@@ -147,43 +143,6 @@ function ExpertCard({ expert }: { expert: ExpertData }) {
   )
 }
 
-function ExpertRow({ expert }: { expert: ExpertData }) {
-  const areas = expert.expertise_areas || []
-  return (
-    <Link
-      href={`/experts/${expert.id}`}
-      className="flex items-center gap-4 p-4 transition-colors duration-150 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
-    >
-      <Avatar className="size-12">
-        <AvatarImage src={expert.users.avatar_url || ""} alt="" />
-        <AvatarFallback>{initials(expert.users.full_name)}</AvatarFallback>
-      </Avatar>
-      <div className="min-w-0 flex-1">
-        <h3 className="truncate font-medium">{expert.users.full_name}</h3>
-        <p className="truncate text-sm text-muted-foreground">{expert.title}</p>
-        {areas.length > 0 && (
-          <div className="mt-2 hidden flex-wrap gap-1.5 sm:flex">
-            {areas.slice(0, 4).map((area) => (
-              <Badge key={area} variant="secondary">
-                {area}
-              </Badge>
-            ))}
-            {areas.length > 4 && <Badge variant="outline">+{areas.length - 4}</Badge>}
-          </div>
-        )}
-      </div>
-      <div className="shrink-0 text-right">
-        <p>
-          <span className="type-figure">{formatMoney(expert.hourly_rate)}</span>
-          <span className="text-sm text-muted-foreground"> / hour</span>
-        </p>
-        <Rating expert={expert} />
-      </div>
-      <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-    </Link>
-  )
-}
-
 export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -191,7 +150,6 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
 
   const [experts, setExperts] = useState<ExpertData[]>(initialExperts)
   const [isLoading, setIsLoading] = useState(false)
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
   const [currentPage, setCurrentPage] = useState(1)
   const [showFilters, setShowFilters] = useState(false)
 
@@ -222,8 +180,7 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
           *,
           users!inner(
             full_name,
-            avatar_url,
-            email
+            avatar_url
           )
         `)
           .eq("is_available", true)
@@ -348,6 +305,8 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
 
   const totalPages = Math.ceil(experts.length / ITEMS_PER_PAGE)
   const activeCount = countActive(filters)
+  // What the Filters panel itself is narrowing by (the search box is counted apart).
+  const narrowing = activeCount - (filters.searchTerm ? 1 : 0)
 
   // One removable chip per filter in force
   const chips: { key: string; label: string; remove: () => void }[] = [
@@ -384,47 +343,70 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
 
   return (
     <div className="space-y-5">
-      {/* Search */}
-      <form onSubmit={handleSubmit} role="search" className="flex gap-2">
-        <div className="relative flex-1">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <Input
-            type="search"
-            aria-label="Search experts"
-            placeholder="Name, title or skill"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            className="pl-9"
-          />
-        </div>
-        <Button type="submit" disabled={isLoading} className="shrink-0">
-          {isLoading ? <LoaderCircle className="animate-spin" aria-hidden /> : <Search aria-hidden />}
-          <span className="hidden sm:inline">Search</span>
-          <span className="sr-only sm:hidden">Search</span>
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          className="shrink-0 md:hidden"
-          aria-expanded={showFilters}
-          aria-controls="expert-filters"
-          onClick={() => setShowFilters((open) => !open)}
-        >
-          <SlidersHorizontal aria-hidden />
-          Filters
-          {activeCount > 0 && <span className="tabular-nums text-brand">{activeCount}</span>}
-        </Button>
-      </form>
+      {/* Search, with filters and order beside it */}
+      <div className="flex flex-col gap-2 md:flex-row">
+        <form onSubmit={handleSubmit} role="search" className="flex flex-1 gap-2">
+          <div className="relative flex-1">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              type="search"
+              aria-label="Search experts"
+              placeholder="Name, title or skill"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <Button type="submit" disabled={isLoading} className="shrink-0">
+            {isLoading ? <LoaderCircle className="animate-spin" aria-hidden /> : <Search aria-hidden />}
+            <span className="hidden sm:inline">Search</span>
+            <span className="sr-only sm:hidden">Search</span>
+          </Button>
+        </form>
 
-      {/* Filters */}
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="shrink-0"
+            aria-expanded={showFilters}
+            aria-controls="expert-filters"
+            onClick={() => setShowFilters((open) => !open)}
+          >
+            <SlidersHorizontal aria-hidden />
+            Filters
+            {narrowing > 0 && <span className="tabular-nums text-brand">{narrowing}</span>}
+          </Button>
+          <Select
+            value={`${filters.sortBy}-${filters.sortOrder}`}
+            onValueChange={(value) => {
+              const [sortBy, sortOrder] = value.split("-") as [SearchFilters["sortBy"], SearchFilters["sortOrder"]]
+              update({ sortBy, sortOrder })
+            }}
+          >
+            <SelectTrigger aria-label="Sort by" className="flex-1 md:w-48 md:flex-none">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="rating-desc">Highest rated</SelectItem>
+              <SelectItem value="price-asc">Price: low to high</SelectItem>
+              <SelectItem value="price-desc">Price: high to low</SelectItem>
+              <SelectItem value="reviews-desc">Most reviews</SelectItem>
+              <SelectItem value="newest-desc">Newest</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* Filters: out of the way until asked for. What is in force shows as chips below. */}
       <div
         id="expert-filters"
         className={cn(
-          "grid-cols-1 gap-x-4 gap-y-5 rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-5",
-          showFilters ? "grid" : "hidden md:grid",
+          "grid-cols-1 gap-x-6 gap-y-5 rounded-xl border bg-card p-4 sm:grid-cols-3",
+          showFilters ? "grid" : "hidden",
         )}
       >
         <div className="space-y-2">
@@ -501,46 +483,6 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
             />
           </div>
         </div>
-
-        <div className="space-y-2">
-          <Label id="filter-type">Account</Label>
-          <Select
-            value={filters.subscriptionType}
-            onValueChange={(value) => update({ subscriptionType: value as SearchFilters["subscriptionType"] })}
-          >
-            <SelectTrigger aria-labelledby="filter-type">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All experts</SelectItem>
-              <SelectItem value="free">Free experts</SelectItem>
-              <SelectItem value="premium">Pro experts</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="space-y-2">
-          <Label id="filter-sort">Sort by</Label>
-          <Select
-            value={`${filters.sortBy}-${filters.sortOrder}`}
-            onValueChange={(value) => {
-              const [sortBy, sortOrder] = value.split("-") as [SearchFilters["sortBy"], SearchFilters["sortOrder"]]
-              update({ sortBy, sortOrder })
-            }}
-          >
-            <SelectTrigger aria-labelledby="filter-sort">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="rating-desc">Highest rated</SelectItem>
-              <SelectItem value="rating-asc">Lowest rated</SelectItem>
-              <SelectItem value="price-asc">Price: low to high</SelectItem>
-              <SelectItem value="price-desc">Price: high to low</SelectItem>
-              <SelectItem value="reviews-desc">Most reviews</SelectItem>
-              <SelectItem value="newest-desc">Newest</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
       </div>
 
       {/* Filters in force */}
@@ -564,56 +506,20 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
         </div>
       )}
 
-      {/* Results header */}
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-sm text-muted-foreground" aria-live="polite">
-          {isLoading ? "Searching…" : plural(experts.length, "expert")}
-        </p>
-
-        <div role="group" aria-label="Layout" className="inline-flex rounded-md bg-secondary p-1">
-          {(
-            [
-              { mode: "grid", label: "Grid", icon: LayoutGrid },
-              { mode: "list", label: "List", icon: List },
-            ] as const
-          ).map(({ mode, label, icon: Icon }) => (
-            <button
-              key={mode}
-              type="button"
-              aria-pressed={viewMode === mode}
-              onClick={() => setViewMode(mode)}
-              className={cn(
-                "inline-flex size-8 items-center justify-center rounded-[6px] text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                viewMode === mode && "bg-card text-foreground shadow-xs",
-              )}
-            >
-              <Icon className="size-4" aria-hidden />
-              <span className="sr-only">{label} view</span>
-            </button>
-          ))}
-        </div>
-      </div>
+      <p className="text-sm text-muted-foreground" aria-live="polite">
+        {isLoading ? "Searching…" : plural(experts.length, "expert")}
+      </p>
 
       {/* Results */}
       {paginatedExperts.length > 0 ? (
         <div className={cn("transition-opacity duration-150", isLoading && "opacity-60")}>
-          {viewMode === "grid" ? (
-            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {paginatedExperts.map((expert) => (
-                <li key={expert.id}>
-                  <ExpertCard expert={expert} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <ul className="row-list">
-              {paginatedExperts.map((expert) => (
-                <li key={expert.id}>
-                  <ExpertRow expert={expert} />
-                </li>
-              ))}
-            </ul>
-          )}
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {paginatedExperts.map((expert) => (
+              <li key={expert.id}>
+                <ExpertCard expert={expert} />
+              </li>
+            ))}
+          </ul>
         </div>
       ) : isLoading ? (
         <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">

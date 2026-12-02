@@ -21,7 +21,7 @@ import { Badge } from "@/components/ui/badge"
 import { JoinCallButton } from "@/components/join-call-button"
 import { SessionReview, Stars, type Review } from "@/components/session-review"
 import { useToast } from "@/hooks/use-toast"
-import { appointmentCallUrl } from "@/lib/call-window"
+import { appointmentCallUrl, callWindow } from "@/lib/call-window"
 import { firstName, formatMoney, initials } from "@/lib/format"
 import { FREE_CANCEL_HOURS, formatCents } from "@/lib/payouts"
 
@@ -155,8 +155,14 @@ export function AppointmentCard({ appointment, isExpert = false, onChanged }: Ap
   const hidden = mounted ? undefined : ({ visibility: "hidden" } as const)
   const person = isExpert ? appointment.users : appointment.expert_profiles?.users
   // The database writes this link on approval; derive it if this row predates a refresh.
+  // Once the call has closed there is nothing left to join or share.
+  const callClosed = mounted && now > callWindow(appointment.scheduled_at, appointment.duration_minutes).closesAt
   const callUrl =
-    appointment.status === "approved" ? appointment.meeting_url || appointmentCallUrl(appointment.id) : null
+    appointment.status === "approved" && !callClosed
+      ? appointment.meeting_url || appointmentCallUrl(appointment.id)
+      : null
+  // A request whose time came before the expert answered can no longer be confirmed.
+  const lapsed = appointment.status === "pending" && mounted && now >= start.getTime()
   const soon = now ? startsIn(start.getTime(), now) : ""
 
   const payment = appointment.payment_status ?? "none"
@@ -300,7 +306,17 @@ export function AppointmentCard({ appointment, isExpert = false, onChanged }: Ap
               {soon && <span className="text-brand"> · {soon}</span>}
             </p>
           </div>
-          <StatusBadge status={unpaid ? "unpaid" : appointment.status} />
+          <StatusBadge
+            status={
+              unpaid
+                ? "unpaid"
+                : lapsed
+                  ? "lapsed"
+                  : appointment.status === "approved" && callClosed
+                    ? "completed"
+                    : appointment.status
+            }
+          />
         </div>
 
         {person && (
@@ -357,10 +373,17 @@ export function AppointmentCard({ appointment, isExpert = false, onChanged }: Ap
         {/* The expert answers a request */}
         {isExpert && appointment.status === "pending" && (
           <div className="flex flex-wrap gap-2 border-t pt-3">
-            <Button onClick={() => act("approve")} disabled={pendingAction !== null}>
-              {pendingAction === "approve" ? <LoaderCircle className="animate-spin" aria-hidden /> : <Check aria-hidden />}
-              {paid ? `Approve and charge ${price}` : "Approve"}
-            </Button>
+            {/* Too late to confirm once the time has come; declining still releases a held card at once. */}
+            {!lapsed && (
+              <Button onClick={() => act("approve")} disabled={pendingAction !== null}>
+                {pendingAction === "approve" ? (
+                  <LoaderCircle className="animate-spin" aria-hidden />
+                ) : (
+                  <Check aria-hidden />
+                )}
+                {paid ? `Approve and charge ${price}` : "Approve"}
+              </Button>
+            )}
             <Button variant="outline" onClick={() => act("decline")} disabled={pendingAction !== null}>
               {pendingAction === "decline" ? <LoaderCircle className="animate-spin" aria-hidden /> : <X aria-hidden />}
               Decline

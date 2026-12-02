@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation"
-import { TriangleAlert } from "lucide-react"
+import { Check, ChevronDown, TriangleAlert } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { getStripe, stripeLivemode } from "@/lib/stripe"
 import { billingConfigured } from "@/lib/billing-server"
@@ -71,13 +71,6 @@ function payoutState(row: PayoutRow): { label: string; tone: "brand" | "warning"
   }
 }
 
-/** The fee as one sentence: "12.5% of the session price plus $0.50 a session". */
-function feeSentence(terms: FeeTerms): string {
-  const percent = `${formatPercent(terms.bps)} of the session price`
-  if (terms.fixed_cents === null) return `${percent} plus a fixed amount per session that depends on your country`
-  return terms.fixed_cents > 0 ? `${percent} plus ${formatCents(terms.fixed_cents)} a session` : percent
-}
-
 export default async function ExpertPayoutsPage({
   searchParams,
 }: {
@@ -143,18 +136,29 @@ export default async function ExpertPayoutsPage({
   const country = account ? countryName(account.country) : null
   const noRate = !(Number(expert?.hourly_rate) > 0)
 
+  // The fine print, kept out of the way in a block the expert can open.
   const rules = [
     "A client's card is held when they send a request, and charged when you approve it.",
-    terms
-      ? `Wisely's fee is ${feeSentence(terms)}. Card fees are paid from it; you receive the rest.`
-      : "Wisely keeps a fee from each session and pays the card fees from it; you receive the rest.",
     !account
       ? "Your share is sent after the session. How it reaches your bank depends on your country."
       : global
         ? `Your share is paid to your bank account at most once every ${GLOBAL_PAYOUT_EVERY_DAYS} days, for all sessions whose payment has cleared (about a week after each session).`
         : "Your share is sent within a day of the session ending, then paid to your bank by Stripe.",
     `A client can cancel free of charge up to ${FREE_CANCEL_HOURS} hours before the start. Later than that, you are still paid.`,
+    "The fee on a booking is set when the client sends the request and does not change afterwards. It is never more than half the session price.",
+    ...(terms
+      ? [
+          `A paid session costs at least ${formatCents(terms.min_price_cents)}, and only sessions at that price or more count towards a lower fee.`,
+        ]
+      : []),
+    "Card fees are paid out of Wisely's fee, not out of your share.",
+    ...(account ? [] : ["Stripe handles the setup: you enter your identity and bank details on its pages, not here."]),
   ]
+
+  // The fee in a few characters: "12.5% + $0.62".
+  const feeFigure = terms
+    ? `${formatPercent(terms.bps)}${terms.fixed_cents ? ` + ${formatCents(terms.fixed_cents)}` : ""}`
+    : null
 
   return (
     <div className="space-y-6">
@@ -192,45 +196,48 @@ export default async function ExpertPayoutsPage({
           {account && <Badge variant={active ? "brand" : "warning"}>{active ? "Payouts on" : "Setup not finished"}</Badge>}
         </div>
 
-        <ul className="mt-5 space-y-2.5">
-          {rules.map((line) => (
-            <li key={line} className="flex items-start gap-2.5 text-sm">
-              <PenTick className="mt-px" />
-              {line}
-            </li>
-          ))}
-        </ul>
+        {/* The three facts that matter, as figures */}
+        {account && feeFigure && (
+          <dl className="mt-5 grid gap-x-8 gap-y-4 text-sm sm:grid-cols-3">
+            <div>
+              <dt className="type-overline">Wisely&apos;s fee</dt>
+              <dd className="type-figure mt-1.5">{feeFigure}</dd>
+              <dd className="text-[0.8125rem] leading-5 text-muted-foreground">of each session</dd>
+            </div>
+            <div>
+              <dt className="type-overline">Paid</dt>
+              <dd className="mt-1.5 font-medium">{global ? "Once a week" : "After each session"}</dd>
+              <dd className="text-[0.8125rem] leading-5 text-muted-foreground">
+                {global ? "to your bank account" : "through Stripe"}
+              </dd>
+            </div>
+            <div>
+              <dt className="type-overline">Country</dt>
+              <dd className="mt-1.5 font-medium">{country}</dd>
+            </div>
+          </dl>
+        )}
 
-        <div className="mt-7">
+        <div className="mt-6">
           {!configured ? (
             <p className="text-sm text-muted-foreground">Paid sessions are not switched on yet.</p>
           ) : !account ? (
             <PayoutSetup countries={countries} feeBps={terms?.bps ?? 1250} />
           ) : active ? (
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-              {global ? <PayoutBankButton /> : <PayoutDashboardButton />}
-              <p className="text-sm text-muted-foreground">
-                {country ? `Paid in ${country}. ` : ""}
-                {global ? "Your bank details are kept by Stripe." : "Payouts and bank details live on Stripe."}
-              </p>
-            </div>
+            global ? (
+              <PayoutBankButton />
+            ) : (
+              <PayoutDashboardButton />
+            )
           ) : (
             <div className="space-y-3">
               <PayoutContinue />
               <p className="max-w-prose text-sm text-muted-foreground">
-                Stripe still needs some details from you{country ? ` (${country})` : ""}: who you are and the bank
-                account to pay. It can take a few minutes to check them after you finish.
+                Stripe still needs who you are and the bank account to pay. Checking them can take a few minutes.
               </p>
             </div>
           )}
         </div>
-
-        {configured && !account && (
-          <p className="mt-5 border-t pt-4 text-[0.8125rem] leading-5 text-muted-foreground">
-            Payouts are available in the countries on the list. Stripe handles the setup: you enter your identity and
-            bank details on its pages, not here.
-          </p>
-        )}
 
         {configured && !livemode && (
           <p className="mt-5 border-t pt-4 text-[0.8125rem] text-muted-foreground">
@@ -239,55 +246,73 @@ export default async function ExpertPayoutsPage({
         )}
       </section>
 
+      {/* What lowers the fee: two rows, each with where the expert stands */}
       {terms && (
-        <section className="max-w-2xl rounded-xl border bg-card p-6 sm:p-8">
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h2 className="type-h2">Your fee</h2>
-            <p className="text-sm text-muted-foreground">
-              Now {formatPercent(terms.bps)}
-              {terms.fixed_cents ? ` + ${formatCents(terms.fixed_cents)}` : ""} a session
-            </p>
-          </div>
-
-          <ul className="mt-5 space-y-3 text-sm">
-            <li>
-              <p className="font-medium">
-                {terms.record.bps / 100} points lower with a clean record
-                {terms.record.earned ? " · earned" : ""}
-              </p>
-              <p className="mt-0.5 text-muted-foreground">
-                After {terms.record.needed} paid sessions, with no payment disputed by a client&apos;s bank in the past
-                year.{" "}
-                {terms.record.disputed
-                  ? "A payment was disputed in the past year."
-                  : terms.record.earned
-                    ? ""
-                    : `You have ${plural(terms.record.sessions, "paid session")}.`}
-              </p>
+        <section className="max-w-2xl" aria-labelledby="lower-fee">
+          <h2 id="lower-fee" className="type-h3 mb-3">
+            Lower your fee
+          </h2>
+          <ul className="row-list">
+            <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 p-4 text-sm">
+              <div className="min-w-0">
+                <p className="font-medium">{terms.record.bps / 100} points off for a clean record</p>
+                <p className="text-[0.8125rem] leading-5 text-muted-foreground">
+                  {terms.record.needed} paid sessions and no disputed payment in the past year
+                </p>
+              </div>
+              {terms.record.earned ? (
+                <Badge variant="brand">
+                  <Check aria-hidden />
+                  Earned
+                </Badge>
+              ) : (
+                <p className="tabular-nums text-muted-foreground">
+                  {terms.record.disputed
+                    ? "A payment was disputed"
+                    : `${Math.min(terms.record.sessions, terms.record.needed)} of ${terms.record.needed}`}
+                </p>
+              )}
             </li>
-            <li>
-              <p className="font-medium">
-                {terms.rating.bps / 100} {terms.rating.bps === 100 ? "point" : "points"} lower with a high rating
-                {terms.rating.earned ? " · earned" : ""}
-              </p>
-              <p className="mt-0.5 text-muted-foreground">
-                With a rating of {terms.rating.min_rating} or higher from {terms.rating.min_reviews} or more clients who
-                paid for their session (the latest review from each).{" "}
-                {terms.rating.reviews > 0
-                  ? `Yours is ${Number(terms.rating.rating).toFixed(1)} from ${plural(terms.rating.reviews, "paying client")}.`
-                  : "No paying client has reviewed you yet."}
-              </p>
+            <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 p-4 text-sm">
+              <div className="min-w-0">
+                <p className="font-medium">
+                  {terms.rating.bps / 100} {terms.rating.bps === 100 ? "point" : "points"} off for a high rating
+                </p>
+                <p className="text-[0.8125rem] leading-5 text-muted-foreground">
+                  {terms.rating.min_rating} or higher from {terms.rating.min_reviews} paying clients
+                </p>
+              </div>
+              {terms.rating.earned ? (
+                <Badge variant="brand">
+                  <Check aria-hidden />
+                  Earned
+                </Badge>
+              ) : (
+                <p className="tabular-nums text-muted-foreground">
+                  {terms.rating.reviews > 0
+                    ? `${Number(terms.rating.rating).toFixed(1)} from ${Math.min(terms.rating.reviews, terms.rating.min_reviews)} of ${terms.rating.min_reviews}`
+                    : `0 of ${terms.rating.min_reviews}`}
+                </p>
+              )}
             </li>
           </ul>
-
-          <p className="mt-5 border-t pt-4 text-[0.8125rem] leading-5 text-muted-foreground">
-            The fee on a booking is set when the client sends the request and does not change afterwards. It is never
-            more than half the session price. A paid session costs at least {formatCents(terms.min_price_cents)}: a
-            shorter or cheaper time can&apos;t be booked, and only sessions at that price or more count towards the
-            discounts.
-          </p>
         </section>
       )}
+
+      <details className="group max-w-2xl rounded-xl border bg-card">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl p-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+          How payouts work
+          <ChevronDown className="size-4 text-muted-foreground transition-transform duration-150 group-open:rotate-180" aria-hidden />
+        </summary>
+        <ul className="space-y-2.5 border-t p-4">
+          {rules.map((line) => (
+            <li key={line} className="flex items-start gap-2.5 text-sm">
+              <PenTick className="mt-px" />
+              {line}
+            </li>
+          ))}
+        </ul>
+      </details>
 
       {global && history.length > 0 && (
         <section className="max-w-2xl rounded-xl border bg-card p-6 sm:p-8">

@@ -33,7 +33,7 @@ export async function SiteHeader() {
               <UserNav user={userProfile} />
             ) : (
               <>
-                <Button variant="ghost" asChild className="hidden sm:inline-flex">
+                <Button variant="ghost" asChild>
                   <Link href="/login">Sign in</Link>
                 </Button>
                 <Button asChild>

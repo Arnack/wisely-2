@@ -2,9 +2,10 @@ import Link from "next/link"
 import { Logo } from "@/components/logo"
 import { BRAND } from "@/lib/brand"
 
+// Shown to people who are not signed in, so nothing here leads to a sign-in wall.
 const LINKS = [
-  { href: "/experts", label: "Find experts" },
-  { href: "/signup", label: "Become an expert" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/signup?role=expert", label: "Become an expert" },
   { href: "/login", label: "Sign in" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },

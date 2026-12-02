@@ -26,6 +26,38 @@ export function callWindowState(
   return "open"
 }
 
+interface Timed {
+  status: string
+  scheduled_at: string
+  duration_minutes?: number | null
+}
+
+/**
+ * A booking that is still to come or under way: a request whose time has not
+ * come, or a confirmed session whose call has not closed. Every list of
+ * "upcoming" things uses this, so a session nobody marked as completed does
+ * not stay upcoming for ever.
+ */
+export function isAhead(appointment: Timed, now: number = Date.now()): boolean {
+  const { start, closesAt } = callWindow(appointment.scheduled_at, appointment.duration_minutes)
+  if (appointment.status === "pending") return start > now
+  return appointment.status === "approved" && closesAt > now
+}
+
+/** A session that has taken place: marked completed, or confirmed and past the close of its call. */
+export function tookPlace(appointment: Timed, now: number = Date.now()): boolean {
+  return (
+    appointment.status === "completed" ||
+    (appointment.status === "approved" &&
+      callWindow(appointment.scheduled_at, appointment.duration_minutes).closesAt <= now)
+  )
+}
+
+/** A request nobody answered before its time came. */
+export function wentUnanswered(appointment: Timed, now: number = Date.now()): boolean {
+  return appointment.status === "pending" && new Date(appointment.scheduled_at).getTime() <= now
+}
+
 /** Room names: `appointment-<id>` for bookings, `test-<slug>` for test calls. */
 export const APPOINTMENT_ROOM_PREFIX = "appointment-"
 export const TEST_ROOM_PREFIX = "test-"

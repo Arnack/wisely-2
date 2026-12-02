@@ -9,8 +9,11 @@ import { StatStrip } from "@/components/stat-strip"
 import { EmptyState } from "@/components/empty-state"
 import { LocalTime } from "@/components/local-time"
 import { JoinCallButton } from "@/components/join-call-button"
-import { appointmentCallUrl } from "@/lib/call-window"
+import { appointmentCallUrl, isAhead, tookPlace } from "@/lib/call-window"
 import { firstName, formatMoney, initials, plural } from "@/lib/format"
+import { formatCents } from "@/lib/payouts"
+import { billingConfigured } from "@/lib/billing-server"
+import { stripeLivemode } from "@/lib/stripe"
 
 export default async function ExpertDashboardPage() {
   const supabase = await createClient()
@@ -44,6 +47,7 @@ export default async function ExpertDashboardPage() {
     .select(appointmentFields)
     .eq("expert_id", expertProfile.id)
     .eq("status", "pending")
+    .gt("scheduled_at", new Date().toISOString())
     .order("users(is_pro)", { ascending: false })
     .order("scheduled_at", { ascending: true })
     .limit(5)
@@ -58,47 +62,39 @@ export default async function ExpertDashboardPage() {
     .order("scheduled_at", { ascending: true })
     .limit(5)
 
-  // Get pending appointments
-  const { count: pendingCount } = await supabase
+  const now = Date.now()
+
+  // Everything already behind us, for the figures. A confirmed session counts
+  // once it is over, whether or not anyone marked it completed.
+  const { data: pastRows } = await supabase
     .from("appointments")
-    .select("*", { count: "exact" })
+    .select("status, scheduled_at, duration_minutes, payment_status, payment_livemode, expert_cents, risk_event")
     .eq("expert_id", expertProfile.id)
-    .eq("status", "pending")
+    .in("status", ["approved", "completed", "cancelled"])
+    .lt("scheduled_at", new Date(now).toISOString())
 
-  // Get completed consultations count
-  const { count: completedCount } = await supabase
-    .from("appointments")
-    .select("*", { count: "exact" })
-    .eq("expert_id", expertProfile.id)
-    .eq("status", "completed")
+  const past: any[] = pastRows || []
+  const heldCount = past.filter((apt) => tookPlace(apt, now)).length
 
-  // Get total earnings (completed appointments)
-  const { data: completedAppointments } = await supabase
-    .from("appointments")
-    .select("duration_minutes")
-    .eq("expert_id", expertProfile.id)
-    .eq("status", "completed")
+  // What the expert has actually earned: their share of sessions that were
+  // charged in this Stripe mode. A session the client cancelled too late for a
+  // refund is charged too. A payment that was refunded or is being contested
+  // is not paid out, so it is not counted.
+  const livemode = stripeLivemode()
+  const earning = past.filter(
+    (apt) =>
+      apt.payment_status === "captured" &&
+      !apt.risk_event &&
+      apt.payment_livemode === livemode &&
+      (apt.status === "cancelled" || tookPlace(apt, now)),
+  )
+  const earnedCents = earning.reduce((total: number, apt: any) => total + (apt.expert_cents || 0), 0)
+  const takesPayments = billingConfigured()
 
-  const totalEarnings =
-    completedAppointments?.reduce((total: number, apt: any) => {
-      const hours = (apt.duration_minutes || 60) / 60
-      return total + hours * (expertProfile.hourly_rate || 0)
-    }, 0) || 0
-
-  const upcomingAppointments: any[] = confirmedRows || []
-  const pendingAppointments: any[] = pendingRows || []
-
-  // Get this month's completed appointments
-  const thisMonth = new Date()
-  thisMonth.setDate(1)
-  const { count: thisMonthCount } = await supabase
-    .from("appointments")
-    .select("*", { count: "exact" })
-    .eq("expert_id", expertProfile.id)
-    .eq("status", "completed")
-    .gte("scheduled_at", thisMonth.toISOString())
-
-  const pending = pendingCount || 0
+  // Only what can still be acted on or joined.
+  const upcomingAppointments: any[] = (confirmedRows || []).filter((apt: any) => isAhead(apt, now))
+  const pendingAppointments: any[] = (pendingRows || []).filter((apt: any) => isAhead(apt, now))
+  const pending = pendingAppointments.length
 
   return (
     <div className="space-y-8 md:space-y-10">
@@ -128,13 +124,24 @@ export default async function ExpertDashboardPage() {
 
       <StatStrip
         stats={[
-          {
-            label: "Earned",
-            value: formatMoney(Math.round(totalEarnings)),
-            hint: `From ${plural(completedCount || 0, "session")}`,
-          },
-          { label: "Requests", value: pending, hint: pending > 0 ? "Waiting for your reply" : "All answered" },
-          { label: "This month", value: thisMonthCount || 0, hint: "Sessions completed" },
+          // Shown only where sessions are paid for here; otherwise there is nothing to add up.
+          ...(takesPayments
+            ? [
+                {
+                  label: "Earned",
+                  value: formatCents(earnedCents),
+                  hint: (
+                    <>
+                      Your share of {plural(earning.length, "paid session")} ·{" "}
+                      <Link href="/expert/payouts" className="font-medium text-brand underline-offset-4 hover:underline">
+                        Payouts
+                      </Link>
+                    </>
+                  ),
+                },
+              ]
+            : []),
+          { label: "Sessions", value: heldCount, hint: "Held so far" },
           {
             label: "Rating",
             value: (

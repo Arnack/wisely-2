@@ -49,7 +49,7 @@ export default async function ExpertSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader kicker="Account" title="Settings" description="Your account, notifications, privacy and security." />
+      <PageHeader kicker="Account" title="Settings" description="Your sign-in details and plan." />
 
       <ExpertSettings
         expertProfile={expertProfile}
