@@ -613,7 +613,7 @@ do $$
 declare n int;
 begin
   assert (select count(*) from public.payout_batches) = 2, 'an expert reads their own payouts';
-  assert (select count(*) from public.payout_countries where rail = 'global') = 16, 'and the country list';
+  assert (select count(*) from public.payout_countries where rail = 'global') = 46, 'and the country list';
   assert (select count(*) from public.appointments where expert_cents is not null) = 4, 'and their share on each booking';
 
   begin
