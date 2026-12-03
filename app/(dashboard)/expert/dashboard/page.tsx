@@ -14,6 +14,7 @@ import { firstName, formatMoney, initials, plural } from "@/lib/format"
 import { formatCents } from "@/lib/payouts"
 import { billingConfigured } from "@/lib/billing-server"
 import { stripeLivemode } from "@/lib/stripe"
+import { capitalise, fieldWords } from "@/lib/expert-field"
 
 export default async function ExpertDashboardPage() {
   const supabase = await createClient()
@@ -35,6 +36,7 @@ export default async function ExpertDashboardPage() {
     .single()
 
   if (!expertProfile) return null
+  const words = fieldWords(expertProfile.field)
 
   const appointmentFields = `
       *,
@@ -132,7 +134,7 @@ export default async function ExpertDashboardPage() {
                   value: formatCents(earnedCents),
                   hint: (
                     <>
-                      Your share of {plural(earning.length, "paid session")} ·{" "}
+                      Your share of {plural(earning.length, `paid ${words.meeting}`)} ·{" "}
                       <Link href="/expert/payouts" className="font-medium text-brand underline-offset-4 hover:underline">
                         Payouts
                       </Link>
@@ -141,7 +143,7 @@ export default async function ExpertDashboardPage() {
                 },
               ]
             : []),
-          { label: "Sessions", value: heldCount, hint: "Held so far" },
+          { label: `${capitalise(words.meeting)}s`, value: heldCount, hint: "Held so far" },
           {
             label: "Rating",
             value: (
@@ -204,7 +206,7 @@ export default async function ExpertDashboardPage() {
         <section aria-labelledby="sessions">
           <div className="mb-3 flex items-baseline justify-between gap-4">
             <h2 id="sessions" className="type-h3">
-              Confirmed sessions
+              Confirmed {words.meeting}s
             </h2>
             <Link href="/expert/calendar" className="text-sm font-medium text-brand underline-offset-4 hover:underline">
               Open calendar
@@ -241,8 +243,8 @@ export default async function ExpertDashboardPage() {
             <div className="rounded-xl border bg-card">
               <EmptyState
                 icon={CalendarDays}
-                title="No sessions confirmed"
-                description="Open some slots so clients can book you."
+                title={`No ${words.meeting}s confirmed`}
+                description={`Open some slots so ${words.client}s can book you.`}
               >
                 <Button variant="outline" asChild>
                   <Link href="/expert/calendar">Add availability</Link>

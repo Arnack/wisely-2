@@ -20,7 +20,7 @@ interface NavItem {
 const NAV: Record<Role, NavItem[]> = {
   user: [
     { href: "/", label: "Home", icon: Home },
-    { href: "/experts", label: "Find experts", short: "Experts", icon: Search },
+    { href: "/experts", label: "Find a tutor", short: "Find", icon: Search },
     { href: "/appointments", label: "Appointments", short: "Bookings", icon: CalendarCheck },
   ],
   expert: [

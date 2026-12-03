@@ -38,10 +38,13 @@ export function SessionReview({
   appointmentId,
   expertName,
   initial,
+  meeting = "session",
 }: {
   appointmentId: string
   expertName: string
   initial: Review | null
+  /** "lesson" or "session" */
+  meeting?: string
 }) {
   const [saved, setSaved] = useState<Review | null>(initial)
   const [editing, setEditing] = useState(false)
@@ -58,7 +61,7 @@ export function SessionReview({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <Stars value={saved.rating} />
           <span className="font-medium">
-            You rated this session {saved.rating} out of 5
+            You rated this {meeting} {saved.rating} out of 5
           </span>
           <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setEditing(true)}>
             <Pencil aria-hidden />
@@ -85,7 +88,7 @@ export function SessionReview({
           title: "Couldn't save your review",
           description:
             error.code === "55000"
-              ? "A session can be reviewed once it has taken place."
+              ? `A ${meeting} can be reviewed once it has taken place.`
               : "Nothing was saved. Try again in a moment.",
           variant: "destructive",
         })
@@ -114,7 +117,7 @@ export function SessionReview({
     <div className="space-y-3 border-t pt-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <p id={groupId} className="text-sm font-medium">
-          How was your session with {expertName}?
+          How was your {meeting} with {expertName}?
         </p>
         <div role="radiogroup" aria-labelledby={groupId} className="flex items-center" onMouseLeave={() => setHover(0)}>
           {[1, 2, 3, 4, 5].map((n) => (

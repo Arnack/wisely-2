@@ -20,8 +20,8 @@ import { cn } from "@/lib/utils"
 type Role = "user" | "expert"
 
 const ROLES: { value: Role; title: string; text: string }[] = [
-  { value: "user", title: "Book consultations", text: "Find an expert and book time with them." },
-  { value: "expert", title: "Offer consultations", text: "Set your rate and hours, and take bookings." },
+  { value: "user", title: "Learn or get advice", text: "Find a tutor or an expert and book a time." },
+  { value: "expert", title: "Teach or consult", text: "Set your rate and hours, and take bookings." },
 ]
 
 export default function SignUpPage() {

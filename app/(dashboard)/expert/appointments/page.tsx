@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 import { ExpertAppointments } from "@/components/expert-appointments"
 import { PageHeader } from "@/components/page-header"
+import { fieldWords } from "@/lib/expert-field"
 
 export const metadata = { title: "Appointments" }
 
@@ -64,7 +65,7 @@ export default async function ExpertAppointmentsPage() {
       <PageHeader
         kicker="Bookings"
         title="Appointments"
-        description="Answer requests and keep track of your sessions."
+        description={`Answer requests and keep track of your ${fieldWords(expertProfile.field).meeting}s.`}
       />
 
       <ExpertAppointments
@@ -74,6 +75,8 @@ export default async function ExpertAppointmentsPage() {
           (apt: any) => !(apt.payment_status === "released" && !apt.stripe_payment_intent_id),
         )}
         expertId={expertProfile.id}
+        meeting={fieldWords(expertProfile.field).meeting}
+        field={expertProfile.field}
       />
     </div>
   )

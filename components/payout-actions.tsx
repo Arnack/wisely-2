@@ -79,7 +79,16 @@ export function AwaitPayouts() {
  * Stripe. The country decides the fixed part of the fee and how payouts
  * arrive, so both are shown before the choice is made final.
  */
-export function PayoutSetup({ countries, feeBps }: { countries: PayoutCountry[]; feeBps: number }) {
+export function PayoutSetup({
+  countries,
+  feeBps,
+  meeting = "session",
+}: {
+  countries: PayoutCountry[]
+  feeBps: number
+  /** "lesson" or "session" */
+  meeting?: string
+}) {
   const [country, setCountry] = useState("")
   const { pending, go } = useStripeLink()
   const chosen = countries.find((option) => option.code === country)
@@ -107,10 +116,10 @@ export function PayoutSetup({ countries, feeBps }: { countries: PayoutCountry[];
 
       {chosen && (
         <p role="status" className="max-w-prose rounded-lg bg-brand-soft p-3.5 text-sm text-brand-soft-foreground">
-          {BRAND.name}&apos;s fee is {formatPercent(feeBps)} of the session price.{" "}
+          {BRAND.name}&apos;s fee is {formatPercent(feeBps)} of the {meeting} price.{" "}
           {chosen.rail === "global"
             ? `Your share is paid to your bank account once a week. Stripe charges about ${formatCents(chosen.payout_fee_cents)} for each payout to ${countryName(chosen.code)}, taken from that payout.`
-            : "Your share is sent after each session."}
+            : `Your share is sent after each ${meeting}.`}
         </p>
       )}
 

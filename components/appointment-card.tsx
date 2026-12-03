@@ -24,6 +24,7 @@ import { useToast } from "@/hooks/use-toast"
 import { appointmentCallUrl, callWindow } from "@/lib/call-window"
 import { firstName, formatMoney, initials } from "@/lib/format"
 import { FREE_CANCEL_HOURS, formatCents } from "@/lib/payouts"
+import { capitalise, fieldWords, type FieldWords } from "@/lib/expert-field"
 
 type Action = "approve" | "decline" | "cancel"
 
@@ -38,6 +39,8 @@ interface AppointmentCardProps {
     status: string
     meeting_url: string | null
     meeting_room_name?: string | null
+    /** A newcomer's first booking, at the expert's trial price. */
+    is_trial?: boolean | null
     /** The agreed price in cents; 0 for a free booking. */
     price_cents?: number | null
     /** What the client paid on top of the price, in cents. Null on older bookings. */
@@ -51,6 +54,8 @@ interface AppointmentCardProps {
     /** The client's review of the session, once it has taken place. */
     reviews?: Review | Review[] | null
     expert_profiles?: {
+      /** What the expert does; it picks the words. */
+      field?: string
       title: string
       hourly_rate: number
       users: {
@@ -66,6 +71,8 @@ interface AppointmentCardProps {
     }
   }
   isExpert?: boolean
+  /** The expert's field, when the card is the expert's own (the booking does not carry it then). */
+  field?: string | null
   /** Called after the booking changed, with its new status. */
   onChanged?: (appointmentId: string, status: string) => void
 }
@@ -90,6 +97,7 @@ function moneyLine(
   payout: string,
   status: string,
   isExpert: boolean,
+  words: FieldWords,
 ): string {
   const yours = share ? `your ${share}` : "your share"
   const sent = payout === "paid" ? "has been sent" : payout === "batched" ? "is in a payout to your bank" : ""
@@ -97,7 +105,7 @@ function moneyLine(
   // Cancelled too late for a refund: the client paid and the expert is still paid.
   if (payment === "captured" && status === "cancelled") {
     if (!isExpert) return `${price} paid · not refunded, cancelled less than ${FREE_CANCEL_HOURS} hours before the start`
-    return `${price} paid · cancelled late by the client, ${yours} ${sent || "is still sent"}`
+    return `${price} paid · cancelled late by the ${words.client}, ${yours} ${sent || "is still sent"}`
   }
 
   switch (payment) {
@@ -105,15 +113,15 @@ function moneyLine(
       return `${price} · payment not finished`
     case "authorized":
       return isExpert
-        ? `${price} held on the client's card · you receive ${share || "your share"} after the session`
+        ? `${price} held on the ${words.client}'s card · you receive ${share || "your share"} after the ${words.meeting}`
         : `${price} held on your card · charged only if confirmed`
     case "captured":
       if (!isExpert) return `${price} paid`
-      return `${price} paid · ${yours} ${sent || "is sent after the session"}`
+      return `${price} paid · ${yours} ${sent || `is sent after the ${words.meeting}`}`
     case "released":
       return isExpert ? `${price} · hold released, nothing charged` : `${price} · hold released, you were not charged`
     case "refunded":
-      return isExpert ? `${price} refunded to the client` : `${price} refunded`
+      return isExpert ? `${price} refunded to the ${words.client}` : `${price} refunded`
     default:
       return ""
   }
@@ -138,7 +146,8 @@ function failure(error: string | undefined, detail: string | null | undefined) {
   }
 }
 
-export function AppointmentCard({ appointment, isExpert = false, onChanged }: AppointmentCardProps) {
+export function AppointmentCard({ appointment, isExpert = false, field, onChanged }: AppointmentCardProps) {
+  const words = fieldWords(appointment.expert_profiles?.field ?? field)
   const [pendingAction, setPendingAction] = useState<Action | null>(null)
   // Dates are shown in the viewer's zone, which only the browser knows.
   const [now, setNow] = useState<number | null>(null)
@@ -173,7 +182,7 @@ export function AppointmentCard({ appointment, isExpert = false, onChanged }: Ap
   const price = formatCents((appointment.price_cents ?? 0) + (isExpert ? 0 : (appointment.service_fee_cents ?? 0)))
   const share = isExpert && appointment.expert_cents != null ? formatCents(appointment.expert_cents) : ""
   const money = paid
-    ? moneyLine(price, share, payment, appointment.payout_status ?? "none", appointment.status, isExpert)
+    ? moneyLine(price, share, payment, appointment.payout_status ?? "none", appointment.status, isExpert, words)
     : ""
   const unpaid = appointment.status === "pending" && payment === "awaiting"
 
@@ -197,7 +206,7 @@ export function AppointmentCard({ appointment, isExpert = false, onChanged }: Ap
     cancelNote = "The hold on your card is released and you are not charged."
   } else if (paid && payment === "captured") {
     if (isExpert) {
-      cancelNote = `The client is refunded the full ${price}, and you are not paid for this session.`
+      cancelNote = `The ${words.client} is refunded the full ${price}, and you are not paid for this ${words.meeting}.`
     } else if (mounted && start.getTime() - now >= FREE_CANCEL_HOURS * 60 * 60_000) {
       cancelNote = `You get a full refund of ${price}.`
     } else {
@@ -226,16 +235,18 @@ export function AppointmentCard({ appointment, isExpert = false, onChanged }: Ap
         toast({
           title: "Booking confirmed",
           description: paid
-            ? "The client's card has been charged. The call link is on the appointment."
-            : "The call link is on the appointment.",
+            ? `The ${words.client}'s card has been charged. The call link is on the booking.`
+            : "The call link is on the booking.",
         })
       } else if (action === "decline") {
         toast({
           title: "Request declined",
-          description: paid ? "The hold on the client's card is released." : "The client will see it as declined.",
+          description: paid
+            ? `The hold on the ${words.client}'s card is released.`
+            : `The ${words.client} will see it as declined.`,
         })
       } else {
-        toast({ title: isExpert ? "Session cancelled" : "Booking cancelled", description: cancelNote })
+        toast({ title: isExpert ? `${capitalise(words.meeting)} cancelled` : "Booking cancelled", description: cancelNote })
       }
 
       onChanged?.(appointment.id, typeof body.status === "string" ? body.status : appointment.status)
@@ -262,20 +273,20 @@ export function AppointmentCard({ appointment, isExpert = false, onChanged }: Ap
       <AlertDialogTrigger asChild>
         <Button variant="ghost" size="sm" disabled={pendingAction !== null}>
           {pendingAction === "cancel" ? <LoaderCircle className="animate-spin" aria-hidden /> : <X aria-hidden />}
-          {appointment.status === "pending" ? "Cancel request" : isExpert ? "Cancel session" : "Cancel booking"}
+          {appointment.status === "pending" ? "Cancel request" : isExpert ? `Cancel ${words.meeting}` : "Cancel booking"}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {appointment.status === "pending" ? "Cancel this request?" : "Cancel this session?"}
+            {appointment.status === "pending" ? "Cancel this request?" : `Cancel this ${words.meeting}?`}
           </AlertDialogTitle>
           <AlertDialogDescription>{cancelNote}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Keep it</AlertDialogCancel>
           <AlertDialogAction onClick={() => act("cancel")}>
-            {appointment.status === "pending" ? "Cancel request" : "Cancel session"}
+            {appointment.status === "pending" ? "Cancel request" : `Cancel ${words.meeting}`}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -332,6 +343,7 @@ export function AppointmentCard({ appointment, isExpert = false, onChanged }: Ap
               <p className="flex items-center gap-2 font-medium">
                 <span className="truncate">{person.full_name}</span>
                 {isExpert && appointment.users?.is_pro && <Badge variant="brand">Pro</Badge>}
+                {appointment.is_trial && <Badge variant="secondary">Trial {words.meeting}</Badge>}
               </p>
               {!isExpert && appointment.expert_profiles && (
                 <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">
@@ -398,7 +410,8 @@ export function AppointmentCard({ appointment, isExpert = false, onChanged }: Ap
         {!isExpert && tookPlace && (
           <SessionReview
             appointmentId={appointment.id}
-            expertName={firstName(person?.full_name) || "the expert"}
+            expertName={firstName(person?.full_name) || `the ${words.pro}`}
+            meeting={words.meeting}
             initial={review}
           />
         )}
@@ -406,7 +419,9 @@ export function AppointmentCard({ appointment, isExpert = false, onChanged }: Ap
           <div className="space-y-1.5 border-t pt-3 text-sm">
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <Stars value={review.rating} />
-              <span className="font-medium">The client rated this session {review.rating} out of 5</span>
+              <span className="font-medium">
+                The {words.client} rated this {words.meeting} {review.rating} out of 5
+              </span>
             </p>
             {review.comment && <p className="max-w-prose leading-6 text-muted-foreground">{review.comment}</p>}
           </div>
@@ -423,7 +438,7 @@ export function AppointmentCard({ appointment, isExpert = false, onChanged }: Ap
             {cancelButton}
             {unpaid && (
               <p className="basis-full text-[0.8125rem] leading-5 text-muted-foreground">
-                The expert sees your request once your card is held. An unfinished payment is dropped after half an
+                The {words.pro} sees your request once your card is held. An unfinished payment is dropped after half an
                 hour.
               </p>
             )}

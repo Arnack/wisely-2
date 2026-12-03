@@ -79,6 +79,11 @@ export function formatPercent(bps: number): string {
   return `${Number((bps / 100).toFixed(2))}%`
 }
 
+/** A percentage of a price, rounded to the cent, as the database works out the fee. */
+export function feeAt(cents: number, bps: number): number {
+  return Math.round((cents * bps) / 10000)
+}
+
 /** "$90" or "$45.50" from a price in cents. */
 export function formatCents(cents: number): string {
   const value = cents / 100

@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button"
 import { LocalTime } from "@/components/local-time"
 import { Stars } from "@/components/session-review"
 import { expertTakesPayment } from "@/lib/bookings-server"
+import { formatCents } from "@/lib/payouts"
 import { formatMoney, firstName, initials, plural } from "@/lib/format"
+import { fieldWords, levelShort, readSpeaks, videoEmbedUrl } from "@/lib/expert-field"
 
 /** A review as the profile shows it: no name, only what was said and when. */
 interface PublicReview {
@@ -71,17 +73,28 @@ export default async function ExpertProfilePage({ params }: ExpertProfilePagePro
   const reviews = (reviewRows ?? []) as PublicReview[]
 
   const areas: string[] = expert.expertise_areas || []
+  const words = fieldWords(expert.field)
+  const tutor = expert.field === "languages"
+  const teaches: string[] = tutor ? expert.teaches || [] : []
+  const speaks = tutor ? readSpeaks(expert.speaks) : []
+  const video = videoEmbedUrl(expert.video_host, expert.video_id)
   // Paid when the expert has a rate and can be paid out; otherwise requests stay free.
-  const paid = (expert.hourly_rate || 0) > 0 && (await expertTakesPayment(expert.id))
+  const takesPayment = await expertTakesPayment(expert.id)
+  const paid = (expert.hourly_rate || 0) > 0 && takesPayment
+
+  // The trial price this visitor would get on a first booking, if any.
+  const { data: trialRow } = await supabase.rpc("trial_offer", { p_expert_id: id })
+  // What the first booking is charged: nothing where the expert cannot be paid yet, as the database does.
+  const trialCents = typeof trialRow === "number" ? (takesPayment ? trialRow : 0) : null
 
   return (
     <div className="space-y-6">
       <Link
-        href="/experts"
+        href={`/experts?field=${encodeURIComponent(expert.field)}`}
         className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         <ChevronLeft className="size-4" aria-hidden />
-        All experts
+        All {words.pro}s
       </Link>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-12">
@@ -96,6 +109,12 @@ export default async function ExpertProfilePage({ params }: ExpertProfilePagePro
               <div>
                 <h1 className="type-h1 text-balance">{expert.users.full_name}</h1>
                 <p className="text-muted-foreground">{expert.title}</p>
+                {teaches.length > 0 && (
+                  <p className="mt-1 text-sm">
+                    <span className="text-muted-foreground">Teaches </span>
+                    <span className="font-medium">{teaches.join(", ")}</span>
+                  </p>
+                )}
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                 <span className="inline-flex items-center gap-1 tabular-nums">
@@ -107,10 +126,31 @@ export default async function ExpertProfilePage({ params }: ExpertProfilePagePro
                   <span className="type-figure">{formatMoney(expert.hourly_rate)}</span>
                   <span className="text-muted-foreground"> / hour</span>
                 </span>
+                {trialCents !== null && (
+                  <Badge variant="brand">
+                    {trialCents === 0 ? `Free trial ${words.meeting}` : `Trial ${words.meeting} ${formatCents(trialCents)}`}
+                  </Badge>
+                )}
                 {expert.subscription_type === "premium" && <Badge variant="brand">Pro</Badge>}
               </div>
             </div>
           </header>
+
+          {video && (
+            <section aria-label="Introduction video">
+              <div className="aspect-video overflow-hidden rounded-xl border bg-muted">
+                <iframe
+                  src={video}
+                  title={`${expert.users.full_name}: introduction`}
+                  className="size-full"
+                  loading="lazy"
+                  allow="encrypted-media; picture-in-picture; fullscreen"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+                />
+              </div>
+            </section>
+          )}
 
           {expert.description && (
             <section aria-labelledby="about">
@@ -121,10 +161,28 @@ export default async function ExpertProfilePage({ params }: ExpertProfilePagePro
             </section>
           )}
 
+          {speaks.length > 0 && (
+            <section aria-labelledby="speaks">
+              <h2 id="speaks" className="type-h3">
+                Speaks
+              </h2>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {speaks.map((s) => (
+                  <li key={s.language}>
+                    <Badge variant="secondary" className="gap-1.5 px-2.5 py-1 text-[0.8125rem]">
+                      {s.language}
+                      <span className="font-normal text-muted-foreground">{levelShort(s.level)}</span>
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {areas.length > 0 && (
             <section aria-labelledby="expertise">
               <h2 id="expertise" className="type-h3">
-                Expertise
+                {tutor ? "Helps with" : "Expertise"}
               </h2>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {areas.map((area) => (
@@ -156,7 +214,7 @@ export default async function ExpertProfilePage({ params }: ExpertProfilePagePro
                           timeZone: "UTC",
                         })}
                       </span>
-                      {review.paid && <Badge variant="muted">Paid session</Badge>}
+                      {review.paid && <Badge variant="muted">Paid {words.meeting}</Badge>}
                     </p>
                     {review.comment && <p className="max-w-prose whitespace-pre-line leading-6">{review.comment}</p>}
                   </li>
@@ -176,14 +234,16 @@ export default async function ExpertProfilePage({ params }: ExpertProfilePagePro
           <h2 className="type-h2">Book {firstName(expert.users.full_name)}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {user
-              ? "Pick a day, then a time. The expert confirms each request."
-              : "Create an account to pick a time. The expert confirms each request."}
+              ? `Pick a day, then a time. The ${words.pro} confirms each request.`
+              : `Create an account to pick a time. The ${words.pro} confirms each request.`}
           </p>
           <div className="mt-5">
             {user ? (
               <BookingForm
                 expertId={expert.id}
-                expertName={firstName(expert.users.full_name) || "the expert"}
+                expertName={firstName(expert.users.full_name) || `the ${words.pro}`}
+                field={expert.field}
+                trialCents={trialCents}
                 availableSlots={availableSlots || []}
                 hourlyRate={expert.hourly_rate || 0}
                 paid={paid}

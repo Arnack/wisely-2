@@ -30,6 +30,7 @@ import {
 import { EmptyState } from "@/components/empty-state"
 import { formatMoney, initials, plural } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { EXPERT_FIELDS, fieldWords, isExpertField, type ExpertField } from "@/lib/expert-field"
 
 interface ExpertData {
   id: string
@@ -44,6 +45,8 @@ interface ExpertData {
   total_reviews: number
   created_at: string
   updated_at: string
+  field: string
+  teaches: string[] | null
   users: {
     full_name: string
     avatar_url: string | null
@@ -53,9 +56,14 @@ interface ExpertData {
 interface ExpertsSearchProps {
   initialExperts: ExpertData[]
   expertiseAreas: string[]
+  /** Languages some available tutor teaches, for the filter. */
+  languages: string[]
 }
 
 interface SearchFilters {
+  field: "all" | ExpertField
+  /** A language taught; only with the languages field. */
+  language: string
   searchTerm: string
   selectedExpertise: string[]
   minRating: number
@@ -69,6 +77,8 @@ const ITEMS_PER_PAGE = 12
 const MAX_RATE = 500
 
 const DEFAULT_FILTERS: SearchFilters = {
+  field: "all",
+  language: "",
   searchTerm: "",
   selectedExpertise: [],
   minRating: 0,
@@ -81,6 +91,8 @@ const DEFAULT_FILTERS: SearchFilters = {
 /** Filters that narrow the results (sorting does not). */
 function countActive(filters: SearchFilters) {
   return (
+    (filters.field !== "all" ? 1 : 0) +
+    (filters.language ? 1 : 0) +
     (filters.searchTerm ? 1 : 0) +
     filters.selectedExpertise.length +
     (filters.minRating > 0 ? 1 : 0) +
@@ -101,6 +113,7 @@ function Rating({ expert }: { expert: ExpertData }) {
 
 function ExpertCard({ expert }: { expert: ExpertData }) {
   const areas = expert.expertise_areas || []
+  const teaches = expert.field === "languages" ? expert.teaches || [] : []
   return (
     <Link
       href={`/experts/${expert.id}`}
@@ -116,6 +129,13 @@ function ExpertCard({ expert }: { expert: ExpertData }) {
           <p className="truncate text-sm text-muted-foreground">{expert.title}</p>
         </div>
       </div>
+
+      {teaches.length > 0 && (
+        <p className="mt-3 truncate text-sm">
+          <span className="text-muted-foreground">Teaches </span>
+          <span className="font-medium">{teaches.join(", ")}</span>
+        </p>
+      )}
 
       {expert.description && (
         <p className="mt-4 line-clamp-2 text-sm leading-6 text-muted-foreground">{expert.description}</p>
@@ -143,7 +163,7 @@ function ExpertCard({ expert }: { expert: ExpertData }) {
   )
 }
 
-export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchProps) {
+export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: ExpertsSearchProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const supabase = createClient()
@@ -155,6 +175,8 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
 
   // Filters in force. Every change applies straight away.
   const [filters, setFilters] = useState<SearchFilters>(() => ({
+    field: isExpertField(searchParams.get("field")) ? (searchParams.get("field") as ExpertField) : "all",
+    language: searchParams.get("field") === "languages" ? searchParams.get("language") || "" : "",
     searchTerm: searchParams.get("search") || "",
     selectedExpertise: searchParams.get("expertise")?.split(",").filter(Boolean) || [],
     minRating: Number(searchParams.get("minRating")) || 0,
@@ -186,6 +208,14 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
           .eq("is_available", true)
 
         // Apply filters
+        if (searchFilters.field !== "all") {
+          query = query.eq("field", searchFilters.field)
+        }
+
+        if (searchFilters.field === "languages" && searchFilters.language) {
+          query = query.contains("teaches", [searchFilters.language])
+        }
+
         if (searchFilters.minRating > 0) {
           query = query.gte("rating", searchFilters.minRating)
         }
@@ -227,6 +257,7 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
               expert.users.full_name.toLowerCase().includes(searchLower) ||
               expert.title.toLowerCase().includes(searchLower) ||
               expert.description?.toLowerCase().includes(searchLower) ||
+              (expert.teaches || []).some((language: string) => language.toLowerCase().includes(searchLower)) ||
               (expert.expertise_areas || []).some((area: string) => area.toLowerCase().includes(searchLower)),
           )
         }
@@ -258,6 +289,8 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
 
       // Keep the URL shareable
       const params = new URLSearchParams()
+      if (next.field !== "all") params.set("field", next.field)
+      if (next.language) params.set("language", next.language)
       if (next.searchTerm) params.set("search", next.searchTerm)
       if (next.selectedExpertise.length > 0) params.set("expertise", next.selectedExpertise.join(","))
       if (next.minRating > 0) params.set("minRating", next.minRating.toString())
@@ -306,10 +339,17 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
   const totalPages = Math.ceil(experts.length / ITEMS_PER_PAGE)
   const activeCount = countActive(filters)
   // What the Filters panel itself is narrowing by (the search box is counted apart).
-  const narrowing = activeCount - (filters.searchTerm ? 1 : 0)
+  // The field tabs and the language picker are on show, so they are not counted either.
+  const narrowing =
+    activeCount - (filters.searchTerm ? 1 : 0) - (filters.field !== "all" ? 1 : 0) - (filters.language ? 1 : 0)
+  const words = filters.field === "all" ? null : fieldWords(filters.field)
+  const noun = words ? words.pro : "expert"
 
   // One removable chip per filter in force
   const chips: { key: string; label: string; remove: () => void }[] = [
+    ...(filters.language
+      ? [{ key: "language", label: filters.language, remove: () => update({ language: "" }) }]
+      : []),
     ...(filters.searchTerm
       ? [{ key: "search", label: `“${filters.searchTerm}”`, remove: () => update({ searchTerm: "" }) }]
       : []),
@@ -334,7 +374,7 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
       ? [
           {
             key: "type",
-            label: filters.subscriptionType === "premium" ? "Pro experts" : "Free experts",
+            label: filters.subscriptionType === "premium" ? `Pro ${noun}s` : `Free ${noun}s`,
             remove: () => update({ subscriptionType: "all" }),
           },
         ]
@@ -343,6 +383,29 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
 
   return (
     <div className="space-y-5">
+      {/* What kind of help: language tutors first */}
+      <nav aria-label="Fields" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
+        {[{ value: "all" as const, short: "All" }, ...EXPERT_FIELDS].map((option) => {
+          const active = filters.field === option.value
+          return (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => update({ field: option.value, language: "" })}
+              className={cn(
+                "inline-flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                active
+                  ? "border-brand bg-brand text-brand-foreground"
+                  : "border-input bg-card hover:bg-accent hover:text-accent-foreground",
+              )}
+            >
+              {option.short}
+            </button>
+          )
+        })}
+      </nav>
+
       {/* Search, with filters and order beside it */}
       <div className="flex flex-col gap-2 md:flex-row">
         <form onSubmit={handleSubmit} role="search" className="flex flex-1 gap-2">
@@ -353,8 +416,8 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
             />
             <Input
               type="search"
-              aria-label="Search experts"
-              placeholder="Name, title or skill"
+              aria-label={`Search ${noun}s`}
+              placeholder={filters.field === "languages" ? "Name, exam or goal" : "Name, title or skill"}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               className="pl-9"
@@ -368,6 +431,24 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
         </form>
 
         <div className="flex gap-2">
+          {filters.field === "languages" && languages.length > 0 && (
+            <Select
+              value={filters.language || "any"}
+              onValueChange={(value) => update({ language: value === "any" ? "" : value })}
+            >
+              <SelectTrigger aria-label="Language" className="flex-1 md:w-44 md:flex-none">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="any">Any language</SelectItem>
+                {languages.map((language) => (
+                  <SelectItem key={language} value={language}>
+                    {language}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
           <Button
             type="button"
             variant="outline"
@@ -507,7 +588,7 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
       )}
 
       <p className="text-sm text-muted-foreground" aria-live="polite">
-        {isLoading ? "Searching…" : plural(experts.length, "expert")}
+        {isLoading ? "Searching…" : plural(experts.length, noun)}
       </p>
 
       {/* Results */}
@@ -530,11 +611,11 @@ export function ExpertsSearch({ initialExperts, expertiseAreas }: ExpertsSearchP
         <div className="rounded-xl border bg-card">
           <EmptyState
             icon={UserSearch}
-            title="No experts match"
+            title={`No ${noun}s match`}
             description={
               activeCount > 0
                 ? "Try a broader search, or remove a filter."
-                : "No experts are taking bookings right now."
+                : `No ${noun}s are taking bookings right now.`
             }
           >
             {activeCount > 0 && (

@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 import { ExpertProfile } from "@/components/expert-profile"
 import { PageHeader } from "@/components/page-header"
+import { fieldWords } from "@/lib/expert-field"
 
 export const metadata = { title: "Profile" }
 
@@ -52,7 +53,7 @@ export default async function ExpertProfilePage() {
       <PageHeader
         kicker="Public profile"
         title="Profile"
-        description="This is what clients read before they book you."
+        description={`This is what ${fieldWords(expertProfile.field).client}s read before they book you.`}
       />
 
       <ExpertProfile expertProfile={expertProfile} />

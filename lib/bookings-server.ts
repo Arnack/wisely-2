@@ -6,6 +6,7 @@ import { getStripe } from "@/lib/stripe"
 import { expertPart } from "@/lib/payouts"
 import { sweepGlobalPayouts, type GlobalDue, type PayoutBatch } from "@/lib/payouts-global"
 import { firstName } from "@/lib/format"
+import { capitalise, fieldWords } from "@/lib/expert-field"
 import { BRAND } from "@/lib/brand"
 
 /**
@@ -47,6 +48,8 @@ export interface Person {
 interface CreatedBooking {
   id: string
   paid: boolean
+  /** A newcomer's first booking, at the expert's trial price. */
+  trial: boolean
   price_cents: number
   /** What the client pays on top of the price. */
   service_fee_cents: number
@@ -87,11 +90,14 @@ export async function createBooking(
     const customer = await ensureCustomer(stripe, userDb, user)
     const { data: expert } = await userDb
       .from("expert_profiles")
-      .select("users!inner(full_name)")
+      .select("field, users!inner(full_name)")
       .eq("id", input.expertId)
       .single()
     const expertUser = expert?.users as { full_name?: string } | { full_name?: string }[] | undefined
-    const expertName = (Array.isArray(expertUser) ? expertUser[0]?.full_name : expertUser?.full_name) ?? "your expert"
+    const words = fieldWords((expert as { field?: string } | null)?.field)
+    const expertName =
+      (Array.isArray(expertUser) ? expertUser[0]?.full_name : expertUser?.full_name) ?? `your ${words.pro}`
+    const meeting = created.trial ? `trial ${words.meeting}` : words.meeting
 
     const session = await stripe.checkout.sessions.create(
       {
@@ -103,8 +109,8 @@ export async function createBooking(
               currency: "usd",
               unit_amount: created.price_cents,
               product_data: {
-                name: `Session with ${expertName}`,
-                description: `${created.minutes}-minute video session on ${BRAND.name}`,
+                name: `${capitalise(meeting)} with ${expertName}`,
+                description: `${created.minutes}-minute video ${meeting} on ${BRAND.name}`,
               },
             },
           },
@@ -117,7 +123,7 @@ export async function createBooking(
                     unit_amount: created.service_fee_cents,
                     product_data: {
                       name: "Service fee",
-                      description: "Covers the card payment. Refunded with the session.",
+                      description: `Covers the card payment. Refunded with the ${words.meeting}.`,
                     },
                   },
                 },

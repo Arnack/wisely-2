@@ -38,6 +38,7 @@ export default async function AppointmentsPage({
     .select(`
       *,
       expert_profiles!inner(
+        field,
         title,
         hourly_rate,
         users!inner(full_name, avatar_url)
@@ -62,11 +63,11 @@ export default async function AppointmentsPage({
 
   return (
     <div className="space-y-8">
-      <PageHeader kicker="Bookings" title="Appointments" description="Your requests, confirmed sessions and history.">
+      <PageHeader kicker="Bookings" title="Appointments" description="Your requests, confirmed bookings and history.">
         <Button variant="outline" asChild>
           <Link href="/experts">
             <Search aria-hidden />
-            Find an expert
+            Find a tutor
           </Link>
         </Button>
       </PageHeader>
@@ -85,7 +86,7 @@ export default async function AppointmentsPage({
         <p role="status" className="flex items-start gap-2.5 rounded-lg bg-brand-soft p-3.5 text-sm text-brand-soft-foreground">
           <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
           {booking === "held"
-            ? "Request sent. Your card is held, not charged: you pay only if the expert confirms."
+            ? "Request sent. Your card is held, not charged: you pay only if they confirm."
             : "Thanks. Your request will show as sent here in a moment; reload if it doesn't."}
         </p>
       )}
@@ -95,7 +96,7 @@ export default async function AppointmentsPage({
           <EmptyState
             icon={CalendarPlus}
             title="No appointments yet"
-            description="Find an expert, pick a time and say what you want to cover."
+            description="Find a tutor or an expert, pick a time and say what you want to cover."
           >
             <Button variant="pen" asChild>
               <Link href="/experts">Find an expert</Link>

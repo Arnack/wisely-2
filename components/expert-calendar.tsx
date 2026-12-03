@@ -382,7 +382,7 @@ export function ExpertCalendar({
       setAvailabilitySlots(prev => prev.filter(slot => slot.id !== slotId))
       toast({
         title: "Slot removed",
-        description: "Clients can no longer book that time.",
+        description: "Nobody can book that time any more.",
       })
       setIsEventDialogOpen(false)
     } catch (error) {

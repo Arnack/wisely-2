@@ -27,6 +27,7 @@ export default async function CustomerDashboardPage() {
   const appointmentFields = `
       *,
       expert_profiles!inner(
+        field,
         title,
         users!inner(full_name, avatar_url),
         rating,
@@ -79,14 +80,14 @@ export default async function CustomerDashboardPage() {
       <PageHeader
         kicker="Home"
         title={`Hello, ${firstName(userProfile?.full_name) || "there"}`}
-        description="Your sessions and a few experts worth a look."
+        description="Your bookings, and a few tutors and experts worth a look."
       >
         {/* With nothing booked, the panel below already offers this. */}
         {nextSession && (
           <Button variant="outline" asChild>
             <Link href="/experts">
               <Search aria-hidden />
-              Find an expert
+              Find a tutor
             </Link>
           </Button>
         )}
@@ -99,7 +100,7 @@ export default async function CustomerDashboardPage() {
             <div className="min-w-0 space-y-3">
               <div className="flex flex-wrap items-center gap-3">
                 <p id="next-session" className="type-kicker">
-                  Next session
+                  Coming up
                 </p>
                 <StatusBadge status={nextSession.status} />
               </div>
@@ -130,7 +131,8 @@ export default async function CustomerDashboardPage() {
                 />
               ) : (
                 <p className="text-[0.8125rem] leading-5 text-muted-foreground">
-                  Waiting for the expert to confirm. Nothing to do yet.
+                  Waiting for {firstName(nextSession.expert_profiles.users.full_name) || "them"} to confirm. Nothing to do
+                  yet.
                 </p>
               )}
             </div>
@@ -140,11 +142,11 @@ export default async function CustomerDashboardPage() {
         <section className="rounded-xl border bg-card">
           <EmptyState
             icon={CalendarPlus}
-            title="No sessions booked"
-            description="Pick an expert, choose a time and say what you want to cover."
+            title="Nothing booked yet"
+            description="Pick a tutor or an expert, choose a time and say what you want to cover."
           >
             <Button variant="pen" asChild>
-              <Link href="/experts">Find an expert</Link>
+              <Link href="/experts">Find a tutor</Link>
             </Button>
           </EmptyState>
         </section>
@@ -187,7 +189,7 @@ export default async function CustomerDashboardPage() {
         <section aria-labelledby="recommended" className={otherUpcoming.length > 0 ? undefined : "lg:col-span-2"}>
           <div className="mb-3 flex items-baseline justify-between gap-4">
             <h2 id="recommended" className="type-h3">
-              Top-rated experts
+              Top rated
             </h2>
             <Link href="/experts" className="text-sm font-medium text-brand underline-offset-4 hover:underline">
               Browse all
@@ -223,7 +225,7 @@ export default async function CustomerDashboardPage() {
             </ul>
           ) : (
             <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">
-              No experts are taking bookings right now.
+              Nobody is taking bookings right now.
             </p>
           )}
         </section>
@@ -234,7 +236,7 @@ export default async function CustomerDashboardPage() {
         <section aria-labelledby="recent">
           <div className="mb-3 flex items-baseline justify-between gap-4">
             <h2 id="recent" className="type-h3">
-              Recent sessions
+              Recent bookings
             </h2>
             <Link href="/appointments" className="text-sm font-medium text-brand underline-offset-4 hover:underline">
               Rate and review

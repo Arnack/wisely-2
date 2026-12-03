@@ -34,6 +34,7 @@ import {
   PayoutSetup,
 } from "@/components/payout-actions"
 import { BRAND } from "@/lib/brand"
+import { fieldWords } from "@/lib/expert-field"
 
 export const metadata = { title: "Payouts" }
 
@@ -57,7 +58,7 @@ function payoutState(row: PayoutRow): { label: string; tone: "brand" | "warning"
   switch (row.failure) {
     case null:
     case "waiting_for_funds":
-      return { label: "Being prepared", tone: "muted", note: "Waiting for the clients' payments to clear." }
+      return { label: "Being prepared", tone: "muted", note: "Waiting for the card payments to clear." }
     case "no_bank_account":
       return { label: "Needs a bank account", tone: "warning", note: "Add a bank account on Stripe and it will be sent." }
     case "needs_review":
@@ -88,7 +89,8 @@ export default async function ExpertPayoutsPage({
   const { data: profile } = await supabase.from("users").select("role").eq("id", user.id).single()
   if (profile?.role !== "expert") redirect("/")
 
-  const { data: expert } = await supabase.from("expert_profiles").select("hourly_rate").eq("user_id", user.id).single()
+  const { data: expert } = await supabase.from("expert_profiles").select("hourly_rate, field").eq("user_id", user.id).single()
+  const words = fieldWords(expert?.field)
 
   const stripe = getStripe()
   const server = bookingServer()
@@ -140,20 +142,20 @@ export default async function ExpertPayoutsPage({
 
   // The fine print, kept out of the way in a block the expert can open.
   const rules = [
-    "A client's card is held when they send a request, and charged when you approve it.",
+    `A ${words.client}'s card is held when they send a request, and charged when you approve it.`,
     !account
-      ? "Your share is sent after the session. How it reaches your bank depends on your country."
+      ? `Your share is sent after the ${words.meeting}. How it reaches your bank depends on your country.`
       : global
-        ? `Your share is paid to your bank account at most once every ${GLOBAL_PAYOUT_EVERY_DAYS} days, for all sessions whose payment has cleared (about a week after each session). Stripe's cost for the payout${terms?.payout_fee_cents ? `, about ${formatCents(terms.payout_fee_cents)},` : ""} is taken from it once, and a payout waits until that cost is no more than a quarter of it.`
-        : "Your share is sent within a day of the session ending, then paid to your bank by Stripe.",
-    `A client can cancel free of charge up to ${FREE_CANCEL_HOURS} hours before the start. Later than that, you are still paid.`,
-    "The fee on a booking is set when the client sends the request and does not change afterwards.",
+        ? `Your share is paid to your bank account at most once every ${GLOBAL_PAYOUT_EVERY_DAYS} days, for all ${words.meeting}s whose payment has cleared (about a week after each ${words.meeting}). Stripe's cost for the payout${terms?.payout_fee_cents ? `, about ${formatCents(terms.payout_fee_cents)},` : ""} is taken from it once, and a payout waits until that cost is no more than a quarter of it.`
+        : `Your share is sent within a day of the ${words.meeting} ending, then paid to your bank by Stripe.`,
+    `A ${words.client} can cancel free of charge up to ${FREE_CANCEL_HOURS} hours before the start. Later than that, you are still paid.`,
+    `The fee on a booking is set when the ${words.client} sends the request and does not change afterwards.`,
     ...(terms
       ? [
-          `A paid session costs at least ${formatCents(terms.min_price_cents)}, and only sessions at that price or more count towards a lower fee.`,
+          `A paid ${words.meeting} costs at least ${formatCents(terms.min_price_cents)}, and only ${words.meeting}s at that price or more count towards a lower fee.`,
         ]
       : []),
-    `Card fees are not taken from your share. The client pays a ${formatCents(terms?.service_fee_cents ?? SERVICE_FEE_CENTS)} service fee on top of your price, shown before they book.`,
+    `Card fees are not taken from your share. The ${words.client} pays a ${formatCents(terms?.service_fee_cents ?? SERVICE_FEE_CENTS)} service fee on top of your price, shown before they book.`,
     ...(account ? [] : ["Stripe handles the setup: you enter your identity and bank details on its pages, not here."]),
   ]
 
@@ -171,8 +173,8 @@ export default async function ExpertPayoutsPage({
           active
             ? global
               ? "You take paid bookings. Your share is paid to your bank account."
-              : "You take paid bookings. Your share is sent after each session."
-            : "Set up payouts to charge for your sessions. Until then, clients book you free."
+              : `You take paid bookings. Your share is sent after each ${words.meeting}.`
+            : `Set up payouts to charge for your ${words.meeting}s. Until then, ${words.client}s book you free.`
         }
       />
 
@@ -204,11 +206,11 @@ export default async function ExpertPayoutsPage({
             <div>
               <dt className="type-overline">{BRAND.name}&apos;s fee</dt>
               <dd className="type-figure mt-1.5">{feeFigure}</dd>
-              <dd className="text-[0.8125rem] leading-5 text-muted-foreground">of each session</dd>
+              <dd className="text-[0.8125rem] leading-5 text-muted-foreground">of each {words.meeting}</dd>
             </div>
             <div>
               <dt className="type-overline">Paid</dt>
-              <dd className="mt-1.5 font-medium">{global ? "Once a week" : "After each session"}</dd>
+              <dd className="mt-1.5 font-medium">{global ? "Once a week" : `After each ${words.meeting}`}</dd>
               <dd className="text-[0.8125rem] leading-5 text-muted-foreground">
                 {global ? "to your bank account" : "through Stripe"}
               </dd>
@@ -222,9 +224,9 @@ export default async function ExpertPayoutsPage({
 
         <div className="mt-6">
           {!configured ? (
-            <p className="text-sm text-muted-foreground">Paid sessions are not switched on yet.</p>
+            <p className="text-sm text-muted-foreground">Paid {words.meeting}s are not switched on yet.</p>
           ) : !account ? (
-            <PayoutSetup countries={countries} feeBps={terms?.bps ?? 1250} />
+            <PayoutSetup countries={countries} feeBps={terms?.bps ?? 1250} meeting={words.meeting} />
           ) : active ? (
             global ? (
               <PayoutBankButton />
@@ -329,7 +331,7 @@ export default async function ExpertPayoutsPage({
                     <p className="text-muted-foreground">
                       {new Date(row.created_at).toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}
                       {" · "}
-                      {plural(row.sessions, "session")}
+                      {plural(row.sessions, words.meeting)}
                     </p>
                     {state.note && <p className="mt-1 max-w-prose text-muted-foreground">{state.note}</p>}
                   </div>

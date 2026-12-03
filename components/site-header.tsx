@@ -35,7 +35,7 @@ export async function SiteHeader() {
               <>
                 {/* The directory is open to visitors. */}
                 <Button variant="ghost" asChild className="hidden sm:inline-flex">
-                  <Link href="/experts">Find experts</Link>
+                  <Link href="/experts?field=languages">Find a tutor</Link>
                 </Button>
                 <Button variant="ghost" asChild>
                   <Link href="/login">Sign in</Link>

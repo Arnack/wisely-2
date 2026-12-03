@@ -45,6 +45,10 @@ interface AppointmentData {
 interface ExpertAppointmentsProps {
   appointments: AppointmentData[]
   expertId: string
+  /** "lesson" or "session", from the expert's field. */
+  meeting?: string
+  /** The expert's field, for the words on each card. */
+  field?: string | null
 }
 
 // Where a booking sits depends on its status and on the clock: a confirmed
@@ -77,7 +81,11 @@ const TABS: {
   },
 ]
 
-export function ExpertAppointments({ appointments: initialAppointments }: ExpertAppointmentsProps) {
+export function ExpertAppointments({
+  appointments: initialAppointments,
+  meeting = "session",
+  field,
+}: ExpertAppointmentsProps) {
   const [appointments, setAppointments] = useState(initialAppointments)
 
   // The server sends fresh rows after each change (price, payment, call link).
@@ -127,12 +135,13 @@ export function ExpertAppointments({ appointments: initialAppointments }: Expert
                   key={appointment.id}
                   appointment={appointment}
                   isExpert={true}
+                  field={field}
                   onChanged={handleChanged}
                 />
               ))
             ) : (
               <div className="rounded-xl border bg-card">
-                <EmptyState icon={Inbox} title={tab.empty} />
+                <EmptyState icon={Inbox} title={tab.empty.replace(/\bsessions\b/, `${meeting}s`)} />
               </div>
             )}
           </TabsContent>

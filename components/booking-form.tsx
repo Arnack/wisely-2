@@ -16,6 +16,7 @@ import { formatMoney } from "@/lib/format"
 import { MIN_PAID_SESSION_CENTS, SERVICE_FEE_CENTS, formatCents } from "@/lib/payouts"
 import { cn } from "@/lib/utils"
 import { BRAND } from "@/lib/brand"
+import { fieldWords } from "@/lib/expert-field"
 
 interface Slot {
   id: string
@@ -30,6 +31,13 @@ interface BookingFormProps {
   hourlyRate: number
   /** The expert takes payment: the request opens Stripe, which holds the price on the client's card. */
   paid: boolean
+  /** What the expert does; it picks the words (lesson or session, tutor or expert). */
+  field?: string | null
+  /**
+   * What this person's first booking with the expert costs, in cents, when it is
+   * a trial (0 = free); null when it is not. The database decides; this only shows it.
+   */
+  trialCents?: number | null
 }
 
 // What our server says went wrong, in words for the person booking.
@@ -53,7 +61,19 @@ const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "2-di
 const slotMinutes = (slot: Slot) =>
   Math.max(0, Math.round((new Date(slot.end_time).getTime() - new Date(slot.start_time).getTime()) / 60_000))
 
-export function BookingForm({ expertId, expertName, availableSlots, hourlyRate, paid }: BookingFormProps) {
+export function BookingForm({
+  expertId,
+  expertName,
+  availableSlots,
+  hourlyRate,
+  paid: paidByRate,
+  field,
+  trialCents = null,
+}: BookingFormProps) {
+  const words = fieldWords(field)
+  const trial = trialCents !== null
+  // A trial is charged its own price; a free one takes no card.
+  const paid = trialCents !== null ? trialCents > 0 : paidByRate
   const [selectedDay, setSelectedDay] = useState("")
   const [selectedSlot, setSelectedSlot] = useState("")
   const [title, setTitle] = useState("")
@@ -86,11 +106,11 @@ export function BookingForm({ expertId, expertName, availableSlots, hourlyRate, 
   const activeDay = days.find((day) => day.key === selectedDay)
   const slot = availableSlots.find((s) => s.id === selectedSlot)
   const minutes = slot ? slotMinutes(slot) : 0
-  const price = slot ? (hourlyRate * minutes) / 60 : 0
+  const price = slot ? (trialCents !== null ? trialCents / 100 : (hourlyRate * minutes) / 60) : 0
   // What the card is charged: the price, rounded to the cent as the server does, plus the service fee.
   const totalCents = Math.round(price * 100) + SERVICE_FEE_CENTS
   // A paid session has a minimum price; the server refuses one under it, so say so before they try.
-  const tooCheap = paid && slot !== undefined && Math.round(price * 100) < MIN_PAID_SESSION_CENTS
+  const tooCheap = paid && !trial && slot !== undefined && Math.round(price * 100) < MIN_PAID_SESSION_CENTS
   const timeZone = mounted ? Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g, " ") : ""
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -165,7 +185,7 @@ export function BookingForm({ expertId, expertName, availableSlots, hourlyRate, 
 
       toast({
         title: "Request sent",
-        description: "The expert will confirm or decline it. You'll see the answer here.",
+        description: `${expertName} will confirm or decline it. You'll see the answer here.`,
       })
 
       router.push("/appointments")
@@ -186,7 +206,9 @@ export function BookingForm({ expertId, expertName, availableSlots, hourlyRate, 
       <div className="flex flex-col items-center rounded-lg bg-muted px-4 py-8 text-center">
         <CalendarX className="mb-3 size-5 text-muted-foreground" aria-hidden />
         <p className="text-sm font-medium">No open times in the next 30 days</p>
-        <p className="mt-1 text-[0.8125rem] leading-5 text-muted-foreground">Check back soon, or look at another expert.</p>
+        <p className="mt-1 text-[0.8125rem] leading-5 text-muted-foreground">
+          Check back soon, or look at another {words.pro}.
+        </p>
       </div>
     )
   }
@@ -285,7 +307,7 @@ export function BookingForm({ expertId, expertName, availableSlots, hourlyRate, 
         <Label htmlFor="title">What would you like to cover?</Label>
         <Input
           id="title"
-          placeholder="For example, a review of my pricing page"
+          placeholder={words.topicExample}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
@@ -318,8 +340,16 @@ export function BookingForm({ expertId, expertName, availableSlots, hourlyRate, 
             <div className="flex justify-between gap-4">
               <dt className="text-muted-foreground">
                 {/* Without payments here the figure is the expert's rate, not something this form charges. */}
-                {paid ? "Price" : "Expert's rate"}{" "}
-                <span className="tabular-nums">({minutes} min at {formatMoney(hourlyRate)} / hour)</span>
+                {trial ? (
+                  <>
+                    Trial {words.meeting} <span className="tabular-nums">({minutes} min)</span>
+                  </>
+                ) : (
+                  <>
+                    {paid ? "Price" : `${expertName}'s rate`}{" "}
+                    <span className="tabular-nums">({minutes} min at {formatMoney(hourlyRate)} / hour)</span>
+                  </>
+                )}
               </dt>
               <dd className="type-figure">${price.toFixed(2)}</dd>
             </div>
@@ -338,8 +368,20 @@ export function BookingForm({ expertId, expertName, availableSlots, hourlyRate, 
           </dl>
         ) : (
           <p className="text-sm text-muted-foreground">
-            <span className="type-figure text-foreground">{formatMoney(hourlyRate)}</span> / hour. Pick a time to see the
-            price.
+            {trialCents !== null ? (
+              <>
+                Your first {words.meeting} with {expertName} is a trial:{" "}
+                <span className="type-figure text-foreground">
+                  {trialCents === 0 ? "free" : formatCents(trialCents)}
+                </span>
+                . Pick a time.
+              </>
+            ) : (
+              <>
+                <span className="type-figure text-foreground">{formatMoney(hourlyRate)}</span> / hour. Pick a time to see
+                the price.
+              </>
+            )}
           </p>
         )}
 
@@ -356,18 +398,18 @@ export function BookingForm({ expertId, expertName, availableSlots, hourlyRate, 
 
         {tooCheap && (
           <p role="alert" className="text-[0.8125rem] leading-5 text-destructive">
-            This time costs less than {formatCents(MIN_PAID_SESSION_CENTS)}, the least a paid session can cost. Pick a
-            longer one.
+            This time costs less than {formatCents(MIN_PAID_SESSION_CENTS)}, the least a paid {words.meeting} can
+            cost. Pick a longer one.
           </p>
         )}
 
-        {!paid && hourlyRate > 0 && (
+        {!paid && (hourlyRate > 0 || trial) && (
           <p className="text-[0.8125rem] leading-5 text-muted-foreground">
             No payment is taken on {BRAND.name} for this request.
           </p>
         )}
 
-        {paid && hourlyRate > 0 && !tooCheap && (
+        {paid && !tooCheap && (
           <p className="flex items-start gap-2 text-[0.8125rem] leading-5 text-muted-foreground">
             <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
             <span>
