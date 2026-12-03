@@ -90,8 +90,13 @@ export async function ensurePayoutAccount(
           ...who,
           identity: { country: code },
           // A recipient with a bank account only: no Stripe balance and no dashboard of their own.
+          // From Speak Pick's UK account, UK banks are paid over Faster Payments, others by local transfer.
           configuration: {
-            recipient: { capabilities: { bank_accounts: { local: { requested: true } } } },
+            recipient: {
+              capabilities: {
+                bank_accounts: code === "gb" ? { fps: { requested: true } } : { local: { requested: true } },
+              },
+            },
           },
         },
     // A double click must not make two accounts.
@@ -212,7 +217,7 @@ export async function refreshPayoutStatus(
       active = transfers.status === "active" && !account.closed
     } else {
       // Global rail: bank payouts are allowed, and there is a bank account to pay.
-      const bank = capabilities?.bank_accounts?.local
+      const bank = capabilities?.bank_accounts?.local ?? capabilities?.bank_accounts?.fps
       active = bank?.status === "active" && !account.closed && (await payoutMethodFor(stripe, accountId)) !== null
     }
     const deadline = account.requirements?.summary?.minimum_deadline?.status

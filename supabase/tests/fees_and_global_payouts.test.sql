@@ -115,7 +115,7 @@ begin
   exception when check_violation then null;
   end;
 
-  perform public.payouts_link_account(t, gbu, 'acct_gb', 'GB');
+  perform public.payouts_link_account(t, gbu, 'acct_gb', 'GI');
   perform public.payouts_link_account(t, nzu, 'acct_nz', 'nz');
   perform public.payouts_link_account(t, cheapu, 'acct_cheap', 'NZ');
 
@@ -314,7 +314,7 @@ do $$
 declare
   l constant text := 'fixture-live-secret-0123456789abcdef0123';
 begin
-  perform public.payouts_link_account(l, '00000000-0000-4000-8000-0000000000a1', 'acct_live_gb', 'GB');
+  perform public.payouts_link_account(l, '00000000-0000-4000-8000-0000000000a1', 'acct_live_gb', 'GI');
   perform public.payouts_set_active(l, 'acct_live_gb', true);
 end $$;
 reset role;
@@ -324,7 +324,7 @@ do $$ begin
   assert not (select payouts_ready from public.expert_profiles where id = (select v from t_ids where k = 'nz')), 'a test account does not';
 end $$;
 
-update public.payout_countries set live_enabled = false where code = 'GB';
+update public.payout_countries set live_enabled = false where code = 'GI';
 do $$ begin
   assert not (select payouts_ready from public.expert_profiles where id = (select v from t_ids where k = 'gb')), 'switching the country off clears the flag';
 end $$;
@@ -332,7 +332,7 @@ do $$ begin
   assert not public.payouts_expert_ready('fixture-live-secret-0123456789abcdef0123', (select v from t_ids where k = 'gb')), 'and bookings there are free again';
 end $$;
 reset role;
-update public.payout_countries set live_enabled = true where code = 'GB';
+update public.payout_countries set live_enabled = true where code = 'GI';
 do $$ begin
   assert (select payouts_ready from public.expert_profiles where id = (select v from t_ids where k = 'gb')), 'switching it back on restores it';
 end $$;
@@ -613,7 +613,7 @@ do $$
 declare n int;
 begin
   assert (select count(*) from public.payout_batches) = 2, 'an expert reads their own payouts';
-  assert (select count(*) from public.payout_countries where rail = 'global') = 46, 'and the country list';
+  assert (select count(*) from public.payout_countries where rail = 'global') = 47, 'and the country list';
   assert (select count(*) from public.appointments where expert_cents is not null) = 4, 'and their share on each booking';
 
   begin

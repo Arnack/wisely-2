@@ -82,8 +82,8 @@ begin
   bf := (r ->> 'id')::uuid;
 
   -- payouts in test mode only
-  perform public.payouts_link_account(t, e1u, 'acct_test_e1', 'GB');
-  perform public.payouts_link_account(t, e1u, 'acct_test_other', 'GB');
+  perform public.payouts_link_account(t, e1u, 'acct_test_e1', 'GI');
+  perform public.payouts_link_account(t, e1u, 'acct_test_other', 'GI');
   perform public.payouts_set_active(t, 'acct_test_e1', true);
 
   -- self-booking refused
