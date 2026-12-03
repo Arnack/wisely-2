@@ -2,14 +2,15 @@
  * Paid sessions: what the client pays, what the expert receives, and where
  * experts can be paid. Safe to import in the browser.
  *
- * The numbers themselves (the percentage, what lowers it, the fixed amount for
- * each country) live in the database, which works out the fee when a booking
- * is made. This file only describes and formats them.
+ * The numbers themselves (the percentage, what lowers it, the service fee the
+ * client pays on top, what a bank payout costs in each country) live in the
+ * database, which works out the fee when a booking is made. This file only
+ * describes and formats them.
  */
 
 /**
  * How an expert is paid. "connect": a Stripe account of their own, paid after
- * each session. "global": a payout to their bank from Wisely's Stripe account,
+ * each session. "global": a payout to their bank from Speak Pick's Stripe account,
  * at most once a week.
  */
 export type PayoutRail = "connect" | "global"
@@ -18,8 +19,10 @@ export type PayoutRail = "connect" | "global"
 export interface PayoutCountry {
   code: string
   rail: PayoutRail
-  /** The fixed part of the fee on each session, in US cents. */
+  /** The fixed part of the expert's fee on each session, in US cents. None now. */
   fee_fixed_cents: number
+  /** What one payout to a bank here costs, in US cents, taken once from each payout. Global rail only. */
+  payout_fee_cents: number
 }
 
 /** The fee an expert's next booking carries, and what would lower it. From the database. */
@@ -28,6 +31,10 @@ export interface FeeTerms {
   bps: number
   /** Null until the expert has chosen the country they are paid in. */
   fixed_cents: number | null
+  /** What the client pays on top of the price, in US cents. */
+  service_fee_cents: number
+  /** What one payout to the expert's bank costs, in US cents. Null outside the global rail. */
+  payout_fee_cents: number | null
   /** The least a paid session can cost, in US cents. */
   min_price_cents: number
   rail: PayoutRail | null
@@ -42,6 +49,16 @@ export const GLOBAL_PAYOUT_EVERY_DAYS = 7
 
 /** The least a paid session can cost, in US cents. The database enforces it; kept in step with it. */
 export const MIN_PAID_SESSION_CENTS = 300
+
+/**
+ * What a client pays on top of the price of a paid session, in US cents, shown
+ * before they book. The database charges it; kept in step with
+ * private.service_fee_cents().
+ */
+export const SERVICE_FEE_CENTS = 62
+
+/** A payout to a bank waits until its cost is no more than this share of it. Kept in step with the database. */
+export const PAYOUT_FEE_MAX_SHARE = 0.25
 
 /** How long before the start a client can still cancel a paid session for a full refund. */
 export const FREE_CANCEL_HOURS = 24
@@ -79,13 +96,14 @@ export function formatCurrency(cents: number, currency: string): string {
 
 /**
  * The expert's part of what a session payment settled at: the same share of it
- * as their share of the price, rounded down to the cent. The settled amount is
- * in the platform's currency, which need not be the one the client paid in.
+ * as their share of what the card was charged (the price plus the service fee),
+ * rounded down to the cent. The settled amount is in the platform's currency,
+ * which need not be the one the client paid in.
  */
-export function expertPart(settledCents: number, expertCents: number, priceCents: number): number {
-  if (!(priceCents > 0) || expertCents < 0 || expertCents > priceCents) {
+export function expertPart(settledCents: number, expertCents: number, chargedCents: number): number {
+  if (!(chargedCents > 0) || expertCents < 0 || expertCents > chargedCents) {
     throw new Error("A booking with no usable price or share cannot be paid out")
   }
   // BigInt keeps the product exact whatever the amounts.
-  return Number((BigInt(settledCents) * BigInt(expertCents)) / BigInt(priceCents))
+  return Number((BigInt(settledCents) * BigInt(expertCents)) / BigInt(chargedCents))
 }

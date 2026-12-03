@@ -3,15 +3,16 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { stripeLivemode } from "@/lib/stripe"
 import type { BookingServer, Person } from "@/lib/bookings-server"
 import { countryName, type FeeTerms, type PayoutCountry, type PayoutRail } from "@/lib/payouts"
+import { BRAND } from "@/lib/brand"
 
 /**
  * Server only: an expert's Stripe account for being paid.
  *
  * Where Stripe Connect reaches, the expert gets a connected account with the
  * Express Dashboard and is paid after each session. Elsewhere they are a plain
- * recipient with a bank account, paid from Wisely's own Stripe account (the
+ * recipient with a bank account, paid from Speak Pick's own Stripe account (the
  * "global" rail, see lib/payouts-global.ts). Either way Stripe collects their
- * identity and bank details on its own pages; Wisely stores only the account
+ * identity and bank details on its own pages; Speak Pick stores only the account
  * id and whether it can be paid.
  */
 
@@ -36,7 +37,7 @@ export async function payoutAccountFor(db: SupabaseClient, userId: string): Prom
 
 /** The countries an expert can be paid in on this deployment, by name. */
 export async function payoutCountries(db: SupabaseClient): Promise<PayoutCountry[]> {
-  let query = db.from("payout_countries").select("code, rail, fee_fixed_cents")
+  let query = db.from("payout_countries").select("code, rail, fee_fixed_cents, payout_fee_cents")
   // Test mode offers every country; the live site only those switched on.
   if (stripeLivemode()) query = query.eq("live_enabled", true)
   const { data, error } = await query
@@ -65,7 +66,7 @@ export async function ensurePayoutAccount(
   const code = country.code.toLowerCase()
   const who = {
     ...(user.email ? { contact_email: user.email } : {}),
-    display_name: user.name || "Wisely expert",
+    display_name: user.name || `${BRAND.name} expert`,
   }
 
   const account = await stripe.v2.core.accounts.create(
@@ -75,7 +76,7 @@ export async function ensurePayoutAccount(
           // Express Dashboard: the expert sees their payouts on Stripe; Stripe collects their details.
           dashboard: "express",
           defaults: {
-            // Wisely collects its fee itself and answers for refunds and disputes.
+            // Speak Pick collects its fee itself and answers for refunds and disputes.
             responsibilities: { fees_collector: "application", losses_collector: "application" },
           },
           // Fixed here: once payouts are requested the expert cannot change it on Stripe's side.

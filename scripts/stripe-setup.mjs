@@ -21,18 +21,18 @@ if (live && !process.argv.includes("--live")) {
   console.error("This is a LIVE key. Nothing was created. Run again with --live if you mean it.")
   process.exit(1)
 }
-const SITE = process.env.WISELY_SITE_URL || "https://wisely-lime.vercel.app"
+const SITE = process.env.WISELY_SITE_URL || "https://www.speakpick.com"
 
 // Keep in step with lib/billing.ts.
 const PLANS = [
   {
     lookupKey: "wisely_expert_pro_monthly",
-    name: "Wisely Expert Pro",
+    name: "Speak Pick Expert Pro",
     description: "For experts: a Pro badge and a place ahead of free profiles.",
   },
   {
     lookupKey: "wisely_client_pro_monthly",
-    name: "Wisely Client Pro",
+    name: "Speak Pick Client Pro",
     description: "For clients: booking requests marked Pro and shown to experts first.",
   },
 ]
@@ -74,7 +74,7 @@ if (wiselyPortal) {
   const portal = await stripe.billingPortal.configurations.create({
     metadata: { app: "wisely" },
     business_profile: {
-      headline: "Manage your Wisely Pro plan",
+      headline: "Manage your Speak Pick Pro plan",
       privacy_policy_url: `${SITE}/privacy`,
       terms_of_service_url: `${SITE}/terms`,
     },

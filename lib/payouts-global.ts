@@ -1,9 +1,10 @@
 import type Stripe from "stripe"
 import { call, type BookingServer } from "@/lib/booking-db"
 import { payoutMethodFor } from "@/lib/payouts-server"
+import { BRAND } from "@/lib/brand"
 
 /**
- * Server only: paying experts Stripe Connect does not reach, from Wisely's own
+ * Server only: paying experts Stripe Connect does not reach, from Speak Pick's own
  * Stripe financial account to their bank (Stripe Global Payouts).
  *
  * Unlike a Connect transfer, nothing at Stripe ties such a payout to the card
@@ -21,7 +22,8 @@ import { payoutMethodFor } from "@/lib/payouts-server"
 export interface GlobalDue {
   user_id: string
   account: string
-  sessions: { id: string; payment_intent: string; price_cents: number; expert_cents: number }[]
+  /** charged_cents: what the card was charged, the price plus the service fee. */
+  sessions: { id: string; payment_intent: string; price_cents: number; charged_cents: number; expert_cents: number }[]
 }
 
 export interface PayoutBatch {
@@ -39,7 +41,7 @@ type Intent = Stripe.V2.MoneyManagement.PayoutIntent
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** The account Wisely pays experts' banks from. Null where Global Payouts is not set up. */
+/** The account Speak Pick pays experts' banks from. Null where Global Payouts is not set up. */
 async function financialAccountId(stripe: Stripe): Promise<string | null> {
   try {
     const accounts = await stripe.v2.moneyManagement.financialAccounts.list({ limit: 10 })
@@ -78,7 +80,7 @@ async function ensureFunds(
   const settled = balance.available.find((entry) => entry.currency === currency)?.amount ?? 0
   if (settled < missing) return false
 
-  // Wisely's own money between Wisely's own balances: repeating it would lose nothing.
+  // Speak Pick's own money between Speak Pick's own balances: repeating it would lose nothing.
   await stripe.payouts.create(
     {
       amount: missing,
@@ -153,7 +155,7 @@ export async function advanceBatch(
         to: { recipient: batch.account, payout_method: method.id, currency: method.currency },
         amount: { value: batch.amount_cents, currency: batch.currency },
         confirmation_method: "manual",
-        description: `Wisely sessions, payout ${batch.id.slice(0, 8)}`,
+        description: `${BRAND.name} sessions, payout ${batch.id.slice(0, 8)}`,
         metadata: { batch_id: batch.id },
       },
       { idempotencyKey: `payout-batch-${batch.id}` },
@@ -253,7 +255,8 @@ export async function advanceBatch(
 /**
  * Reserve an expert's due sessions into a batch. Only payments that have
  * cleared and are neither refunded nor disputed are taken; the rest wait.
- * Null when nothing can be paid yet.
+ * Null when nothing can be paid yet, including when the payout would be too
+ * small for its own cost (the database decides; the sessions add up meanwhile).
  */
 async function reserve(stripe: Stripe, server: BookingServer, group: GlobalDue): Promise<PayoutBatch | null> {
   const items: { id: string; settled_cents: number }[] = []
@@ -275,6 +278,12 @@ async function reserve(stripe: Stripe, server: BookingServer, group: GlobalDue):
       continue
     }
 
+    // The share is worked out from what the database says the card was charged.
+    if (charge.amount !== session.charged_cents || charge.currency !== "usd") {
+      console.error("[payouts] the charge does not match the booking; left for a person", session.id)
+      continue
+    }
+
     // Nothing ties this payout to the charge, so only money that has cleared may leave.
     const settled = charge.balance_transaction
     if (!settled || typeof settled === "string" || settled.status !== "available") continue
@@ -286,7 +295,7 @@ async function reserve(stripe: Stripe, server: BookingServer, group: GlobalDue):
   }
 
   if (!currency || items.length === 0) return null
-  return call<PayoutBatch>(server, "payout_batch_reserve", {
+  return call<PayoutBatch | null>(server, "payout_batch_reserve", {
     p_user_id: group.user_id,
     p_currency: currency,
     p_items: items,

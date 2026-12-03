@@ -14,6 +14,7 @@ import {
 import {
   FREE_CANCEL_HOURS,
   GLOBAL_PAYOUT_EVERY_DAYS,
+  SERVICE_FEE_CENTS,
   countryName,
   formatCents,
   formatCurrency,
@@ -32,6 +33,7 @@ import {
   PayoutDashboardButton,
   PayoutSetup,
 } from "@/components/payout-actions"
+import { BRAND } from "@/lib/brand"
 
 export const metadata = { title: "Payouts" }
 
@@ -142,20 +144,20 @@ export default async function ExpertPayoutsPage({
     !account
       ? "Your share is sent after the session. How it reaches your bank depends on your country."
       : global
-        ? `Your share is paid to your bank account at most once every ${GLOBAL_PAYOUT_EVERY_DAYS} days, for all sessions whose payment has cleared (about a week after each session).`
+        ? `Your share is paid to your bank account at most once every ${GLOBAL_PAYOUT_EVERY_DAYS} days, for all sessions whose payment has cleared (about a week after each session). Stripe's cost for the payout${terms?.payout_fee_cents ? `, about ${formatCents(terms.payout_fee_cents)},` : ""} is taken from it once, and a payout waits until that cost is no more than a quarter of it.`
         : "Your share is sent within a day of the session ending, then paid to your bank by Stripe.",
     `A client can cancel free of charge up to ${FREE_CANCEL_HOURS} hours before the start. Later than that, you are still paid.`,
-    "The fee on a booking is set when the client sends the request and does not change afterwards. It is never more than half the session price.",
+    "The fee on a booking is set when the client sends the request and does not change afterwards.",
     ...(terms
       ? [
           `A paid session costs at least ${formatCents(terms.min_price_cents)}, and only sessions at that price or more count towards a lower fee.`,
         ]
       : []),
-    "Card fees are paid out of Wisely's fee, not out of your share.",
+    `Card fees are not taken from your share. The client pays a ${formatCents(terms?.service_fee_cents ?? SERVICE_FEE_CENTS)} service fee on top of your price, shown before they book.`,
     ...(account ? [] : ["Stripe handles the setup: you enter your identity and bank details on its pages, not here."]),
   ]
 
-  // The fee in a few characters: "12.5% + $0.62".
+  // The fee in a few characters: "12.5%" (older terms also had a fixed part: "12.5% + $0.62").
   const feeFigure = terms
     ? `${formatPercent(terms.bps)}${terms.fixed_cents ? ` + ${formatCents(terms.fixed_cents)}` : ""}`
     : null
@@ -200,7 +202,7 @@ export default async function ExpertPayoutsPage({
         {account && feeFigure && (
           <dl className="mt-5 grid gap-x-8 gap-y-4 text-sm sm:grid-cols-3">
             <div>
-              <dt className="type-overline">Wisely&apos;s fee</dt>
+              <dt className="type-overline">{BRAND.name}&apos;s fee</dt>
               <dd className="type-figure mt-1.5">{feeFigure}</dd>
               <dd className="text-[0.8125rem] leading-5 text-muted-foreground">of each session</dd>
             </div>
@@ -337,7 +339,7 @@ export default async function ExpertPayoutsPage({
             })}
           </ul>
           <p className="mt-4 text-[0.8125rem] leading-5 text-muted-foreground">
-            Amounts are in the currency Wisely holds them in; your bank receives them in your own.
+            Amounts are in the currency {BRAND.name} holds them in; your bank receives them in your own.
           </p>
         </section>
       )}

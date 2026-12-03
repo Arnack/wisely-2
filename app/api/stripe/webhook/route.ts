@@ -36,7 +36,7 @@ export const runtime = "nodejs"
  * Its signing secret goes in STRIPE_THIN_WEBHOOK_SECRET.
  *
  * The Stripe account is shared with another product. Anything that is not
- * Wisely's (a subscription of a customer we created, a checkout or payment of
+ * Speak Pick's (a subscription of a customer we created, a checkout or payment of
  * one of our bookings, an account we linked) is acknowledged and left alone.
  */
 export async function POST(request: Request) {

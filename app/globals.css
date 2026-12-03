@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /*
- * Wisely tokens. Values are bare oklch channels ("L C H") so Tailwind can add
+ * Speak Pick tokens. Values are bare oklch channels ("L C H") so Tailwind can add
  * alpha: `oklch(var(--brand) / <alpha-value>)`. In plain CSS write
  * `oklch(var(--brand))` or `oklch(var(--brand) / 0.5)`.
  */

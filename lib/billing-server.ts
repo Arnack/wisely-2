@@ -167,7 +167,7 @@ export async function recordRiskEvent(db: SupabaseClient, subscriptionId: string
 }
 
 /**
- * The customer portal configuration made for Wisely by scripts/stripe-setup.mjs.
+ * The customer portal configuration made for Speak Pick by scripts/stripe-setup.mjs.
  * Null means "use the account's default".
  */
 let portalConfiguration: string | null | undefined

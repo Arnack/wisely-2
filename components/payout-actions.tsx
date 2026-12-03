@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useToast } from "@/hooks/use-toast"
 import { countryName, formatCents, formatPercent, type PayoutCountry } from "@/lib/payouts"
+import { BRAND } from "@/lib/brand"
 
 /** Asks our server for a one-time Stripe link and goes there. */
 function useStripeLink() {
@@ -106,10 +107,9 @@ export function PayoutSetup({ countries, feeBps }: { countries: PayoutCountry[];
 
       {chosen && (
         <p role="status" className="max-w-prose rounded-lg bg-brand-soft p-3.5 text-sm text-brand-soft-foreground">
-          In {countryName(chosen.code)} Wisely&apos;s fee is {formatPercent(feeBps)} of the session price plus{" "}
-          {formatCents(chosen.fee_fixed_cents)} a session.{" "}
+          {BRAND.name}&apos;s fee is {formatPercent(feeBps)} of the session price.{" "}
           {chosen.rail === "global"
-            ? "Your share is paid to your bank account once a week."
+            ? `Your share is paid to your bank account once a week. Stripe charges about ${formatCents(chosen.payout_fee_cents)} for each payout to ${countryName(chosen.code)}, taken from that payout.`
             : "Your share is sent after each session."}
         </p>
       )}

@@ -40,6 +40,8 @@ interface AppointmentCardProps {
     meeting_room_name?: string | null
     /** The agreed price in cents; 0 for a free booking. */
     price_cents?: number | null
+    /** What the client paid on top of the price, in cents. Null on older bookings. */
+    service_fee_cents?: number | null
     /** none | awaiting | authorized | captured | released | refunded */
     payment_status?: string | null
     /** What the expert receives out of the price, in cents. */
@@ -167,7 +169,8 @@ export function AppointmentCard({ appointment, isExpert = false, onChanged }: Ap
 
   const payment = appointment.payment_status ?? "none"
   const paid = payment !== "none" && (appointment.price_cents ?? 0) > 0
-  const price = formatCents(appointment.price_cents ?? 0)
+  // The client sees what their card is charged; the expert sees the price their share comes from.
+  const price = formatCents((appointment.price_cents ?? 0) + (isExpert ? 0 : (appointment.service_fee_cents ?? 0)))
   const share = isExpert && appointment.expert_cents != null ? formatCents(appointment.expert_cents) : ""
   const money = paid
     ? moneyLine(price, share, payment, appointment.payout_status ?? "none", appointment.status, isExpert)

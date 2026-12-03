@@ -99,7 +99,7 @@ declare
   terms jsonb;
   b public.appointments%rowtype;
 begin
-  assert (select count(*) from public.payout_countries) = 40, 'anyone can read the country list';
+  assert (select count(*) from public.payout_countries) = 48, 'anyone can read the country list';
 
   -- a country nobody can be paid in
   begin
@@ -121,8 +121,10 @@ begin
 
   -- before the accounts can be paid: terms are known, bookings are free
   terms := public.payouts_terms(t, nzu);
-  assert (terms ->> 'bps')::int = 1250 and (terms ->> 'fixed_cents')::int = 362 and terms ->> 'rail' = 'global'
+  assert (terms ->> 'bps')::int = 1250 and (terms ->> 'fixed_cents')::int = 0 and terms ->> 'rail' = 'global'
     and terms ->> 'country' = 'NZ' and not (terms ->> 'active')::boolean, 'terms before payouts are active';
+  assert (terms ->> 'payout_fee_cents')::int = 320 and (terms ->> 'service_fee_cents')::int = 62,
+    'a bank payout to New Zealand costs 320 cents, and the student pays 62 on top';
   assert not public.payouts_expert_ready(t, nz), 'not ready until Stripe says so';
 
   perform public.payouts_set_active(t, 'acct_gb', true);
@@ -132,25 +134,26 @@ begin
   assert not public.payouts_expert_ready(l, nz), 'and not on the live site';
 
   terms := public.payouts_terms(t, gbu);
-  assert (terms ->> 'bps')::int = 1250 and (terms ->> 'fixed_cents')::int = 62 and terms ->> 'rail' = 'connect'
-    and (terms ->> 'active')::boolean, 'a Connect country carries the small fixed fee';
+  assert (terms ->> 'bps')::int = 1250 and (terms ->> 'fixed_cents')::int = 0 and terms ->> 'rail' = 'connect'
+    and (terms ->> 'active')::boolean and terms -> 'payout_fee_cents' = 'null'::jsonb, 'a Connect country: the percentage only';
   assert public.payouts_terms(t, c1) is null, 'a client has no terms';
 
-  -- G1: Britain, $90 for an hour: 12.5% is 1125, plus 62
+  -- G1: Britain, $90 for an hour: 12.5% is 1125; the client pays 62 on top
   r := public.booking_create(t, c1, gb, (select v from t_ids where k = 'gb1'), 'G1', null);
-  assert (r ->> 'paid')::boolean and (r ->> 'price_cents')::int = 9000 and (r ->> 'expert_cents')::int = 7813, 'G1 share';
+  assert (r ->> 'paid')::boolean and (r ->> 'price_cents')::int = 9000 and (r ->> 'expert_cents')::int = 7875, 'G1 share';
+  assert (r ->> 'service_fee_cents')::int = 62 and (r ->> 'charged_cents')::int = 9062, 'G1 is charged the price plus the service fee';
   insert into t_ids values ('g1', (r ->> 'id')::uuid);
   select * into b from public.appointments where id = (r ->> 'id')::uuid;
-  assert b.fee_bps = 1250 and b.fee_fixed_cents = 62 and b.expert_cents = 7813, 'G1 fee is written on the booking';
+  assert b.fee_bps = 1250 and b.fee_fixed_cents = 0 and b.expert_cents = 7875 and b.service_fee_cents = 62, 'G1 fee is written on the booking';
 
-  -- N1: New Zealand, $45 for half an hour: 12.5% is 562.5, rounded to 563, plus 362
+  -- N1: New Zealand, $45 for half an hour: 12.5% is 562.5, rounded to 563; no fixed part per session
   r := public.booking_create(t, c1, nz, (select v from t_ids where k = 'nz1'), 'N1', null);
-  assert (r ->> 'price_cents')::int = 4500 and (r ->> 'expert_cents')::int = 3575, 'N1 share';
+  assert (r ->> 'price_cents')::int = 4500 and (r ->> 'expert_cents')::int = 3937, 'N1 share';
   insert into t_ids values ('n1', (r ->> 'id')::uuid);
 
-  -- the fee is never more than half the price: $6, where 12.5% plus 362 would be 437
+  -- a cheap session pays the percentage only: $6, 12.5% is 75
   r := public.booking_create(t, c1, cheap, (select v from t_ids where k = 'cheap1'), 'Cheap', null);
-  assert (r ->> 'price_cents')::int = 600 and (r ->> 'expert_cents')::int = 300, 'fee capped at half';
+  assert (r ->> 'price_cents')::int = 600 and (r ->> 'expert_cents')::int = 525, 'a cheap session keeps 87.5%';
 
   -- a paid session costs at least $3: 5 minutes at $6 an hour is 50 cents, 25 minutes is $2.50
   begin
@@ -164,9 +167,9 @@ begin
   exception when check_violation then
     assert sqlerrm = 'A paid session costs at least $3.00', 'the refusal says what the minimum is: ' || sqlerrm;
   end;
-  -- and exactly $3 is allowed (30 minutes); the fee is capped at half of it
+  -- and exactly $3 is allowed (30 minutes): 12.5% is 37.5, rounded to 38
   r := public.booking_create(t, c1, cheap, (select v from t_ids where k = 'cheap4'), 'Least', null);
-  assert (r ->> 'paid')::boolean and (r ->> 'price_cents')::int = 300 and (r ->> 'expert_cents')::int = 150, 'a $3 session is the smallest paid one';
+  assert (r ->> 'paid')::boolean and (r ->> 'price_cents')::int = 300 and (r ->> 'expert_cents')::int = 262, 'a $3 session is the smallest paid one';
   assert (public.payouts_terms(t, cheapu) ->> 'min_price_cents')::int = 300, 'the terms say what the minimum is';
 end $$;
 reset role;
@@ -270,14 +273,14 @@ begin
   assert (public.payouts_terms(t, '00000000-0000-4000-8000-0000000000a2') ->> 'bps')::int = 1150,
     'rating alone takes 1 point off';
 
-  -- G2 carries the lower fee: 10% of 9000 is 900, plus 62
+  -- G2 carries the lower fee: 10% of 9000 is 900
   r := public.booking_create(t, c1, (select v from t_ids where k = 'gb'), (select v from t_ids where k = 'gb2'), 'G2', null);
-  assert (r ->> 'expert_cents')::int = 8038, 'G2 share at the lower fee';
+  assert (r ->> 'expert_cents')::int = 8100, 'G2 share at the lower fee';
   select * into b from public.appointments where id = (r ->> 'id')::uuid;
-  assert b.fee_bps = 1000 and b.fee_fixed_cents = 62, 'G2 fee on the booking';
+  assert b.fee_bps = 1000 and b.fee_fixed_cents = 0, 'G2 fee on the booking';
 
   -- and G1, made earlier, keeps the fee it was booked with
-  assert (select expert_cents = 7813 and fee_bps = 1250 from public.appointments where id = (select v from t_ids where k = 'g1')),
+  assert (select expert_cents = 7875 and fee_bps = 1250 from public.appointments where id = (select v from t_ids where k = 'g1')),
     'a booking already made keeps its fee';
 end $$;
 reset role;
@@ -346,10 +349,10 @@ declare
   id uuid;
   n int;
 begin
-  -- N1 exists already (4500, share 3575); N2 to N4: $90 for an hour, share 9000 - 1125 - 362 = 7513
+  -- N1 exists already (4500, share 3937); N2 to N4: $90 for an hour, share 9000 - 1125 = 7875
   for n in 2..4 loop
     r := public.booking_create(t, c1, nz, (select v from t_ids where k = 'nz' || n), 'N' || n, null);
-    assert (r ->> 'expert_cents')::int = 7513, 'N share';
+    assert (r ->> 'expert_cents')::int = 7875, 'N share';
     insert into t_ids values ('n' || n, (r ->> 'id')::uuid);
   end loop;
 
@@ -400,7 +403,9 @@ declare
 begin
   due := public.bookings_due(t);
   assert jsonb_array_length(due -> 'payouts') = 1 and (due -> 'payouts' -> 0 ->> 'id')::uuid = g2, 'only the Connect session is paid by transfer';
-  assert (due -> 'payouts' -> 0 ->> 'price_cents')::int = 9000 and (due -> 'payouts' -> 0 ->> 'expert_cents')::int = 8038, 'with its share';
+  assert (due -> 'payouts' -> 0 ->> 'price_cents')::int = 9000 and (due -> 'payouts' -> 0 ->> 'expert_cents')::int = 8100
+    and (due -> 'payouts' -> 0 ->> 'charged_cents')::int = 9062, 'with its share, and what the card was charged';
+  assert (due -> 'global' -> 0 -> 'sessions' -> 0 ->> 'charged_cents')::int = 4562, 'the global rail gets the charged amount too';
   assert jsonb_array_length(due -> 'global') = 1 and (due -> 'global' -> 0 ->> 'user_id')::uuid = nzu
     and due -> 'global' -> 0 ->> 'account' = 'acct_nz', 'one expert is due on the global rail';
   assert jsonb_array_length(due -> 'global' -> 0 -> 'sessions') = 2, 'with the two sessions that have ended';
@@ -449,15 +454,21 @@ begin
   exception when object_not_in_prerequisite_state then null;
   end;
 
-  -- the real thing. N1: 4123 * 3575 / 4500 = 3275.5 -> 3275. N2: 8264 * 7513 / 9000 = 6898.6 -> 6898.
+  -- the real thing. Shares are out of what the card was charged (price + 62):
+  -- N1: 4123 * 3937 / 4562 = 3558.1 -> 3558. N2: 8264 * 7875 / 9062 = 7181.4 -> 7181. Together 10739.
+  -- The payout's cost: 320 US cents at the rate these settled, 320 * 12387 / 13624 = 290.9 -> 291.
+  -- N1 carries 291 * 3558 / 10739 = 96.4 -> 96, N2 the other 195.
   r := public.payout_batch_reserve(t, nzu, 'EUR', jsonb_build_array(
     jsonb_build_object('id', n1, 'settled_cents', 4123), jsonb_build_object('id', n2, 'settled_cents', 8264)));
   batch := (r ->> 'id')::uuid;
   insert into t_ids values ('batch1', batch);
-  assert (r ->> 'amount_cents')::int = 10173 and r ->> 'currency' = 'eur' and r ->> 'account' = 'acct_nz', 'the payout is the sum of the shares';
-  assert (select payout_status = 'batched' and payout_batch_id = batch and payout_cents = 3275 and payout_currency = 'eur'
+  assert (r ->> 'amount_cents')::int = 10448 and (r ->> 'fee_cents')::int = 291 and r ->> 'currency' = 'eur'
+    and r ->> 'account' = 'acct_nz', 'the payout is the sum of the shares, less its cost';
+  assert (select amount_cents = 10448 and fee_cents = 291 from public.payout_batches where id = batch), 'the cost is on record';
+  assert (select payout_status = 'batched' and payout_batch_id = batch and payout_cents = 3462 and payout_currency = 'eur'
     from public.appointments where id = n1), 'N1 reserved with its share';
-  assert (select payout_cents = 6898 from public.appointments where id = n2), 'N2 reserved with its share';
+  assert (select payout_cents = 6986 from public.appointments where id = n2), 'N2 reserved with its share';
+  assert (select sum(payout_cents) = 10448 from public.appointments where payout_batch_id = batch), 'the shares add up to the payout';
 
   -- no second payout while one is open, and none of these sessions is offered again
   begin
@@ -580,7 +591,7 @@ begin
   end;
 
   r := public.payout_batch_reserve(t, nzu, 'eur', jsonb_build_array(jsonb_build_object('id', n3, 'settled_cents', 8264)));
-  assert (r ->> 'amount_cents')::int = 6898, 'the second payout';
+  assert (r ->> 'amount_cents')::int = 6889 and (r ->> 'fee_cents')::int = 292, 'the second payout: 7181 less 292';
   insert into t_ids values ('batch2', (r ->> 'id')::uuid);
   perform public.payout_batch_settle(t, (r ->> 'id')::uuid, 'held');
   assert jsonb_array_length(public.bookings_due(t) -> 'batches') = 1, 'a held payout is left to a person, not retried';
@@ -602,7 +613,7 @@ do $$
 declare n int;
 begin
   assert (select count(*) from public.payout_batches) = 2, 'an expert reads their own payouts';
-  assert (select count(*) from public.payout_countries where rail = 'global') = 8, 'and the country list';
+  assert (select count(*) from public.payout_countries where rail = 'global') = 16, 'and the country list';
   assert (select count(*) from public.appointments where expert_cents is not null) = 4, 'and their share on each booking';
 
   begin
@@ -644,7 +655,50 @@ end $$;
 reset role;
 
 do $$ begin
-  assert (select live_enabled = false and fee_fixed_cents = 362 from public.payout_countries where code = 'NZ'), 'the country is as it was';
+  assert (select live_enabled = false and fee_fixed_cents = 0 from public.payout_countries where code = 'NZ'), 'the country is as it was';
   assert (select count(*) from public.appointments a where a.expert_cents = a.price_cents and a.price_cents > 0) = 0, 'no share was raised';
-  assert (select amount_cents = 10173 from public.payout_batches where id = (select v from t_ids where k = 'batch1')), 'the payout is as it was';
+  assert (select amount_cents = 10448 from public.payout_batches where id = (select v from t_ids where k = 'batch1')), 'the payout is as it was';
 end $$;
+
+-- ---- a payout waits while its cost would be more than a quarter of it ----------
+do $$
+declare
+  t constant text := 'fixture-test-secret-0123456789abcdef0123';
+  cheapu constant uuid := '00000000-0000-4000-8000-0000000000a3';
+  cheap1 uuid := (select id from public.appointments where title = 'Cheap');
+begin
+  perform public.booking_attach_checkout(t, cheap1, 'cs_cheap1');
+  assert public.booking_payment_authorized(t, 'cs_cheap1', 'pi_cheap1', null) = 'held';
+  perform public.booking_apply(t, cheap1, cheapu, 'approve', 'capture');
+end $$;
+reset role;
+
+update public.appointments set scheduled_at = now() - interval '5 hours' where title = 'Cheap';
+
+do $$
+declare
+  t constant text := 'fixture-test-secret-0123456789abcdef0123';
+  cheapu constant uuid := '00000000-0000-4000-8000-0000000000a3';
+  cheap1 uuid := (select id from public.appointments where title = 'Cheap');
+  due jsonb;
+begin
+  due := public.bookings_due(t);
+  assert exists (select 1 from jsonb_array_elements(due -> 'global') g where (g ->> 'user_id')::uuid = cheapu), 'the cheap session is due';
+  -- share 550 * 525 / 662 = 436; cost 320 * 550 / 662 = 266, more than a quarter of 436
+  assert public.payout_batch_reserve(t, cheapu, 'eur', jsonb_build_array(jsonb_build_object('id', cheap1, 'settled_cents', 550))) is null,
+    'too small to send: nothing is reserved';
+  assert (select payout_status = 'due' and payout_batch_id is null from public.appointments where id = cheap1), 'the session still waits';
+  assert not exists (select 1 from public.payout_batches where user_id = cheapu), 'and no payout was made';
+end $$;
+reset role;
+
+-- a booking made before the service fee: what the card was charged is the price
+update public.appointments set service_fee_cents = null where id = (select v from t_ids where k = 'g2');
+do $$
+declare
+  due jsonb := public.bookings_due('fixture-test-secret-0123456789abcdef0123');
+begin
+  assert (select (p ->> 'charged_cents')::int = 9000 from jsonb_array_elements(due -> 'payouts') p
+    where (p ->> 'id')::uuid = (select v from t_ids where k = 'g2')), 'no service fee on record: charged the price alone';
+end $$;
+reset role;

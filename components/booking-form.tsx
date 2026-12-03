@@ -13,8 +13,9 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { formatMoney } from "@/lib/format"
-import { MIN_PAID_SESSION_CENTS, formatCents } from "@/lib/payouts"
+import { MIN_PAID_SESSION_CENTS, SERVICE_FEE_CENTS, formatCents } from "@/lib/payouts"
 import { cn } from "@/lib/utils"
+import { BRAND } from "@/lib/brand"
 
 interface Slot {
   id: string
@@ -86,6 +87,8 @@ export function BookingForm({ expertId, expertName, availableSlots, hourlyRate, 
   const slot = availableSlots.find((s) => s.id === selectedSlot)
   const minutes = slot ? slotMinutes(slot) : 0
   const price = slot ? (hourlyRate * minutes) / 60 : 0
+  // What the card is charged: the price, rounded to the cent as the server does, plus the service fee.
+  const totalCents = Math.round(price * 100) + SERVICE_FEE_CENTS
   // A paid session has a minimum price; the server refuses one under it, so say so before they try.
   const tooCheap = paid && slot !== undefined && Math.round(price * 100) < MIN_PAID_SESSION_CENTS
   const timeZone = mounted ? Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g, " ") : ""
@@ -320,6 +323,18 @@ export function BookingForm({ expertId, expertName, availableSlots, hourlyRate, 
               </dt>
               <dd className="type-figure">${price.toFixed(2)}</dd>
             </div>
+            {paid && (
+              <>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">Service fee</dt>
+                  <dd className="type-figure">${(SERVICE_FEE_CENTS / 100).toFixed(2)}</dd>
+                </div>
+                <div className="flex justify-between gap-4 border-t pt-1.5 font-medium">
+                  <dt>Total</dt>
+                  <dd className="type-figure">${(totalCents / 100).toFixed(2)}</dd>
+                </div>
+              </>
+            )}
           </dl>
         ) : (
           <p className="text-sm text-muted-foreground">
@@ -348,7 +363,7 @@ export function BookingForm({ expertId, expertName, availableSlots, hourlyRate, 
 
         {!paid && hourlyRate > 0 && (
           <p className="text-[0.8125rem] leading-5 text-muted-foreground">
-            No payment is taken on Wisely for this request.
+            No payment is taken on {BRAND.name} for this request.
           </p>
         )}
 
@@ -357,7 +372,7 @@ export function BookingForm({ expertId, expertName, availableSlots, hourlyRate, 
             <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
             <span>
               Your card is held, not charged, until {expertName} confirms. If they decline, or don&apos;t answer in 5
-              days, the hold is released. Free cancellation up to 24 hours before the start.
+              days, the hold is released. Free cancellation up to 24 hours before the start, service fee included.
             </span>
           </p>
         )}

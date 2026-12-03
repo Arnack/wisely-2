@@ -6,6 +6,7 @@ import { getStripe } from "@/lib/stripe"
 import { expertPart } from "@/lib/payouts"
 import { sweepGlobalPayouts, type GlobalDue, type PayoutBatch } from "@/lib/payouts-global"
 import { firstName } from "@/lib/format"
+import { BRAND } from "@/lib/brand"
 
 /**
  * Server only: making bookings and moving the money that belongs to them.
@@ -47,6 +48,8 @@ interface CreatedBooking {
   id: string
   paid: boolean
   price_cents: number
+  /** What the client pays on top of the price. */
+  service_fee_cents: number
   minutes: number
 }
 
@@ -101,17 +104,32 @@ export async function createBooking(
               unit_amount: created.price_cents,
               product_data: {
                 name: `Session with ${expertName}`,
-                description: `${created.minutes}-minute video session on Wisely`,
+                description: `${created.minutes}-minute video session on ${BRAND.name}`,
               },
             },
           },
+          ...(created.service_fee_cents > 0
+            ? [
+                {
+                  quantity: 1,
+                  price_data: {
+                    currency: "usd",
+                    unit_amount: created.service_fee_cents,
+                    product_data: {
+                      name: "Service fee",
+                      description: "Covers the card payment. Refunded with the session.",
+                    },
+                  },
+                },
+              ]
+            : []),
         ],
         payment_intent_data: {
           // Hold the amount now; it is charged only when the expert confirms.
           capture_method: "manual",
           // Ties the later transfer to the expert to this payment.
           transfer_group: `booking_${created.id}`,
-          description: `Wisely session ${created.id}`,
+          description: `${BRAND.name} session ${created.id}`,
           metadata: { booking_id: created.id },
         },
         ...customerParam(customer),
@@ -311,8 +329,15 @@ export async function expertTakesPayment(expertId: string): Promise<boolean> {
 
 interface Due {
   lapsed: { id: string; checkout_session: string | null; payment_intent: string | null }[]
-  /** Sessions paid through Stripe Connect, each with a transfer of its own. */
-  payouts: { id: string; payment_intent: string; account: string; price_cents: number; expert_cents: number }[]
+  /** Sessions paid through Stripe Connect, each with a transfer of its own. charged_cents: price plus service fee. */
+  payouts: {
+    id: string
+    payment_intent: string
+    account: string
+    price_cents: number
+    charged_cents: number
+    expert_cents: number
+  }[]
   /** Experts paid to their bank instead, and the payouts to them already under way. */
   global: GlobalDue[]
   batches: PayoutBatch[]
@@ -401,17 +426,23 @@ async function payExpert(stripe: Stripe, server: BookingServer, row: Due["payout
     return false
   }
 
+  // The share is worked out from what the database says the card was charged. If
+  // Stripe charged something else, the share would be wrong: leave it for a person.
+  if (charge.amount !== row.charged_cents || charge.currency !== "usd") {
+    throw new Error(`The charge (${charge.amount} ${charge.currency}) does not match the booking (${row.charged_cents} usd)`)
+  }
+
   const settled = charge.balance_transaction
   if (!settled || typeof settled === "string") throw new Error("The charge has not settled")
 
-  const amount = expertPart(settled.amount, row.expert_cents, row.price_cents)
+  const amount = expertPart(settled.amount, row.expert_cents, row.charged_cents)
   const transfer = await stripe.transfers.create(
     {
       amount,
       currency: settled.currency,
       destination: row.account,
       source_transaction: charge.id,
-      description: `Wisely session ${row.id}`,
+      description: `${BRAND.name} session ${row.id}`,
       metadata: { booking_id: row.id },
     },
     { idempotencyKey: `booking-payout-${row.id}` },
