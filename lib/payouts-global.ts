@@ -41,11 +41,20 @@ type Intent = Stripe.V2.MoneyManagement.PayoutIntent
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** The account Speak Pick pays experts' banks from. Null where Global Payouts is not set up. */
-async function financialAccountId(stripe: Stripe): Promise<string | null> {
+/**
+ * The account Speak Pick pays experts' banks from: an open one that holds the
+ * payout's currency (there may be others, in other currencies only). Null where
+ * Global Payouts is not set up.
+ */
+async function financialAccountId(stripe: Stripe, currency: string): Promise<string | null> {
   try {
-    const accounts = await stripe.v2.moneyManagement.financialAccounts.list({ limit: 10 })
-    return accounts.data.find((account) => account.type === "storage" && account.status === "open")?.id ?? null
+    const accounts = await stripe.v2.moneyManagement.financialAccounts.list({ limit: 20 })
+    const open = accounts.data.filter((account) => account.type === "storage" && account.status === "open")
+    const holding = open.find((account) =>
+      (account.storage?.holds_currencies ?? []).some((held) => held.toLowerCase() === currency.toLowerCase()),
+    )
+    if (!holding) console.error("[payouts] no open financial account holds", currency)
+    return holding?.id ?? null
   } catch (error) {
     console.error("[payouts] no financial account to pay from", (error as Error).message)
     return null
@@ -136,7 +145,7 @@ export async function advanceBatch(
   batch: PayoutBatch,
   committed: Map<string, number> = new Map(),
 ): Promise<string> {
-  const financialAccount = await financialAccountId(stripe)
+  const financialAccount = await financialAccountId(stripe, batch.currency)
   if (!financialAccount) return batch.status
 
   let intentId = batch.intent
