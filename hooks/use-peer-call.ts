@@ -62,7 +62,15 @@ type Signal =
   | { kind: "description"; from: string; to: string; session: string; description: RTCSessionDescriptionInit }
   | { kind: "candidates"; from: string; to: string; session: string; candidates: RTCIceCandidateInit[] }
 
-type DataMessage = { t: "chat"; id: string; text: string; at: number } | ({ t: "media" } & MediaState)
+type DataMessage =
+  | { t: "chat"; id: string; text: string; at: number }
+  | ({ t: "media" } & MediaState)
+  // Anything else the room adds on top of the call (the whiteboard). A tab that
+  // does not know a topic, or this kind at all, ignores it.
+  | { t: "app"; topic: string; body: unknown }
+
+/** The most a single message on the direct link may weigh. Browsers disagree above 16 KB. */
+const MAX_APP_MESSAGE_CHARS = 14_000
 
 interface UsePeerCallOptions {
   roomName: string
@@ -92,6 +100,8 @@ export function usePeerCall({ roomName, channelKey, userId, userName, localStrea
   const [remoteMedia, setRemoteMedia] = useState<MediaState>({ mic: true, camera: true, screen: false })
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [chatReady, setChatReady] = useState(false)
+  const [linkCount, setLinkCount] = useState(0)
+  const appHandlers = useRef(new Map<string, Set<(body: unknown) => void>>())
   const [signalError, setSignalError] = useState(false)
 
   const clientId = useRef("")
@@ -224,6 +234,8 @@ export function usePeerCall({ roomName, channelKey, userId, userName, localStrea
       dc.current = data
       data.onopen = () => {
         setChatReady(true)
+        // Counted, because a rebuilt connection opens a new link without the old one being seen to close.
+        setLinkCount((count) => count + 1)
         sendData({ t: "media", ...mediaStateRef.current })
       }
       data.onclose = () => {
@@ -238,6 +250,15 @@ export function usePeerCall({ roomName, channelKey, userId, userName, localStrea
             setMessages((prev) => [...prev, { id: message.id, mine: false, text: message.text, at: message.at }])
           } else if (message.t === "media") {
             setRemoteMedia({ mic: message.mic, camera: message.camera, screen: message.screen })
+          } else if (message.t === "app" && typeof message.topic === "string") {
+            appHandlers.current.get(message.topic)?.forEach((handler) => {
+              // One listener failing must not cost the others, or the call, their messages.
+              try {
+                handler(message.body)
+              } catch {
+                // Ignored.
+              }
+            })
           }
         } catch {
           // Not ours; ignore.
@@ -548,6 +569,34 @@ export function usePeerCall({ roomName, channelKey, userId, userName, localStrea
     [sendData],
   )
 
+  /**
+   * Sends something of the room's own over the direct link. False when it did
+   * not go: nobody is connected, or the message is too large. Never throws, so
+   * it is safe to call from a pointer handler.
+   */
+  const sendApp = useCallback((topic: string, body: unknown) => {
+    const link = dc.current
+    if (link?.readyState !== "open") return false
+    try {
+      const text = JSON.stringify({ t: "app", topic, body })
+      if (text.length > MAX_APP_MESSAGE_CHARS) return false
+      link.send(text)
+      return true
+    } catch {
+      return false
+    }
+  }, [])
+
+  /** Listens for what the other side sends under a topic. Returns how to stop. */
+  const subscribeApp = useCallback((topic: string, handler: (body: unknown) => void) => {
+    const handlers = appHandlers.current.get(topic) ?? new Set()
+    handlers.add(handler)
+    appHandlers.current.set(topic, handlers)
+    return () => {
+      handlers.delete(handler)
+    }
+  }, [])
+
   /** Send this track instead of the camera (screen sharing). Pass null to go back. */
   const setVideoOverride = useCallback(
     (track: MediaStreamTrack | null) => {
@@ -599,5 +648,9 @@ export function usePeerCall({ roomName, channelKey, userId, userName, localStrea
     retry,
     sendMessage,
     setVideoOverride,
+    /** How many times the direct link has opened: 0 before the first connection, more after each rebuild. */
+    linkCount,
+    sendApp,
+    subscribeApp,
   }
 }
