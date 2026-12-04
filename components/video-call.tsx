@@ -10,6 +10,7 @@ import {
   Mic,
   MicOff,
   MonitorUp,
+  PenLine,
   PhoneOff,
   RotateCcw,
   SendHorizontal,
@@ -20,8 +21,10 @@ import {
 } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
+import { CallBoard } from "@/components/call-board"
 import { CallLobby } from "@/components/call-lobby"
 import { ControlButton, Initials, StreamVideo } from "@/components/call-parts"
+import { useCallBoard } from "@/hooks/use-call-board"
 import { useLocalMedia } from "@/hooks/use-local-media"
 import { usePeerCall, type MediaState } from "@/hooks/use-peer-call"
 import { BRAND } from "@/lib/brand"
@@ -50,6 +53,11 @@ interface VideoCallProps {
   peerName?: string
   /** Where "Leave" and "Back" go. */
   returnTo: string
+  /**
+   * This person may put the whiteboard on the stage. The other side sees it
+   * once they have, and can then come and go from it too.
+   */
+  canOpenBoard?: boolean
 }
 
 const clock = (seconds: number) =>
@@ -67,6 +75,7 @@ export function VideoCall({
   appointment,
   peerName,
   returnTo,
+  canOpenBoard = false,
 }: VideoCallProps) {
   const router = useRouter()
   const { toast } = useToast()
@@ -93,6 +102,32 @@ export function VideoCall({
   const isTest = !appointment
   const title = appointment?.title ?? "Test call"
   const otherName = call.peer?.name || peerName || ""
+
+  // What fills the stage: the other person, or the whiteboard with them in a tile.
+  const [stage, setStage] = useState<"video" | "board">("video")
+  // The other side has opened the board in this call, so this side may come and go from it.
+  const [boardOffered, setBoardOffered] = useState(false)
+  const board = useCallBoard(call, () => {
+    setBoardOffered(true)
+    setStage("board")
+    toast({ title: `${firstName(otherName) || "The other person"} opened the whiteboard` })
+  })
+  const hasBoard = canOpenBoard || boardOffered
+  const boardOn = hasBoard && stage === "board"
+  const showStage = (next: "video" | "board") => {
+    setStage(next)
+    // Only the one who may open it brings the other person along.
+    if (next === "board" && canOpenBoard) board.announce()
+  }
+  // Someone who joins (or comes back) while the board is up is brought to it too:
+  // what was said before they were connected never reached them.
+  const announceBoard = useRef(() => {})
+  announceBoard.current = () => {
+    if (boardOn && canOpenBoard) board.announce()
+  }
+  useEffect(() => {
+    if (call.linkCount > 0) announceBoard.current()
+  }, [call.linkCount])
 
   useEffect(() => {
     setCanShare(typeof navigator !== "undefined" && !!navigator.mediaDevices?.getDisplayMedia)
@@ -239,9 +274,30 @@ export function VideoCall({
           {title}
           {otherName && <span className="font-normal text-room-muted"> · {otherName}</span>}
         </p>
-        <p className="ml-auto shrink-0 text-sm tabular-nums text-room-muted" aria-label="Time connected">
-          {clock(seconds)}
-        </p>
+        <div className="ml-auto flex shrink-0 items-center gap-3">
+          {hasBoard && (
+            <div role="group" aria-label="What is on the stage" className="inline-flex rounded-lg bg-white/10 p-0.5">
+              {(["video", "board"] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={stage === mode}
+                  onClick={() => showStage(mode)}
+                  className={cn(
+                    "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[0.8125rem] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent [@media(pointer:coarse)]:h-9",
+                    stage === mode ? "bg-room-foreground text-room" : "text-room-foreground hover:bg-white/10",
+                  )}
+                >
+                  {mode === "video" ? <Video className="size-4" aria-hidden /> : <PenLine className="size-4" aria-hidden />}
+                  <span className="max-sm:sr-only">{mode === "video" ? "Video" : "Whiteboard"}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          <p className="text-sm tabular-nums text-room-muted" aria-label="Time connected">
+            {clock(seconds)}
+          </p>
+        </div>
       </header>
 
       <div className="relative flex min-h-0 flex-1 gap-3 px-3 sm:px-4">
@@ -250,7 +306,21 @@ export function VideoCall({
           aria-label="Call"
           className="relative min-w-0 flex-1 overflow-hidden rounded-xl bg-room-surface"
         >
-          {/* Always mounted so their audio keeps playing when the camera is off. */}
+          {boardOn && <CallBoard board={board} connected={phase === "connected"} peerName={firstName(otherName)} className="absolute inset-0" />}
+
+          {/*
+            The other person: the whole stage, or a tile beside the board. Only the
+            box changes. The video itself stays where it is, always mounted, so
+            their sound keeps playing when the camera is off or the board is up.
+          */}
+          <div
+            className={cn(
+              "absolute overflow-hidden",
+              boardOn
+                ? "bottom-2 right-[7.75rem] z-10 aspect-video w-28 rounded-lg bg-room shadow-lg ring-1 ring-white/15 sm:bottom-auto sm:right-3 sm:top-3 sm:w-40"
+                : "inset-0",
+            )}
+          >
           <StreamVideo
             stream={call.remoteStream}
             sinkId={media.speakerId}
@@ -261,7 +331,16 @@ export function VideoCall({
             )}
           />
 
-          {!remoteShowsVideo && (
+          {!remoteShowsVideo && boardOn && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-center">
+              <Initials name={otherName || "?"} className="size-8 text-xs sm:size-10 sm:text-sm" />
+              <p className="text-[0.6875rem] leading-4 text-room-muted">
+                {phase === "waiting" ? "Not here yet" : phase === "connecting" ? "Connecting…" : phase === "failed" ? "Couldn't connect" : "Camera off"}
+              </p>
+            </div>
+          )}
+
+          {!remoteShowsVideo && !boardOn && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
               {phase === "waiting" && (
                 <>
@@ -327,12 +406,19 @@ export function VideoCall({
           )}
 
           {/* Their name */}
-          {(phase === "connected" || phase === "reconnecting") && otherName && (
+          {(phase === "connected" || phase === "reconnecting") && otherName && boardOn && !call.remoteMedia.mic && (
+            <span className="absolute bottom-1.5 left-1.5 flex size-6 items-center justify-center rounded-full bg-room/80">
+              <MicOff className="size-3.5" aria-label={`${firstName(otherName)} is muted`} />
+            </span>
+          )}
+          {(phase === "connected" || phase === "reconnecting") && otherName && !boardOn && (
             <p className="absolute bottom-3 left-3 inline-flex max-w-[60%] items-center gap-1.5 rounded-md bg-room/70 px-2.5 py-1 text-[0.8125rem] font-medium backdrop-blur">
               {!call.remoteMedia.mic && <MicOff className="size-3.5 shrink-0" aria-label="Muted" />}
               <span className="truncate">{otherName}</span>
             </p>
           )}
+
+          </div>
 
           {/* Trouble */}
           {(phase === "reconnecting" || call.signalError) && (
@@ -346,7 +432,13 @@ export function VideoCall({
           )}
 
           {/* You */}
-          <div className="absolute bottom-3 right-3 aspect-video w-28 overflow-hidden rounded-lg bg-room shadow-lg ring-1 ring-white/15 sm:w-52 sm:rounded-xl">
+          <div
+            className={cn(
+              "absolute right-3 z-10 aspect-video w-28 overflow-hidden rounded-lg bg-room shadow-lg ring-1 ring-white/15",
+              // Beside the board the two tiles sit together: one under the other on a wide screen, side by side on a phone.
+              boardOn ? "bottom-2 right-2 sm:bottom-auto sm:right-3 sm:top-[6.875rem] sm:w-40" : "bottom-3 sm:w-52 sm:rounded-xl",
+            )}
+          >
             {media.cameraOn && !sharing ? (
               <StreamVideo stream={media.stream} muted mirrored className="size-full object-cover" />
             ) : (

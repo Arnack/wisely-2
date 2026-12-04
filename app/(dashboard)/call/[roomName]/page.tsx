@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { VideoCall } from "@/components/video-call"
+import { WHITEBOARD_NEEDS_PRO } from "@/lib/billing"
 import { APPOINTMENT_ROOM_PREFIX, TEST_ROOM_PREFIX, callWindowState } from "@/lib/call-window"
 import { safeCallUrl } from "@/lib/scheduling"
 
@@ -57,6 +58,7 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
         userName={userProfile.full_name}
         userEmail={userProfile.email}
         returnTo="/call-demo"
+        canOpenBoard
       />
     )
   }
@@ -77,6 +79,7 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
       *,
       expert_profiles(
         user_id,
+        subscription_type,
         users(id, full_name)
       ),
       clients(name)
@@ -126,6 +129,7 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
       userEmail={userProfile.email}
       peerName={peerName}
       returnTo={isBookedExpert ? "/" : "/appointments"}
+      canOpenBoard={isBookedExpert && (!WHITEBOARD_NEEDS_PRO || appointment.expert_profiles?.subscription_type === "premium")}
       appointment={{
         id: appointment.id,
         title: appointment.title,

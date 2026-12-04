@@ -33,6 +33,14 @@ export const PLANS: Record<
 }
 
 /**
+ * Who may put the whiteboard on the stage of a booked session.
+ * false: every expert, while the board is new. true: only an expert on Pro.
+ * (A test call always has it, so anyone can try it.) The person they meet never
+ * needs a plan: they see the board once the expert opens it.
+ */
+export const WHITEBOARD_NEEDS_PRO = false
+
+/**
  * Pro as the landing page and the plan page set it out: what it does today, and
  * what is planned for it. A planned line carries `soon` and is always shown with
  * that word; it moves to the perks above on the day it ships.
@@ -49,7 +57,10 @@ export const PRO_FEATURES: readonly { group: string; lines: readonly { name: str
   {
     group: "A room made for teaching",
     lines: [
-      { name: "Whiteboard", text: "you both draw on, kept with the client's record", soon: true },
+      {
+        name: "Whiteboard",
+        text: WHITEBOARD_NEEDS_PRO ? "you both draw and type on during the call" : "you both draw and type on during the call. Open to everyone while it is new",
+      },
       { name: "Materials on screen:", text: "PDFs and slides you mark up together", soon: true },
       { name: "Exercises", text: "such as gap-fills and quizzes, answered live", soon: true },
       { name: "Notes and homework", text: "sent to the client after each session", soon: true },
