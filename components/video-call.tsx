@@ -4,7 +4,6 @@ import type React from "react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import {
-  ArrowLeft,
   Copy,
   LoaderCircle,
   MessageSquare,
@@ -12,7 +11,6 @@ import {
   MicOff,
   MonitorUp,
   PhoneOff,
-  Play,
   RotateCcw,
   SendHorizontal,
   TriangleAlert,
@@ -22,9 +20,12 @@ import {
 } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
+import { CallLobby } from "@/components/call-lobby"
+import { ControlButton, Initials, StreamVideo } from "@/components/call-parts"
+import { useLocalMedia } from "@/hooks/use-local-media"
 import { usePeerCall, type MediaState } from "@/hooks/use-peer-call"
 import { BRAND } from "@/lib/brand"
-import { firstName, initials } from "@/lib/format"
+import { firstName } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 interface VideoCallProps {
@@ -49,201 +50,6 @@ interface VideoCallProps {
   peerName?: string
   /** Where "Leave" and "Back" go. */
   returnTo: string
-}
-
-type MediaAccess = "asking" | "ready" | "audio-only" | "blocked" | "unavailable"
-
-/** Camera and microphone for this tab. Tracks are stopped when the room closes. */
-function useLocalMedia() {
-  const [stream, setStream] = useState<MediaStream | null>(null)
-  const [access, setAccess] = useState<MediaAccess>("asking")
-  const [micOn, setMicOn] = useState(true)
-  const [cameraOn, setCameraOn] = useState(true)
-  const streamRef = useRef<MediaStream | null>(null)
-  const requestId = useRef(0)
-
-  const request = useCallback(async () => {
-    const id = ++requestId.current
-    setAccess("asking")
-
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setAccess("unavailable")
-      return
-    }
-
-    let next: MediaStream | null = null
-    let result: MediaAccess = "ready"
-    try {
-      next = await navigator.mediaDevices.getUserMedia({
-        audio: true,
-        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
-      })
-    } catch (error) {
-      // No camera, or the camera alone was refused: a voice call is still a call.
-      try {
-        next = await navigator.mediaDevices.getUserMedia({ audio: true })
-        result = "audio-only"
-      } catch (audioError) {
-        const name = (audioError as DOMException)?.name
-        result = name === "NotAllowedError" || name === "SecurityError" ? "blocked" : "unavailable"
-      }
-    }
-
-    // A newer request (or the room closing) overtook this one.
-    if (id !== requestId.current) {
-      next?.getTracks().forEach((track) => track.stop())
-      return
-    }
-
-    streamRef.current?.getTracks().forEach((track) => track.stop())
-    streamRef.current = next
-    setStream(next)
-    setMicOn(true)
-    setCameraOn(true)
-    setAccess(result)
-  }, [])
-
-  useEffect(() => {
-    request()
-    return () => {
-      requestId.current++
-      streamRef.current?.getTracks().forEach((track) => track.stop())
-      streamRef.current = null
-    }
-  }, [request])
-
-  const hasMic = !!stream?.getAudioTracks().length
-  const hasCamera = !!stream?.getVideoTracks().length
-
-  const toggleMic = () => {
-    if (!hasMic) return
-    stream!.getAudioTracks().forEach((track) => (track.enabled = !micOn))
-    setMicOn(!micOn)
-  }
-
-  const toggleCamera = () => {
-    if (!hasCamera) return
-    stream!.getVideoTracks().forEach((track) => (track.enabled = !cameraOn))
-    setCameraOn(!cameraOn)
-  }
-
-  return {
-    stream,
-    access,
-    request,
-    hasMic,
-    hasCamera,
-    micOn: hasMic && micOn,
-    cameraOn: hasCamera && cameraOn,
-    toggleMic,
-    toggleCamera,
-  }
-}
-
-/**
- * A <video> bound to a MediaStream.
- * Browsers may refuse to start playback with sound until the person has tapped
- * something (for example when they joined without a camera or microphone and the
- * other side arrives later). When that happens, offer one tap to start it.
- */
-function StreamVideo({
-  stream,
-  muted,
-  mirrored,
-  className,
-}: {
-  stream: MediaStream | null
-  muted?: boolean
-  mirrored?: boolean
-  className?: string
-}) {
-  const ref = useRef<HTMLVideoElement>(null)
-  const [blocked, setBlocked] = useState(false)
-
-  const play = useCallback(() => {
-    const video = ref.current
-    if (!video || !video.srcObject) return
-    video.play().then(
-      () => setBlocked(false),
-      (error: DOMException) => {
-        // AbortError just means a newer stream replaced this one mid-start.
-        if (error?.name === "NotAllowedError") setBlocked(true)
-      },
-    )
-  }, [])
-
-  useEffect(() => {
-    const video = ref.current
-    if (!video) return
-    if (video.srcObject !== stream) video.srcObject = stream
-    if (stream) play()
-    else setBlocked(false)
-  }, [stream, play])
-
-  return (
-    <>
-      <video ref={ref} autoPlay playsInline muted={muted} className={cn(mirrored && "-scale-x-100", className)} />
-      {blocked && !muted && (
-        <button
-          type="button"
-          onClick={play}
-          className="absolute inset-0 z-[1] flex flex-col items-center justify-center gap-3 bg-room/70 text-room-foreground backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-room-accent"
-        >
-          <span className="flex size-14 items-center justify-center rounded-full bg-room-accent text-room-accent-foreground">
-            <Play className="size-6 translate-x-0.5" aria-hidden />
-          </span>
-          <span className="text-sm font-medium">Tap to start video and sound</span>
-        </button>
-      )}
-    </>
-  )
-}
-
-function Initials({ name, className }: { name: string; className?: string }) {
-  return (
-    <div
-      aria-hidden
-      className={cn(
-        "flex items-center justify-center rounded-full bg-white/10 font-heading text-room-foreground",
-        className,
-      )}
-    >
-      {initials(name)}
-    </div>
-  )
-}
-
-function ControlButton({
-  label,
-  pressed,
-  tone = "default",
-  className,
-  children,
-  ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  label: string
-  pressed?: boolean
-  /** off: something is switched off (muted). active: something extra is on (sharing, chat open). */
-  tone?: "default" | "off" | "active"
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={pressed}
-      title={label}
-      className={cn(
-        "relative flex size-12 shrink-0 items-center justify-center rounded-full transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent focus-visible:ring-offset-2 focus-visible:ring-offset-room disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-5",
-        tone === "default" && "bg-room-surface text-room-foreground hover:bg-white/15",
-        tone === "off" && "bg-room-foreground text-room hover:bg-room-foreground/85",
-        tone === "active" && "bg-room-accent text-room-accent-foreground hover:bg-room-accent/85",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </button>
-  )
 }
 
 const clock = (seconds: number) =>
@@ -392,15 +198,6 @@ export function VideoCall({
     if (call.sendMessage(draft)) setDraft("")
   }
 
-  const mediaNotice =
-    media.access === "blocked"
-      ? "Your browser is blocking the camera and microphone. Allow them from the address bar, then try again."
-      : media.access === "unavailable"
-        ? "No camera or microphone was found. You can still join to watch and listen."
-        : media.access === "audio-only"
-          ? "No camera found, so you'll join with sound only."
-          : ""
-
   if (leaving) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center gap-2 bg-room text-sm text-room-muted">
@@ -413,128 +210,18 @@ export function VideoCall({
   /* ───────────── Before joining ───────────── */
   if (!inRoom) {
     return (
-      <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-room text-room-foreground">
-        <header className="flex h-14 shrink-0 items-center justify-between px-4">
-          <p className="inline-flex items-baseline gap-1 font-heading text-xl leading-none">
-            {BRAND.name}
-            <span aria-hidden className="size-1.5 rounded-full bg-room-accent" />
-          </p>
-          <button
-            type="button"
-            onClick={() => router.push(returnTo)}
-            className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-room-muted transition-colors hover:bg-white/10 hover:text-room-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent"
-          >
-            <ArrowLeft className="size-4" aria-hidden />
-            Back
-          </button>
-        </header>
-
-        <main className="flex flex-1 items-center justify-center p-4 pb-10">
-          <div className="grid w-full max-w-4xl grid-cols-1 items-center gap-8 md:grid-cols-[minmax(0,1fr)_19rem]">
-            {/* How the other person will see you */}
-            <div className="relative aspect-video overflow-hidden rounded-xl bg-room-surface">
-              {media.cameraOn ? (
-                <StreamVideo stream={media.stream} muted mirrored className="size-full object-cover" />
-              ) : (
-                <div className="flex size-full flex-col items-center justify-center gap-3">
-                  {media.access === "asking" ? (
-                    <LoaderCircle className="size-6 animate-spin text-room-muted" aria-hidden />
-                  ) : (
-                    <Initials name={userName} className="size-20 text-2xl" />
-                  )}
-                  <p className="text-sm text-room-muted">
-                    {media.access === "asking" ? "Asking for your camera and microphone…" : "Your camera is off"}
-                  </p>
-                </div>
-              )}
-              <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2">
-                <ControlButton
-                  label={media.micOn ? "Mute microphone" : "Unmute microphone"}
-                  pressed={!media.micOn}
-                  tone={media.micOn ? "default" : "off"}
-                  disabled={!media.hasMic}
-                  onClick={media.toggleMic}
-                  className={media.micOn ? "bg-room/70 backdrop-blur" : undefined}
-                >
-                  {media.micOn ? <Mic aria-hidden /> : <MicOff aria-hidden />}
-                </ControlButton>
-                <ControlButton
-                  label={media.cameraOn ? "Turn camera off" : "Turn camera on"}
-                  pressed={!media.cameraOn}
-                  tone={media.cameraOn ? "default" : "off"}
-                  disabled={!media.hasCamera}
-                  onClick={media.toggleCamera}
-                  className={media.cameraOn ? "bg-room/70 backdrop-blur" : undefined}
-                >
-                  {media.cameraOn ? <Video aria-hidden /> : <VideoOff aria-hidden />}
-                </ControlButton>
-              </div>
-            </div>
-
-            <div>
-              <p className="text-xs font-semibold uppercase leading-4 tracking-[0.08em] text-room-accent">
-                {isTest ? "Test call" : "Your session"}
-              </p>
-              <h1 className="type-h1 mt-3 text-balance">{isTest ? "Check your setup" : title}</h1>
-              <p className="mt-2 text-room-muted">
-                {isTest
-                  ? "Open this page in a second browser or on your phone to see both sides."
-                  : otherName
-                    ? `With ${otherName}. You'll join with the camera and microphone as shown.`
-                    : "You'll join with the camera and microphone as shown."}
-              </p>
-
-              {phase === "full" ? (
-                <p role="alert" className="mt-6 flex items-start gap-2.5 rounded-lg bg-white/10 p-3.5 text-sm">
-                  <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-                  Two people are already in this call. If one of them is you, close the other tab first.
-                </p>
-              ) : (
-                mediaNotice && (
-                  <div className="mt-6 rounded-lg bg-white/10 p-3.5 text-sm">
-                    <p className="flex items-start gap-2.5">
-                      <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-                      {mediaNotice}
-                    </p>
-                    {media.access !== "audio-only" && (
-                      <button
-                        type="button"
-                        onClick={media.request}
-                        className="ml-[1.625rem] mt-2 inline-flex items-center gap-1.5 font-medium text-room-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent"
-                      >
-                        <RotateCcw className="size-3.5" aria-hidden />
-                        Try again
-                      </button>
-                    )}
-                  </div>
-                )
-              )}
-
-              <div className="mt-6 flex flex-col gap-2">
-                <button
-                  type="button"
-                  onClick={handleJoin}
-                  disabled={media.access === "asking"}
-                  className="inline-flex h-[3.25rem] items-center justify-center gap-2 rounded-md bg-room-accent px-6 text-base font-medium text-room-accent-foreground shadow-[3px_3px_0_oklch(var(--room-foreground))] transition-[background-color,box-shadow,transform] duration-150 hover:bg-room-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent focus-visible:ring-offset-2 focus-visible:ring-offset-room active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_oklch(var(--room-foreground))] disabled:pointer-events-none disabled:opacity-50"
-                >
-                  <Video className="size-5" aria-hidden />
-                  {phase === "full" ? "Try to join again" : "Join call"}
-                </button>
-                {isTest && (
-                  <button
-                    type="button"
-                    onClick={copyLink}
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-md text-sm font-medium text-room-muted transition-colors hover:bg-white/10 hover:text-room-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent"
-                  >
-                    <Copy className="size-4" aria-hidden />
-                    Copy link to this test call
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
+      <CallLobby
+        media={media}
+        userName={userName}
+        title={title}
+        isTest={isTest}
+        otherName={otherName}
+        appointment={appointment}
+        full={phase === "full"}
+        onJoin={handleJoin}
+        onBack={() => router.push(returnTo)}
+        onCopyLink={copyLink}
+      />
     )
   }
 
@@ -566,6 +253,7 @@ export function VideoCall({
           {/* Always mounted so their audio keeps playing when the camera is off. */}
           <StreamVideo
             stream={call.remoteStream}
+            sinkId={media.speakerId}
             className={cn(
               "size-full bg-room-surface",
               call.remoteMedia.screen ? "object-contain" : "object-cover",
