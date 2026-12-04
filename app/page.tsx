@@ -24,15 +24,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     return <MarketingPage />
   }
 
-  // Get user profile to determine role
-  const { data: userProfile } = await supabase.from("users").select("*").eq("id", user.id).single()
+  // Someone with a booking page of their own lands on their schedule; everyone else on their bookings.
+  const { data: expert } = await supabase.from("expert_profiles").select("id").eq("user_id", user.id).maybeSingle()
 
-  // Show appropriate dashboard based on user role with dashboard layout
   return (
     <div className="min-h-screen">
       <SiteHeader />
       <main className="container pb-28 pt-6 md:pb-16 md:pt-10">
-        {userProfile?.role === "expert" ? <ExpertDashboard /> : <CustomerDashboard />}
+        {expert ? <ExpertDashboard /> : <CustomerDashboard />}
       </main>
     </div>
   )

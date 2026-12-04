@@ -1,0 +1,93 @@
+import Link from "next/link"
+import { notFound } from "next/navigation"
+import { ChevronLeft } from "lucide-react"
+import { AppointmentCard } from "@/components/appointment-card"
+import { ClientRecord } from "@/components/client-record"
+import { PageHeader } from "@/components/page-header"
+import { ShareLink } from "@/components/share-link"
+import { isUuid } from "@/lib/bookings-http"
+import { isAhead } from "@/lib/call-window"
+import { fieldWords } from "@/lib/expert-field"
+import { requireExpert } from "@/lib/expert-server"
+
+export const metadata = { title: "Client" }
+
+export default async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  if (!isUuid(id)) notFound()
+
+  const { supabase, expert } = await requireExpert()
+  const words = fieldWords(expert.field)
+
+  // Row level security shows an expert only their own clients.
+  const { data: client } = await supabase
+    .from("clients")
+    .select("id, name, email, contact, notes, user_id, created_at")
+    .eq("id", id)
+    .eq("expert_id", expert.id)
+    .maybeSingle()
+  if (!client) notFound()
+
+  const { data: rows } = await supabase
+    .from("appointments")
+    .select("*, clients(id, name, email, contact), reviews(rating, comment)")
+    .eq("client_id", client.id)
+    .order("scheduled_at", { ascending: false })
+    .limit(200)
+
+  // A request the client never paid for never reached this expert.
+  const bookings: any[] = (rows ?? []).filter((row: any) => !(row.payment_status === "released" && !row.stripe_payment_intent_id))
+  const now = Date.now()
+  const ahead = bookings.filter((row) => isAhead(row, now)).reverse()
+  const earlier = bookings.filter((row) => !isAhead(row, now))
+
+  return (
+    <div className="space-y-6">
+      <Link
+        href="/expert/clients"
+        className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ChevronLeft className="size-4" aria-hidden />
+        All {words.client}s
+      </Link>
+
+      <PageHeader kicker={client.user_id ? `${words.client}, has an account` : words.client} title={client.name}>
+        <ShareLink path={`/${expert.handle}`} label="Copy your booking link" />
+      </PageHeader>
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start">
+        <ClientRecord
+          client={{ id: client.id, name: client.name, email: client.email, contact: client.contact, notes: client.notes }}
+          field={expert.field}
+          removable={bookings.length === 0 && (rows ?? []).length === 0}
+        />
+
+        <div className="space-y-8">
+          <section aria-labelledby="client-ahead" className="space-y-3">
+            <h2 id="client-ahead" className="type-h3">
+              Coming up
+            </h2>
+            {ahead.length > 0 ? (
+              ahead.map((row) => <AppointmentCard key={row.id} appointment={row} isExpert field={expert.field} />)
+            ) : (
+              <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">
+                Nothing booked. Send them your link to pick a time.
+              </p>
+            )}
+          </section>
+
+          {earlier.length > 0 && (
+            <section aria-labelledby="client-earlier" className="space-y-3">
+              <h2 id="client-earlier" className="type-h3">
+                Earlier
+              </h2>
+              {earlier.map((row) => (
+                <AppointmentCard key={row.id} appointment={row} isExpert field={expert.field} />
+              ))}
+            </section>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

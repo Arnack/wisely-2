@@ -9,26 +9,25 @@ import { LoaderCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { OAuthButtons } from "@/components/oauth-buttons"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { BRAND } from "@/lib/brand"
 import { SIGNUP_ROLE_COOKIE, rememberNextPath, safeNextPath } from "@/lib/auth"
-import { cn } from "@/lib/utils"
 
+/**
+ * There is one kind of account. Someone who signs up from the site itself gets
+ * a booking page of their own straight away; someone who arrives from a
+ * booking (theirs to keep, or a page they want to book on) gets a plain
+ * account, and can make a booking page later.
+ */
 type Role = "user" | "expert"
-
-const ROLES: { value: Role; title: string; text: string }[] = [
-  { value: "user", title: "Learn or get advice", text: "Find a tutor or an expert and book a time." },
-  { value: "expert", title: "Teach or consult", text: "Set your rate and hours, and take bookings." },
-]
 
 export default function SignUpPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [fullName, setFullName] = useState("")
-  const [role, setRole] = useState<Role>("user")
+  const [role, setRole] = useState<Role>("expert")
   const [isLoading, setIsLoading] = useState(false)
   const [sentTo, setSentTo] = useState<string | null>(null)
   // Where to go once the account exists: the page the visitor came from, or home.
@@ -37,11 +36,12 @@ export default function SignUpPage() {
   const { toast } = useToast()
   const supabase = createClient()
 
-  // "Become an expert" links arrive with ?role=expert: start on that choice.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    if (params.get("role") === "expert") setRole("expert")
-    setNext(safeNextPath(params.get("next")))
+    const asked = params.get("role")
+    const from = params.get("next")
+    setRole(asked === "expert" || (asked !== "user" && !from) ? "expert" : "user")
+    setNext(safeNextPath(from))
   }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -118,39 +118,14 @@ export default function SignUpPage() {
 
   return (
     <div className="w-full max-w-sm">
-      <h1 className="type-h1">Create your account</h1>
-      <p className="mt-2 text-muted-foreground">It takes a minute. You can change everything later.</p>
+      <h1 className="type-h1">{role === "expert" ? "Create your booking page" : "Create your account"}</h1>
+      <p className="mt-2 text-muted-foreground">
+        {role === "expert"
+          ? "An account, and a link people book you through. It takes a minute."
+          : "It keeps your bookings in one place. It takes a minute."}
+      </p>
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-5 rounded-xl border bg-card p-5 sm:p-6">
-        <fieldset className="min-w-0 space-y-2">
-          <legend className="mb-2 text-sm font-medium leading-none">I want to</legend>
-          <RadioGroup value={role} onValueChange={(value: Role) => setRole(value)} className="gap-2">
-            {ROLES.map((option) => (
-              <Label
-                key={option.value}
-                htmlFor={`role-${option.value}`}
-                className={cn(
-                  "flex cursor-pointer items-start gap-3 rounded-md border p-3 leading-normal transition-colors duration-150",
-                  role === option.value ? "border-brand bg-brand-soft" : "border-input hover:bg-accent",
-                )}
-              >
-                <RadioGroupItem value={option.value} id={`role-${option.value}`} className="mt-0.5" />
-                <span>
-                  <span className="block text-sm font-medium">{option.title}</span>
-                  <span
-                    className={cn(
-                      "block text-[0.8125rem] font-normal",
-                      role === option.value ? "text-brand-soft-foreground" : "text-muted-foreground",
-                    )}
-                  >
-                    {option.text}
-                  </span>
-                </span>
-              </Label>
-            ))}
-          </RadioGroup>
-        </fieldset>
-
         <div className="space-y-2">
           <Label htmlFor="fullName">Full name</Label>
           <Input

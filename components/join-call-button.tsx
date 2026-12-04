@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Video } from "lucide-react"
+import { ExternalLink, Video } from "lucide-react"
 import { Button, type ButtonProps } from "@/components/ui/button"
 import { CALL_OPENS_BEFORE_MIN, callWindowState, type CallWindowState } from "@/lib/call-window"
+import { callPlaceName, safeCallUrl } from "@/lib/scheduling"
 
 /** Where a call stands right now. `null` until mounted, so server and client agree. */
 export function useCallWindow(scheduledAt: string, durationMinutes?: number | null): CallWindowState | null {
@@ -21,7 +22,10 @@ export function useCallWindow(scheduledAt: string, durationMinutes?: number | nu
 }
 
 interface JoinCallButtonProps {
+  /** The call room on this site. */
   href: string
+  /** Set when the lesson is held elsewhere (Zoom, Meet...): the button opens that instead. */
+  externalUrl?: string | null
   scheduledAt: string
   durationMinutes?: number | null
   variant?: ButtonProps["variant"]
@@ -34,6 +38,7 @@ interface JoinCallButtonProps {
 /** "Join call" while the call is open; a plain line saying when it opens before that. */
 export function JoinCallButton({
   href,
+  externalUrl,
   scheduledAt,
   durationMinutes,
   variant = "default",
@@ -42,6 +47,20 @@ export function JoinCallButton({
   showHint = true,
 }: JoinCallButtonProps) {
   const state = useCallWindow(scheduledAt, durationMinutes)
+  const outside = safeCallUrl(externalUrl)
+
+  // A link of the expert's own has no opening time of ours: it is offered until the lesson is over.
+  if (outside) {
+    if (state === null || state === "over") return null
+    return (
+      <Button variant={variant} size={size} className={className} asChild>
+        <a href={outside} target="_blank" rel="noopener noreferrer">
+          <ExternalLink aria-hidden />
+          Open {callPlaceName(outside)}
+        </a>
+      </Button>
+    )
+  }
 
   if (state === "open") {
     return (

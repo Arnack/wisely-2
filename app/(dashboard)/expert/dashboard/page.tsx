@@ -1,259 +1,212 @@
 import Link from "next/link"
-import { CalendarDays, CalendarPlus, Inbox, Star } from "lucide-react"
+import { Check, ExternalLink, Star } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
-import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import { ExpertSchedule, type ScheduleRow } from "@/components/expert-schedule"
 import { PageHeader } from "@/components/page-header"
+import { ShareLink } from "@/components/share-link"
 import { StatStrip } from "@/components/stat-strip"
-import { EmptyState } from "@/components/empty-state"
-import { LocalTime } from "@/components/local-time"
-import { JoinCallButton } from "@/components/join-call-button"
-import { appointmentCallUrl, isAhead, tookPlace } from "@/lib/call-window"
-import { firstName, formatMoney, initials, plural } from "@/lib/format"
-import { formatCents } from "@/lib/payouts"
 import { billingConfigured } from "@/lib/billing-server"
-import { stripeLivemode } from "@/lib/stripe"
+import { BRAND } from "@/lib/brand"
+import { tookPlace } from "@/lib/call-window"
 import { capitalise, fieldWords } from "@/lib/expert-field"
+import { plural } from "@/lib/format"
+import { formatCents } from "@/lib/payouts"
+import { stripeLivemode } from "@/lib/stripe"
+import { cn } from "@/lib/utils"
 
-export default async function ExpertDashboardPage() {
+/**
+ * The expert's home: their schedule. Requests to answer and the lessons coming
+ * up come first; setting up the booking page comes before that while it is not
+ * done, because until then nobody can book.
+ */
+export default async function ExpertSchedulePage() {
   const supabase = await createClient()
 
   const {
     data: { user },
   } = await supabase.auth.getUser()
-
   if (!user) return null
 
-  // Get user profile
-  const { data: userProfile } = await supabase.from("users").select("*").eq("id", user.id).single()
+  const { data: expert } = await supabase.from("expert_profiles").select("*").eq("user_id", user.id).maybeSingle()
+  if (!expert) return null
 
-  // Get expert profile
-  const { data: expertProfile } = await supabase
-    .from("expert_profiles")
-    .select("*")
-    .eq("user_id", user.id)
-    .single()
-
-  if (!expertProfile) return null
-  const words = fieldWords(expertProfile.field)
-
-  const appointmentFields = `
-      *,
-      users!inner(full_name, avatar_url, is_pro)
-    `
-
-  // Requests waiting for an answer, soonest first
-  const { data: pendingRows } = await supabase
-    .from("appointments")
-    .select(appointmentFields)
-    .eq("expert_id", expertProfile.id)
-    .eq("status", "pending")
-    .gt("scheduled_at", new Date().toISOString())
-    .order("users(is_pro)", { ascending: false })
-    .order("scheduled_at", { ascending: true })
-    .limit(5)
-
-  // Confirmed sessions still ahead (or under way), soonest first
-  const { data: confirmedRows } = await supabase
-    .from("appointments")
-    .select(appointmentFields)
-    .eq("expert_id", expertProfile.id)
-    .eq("status", "approved")
-    .gte("scheduled_at", new Date(Date.now() - 3 * 60 * 60_000).toISOString())
-    .order("scheduled_at", { ascending: true })
-    .limit(5)
-
+  const words = fieldWords(expert.field)
   const now = Date.now()
+  const since = new Date(now - 120 * 86_400_000).toISOString()
 
-  // Everything already behind us, for the figures. A confirmed session counts
+  const [{ data: rows }, { count: serviceCount }, { count: ruleCount }] = await Promise.all([
+    supabase
+      .from("appointments")
+      .select("*, clients(id, name, email, contact), reviews(rating, comment)")
+      .eq("expert_id", expert.id)
+      .gte("scheduled_at", since)
+      .order("scheduled_at", { ascending: true })
+      .limit(500),
+    supabase.from("services").select("id", { count: "exact", head: true }).eq("expert_id", expert.id).eq("is_active", true),
+    supabase.from("availability_rules").select("id", { count: "exact", head: true }).eq("expert_id", expert.id),
+  ])
+
+  // A request the client never paid for never reached this expert; the database
+  // hides those too, this keeps the list right either way.
+  const appointments = ((rows ?? []) as (ScheduleRow & Record<string, any>)[]).filter(
+    (row) => !(row.payment_status === "released" && !row.stripe_payment_intent_id),
+  )
+
+  // Everything already behind us, for the figures. A confirmed lesson counts
   // once it is over, whether or not anyone marked it completed.
   const { data: pastRows } = await supabase
     .from("appointments")
     .select("status, scheduled_at, duration_minutes, payment_status, payment_livemode, expert_cents, risk_event")
-    .eq("expert_id", expertProfile.id)
+    .eq("expert_id", expert.id)
     .in("status", ["approved", "completed", "cancelled"])
     .lt("scheduled_at", new Date(now).toISOString())
+  const past: any[] = pastRows ?? []
+  const heldCount = past.filter((row) => tookPlace(row, now)).length
 
-  const past: any[] = pastRows || []
-  const heldCount = past.filter((apt) => tookPlace(apt, now)).length
-
-  // What the expert has actually earned: their share of sessions that were
-  // charged in this Stripe mode. A session the client cancelled too late for a
-  // refund is charged too. A payment that was refunded or is being contested
-  // is not paid out, so it is not counted.
+  // What the expert has earned here: their share of lessons charged in this
+  // Stripe mode. One cancelled too late for a refund is charged too; a payment
+  // that was refunded or is contested is not paid out, so it is not counted.
   const livemode = stripeLivemode()
   const earning = past.filter(
-    (apt) =>
-      apt.payment_status === "captured" &&
-      !apt.risk_event &&
-      apt.payment_livemode === livemode &&
-      (apt.status === "cancelled" || tookPlace(apt, now)),
+    (row) =>
+      row.payment_status === "captured" &&
+      !row.risk_event &&
+      row.payment_livemode === livemode &&
+      (row.status === "cancelled" || tookPlace(row, now)),
   )
-  const earnedCents = earning.reduce((total: number, apt: any) => total + (apt.expert_cents || 0), 0)
-  const takesPayments = billingConfigured()
+  const earnedCents = earning.reduce((total: number, row: any) => total + (row.expert_cents || 0), 0)
 
-  // Only what can still be acted on or joined.
-  const upcomingAppointments: any[] = (confirmedRows || []).filter((apt: any) => isAhead(apt, now))
-  const pendingAppointments: any[] = (pendingRows || []).filter((apt: any) => isAhead(apt, now))
-  const pending = pendingAppointments.length
+  const hasLessons = (serviceCount ?? 0) > 0
+  const hasHours = (ruleCount ?? 0) > 0
+  const ready = hasLessons && hasHours
+  const host = new URL(BRAND.url).hostname.replace(/^www\./, "")
+  const path = `/${expert.handle}`
+
+  const steps = [
+    {
+      done: hasLessons,
+      title: `Add a ${words.meeting}`,
+      text: "A name, a length and a price. You can add more later.",
+      href: "/expert/lessons",
+      action: `Add a ${words.meeting}`,
+    },
+    {
+      done: hasHours,
+      title: "Set your hours",
+      text: `The days and times ${words.client}s can book you.`,
+      href: "/expert/hours",
+      action: "Set hours",
+    },
+  ]
 
   return (
     <div className="space-y-8 md:space-y-10">
       <PageHeader
-        kicker={expertProfile.title || "Home"}
-        title={`Hello, ${firstName(userProfile?.full_name) || "there"}`}
+        kicker="Schedule"
+        title={ready ? `Your ${words.meeting}s` : "Set up your booking page"}
         description={
-          <span className="flex flex-wrap items-center gap-2">
-            <Badge variant={expertProfile.is_available ? "brand" : "muted"}>
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <Badge variant={expert.is_available && ready ? "brand" : "muted"}>
               <span
                 aria-hidden
-                className={`size-1.5 rounded-full ${expertProfile.is_available ? "bg-brand" : "bg-muted-foreground"}`}
+                className={cn("size-1.5 rounded-full", expert.is_available && ready ? "bg-brand" : "bg-muted-foreground")}
               />
-              {expertProfile.is_available ? "Taking bookings" : "Not taking bookings"}
+              {!ready ? "Not open yet" : expert.is_available ? "Taking bookings" : "Not taking bookings"}
             </Badge>
-            <span className="text-sm">{formatMoney(expertProfile.hourly_rate)} per hour</span>
+            <span className="truncate text-sm tabular-nums">
+              {host}
+              {path}
+            </span>
           </span>
         }
       >
-        <Button variant="outline" asChild>
-          <Link href="/expert/calendar">
-            <CalendarPlus aria-hidden />
-            Add availability
-          </Link>
+        <ShareLink path={path} variant={ready ? "pen" : "outline"} />
+        <Button variant="ghost" asChild>
+          <a href={path} target="_blank" rel="noreferrer">
+            <ExternalLink aria-hidden />
+            Open
+          </a>
         </Button>
       </PageHeader>
 
-      <StatStrip
-        stats={[
-          // Shown only where sessions are paid for here; otherwise there is nothing to add up.
-          ...(takesPayments
-            ? [
-                {
-                  label: "Earned",
-                  value: formatCents(earnedCents),
-                  hint: (
-                    <>
-                      Your share of {plural(earning.length, `paid ${words.meeting}`)} ·{" "}
-                      <Link href="/expert/payouts" className="font-medium text-brand underline-offset-4 hover:underline">
-                        Payouts
-                      </Link>
-                    </>
-                  ),
-                },
-              ]
-            : []),
-          { label: `${capitalise(words.meeting)}s`, value: heldCount, hint: "Held so far" },
-          {
-            label: "Rating",
-            value: (
-              <span className="inline-flex items-center gap-1.5">
-                {Number(expertProfile.rating ?? 0).toFixed(1)}
-                <Star className="size-5 fill-star text-star" aria-hidden />
-              </span>
-            ),
-            hint: plural(expertProfile.total_reviews || 0, "review"),
-          },
-        ]}
-      />
-
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        {/* Requests: the thing to act on */}
-        <section aria-labelledby="requests">
-          <div className="mb-3 flex items-baseline justify-between gap-4">
-            <h2 id="requests" className="type-h3">
-              Requests to answer
-            </h2>
-            <Link
-              href="/expert/appointments"
-              className="text-sm font-medium text-brand underline-offset-4 hover:underline"
-            >
-              All appointments
-            </Link>
-          </div>
-          {pendingAppointments.length > 0 ? (
-            <ul className={pending > 0 ? "panel-action divide-y overflow-hidden" : "row-list"}>
-              {pendingAppointments.map((appointment: any) => (
-                <li key={appointment.id} className="flex items-start gap-3 p-4">
-                  <Avatar>
-                    <AvatarImage src={appointment.users.avatar_url || ""} alt="" />
-                    <AvatarFallback>{initials(appointment.users.full_name)}</AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{appointment.title}</p>
-                    <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">
-                      {appointment.users.full_name} ·{" "}
-                      <LocalTime iso={appointment.scheduled_at} variant="datetime" className="tabular-nums" />
-                    </p>
-                    {appointment.description && (
-                      <p className="mt-1.5 line-clamp-2 text-[0.8125rem] leading-5">{appointment.description}</p>
-                    )}
-                  </div>
-                  <Button size="sm" asChild className="shrink-0">
-                    <Link href={`/expert/appointments?id=${appointment.id}`}>Review</Link>
+      {/* Until both are done there is nothing to book */}
+      {!ready && (
+        <section aria-label="Getting started" className="panel-action overflow-hidden">
+          <ol className="divide-y">
+            {steps.map((step, index) => (
+              <li key={step.title} className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 sm:p-5">
+                <span
+                  className={cn(
+                    "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums",
+                    step.done ? "bg-brand text-brand-foreground" : "bg-muted text-muted-foreground",
+                  )}
+                >
+                  {step.done ? <Check className="size-4" aria-hidden /> : index + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className={cn("font-medium", step.done && "text-muted-foreground line-through")}>{step.title}</p>
+                  <p className="text-[0.8125rem] leading-5 text-muted-foreground">{step.text}</p>
+                </div>
+                {!step.done && (
+                  <Button variant={index === steps.findIndex((s) => !s.done) ? "pen" : "outline"} size="sm" asChild>
+                    <Link href={step.href}>{step.action}</Link>
                   </Button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="rounded-xl border bg-card">
-              <EmptyState icon={Inbox} title="No requests waiting" description="New booking requests appear here." />
-            </div>
-          )}
+                )}
+              </li>
+            ))}
+            <li className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 sm:p-5">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold tabular-nums text-muted-foreground">
+                3
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-medium">Send your link</p>
+                <p className="text-[0.8125rem] leading-5 text-muted-foreground">
+                  {capitalise(words.client)}s pick a time and book. No account needed on their side.
+                </p>
+              </div>
+            </li>
+          </ol>
         </section>
+      )}
 
-        {/* Confirmed sessions */}
-        <section aria-labelledby="sessions">
-          <div className="mb-3 flex items-baseline justify-between gap-4">
-            <h2 id="sessions" className="type-h3">
-              Confirmed {words.meeting}s
-            </h2>
-            <Link href="/expert/calendar" className="text-sm font-medium text-brand underline-offset-4 hover:underline">
-              Open calendar
-            </Link>
-          </div>
-          {upcomingAppointments.length > 0 ? (
-            <ul className="row-list">
-              {upcomingAppointments.map((appointment: any) => (
-                <li key={appointment.id} className="flex items-center gap-3 p-4">
-                  <Avatar>
-                    <AvatarImage src={appointment.users.avatar_url || ""} alt="" />
-                    <AvatarFallback>{initials(appointment.users.full_name)}</AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{appointment.title}</p>
-                    <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">
-                      {appointment.users.full_name} ·{" "}
-                      <LocalTime iso={appointment.scheduled_at} variant="datetime" className="tabular-nums" />
-                    </p>
-                  </div>
-                  <div className="shrink-0">
-                    <JoinCallButton
-                      href={appointment.meeting_url || appointmentCallUrl(appointment.id)}
-                      scheduledAt={appointment.scheduled_at}
-                      durationMinutes={appointment.duration_minutes}
-                      size="sm"
-                      showHint={false}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="rounded-xl border bg-card">
-              <EmptyState
-                icon={CalendarDays}
-                title={`No ${words.meeting}s confirmed`}
-                description={`Open some slots so ${words.client}s can book you.`}
-              >
-                <Button variant="outline" asChild>
-                  <Link href="/expert/calendar">Add availability</Link>
-                </Button>
-              </EmptyState>
-            </div>
-          )}
-        </section>
-      </div>
+      <ExpertSchedule appointments={appointments} field={expert.field} />
+
+      {heldCount > 0 && (
+        <StatStrip
+          stats={[
+            // Shown only where lessons are paid for here; otherwise there is nothing to add up.
+            ...(billingConfigured()
+              ? [
+                  {
+                    label: "Earned",
+                    value: formatCents(earnedCents),
+                    hint: (
+                      <>
+                        Your share of {plural(earning.length, `paid ${words.meeting}`)} ·{" "}
+                        <Link href="/expert/payouts" className="font-medium text-brand underline-offset-4 hover:underline">
+                          Payouts
+                        </Link>
+                      </>
+                    ),
+                  },
+                ]
+              : []),
+            { label: `${capitalise(words.meeting)}s`, value: heldCount, hint: "Held so far" },
+            {
+              label: "Rating",
+              value: (
+                <span className="inline-flex items-center gap-1.5">
+                  {Number(expert.rating ?? 0).toFixed(1)}
+                  <Star className="size-5 fill-star text-star" aria-hidden />
+                </span>
+              ),
+              hint: plural(expert.total_reviews || 0, "review"),
+            },
+          ]}
+        />
+      )}
     </div>
   )
 }

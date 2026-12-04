@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Check, Copy, CreditCard, LoaderCircle, X } from "lucide-react"
+import { Check, CreditCard, HandCoins, LoaderCircle, MapPin, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
@@ -20,9 +21,15 @@ import { StatusBadge } from "@/components/status-badge"
 import { Badge } from "@/components/ui/badge"
 import { JoinCallButton } from "@/components/join-call-button"
 import { SessionReview, Stars, type Review } from "@/components/session-review"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { useToast } from "@/hooks/use-toast"
+import { createClient } from "@/lib/supabase/client"
+import { BRAND } from "@/lib/brand"
+import { callPlaceName, safeCallUrl } from "@/lib/scheduling"
 import { appointmentCallUrl, callWindow } from "@/lib/call-window"
-import { firstName, formatMoney, initials } from "@/lib/format"
+import { firstName, initials } from "@/lib/format"
 import { FREE_CANCEL_HOURS, formatCents } from "@/lib/payouts"
 import { capitalise, fieldWords, type FieldWords } from "@/lib/expert-field"
 
@@ -51,24 +58,33 @@ interface AppointmentCardProps {
     expert_cents?: number | null
     /** none | due | batched (on its way to the expert's bank) | paid */
     payout_status?: string | null
+    /** Set when the lesson is held elsewhere (Zoom, Meet...) and not in the room on this site. */
+    external_call_url?: string | null
+    /** What went back to the client when a paid booking was refunded, in cents. */
+    refunded_cents?: number | null
+    /** A lesson settled directly between the two: the price that was shown, and when the expert marked it paid. */
+    direct_price_cents?: number | null
+    direct_paid_at?: string | null
     /** The client's review of the session, once it has taken place. */
     reviews?: Review | Review[] | null
     expert_profiles?: {
       /** What the expert does; it picks the words. */
       field?: string
+      /** The expert's booking page. */
+      handle?: string
       title: string
-      hourly_rate: number
       users: {
         full_name: string
         avatar_url: string | null
       }
     }
-    users?: {
-      full_name: string
-      avatar_url: string | null
-      /** The client has Client Pro. Only shown to the expert. */
-      is_pro?: boolean
-    }
+    /** The expert's record of who booked. Read by the expert only. */
+    clients?: {
+      id: string
+      name: string
+      email: string | null
+      contact: string
+    } | null
   }
   isExpert?: boolean
   /** The expert's field, when the card is the expert's own (the booking does not carry it then). */
@@ -98,6 +114,10 @@ function moneyLine(
   status: string,
   isExpert: boolean,
   words: FieldWords,
+  /** What went back to the client, when a refund was made ("$90"); empty when unknown. */
+  refunded: string,
+  /** The refund left the service fee out. */
+  feeKept: boolean,
 ): string {
   const yours = share ? `your ${share}` : "your share"
   const sent = payout === "paid" ? "has been sent" : payout === "batched" ? "is in a payout to your bank" : ""
@@ -121,7 +141,8 @@ function moneyLine(
     case "released":
       return isExpert ? `${price} · hold released, nothing charged` : `${price} · hold released, you were not charged`
     case "refunded":
-      return isExpert ? `${price} refunded to the ${words.client}` : `${price} refunded`
+      if (isExpert) return `${refunded || price} refunded to the ${words.client}`
+      return `${refunded || price} refunded${feeKept ? " · the service fee is not refunded" : ""}`
     default:
       return ""
   }
@@ -164,7 +185,16 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
   const end = start.getTime() + appointment.duration_minutes * 60_000
   const mounted = now !== null
   const hidden = mounted ? undefined : ({ visibility: "hidden" } as const)
-  const person = isExpert ? appointment.users : appointment.expert_profiles?.users
+  const client = appointment.clients ?? null
+  const person = isExpert
+    ? client
+      ? { full_name: client.name, avatar_url: null as string | null }
+      : undefined
+    : appointment.expert_profiles?.users
+  const [placeOpen, setPlaceOpen] = useState(false)
+  const [placeUrl, setPlaceUrl] = useState(appointment.external_call_url ?? "")
+  const [saving, setSaving] = useState(false)
+  const direct = appointment.direct_price_cents ?? 0
   // The database writes this link on approval; derive it if this row predates a refresh.
   // Once the call has closed there is nothing left to join or share.
   const callClosed = mounted && now > callWindow(appointment.scheduled_at, appointment.duration_minutes).closesAt
@@ -182,7 +212,18 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
   const price = formatCents((appointment.price_cents ?? 0) + (isExpert ? 0 : (appointment.service_fee_cents ?? 0)))
   const share = isExpert && appointment.expert_cents != null ? formatCents(appointment.expert_cents) : ""
   const money = paid
-    ? moneyLine(price, share, payment, appointment.payout_status ?? "none", appointment.status, isExpert, words)
+    ? moneyLine(
+        price,
+        share,
+        payment,
+        appointment.payout_status ?? "none",
+        appointment.status,
+        isExpert,
+        words,
+        appointment.refunded_cents != null ? formatCents(appointment.refunded_cents) : "",
+        appointment.refunded_cents != null &&
+          appointment.refunded_cents < (appointment.price_cents ?? 0) + (appointment.service_fee_cents ?? 0),
+      )
     : ""
   const unpaid = appointment.status === "pending" && payment === "awaiting"
 
@@ -206,9 +247,9 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
     cancelNote = "The hold on your card is released and you are not charged."
   } else if (paid && payment === "captured") {
     if (isExpert) {
-      cancelNote = `The ${words.client} is refunded the full ${price}, and you are not paid for this ${words.meeting}.`
+      cancelNote = `The ${words.client} is refunded in full, service fee included, and you are not paid for this ${words.meeting}.`
     } else if (mounted && start.getTime() - now >= FREE_CANCEL_HOURS * 60 * 60_000) {
-      cancelNote = `You get a full refund of ${price}.`
+      cancelNote = `${formatCents(appointment.price_cents ?? 0)} goes back to your card. The ${formatCents(appointment.service_fee_cents ?? 0)} service fee is not refunded.`
     } else {
       cancelNote = `It starts in less than ${FREE_CANCEL_HOURS} hours, so the ${price} is not refunded.`
     }
@@ -258,13 +299,29 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
     }
   }
 
-  const copyMeetingLink = async () => {
-    if (!callUrl) return
-    try {
-      await navigator.clipboard.writeText(`${window.location.origin}${callUrl}`)
-      toast({ title: "Link copied", description: "Only you and the other person can join with it." })
-    } catch {
-      toast({ title: "Couldn't copy the link", variant: "destructive" })
+  // The expert's own changes to a booking: where it is held, and whether it was paid for directly.
+  const update = async (values: Record<string, string | null>, done: string) => {
+    setSaving(true)
+    const { error } = await createClient().from("appointments").update(values).eq("id", appointment.id)
+    setSaving(false)
+    if (error) {
+      toast({ title: "Couldn't save that", description: "Nothing changed. Try again in a moment.", variant: "destructive" })
+      return false
+    }
+    toast({ title: done })
+    router.refresh()
+    return true
+  }
+
+  const savePlace = async () => {
+    const trimmed = placeUrl.trim()
+    const url = trimmed ? safeCallUrl(trimmed) : null
+    if (trimmed && !url) {
+      toast({ title: "Check the link", description: "It has to start with https://", variant: "destructive" })
+      return
+    }
+    if (await update({ external_call_url: url }, url ? `Held on ${callPlaceName(url)}` : `Held in the ${BRAND.name} room`)) {
+      setPlaceOpen(false)
     }
   }
 
@@ -341,14 +398,31 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
             </Avatar>
             <div className="min-w-0 text-sm">
               <p className="flex items-center gap-2 font-medium">
-                <span className="truncate">{person.full_name}</span>
-                {isExpert && appointment.users?.is_pro && <Badge variant="brand">Pro</Badge>}
+                {isExpert && client ? (
+                  <Link href={`/expert/clients/${client.id}`} className="truncate underline-offset-4 hover:underline">
+                    {person.full_name}
+                  </Link>
+                ) : !isExpert && appointment.expert_profiles?.handle ? (
+                  <Link href={`/${appointment.expert_profiles.handle}`} className="truncate underline-offset-4 hover:underline">
+                    {person.full_name}
+                  </Link>
+                ) : (
+                  <span className="truncate">{person.full_name}</span>
+                )}
                 {appointment.is_trial && <Badge variant="secondary">Trial {words.meeting}</Badge>}
               </p>
               {!isExpert && appointment.expert_profiles && (
+                <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">{appointment.expert_profiles.title}</p>
+              )}
+              {isExpert && client && (client.email || client.contact) && (
                 <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">
-                  {appointment.expert_profiles.title}
-                  {!paid && <> · {formatMoney(appointment.expert_profiles.hourly_rate)} / hour</>}
+                  {client.email && (
+                    <a href={`mailto:${client.email}`} className="underline-offset-4 hover:underline">
+                      {client.email}
+                    </a>
+                  )}
+                  {client.email && client.contact && " · "}
+                  {client.contact}
                 </p>
               )}
             </div>
@@ -362,6 +436,32 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
           </p>
         )}
 
+        {/* Settled between the two of them: the site only keeps the note of it */}
+        {direct > 0 && (
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+            <HandCoins className="size-4 shrink-0" aria-hidden />
+            <span className="tabular-nums">
+              {formatCents(direct)}, paid directly
+              {isExpert ? (appointment.direct_paid_at ? " · marked as paid" : " · not marked as paid yet") : ""}
+            </span>
+            {isExpert && appointment.status !== "declined" && appointment.status !== "cancelled" && (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() =>
+                  update(
+                    { direct_paid_at: appointment.direct_paid_at ? null : new Date().toISOString() },
+                    appointment.direct_paid_at ? "Marked as not paid" : "Marked as paid",
+                  )
+                }
+                className="rounded-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              >
+                {appointment.direct_paid_at ? "Undo" : "Mark as paid"}
+              </button>
+            )}
+          </p>
+        )}
+
         {appointment.description && (
           <p className="max-w-prose text-sm leading-6 text-muted-foreground">{appointment.description}</p>
         )}
@@ -371,19 +471,52 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t pt-3">
             <JoinCallButton
               href={callUrl}
+              externalUrl={appointment.external_call_url}
               scheduledAt={appointment.scheduled_at}
               durationMinutes={appointment.duration_minutes}
               variant="pen"
             />
             <div className="ml-auto flex flex-wrap items-center gap-1">
               {cancelButton}
-              <Button variant="ghost" size="sm" onClick={copyMeetingLink}>
-                <Copy aria-hidden />
-                Copy call link
-              </Button>
+              {isExpert && (
+                <Button variant="ghost" size="sm" onClick={() => setPlaceOpen(true)}>
+                  <MapPin aria-hidden />
+                  {appointment.external_call_url ? callPlaceName(appointment.external_call_url) : `${BRAND.name} room`}
+                </Button>
+              )}
             </div>
           </div>
         )}
+
+        {/* The expert moves one booking to another place */}
+        <Dialog open={placeOpen} onOpenChange={(open) => !saving && setPlaceOpen(open)}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Where this {words.meeting} is held</DialogTitle>
+              <DialogDescription>
+                Leave it empty for the {BRAND.name} room, or paste a link of your own: Zoom, Google Meet, anything. Your{" "}
+                {words.client} sees it on their booking page.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-2">
+              <Label htmlFor={`place-${appointment.id}`}>Link</Label>
+              <Input
+                id={`place-${appointment.id}`}
+                type="url"
+                inputMode="url"
+                placeholder="https://"
+                value={placeUrl}
+                onChange={(e) => setPlaceUrl(e.target.value)}
+              />
+            </div>
+            <DialogFooter>
+              <Button variant="pen" onClick={savePlace} disabled={saving}>
+                {saving && <LoaderCircle className="animate-spin" aria-hidden />}
+                Save
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         {/* The expert answers a request */}
         {isExpert && appointment.status === "pending" && (

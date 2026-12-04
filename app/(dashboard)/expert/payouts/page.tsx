@@ -89,7 +89,7 @@ export default async function ExpertPayoutsPage({
   const { data: profile } = await supabase.from("users").select("role").eq("id", user.id).single()
   if (profile?.role !== "expert") redirect("/")
 
-  const { data: expert } = await supabase.from("expert_profiles").select("hourly_rate, field").eq("user_id", user.id).single()
+  const { data: expert } = await supabase.from("expert_profiles").select("id, field").eq("user_id", user.id).single()
   const words = fieldWords(expert?.field)
 
   const stripe = getStripe()
@@ -138,17 +138,26 @@ export default async function ExpertPayoutsPage({
   const active = status?.active ?? false
   const global = account?.rail === "global"
   const country = account ? countryName(account.country) : null
-  const noRate = !(Number(expert?.hourly_rate) > 0)
+  // Payouts are on, yet nothing on offer is paid by card: say so, or the expert wonders why nothing arrives.
+  const { count: cardPriced } = await supabase
+    .from("services")
+    .select("id", { count: "exact", head: true })
+    .eq("expert_id", expert?.id ?? "")
+    .eq("is_active", true)
+    .eq("pay_online", true)
+    .gt("price_cents", 0)
+  const noRate = (cardPriced ?? 0) === 0
 
   // The fine print, kept out of the way in a block the expert can open.
   const rules = [
-    `A ${words.client}'s card is held when they send a request, and charged when you approve it.`,
+    `A ${words.client}'s card is charged when their booking is confirmed: at once, or when you approve the request, as you set in your hours. Until then it is only held.`,
     !account
       ? `Your share is sent after the ${words.meeting}. How it reaches your bank depends on your country.`
       : global
         ? `Your share is paid to your bank account at most once every ${GLOBAL_PAYOUT_EVERY_DAYS} days, for all ${words.meeting}s whose payment has cleared (about a week after each ${words.meeting}). Stripe's cost for the payout${terms?.payout_fee_cents ? `, about ${formatCents(terms.payout_fee_cents)},` : ""} is taken from it once, and a payout waits until that cost is no more than a quarter of it.`
         : `Your share is sent within a day of the ${words.meeting} ending, then paid to your bank by Stripe.`,
-    `A ${words.client} can cancel free of charge up to ${FREE_CANCEL_HOURS} hours before the start. Later than that, you are still paid.`,
+    `A ${words.client} can cancel up to ${FREE_CANCEL_HOURS} hours before the start and gets the price back; the service fee stays. Later than that, you are still paid. If you cancel, they get everything back.`,
+    `A ${words.meeting} you set to be paid directly is not charged here and carries no fee.`,
     `The fee on a booking is set when the ${words.client} sends the request and does not change afterwards.`,
     ...(terms
       ? [
@@ -190,7 +199,10 @@ export default async function ExpertPayoutsPage({
       {active && noRate && (
         <p role="alert" className="flex items-start gap-2.5 rounded-lg bg-warning-soft p-3.5 text-sm text-warning-soft-foreground">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-          Your hourly rate is not set, so sessions are still booked free. Set it on your profile.
+          Nothing you offer is paid by card yet, so nothing is charged here.{" "}
+          <a href="/expert/lessons" className="font-medium underline underline-offset-4">
+            Set a price by card
+          </a>
         </p>
       )}
 

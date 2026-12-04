@@ -1,0 +1,101 @@
+import { notFound } from "next/navigation"
+import { GuestBooking, type GuestBookingData } from "@/components/guest-booking"
+import { bookingByToken, bookingServer, confirmHold } from "@/lib/bookings-server"
+import { isBookingToken } from "@/lib/bookings-http"
+import { emailConfigured } from "@/lib/email"
+import { googleCalendarUrl } from "@/lib/ics"
+import { publicOrigin } from "@/lib/site"
+import { getStripe } from "@/lib/stripe"
+import { createClient } from "@/lib/supabase/server"
+
+export const metadata = { title: "Your booking", robots: { index: false, follow: false } }
+
+interface Props {
+  params: Promise<{ token: string }>
+  searchParams: Promise<{ session_id?: string | string[]; left?: string | string[] }>
+}
+
+/**
+ * A booking's own page, reached by its secret link: the one place a guest
+ * sees, joins, pays for or cancels a booking. Someone signed in can add it to
+ * their account from here.
+ */
+export default async function BookingLinkPage({ params, searchParams }: Props) {
+  const { token } = await params
+  const { session_id: sessionId } = await searchParams
+  const server = bookingServer()
+  if (!server || !isBookingToken(token)) notFound()
+
+  const stripe = getStripe()
+
+  // Back from Stripe: take note of the card before reading the booking, so the
+  // page already shows where things stand. The webhook does the same.
+  if (stripe && typeof sessionId === "string" && /^cs_[A-Za-z0-9_]+$/.test(sessionId)) {
+    try {
+      await confirmHold(stripe, server, sessionId)
+    } catch (error) {
+      console.error("[bookings] could not confirm the hold on return", error)
+    }
+  }
+
+  const view = await bookingByToken(server, token).catch(() => null)
+  if (!view) notFound()
+
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  // A payment that was started and not finished can be picked up while its Stripe page is open.
+  let payUrl: string | null = null
+  if (stripe && view.status === "pending" && view.payment_status === "awaiting" && view.checkout_session) {
+    try {
+      const session = await stripe.checkout.sessions.retrieve(view.checkout_session)
+      if (session.status === "open" && session.url) payUrl = session.url
+    } catch (error) {
+      console.error("[bookings] could not read the checkout", error)
+    }
+  }
+
+  const confirmed = view.status === "approved"
+  const data: GuestBookingData = {
+    token,
+    status: view.status,
+    paymentStatus: view.payment_status,
+    title: view.service?.name ?? view.title,
+    scheduledAt: view.scheduled_at,
+    endsAt: view.ends_at,
+    durationMinutes: view.duration_minutes,
+    priceCents: view.price_cents,
+    serviceFeeCents: view.service_fee_cents,
+    refundedCents: view.refunded_cents,
+    directPriceCents: view.direct_price_cents,
+    cancelledBy: view.cancelled_by,
+    autoConfirm: view.auto_confirm,
+    // Where it is held, and how to reach and pay the expert, are for a confirmed booking only.
+    externalCallUrl: confirmed ? view.external_call_url : null,
+    contactNote: confirmed ? view.expert.contact_note : "",
+    payNote: confirmed && view.direct_price_cents ? view.expert.pay_note : "",
+    expert: {
+      name: view.expert.name,
+      handle: view.expert.handle,
+      field: view.expert.field,
+      avatarUrl: view.expert.avatar_url,
+    },
+    clientName: view.client.name,
+    payUrl,
+    googleUrl: googleCalendarUrl(view, `${publicOrigin()}/b/${token}`),
+    account:
+      view.user_id === null
+        ? user
+          ? user.id === view.expert.user_id
+            ? "expert"
+            : "can-claim"
+          : "none"
+        : user?.id === view.user_id
+          ? "mine"
+          : "other",
+  }
+
+  return <GuestBooking booking={data} emails={emailConfigured()} />
+}

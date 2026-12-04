@@ -9,9 +9,17 @@ import {
   type BookingAction,
 } from "@/lib/bookings-server"
 import { bookingErrorResponse, isUuid } from "@/lib/bookings-http"
+import { notifyBooking, type BookingEvent } from "@/lib/email"
 import { siteOrigin } from "@/lib/site"
 
 export const runtime = "nodejs"
+
+/** What the other person is told after each action. Marking a lesson as done needs no email. */
+const NOTICE: Partial<Record<BookingAction, BookingEvent>> = {
+  approve: "approved",
+  decline: "declined",
+  cancel: "cancelled",
+}
 
 /**
  * Approve, decline, cancel or complete a booking. Who may do which, and what
@@ -56,7 +64,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     }
 
     await actOnBooking(server, user.id, id, action)
-    after(() => sweepBookings().catch((error) => console.error("[bookings] sweep failed", error)))
+    after(async () => {
+      const event = NOTICE[action]
+      if (event) await notifyBooking(server, id, event)
+      await sweepBookings().catch((error) => console.error("[bookings] sweep failed", error))
+    })
     return NextResponse.json({ status: STATUS_AFTER[action] })
   } catch (error) {
     return bookingErrorResponse(error, `could not ${action} booking ${id}`)

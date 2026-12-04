@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { CalendarCheck, CalendarDays, Home, Search, User, type LucideIcon } from "lucide-react"
+import { CalendarCheck, CalendarDays, Clock, GraduationCap, Home, Search, Users, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export type Role = "user" | "expert"
@@ -15,20 +15,23 @@ interface NavItem {
   icon: LucideIcon
 }
 
-// The places people go every day. Account things (settings, payouts, plan) are
-// in the menu behind the avatar, so neither list repeats the other.
-const NAV: Record<Role, NavItem[]> = {
-  user: [
-    { href: "/", label: "Home", icon: Home },
-    { href: "/experts", label: "Find a tutor", short: "Find", icon: Search },
-    { href: "/appointments", label: "Appointments", short: "Bookings", icon: CalendarCheck },
-  ],
-  expert: [
-    { href: "/", label: "Home", icon: Home },
-    { href: "/expert/calendar", label: "Calendar", icon: CalendarDays },
-    { href: "/expert/appointments", label: "Appointments", short: "Bookings", icon: CalendarCheck },
-    { href: "/expert/profile", label: "Profile", icon: User },
-  ],
+// The places people go every day. Account things (the public page, payouts,
+// the plan) are in the menu behind the avatar, so neither list repeats the other.
+// "expert" is someone with a booking page of their own; `meetings` is what they
+// call what they offer ("Lessons", "Sessions").
+function navFor(role: Role, meetings: string): NavItem[] {
+  return role === "expert"
+    ? [
+        { href: "/", label: "Schedule", icon: CalendarDays },
+        { href: "/expert/clients", label: "Clients", icon: Users },
+        { href: "/expert/lessons", label: meetings, icon: GraduationCap },
+        { href: "/expert/hours", label: "Hours", icon: Clock },
+      ]
+    : [
+        { href: "/", label: "Home", icon: Home },
+        { href: "/experts", label: "Find a tutor", short: "Find", icon: Search },
+        { href: "/appointments", label: "My bookings", short: "Bookings", icon: CalendarCheck },
+      ]
 }
 
 function isActive(pathname: string, href: string) {
@@ -36,12 +39,20 @@ function isActive(pathname: string, href: string) {
 }
 
 /** Top navigation, from `md` up. */
-export function MainNav({ role = "user", className }: { role?: Role; className?: string }) {
+export function MainNav({
+  role = "user",
+  meetings = "Sessions",
+  className,
+}: {
+  role?: Role
+  meetings?: string
+  className?: string
+}) {
   const pathname = usePathname()
 
   return (
     <nav aria-label="Main" className={cn("items-center gap-1", className)}>
-      {NAV[role].map((item) => {
+      {navFor(role, meetings).map((item) => {
         const active = isActive(pathname, item.href)
         return (
           <Link
@@ -62,9 +73,9 @@ export function MainNav({ role = "user", className }: { role?: Role; className?:
 }
 
 /** Bottom tab bar on phones and small tablets: icon over a short label. */
-export function MobileTabBar({ role = "user" }: { role?: Role }) {
+export function MobileTabBar({ role = "user", meetings = "Sessions" }: { role?: Role; meetings?: string }) {
   const pathname = usePathname()
-  const items = NAV[role]
+  const items = navFor(role, meetings)
 
   return (
     <nav

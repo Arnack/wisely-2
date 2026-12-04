@@ -1,9 +1,10 @@
 import type Stripe from "stripe"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { customerParam, ensureCustomer } from "@/lib/billing-server"
-import { BookingError, bookingServer, call, type BookingServer } from "@/lib/booking-db"
+import { BookingError, bookingServer, call, type BookingServer, type BookingView } from "@/lib/booking-db"
+import { notifyBooking } from "@/lib/email"
 import { getStripe } from "@/lib/stripe"
-import { expertPart } from "@/lib/payouts"
+import { FREE_CANCEL_HOURS, expertPart } from "@/lib/payouts"
 import { sweepGlobalPayouts, type GlobalDue, type PayoutBatch } from "@/lib/payouts-global"
 import { firstName } from "@/lib/format"
 import { capitalise, fieldWords } from "@/lib/expert-field"
@@ -19,7 +20,7 @@ import { BRAND } from "@/lib/brand"
  * state, so doing the same thing twice changes nothing.
  */
 
-export { BookingError, bookingServer, type BookingErrorReason, type BookingServer } from "@/lib/booking-db"
+export { BookingError, bookingServer, type BookingErrorReason, type BookingServer, type BookingView } from "@/lib/booking-db"
 
 export type BookingAction = "approve" | "decline" | "cancel" | "complete"
 export const BOOKING_ACTIONS: readonly BookingAction[] = ["approve", "decline", "cancel", "complete"]
@@ -32,11 +33,17 @@ export const STATUS_AFTER: Record<BookingAction, string> = {
   complete: "completed",
 }
 
-export interface NewBooking {
+export interface BookingRequest {
   expertId: string
-  slotId: string
-  title: string
-  description: string | null
+  serviceId: string
+  /** The start, as an instant (ISO). It must be one of the lesson type's open times. */
+  start: string
+  /** A guest's name and address. An account's own are used instead when someone is signed in. */
+  name: string | null
+  email: string | null
+  /** A phone number or messenger name, if they left one. */
+  contact: string | null
+  note: string | null
 }
 
 export interface Person {
@@ -45,50 +52,67 @@ export interface Person {
   name?: string | null
 }
 
-interface CreatedBooking {
+interface RequestedBooking {
   id: string
+  /** The secret part of the booking's own link. */
+  token: string
+  status: "approved" | "pending"
   paid: boolean
-  /** A newcomer's first booking, at the expert's trial price. */
   trial: boolean
+  /** The expert confirms at once: the card is charged as soon as it is held. */
+  auto_confirm: boolean
   price_cents: number
   /** What the client pays on top of the price. */
   service_fee_cents: number
   minutes: number
 }
 
-/** How long a client has to finish paying before the slot is offered to others. Stripe's minimum is 30 minutes. */
+export interface BookingMade {
+  id: string
+  token: string
+  status: "approved" | "pending"
+  /** The Stripe page to pay on, when the lesson is paid by card. */
+  checkoutUrl: string | null
+}
+
+/** How long a client has to finish paying before the time is offered to others. Stripe's minimum is 30 minutes. */
 const CHECKOUT_MINUTES = 31
 
 /**
- * Make a booking request. When the expert takes payment, this also opens a
- * Stripe Checkout that holds the price on the client's card; the request
- * reaches the expert once the hold is in place.
+ * Book a lesson type at one of its open times, as a signed-in person or as a
+ * guest. When it is paid by card, this also opens a Stripe Checkout that holds
+ * the price; the booking is confirmed (or reaches the expert as a request)
+ * once the hold is in place.
  *
- * `userDb` is the signed-in client's own database client.
+ * `user` and `userDb` are the signed-in person and their own database client,
+ * or null for a guest.
  */
-export async function createBooking(
+export async function requestBooking(
   server: BookingServer,
-  userDb: SupabaseClient,
-  user: Person,
-  input: NewBooking,
+  user: Person | null,
+  userDb: SupabaseClient | null,
+  input: BookingRequest,
   origin: string,
-): Promise<{ id: string; checkoutUrl: string | null }> {
-  const created = await call<CreatedBooking>(server, "booking_create", {
-    p_user_id: user.id,
+): Promise<BookingMade> {
+  const made = await call<RequestedBooking>(server, "booking_request", {
     p_expert_id: input.expertId,
-    p_slot_id: input.slotId,
-    p_title: input.title,
-    p_description: input.description,
+    p_service_id: input.serviceId,
+    p_start: input.start,
+    p_user_id: user?.id ?? null,
+    p_name: input.name,
+    p_email: input.email,
+    p_contact: input.contact,
+    p_note: input.note,
   })
-  if (!created.paid) return { id: created.id, checkoutUrl: null }
+  const booking = { id: made.id, token: made.token, status: made.status }
+  if (!made.paid) return { ...booking, checkoutUrl: null }
 
   const stripe = getStripe()
   let sessionId: string | null = null
   try {
     if (!stripe) throw new BookingError("payment-unavailable")
 
-    const customer = await ensureCustomer(stripe, userDb, user)
-    const { data: expert } = await userDb
+    const { data: expert } = await server.db
       .from("expert_profiles")
       .select("field, users!inner(full_name)")
       .eq("id", input.expertId)
@@ -96,8 +120,16 @@ export async function createBooking(
     const expertUser = expert?.users as { full_name?: string } | { full_name?: string }[] | undefined
     const words = fieldWords((expert as { field?: string } | null)?.field)
     const expertName =
-      (Array.isArray(expertUser) ? expertUser[0]?.full_name : expertUser?.full_name) ?? `your ${words.pro}`
-    const meeting = created.trial ? `trial ${words.meeting}` : words.meeting
+      (Array.isArray(expertUser) ? expertUser[0]?.full_name : expertUser?.full_name) || `your ${words.pro}`
+    const meeting = made.trial ? `trial ${words.meeting}` : words.meeting
+
+    // An account pays as its own Stripe customer; a guest just gives the card.
+    const payer =
+      user && userDb
+        ? customerParam(await ensureCustomer(stripe, userDb, user))
+        : input.email
+          ? { customer_email: input.email.trim().toLowerCase() }
+          : {}
 
     const session = await stripe.checkout.sessions.create(
       {
@@ -107,23 +139,23 @@ export async function createBooking(
             quantity: 1,
             price_data: {
               currency: "usd",
-              unit_amount: created.price_cents,
+              unit_amount: made.price_cents,
               product_data: {
                 name: `${capitalise(meeting)} with ${expertName}`,
-                description: `${created.minutes}-minute video ${meeting} on ${BRAND.name}`,
+                description: `${made.minutes}-minute ${meeting}, booked on ${BRAND.name}`,
               },
             },
           },
-          ...(created.service_fee_cents > 0
+          ...(made.service_fee_cents > 0
             ? [
                 {
                   quantity: 1,
                   price_data: {
                     currency: "usd",
-                    unit_amount: created.service_fee_cents,
+                    unit_amount: made.service_fee_cents,
                     product_data: {
                       name: "Service fee",
-                      description: `Covers the card payment. Refunded with the ${words.meeting}.`,
+                      description: "Covers the card payment. Not refunded if you cancel.",
                     },
                   },
                 },
@@ -131,41 +163,44 @@ export async function createBooking(
             : []),
         ],
         payment_intent_data: {
-          // Hold the amount now; it is charged only when the expert confirms.
+          // Hold the amount now. It is charged when the booking is confirmed:
+          // at once, or when the expert approves the request.
           capture_method: "manual",
           // Ties the later transfer to the expert to this payment.
-          transfer_group: `booking_${created.id}`,
-          description: `${BRAND.name} session ${created.id}`,
-          metadata: { booking_id: created.id },
+          transfer_group: `booking_${made.id}`,
+          description: `${BRAND.name} session ${made.id}`,
+          metadata: { booking_id: made.id },
         },
-        ...customerParam(customer),
+        ...payer,
         // For tracing in the Stripe Dashboard. The booking is found by the session id we store.
-        client_reference_id: created.id,
-        metadata: { booking_id: created.id },
+        client_reference_id: made.id,
+        metadata: { booking_id: made.id },
         submit_type: "book",
         custom_text: {
           submit: {
-            message: `Your card is held now. You are charged only if ${firstName(expertName) || "the expert"} confirms.`,
+            message: made.auto_confirm
+              ? `Your card is charged when you book. Cancel up to ${FREE_CANCEL_HOURS} hours before the start and the price comes back; the service fee does not.`
+              : `Your card is held now. You are charged only if ${firstName(expertName) || `the ${words.pro}`} confirms.`,
           },
         },
         expires_at: Math.floor(Date.now() / 1000) + CHECKOUT_MINUTES * 60,
-        success_url: `${origin}/api/bookings/return?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${origin}/api/bookings/return?cancelled=${created.id}&expert=${input.expertId}`,
+        success_url: `${origin}/b/${made.token}?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${origin}/b/${made.token}?left=1`,
         integration_identifier: "wisely_session_hold_pdxwqnrb",
       },
-      { idempotencyKey: `booking-checkout-${created.id}` },
+      { idempotencyKey: `booking-checkout-${made.id}` },
     )
     sessionId = session.id
     if (!session.url) throw new Error("Stripe returned no checkout URL")
 
-    await call(server, "booking_attach_checkout", { p_id: created.id, p_session_id: session.id })
-    return { id: created.id, checkoutUrl: session.url }
+    await call(server, "booking_attach_checkout", { p_id: made.id, p_session_id: session.id })
+    return { ...booking, checkoutUrl: session.url }
   } catch (error) {
-    // Nothing is held yet. Close the checkout and free the slot, whatever went wrong.
-    console.error("[bookings] could not open checkout for", created.id, error)
+    // Nothing is held yet. Close the checkout and free the time, whatever went wrong.
+    console.error("[bookings] could not open checkout for", made.id, error)
     await Promise.allSettled([
       sessionId && stripe ? stripe.checkout.sessions.expire(sessionId) : Promise.resolve(),
-      call(server, "booking_give_up", { p_id: created.id, p_session_id: null }),
+      call(server, "booking_give_up", { p_id: made.id, p_session_id: null }),
     ])
     throw error instanceof BookingError ? error : new BookingError("payment-unavailable")
   }
@@ -195,11 +230,25 @@ async function closeCheckout(stripe: Stripe, sessionId: string): Promise<void> {
 
 export type HoldOutcome = "held" | "gone" | "unknown" | "not-paid"
 
+interface ConfirmTarget {
+  id: string
+  auto_confirm: boolean
+  status: string
+  payment_status: string
+  expert_user_id: string
+}
+
+function confirmTarget(server: BookingServer, sessionId: string): Promise<ConfirmTarget | null> {
+  return call<ConfirmTarget | null>(server, "booking_confirm_target", { p_session_id: sessionId })
+}
+
 /**
- * A checkout finished: if the card is held, hand the request to the expert.
- * Called by the Stripe webhook and when the client lands back on the site;
- * both may run, in either order.
+ * A checkout finished: the card is held. An expert who confirms at once has
+ * the card charged and the booking confirmed here; otherwise the request goes
+ * to the expert. Called by the Stripe webhook and when the client lands back
+ * on the site; both may run, in either order, and the second changes nothing.
  *
+ * "held" means the booking has this payment, held or already charged.
  * "unknown" means the checkout belongs to something else on this Stripe
  * account, and is left alone.
  */
@@ -208,8 +257,14 @@ export async function confirmHold(stripe: Stripe, server: BookingServer, session
   if (session.mode !== "payment" || session.status !== "complete") return "not-paid"
 
   const intent = session.payment_intent
+  if (!intent || typeof intent === "string") return "not-paid"
+  if (intent.status === "succeeded") {
+    // Charged already: an earlier call confirmed the booking.
+    const target = await confirmTarget(server, session.id)
+    return target?.payment_status === "captured" ? "held" : "not-paid"
+  }
   // With a hold, a finished checkout leaves the payment waiting to be captured.
-  if (!intent || typeof intent === "string" || intent.status !== "requires_capture") return "not-paid"
+  if (intent.status !== "requires_capture") return "not-paid"
 
   const charge = intent.latest_charge
   const captureBefore =
@@ -223,7 +278,31 @@ export async function confirmHold(stripe: Stripe, server: BookingServer, session
 
   // The booking was given up while the client was paying: give the hold back.
   if (outcome === "gone") await releaseHold(stripe, intent.id)
+  if (outcome === "held") await afterHold(server, session.id)
   return outcome
+}
+
+/** The card is held: confirm at once if the expert asked for that, and tell both people where things stand. */
+async function afterHold(server: BookingServer, sessionId: string): Promise<void> {
+  try {
+    let target = await confirmTarget(server, sessionId)
+    if (!target) return
+    if (target.auto_confirm && target.status === "pending" && target.payment_status === "authorized") {
+      try {
+        await actOnBooking(server, target.expert_user_id, target.id, "approve")
+      } catch (error) {
+        // Another call got there first, or Stripe refused. The sweep tries again while the hold lasts.
+        if (!(error instanceof BookingError && error.reason === "forbidden")) {
+          console.error("[bookings] could not confirm at once", target.id, error)
+        }
+      }
+      target = (await confirmTarget(server, sessionId)) ?? target
+    }
+    if (target.status === "approved") await notifyBooking(server, target.id, "confirmed")
+    else if (target.status === "pending" && !target.auto_confirm) await notifyBooking(server, target.id, "requested")
+  } catch (error) {
+    console.error("[bookings] after the hold", sessionId, error)
+  }
 }
 
 /** A checkout expired unpaid: free its slot. Does nothing for checkouts that are not bookings. */
@@ -232,11 +311,54 @@ export async function abandonCheckout(server: BookingServer, sessionId: string):
 }
 
 interface Plan {
+  id: string
   step: "none" | "capture" | "release" | "refund" | "keep"
   payment_intent: string | null
   checkout_session: string | null
   payment_status: string
   price_cents: number
+  /** What a refund gives back: the price, and the service fee too when the expert is the one cancelling. */
+  refund_cents: number | null
+}
+
+/** Do at Stripe what the database said an action needs. Looks first, so doing it twice changes nothing. */
+async function moneyStep(server: BookingServer, plan: Plan): Promise<void> {
+  if (plan.step !== "capture" && plan.step !== "release" && plan.step !== "refund") return
+  const stripe = getStripe()
+  if (!stripe) throw new BookingError("payment-unavailable")
+
+  if (plan.step === "capture") {
+    if (!plan.payment_intent) throw new BookingError("failed")
+    const intent = await stripe.paymentIntents.retrieve(plan.payment_intent)
+    if (intent.status !== "succeeded") {
+      if (intent.status !== "requires_capture") {
+        // The bank or Stripe dropped the hold; the request cannot be confirmed any more.
+        await call(server, "booking_give_up", { p_id: plan.id, p_session_id: null })
+        throw new BookingError("hold-lost")
+      }
+      await stripe.paymentIntents.capture(intent.id, {}, { idempotencyKey: `booking-capture-${plan.id}` })
+    }
+  } else if (plan.step === "release") {
+    if (plan.payment_intent) {
+      const status = await releaseHold(stripe, plan.payment_intent)
+      // Charged in the meantime: the booking has moved on, so start again from its new state.
+      if (status === "succeeded") throw new BookingError("changed")
+    } else if (plan.checkout_session) {
+      await closeCheckout(stripe, plan.checkout_session)
+    }
+  } else {
+    if (!plan.payment_intent) throw new BookingError("failed")
+    const intent = await stripe.paymentIntents.retrieve(plan.payment_intent, { expand: ["latest_charge"] })
+    const charge = intent.latest_charge
+    // Part of the charge may be all that goes back, so "refunded" on the charge is not the test.
+    const refunded = charge && typeof charge !== "string" ? charge.amount_refunded > 0 : false
+    if (!refunded) {
+      await stripe.refunds.create(
+        { payment_intent: intent.id, ...(plan.refund_cents ? { amount: plan.refund_cents } : {}) },
+        { idempotencyKey: `booking-refund-${plan.id}` },
+      )
+    }
+  }
 }
 
 /**
@@ -258,42 +380,7 @@ export async function actOnBooking(
   })
   if (only && !only(plan)) return false
 
-  if (plan.step === "capture" || plan.step === "release" || plan.step === "refund") {
-    const stripe = getStripe()
-    if (!stripe) throw new BookingError("payment-unavailable")
-
-    if (plan.step === "capture") {
-      if (!plan.payment_intent) throw new BookingError("failed")
-      const intent = await stripe.paymentIntents.retrieve(plan.payment_intent)
-      if (intent.status !== "succeeded") {
-        if (intent.status !== "requires_capture") {
-          // The bank or Stripe dropped the hold; the request cannot be confirmed any more.
-          await call(server, "booking_give_up", { p_id: bookingId, p_session_id: null })
-          throw new BookingError("hold-lost")
-        }
-        await stripe.paymentIntents.capture(intent.id, {}, { idempotencyKey: `booking-capture-${bookingId}` })
-      }
-    } else if (plan.step === "release") {
-      if (plan.payment_intent) {
-        const status = await releaseHold(stripe, plan.payment_intent)
-        // Charged in the meantime: the booking has moved on, so start again from its new state.
-        if (status === "succeeded") throw new BookingError("changed")
-      } else if (plan.checkout_session) {
-        await closeCheckout(stripe, plan.checkout_session)
-      }
-    } else {
-      if (!plan.payment_intent) throw new BookingError("failed")
-      const intent = await stripe.paymentIntents.retrieve(plan.payment_intent, { expand: ["latest_charge"] })
-      const charge = intent.latest_charge
-      const refunded = charge && typeof charge !== "string" ? charge.refunded : false
-      if (!refunded) {
-        await stripe.refunds.create(
-          { payment_intent: intent.id },
-          { idempotencyKey: `booking-refund-${bookingId}` },
-        )
-      }
-    }
-  }
+  await moneyStep(server, plan)
 
   await call(server, "booking_apply", {
     p_id: bookingId,
@@ -302,6 +389,31 @@ export async function actOnBooking(
     p_step: plan.step,
   })
   return true
+}
+
+/**
+ * Cancel a booking, or mark a lesson that has started as done, as whoever
+ * holds its secret link: the client. Returns the booking's id, or null when
+ * `only` said to leave it.
+ */
+export async function actAsGuest(
+  server: BookingServer,
+  token: string,
+  action: "cancel" | "complete",
+  only?: (plan: Plan) => boolean,
+): Promise<string | null> {
+  const plan = await call<Plan>(server, "booking_plan_guest", { p_token: token, p_action: action })
+  if (only && !only(plan)) return null
+
+  await moneyStep(server, plan)
+
+  await call(server, "booking_apply_guest", { p_token: token, p_action: action, p_step: plan.step })
+  return plan.id
+}
+
+/** Read a booking by its secret link, for the pages a guest sees. Null when the link is nobody's. */
+export async function bookingByToken(server: BookingServer, token: string): Promise<BookingView | null> {
+  return call<BookingView | null>(server, "booking_by_token", { p_token: token })
 }
 
 /**
@@ -390,10 +502,28 @@ export async function sweepBookings(force = false): Promise<SweepResult | null> 
       }
       await call(server, "booking_give_up", { p_id: row.id, p_session_id: null })
       result.released += 1
+      // A held card that nobody answered: the client hears that the request ran out.
+      if (row.payment_intent) await notifyBooking(server, row.id, "cancelled")
     } catch (error) {
       console.error("[bookings] could not give up", row.id, error)
       result.failed += 1
     }
+  }
+
+  // Bookings that were to be confirmed at once, and whose card is still only held.
+  try {
+    const waiting = await call<{ id: string; expert_user_id: string }[]>(server, "bookings_to_confirm")
+    for (const row of waiting) {
+      try {
+        await actOnBooking(server, row.expert_user_id, row.id, "approve")
+        await notifyBooking(server, row.id, "confirmed")
+      } catch (error) {
+        console.error("[bookings] could not confirm", row.id, error)
+        result.failed += 1
+      }
+    }
+  } catch (error) {
+    console.error("[bookings] could not list bookings to confirm", error)
   }
 
   for (const row of due.payouts) {

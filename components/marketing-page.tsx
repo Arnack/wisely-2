@@ -1,6 +1,6 @@
 import type React from "react"
 import Link from "next/link"
-import { ArrowRight, CalendarCheck, Code2, CreditCard, Link2, RotateCcw, Search, ShieldCheck, Star, Tag, Video } from "lucide-react"
+import { ArrowRight, CalendarCheck, Code2, CreditCard, Link2, RotateCcw, Search, ShieldCheck, Star, Tag, UserRound, Users, Video } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
@@ -8,8 +8,10 @@ import { PenTick, PenUnderline } from "@/components/pen-marks"
 import { FeeCalculator, type PublicFees } from "@/components/fee-calculator"
 import { createClient } from "@/lib/supabase/server"
 import { billingConfigured } from "@/lib/billing-server"
+import { emailConfigured } from "@/lib/email"
 import { FREE_CANCEL_HOURS, countryName, feeAt, formatCents, formatPercent } from "@/lib/payouts"
 import { BRAND } from "@/lib/brand"
+import { PRO_PRICE_USD } from "@/lib/billing"
 
 /** What the database charges, for the page to quote. Null when it cannot be read. */
 interface Schedule extends PublicFees {
@@ -109,6 +111,7 @@ function Kicker({ children }: { children: React.ReactNode }) {
 /** The signed-out home page, for language tutors first. Rendered by app/page.tsx, which owns "/". */
 export async function MarketingPage() {
   const paid = billingConfigured()
+  const emails = emailConfigured()
   const { schedule, countries } = await readFacts()
   // Fees are quoted only where this site takes payments and the numbers could be read.
   const fees = paid ? schedule : null
@@ -117,31 +120,41 @@ export async function MarketingPage() {
     {
       icon: Link2,
       title: "A booking page of your own",
-      text: "Your languages, levels, rate, open hours, reviews and an introduction video. Send the link to your students and they pick a time there.",
+      text: "Your lessons with their lengths and prices, your open times, reviews and a video. Send the link: students pick a time and book, with no account.",
     },
-    paid
-      ? {
-          icon: CreditCard,
-          title: "Card payments, handled",
-          text: "A student's card is held when they ask for a time and charged when you confirm. Your share goes to your bank every week.",
-        }
-      : {
-          icon: CalendarCheck,
-          title: "You confirm every request",
-          text: "A student asks for one of your open times and says what they want to work on. You say yes or no.",
-        },
+    {
+      icon: CalendarCheck,
+      title: "A schedule that keeps itself",
+      text: "Set your weekly hours and days off once. Open times follow them and the bookings you have, in each student's own time zone. Confirm at once, or approve each request.",
+    },
+    ...(paid
+      ? [
+          {
+            icon: CreditCard,
+            title: "Paid your way",
+            text: "By card when booking, with your share sent to your bank every week, or directly to you with no fee. You choose for each kind of lesson.",
+          },
+        ]
+      : []),
+    {
+      icon: Users,
+      title: "Your students in one place",
+      text: "Everyone who books has a record with their lessons, how to reach them and your own notes. Add the students you already have.",
+    },
     {
       icon: Video,
-      title: "A lesson room in the browser",
-      text: "Each lesson has a room that opens 15 minutes before the start, with video, sound and screen sharing. No links to send around.",
+      title: "In the browser, or where you already meet",
+      text: "Each lesson has a room that opens 15 minutes before the start, with video, sound and screen sharing. Prefer Zoom or Meet? Add your link and lessons are held there.",
     },
-    {
-      icon: ShieldCheck,
-      title: "Your time is protected",
-      text: paid
-        ? `A student can cancel free up to ${FREE_CANCEL_HOURS} hours before. Later than that the lesson is charged, and you are paid for the time you kept.`
-        : "You open only the hours that suit you, and nobody books a time you have not offered.",
-    },
+    ...(paid
+      ? [
+          {
+            icon: ShieldCheck,
+            title: "Your time is protected",
+            text: `A student can cancel up to ${FREE_CANCEL_HOURS} hours before and get the price back. Later than that the lesson is charged, and you are paid for the time you kept.`,
+          },
+        ]
+      : []),
   ]
 
   const faq = [
@@ -149,7 +162,7 @@ export async function MarketingPage() {
       ? [
           {
             q: `How much does ${BRAND.name} take?`,
-            a: `${formatPercent(fees.base_bps)} of the lesson price. It falls by ${formatPercent(fees.record_bps)} after ${fees.record_sessions} paid lessons with no disputed payment in the past year, and by ${formatPercent(fees.rating_bps)} with a rating of ${fees.rating_min} or higher from ${fees.rating_reviews} students who paid, never below ${formatPercent(fees.floor_bps)}. Card costs are covered by a ${formatCents(fees.service_fee_cents)} service fee the student pays. There is no monthly charge.`,
+            a: `${formatPercent(fees.base_bps)} of the price of a lesson paid by card through ${BRAND.name}. Lessons your students pay you for directly carry no fee. The percentage falls by ${formatPercent(fees.record_bps)} after ${fees.record_sessions} paid lessons with no disputed payment in the past year, and by ${formatPercent(fees.rating_bps)} with a rating of ${fees.rating_min} or higher from ${fees.rating_reviews} students who paid, never below ${formatPercent(fees.floor_bps)}. Card costs are covered by a ${formatCents(fees.service_fee_cents)} service fee the student pays. There is no monthly charge.`,
           },
           {
             q: "When am I paid?",
@@ -161,20 +174,36 @@ export async function MarketingPage() {
           },
           {
             q: "What if a student cancels late?",
-            a: `A student can cancel free of charge up to ${FREE_CANCEL_HOURS} hours before the start. Later than that the lesson is charged and you are paid.`,
+            a: `A student can cancel up to ${FREE_CANCEL_HOURS} hours before the start and gets the price back. Later than that the lesson is charged and you are paid.`,
+          },
+          {
+            q: "Do students have to pay through the site?",
+            a: "No. For each kind of lesson you choose: by card when booking, or directly to you. A lesson paid directly carries no fee; you tell the student how to pay, and mark it as paid yourself.",
           },
         ]
       : []),
     {
       q: "Can I bring my own students?",
-      a: "Yes. Your page has its own link. Your students open it, create an account and pick one of your open times.",
+      a: "Yes, that is what it is for. Your page has its own link: your students open it, pick a time and book. They need no account.",
     },
     ...(fees && countries.length > 0
       ? [{ q: "Where do I need to live?", a: `You can be paid in ${list(countries)}.` }]
       : []),
     {
       q: "Do I need Zoom or anything else?",
-      a: "No. Every lesson has its own room that opens in the browser 15 minutes before the start, with video, sound and screen sharing.",
+      a: "No, but you can use it. Every lesson has its own room that opens in the browser 15 minutes before the start, with video, sound and screen sharing. If you would rather meet on Zoom, Google Meet or anything else, add your link and lessons are held there.",
+    },
+    ...(paid
+      ? [
+          {
+            q: "Can I offer a trial lesson?",
+            a: `Yes, on the Pro plan ($${PRO_PRICE_USD} a month): a lesson only new students can book, free or at a price of its own. Everything else is in the free plan.`,
+          },
+        ]
+      : []),
+    {
+      q: "Does a student need an account?",
+      a: "No. They leave a name and an email address, and get a link to their booking: to join, add it to a calendar or cancel. An account, if they want one, keeps their lessons in one place.",
     },
     {
       q: "I'm not a language tutor. Can I use it?",
@@ -202,14 +231,14 @@ export async function MarketingPage() {
               </h1>
               <p className="type-lead mt-6 max-w-xl">
                 {fees
-                  ? `A booking page, card payments and a lesson room in one place. ${BRAND.name} keeps ${formatPercent(fees.base_bps)} of a lesson, falling to ${formatPercent(fees.floor_bps)} as you teach. Card costs are paid by a small service fee on the student's side.`
-                  : "A booking page and a lesson room in one place. Students pick one of your open times, you confirm, and the lesson runs in the browser."}
+                  ? `A booking link, a schedule and your students in one place. They book without an account and pay by card or directly to you. ${BRAND.name} keeps ${formatPercent(fees.base_bps)} of lessons paid by card, falling to ${formatPercent(fees.floor_bps)} as you teach, and nothing of the rest.`
+                  : "A booking link, a schedule and your students in one place. They pick a time and book without an account, and you meet in the browser or wherever you already do."}
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Button variant="pen" size="lg" asChild>
                   <Link href="/signup?role=expert">
-                    Start teaching
+                    Create your booking page
                     <ArrowRight aria-hidden />
                   </Link>
                 </Button>
@@ -220,10 +249,10 @@ export async function MarketingPage() {
 
               <ul className="mt-10 space-y-2.5">
                 {[
-                  "Your languages, levels and a video on your page",
-                  "A trial lesson for new students, free or at your price",
-                  paid ? "A lesson cancelled late is still paid" : "You confirm every request",
-                  "Lessons run in the browser, with nothing to install",
+                  "Your own link: students book without an account",
+                  "Weekly hours, days off, and lessons with their own prices",
+                  paid ? "Paid by card, or directly to you with no fee" : "Confirmed at once, or after your approval",
+                  "Lessons in the browser, or on Zoom, Meet or any link of yours",
                 ].map((promise) => (
                   <li key={promise} className="flex items-start gap-2.5 text-sm">
                     <PenTick className="mt-px" />
@@ -251,9 +280,9 @@ export async function MarketingPage() {
                 <Kicker>What you keep</Kicker>
                 <h2 className="type-h1 mt-3 text-balance">One fee, and you see it before you start</h2>
                 <p className="mt-4 text-[1.0625rem] leading-7 text-muted-foreground">
-                  {BRAND.name} keeps {formatPercent(fees.base_bps)} of the lesson price. Card costs are covered by a{" "}
-                  {formatCents(fees.service_fee_cents)} service fee the student pays, so they never come out of your
-                  share. There is no monthly charge.
+                  {BRAND.name} keeps {formatPercent(fees.base_bps)} of the price of a lesson paid by card. Card costs are
+                  covered by a {formatCents(fees.service_fee_cents)} service fee the student pays, so they never come
+                  out of your share. A lesson paid to you directly carries no fee, and there is no monthly charge.
                 </p>
                 <ul className="mt-6 space-y-3.5">
                   <li className="flex items-start gap-3">
@@ -296,7 +325,7 @@ export async function MarketingPage() {
         {/* What you get */}
         <section className="container py-16 md:py-24">
           <Kicker>What you get</Kicker>
-          <h2 className="type-h1 mt-3 max-w-[20em] text-balance">Everything a lesson needs, and nothing else</h2>
+          <h2 className="type-h1 mt-3 max-w-[20em] text-balance">Bookings, students and lessons, without the admin</h2>
           <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
             {features.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex items-start gap-4 rounded-xl border bg-card p-6">
@@ -326,19 +355,17 @@ export async function MarketingPage() {
               {[
                 {
                   title: "Set up your page",
-                  text: "Say which languages you teach and speak, add a video if you like, set an hourly rate and mark the times you are free.",
+                  text: "Add your lessons with their lengths and prices, and the hours you teach. It takes a few minutes.",
                 },
                 {
                   title: "Send your link",
-                  text: paid
-                    ? "Your students book and pay from your page. New students can find you in the directory as well."
-                    : "Your students book from your page. New students can find you in the directory as well.",
+                  text: "Your students pick a time and book, with no account. New students can find you in the directory too, if you choose to be listed.",
                 },
                 {
-                  title: paid ? "Confirm, teach, get paid" : "Confirm and teach",
+                  title: paid ? "Teach, and get paid" : "Teach",
                   text: paid
-                    ? "You confirm each request, the lesson runs in the browser, and your share goes to your bank every week."
-                    : "You confirm each request, and the lesson runs in the browser.",
+                    ? "Bookings land in your schedule, confirmed at once or after your approval. What is paid by card reaches your bank every week."
+                    : "Bookings land in your schedule, confirmed at once or after your approval.",
                 },
               ].map((step, index) => (
                 <li key={step.title} className="flex gap-5 p-5 sm:p-6">
@@ -399,24 +426,26 @@ export async function MarketingPage() {
                     ? "You see it before you pick a time, with the small service fee and the total."
                     : "You see the tutor's rate before you pick a time.",
                 },
+                {
+                  icon: UserRound,
+                  title: "No account needed.",
+                  text: emails
+                    ? "Pick a time and leave your name and email. The link to your booking comes by email."
+                    : "Pick a time and leave your name and email. You get a link to your booking, to join or cancel.",
+                },
                 ...(paid
                   ? [
                       {
-                        icon: ShieldCheck,
-                        title: "Charged only when confirmed.",
-                        text: "Your card is held when you ask, and charged when the tutor says yes.",
-                      },
-                      {
                         icon: RotateCcw,
-                        title: "Free cancellation.",
-                        text: `Cancel up to ${FREE_CANCEL_HOURS} hours before the start and you get everything back.`,
+                        title: "Cancel in time, get the price back.",
+                        text: `Up to ${FREE_CANCEL_HOURS} hours before the start. The small service fee is not refunded.`,
                       },
                     ]
                   : [
                       {
                         icon: Video,
                         title: "Nothing to install.",
-                        text: "The lesson runs in your browser.",
+                        text: "The lesson runs in your browser, or where your tutor already meets.",
                       },
                     ]),
               ].map(({ icon: Icon, title, text }) => (
@@ -486,14 +515,14 @@ export async function MarketingPage() {
         <section className="relative isolate overflow-hidden border-t">
           <div aria-hidden className="bg-paper absolute inset-0 -z-10" />
           <div className="container flex flex-col items-center gap-4 py-16 text-center md:py-20">
-            <h2 className="type-h1 max-w-[16em] text-balance">Teach your next lesson here</h2>
+            <h2 className="type-h1 max-w-[16em] text-balance">Take your next booking here</h2>
             <p className="max-w-xl text-[1.0625rem] leading-7 text-muted-foreground">
-              Create your page, open your hours and send the link to your students.
+              Create your page, set your hours and send the link to your students.
             </p>
             <div className="mt-3 flex flex-col gap-3 sm:flex-row">
               <Button variant="pen" size="lg" asChild>
                 <Link href="/signup?role=expert">
-                  Start teaching
+                  Create your booking page
                   <ArrowRight aria-hidden />
                 </Link>
               </Button>

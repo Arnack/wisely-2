@@ -5,6 +5,7 @@ import { MainNav, MobileTabBar, type Role } from "@/components/main-nav"
 import { UserNav } from "@/components/user-nav"
 import { ModeToggle } from "@/components/mode-toggle"
 import { Button } from "@/components/ui/button"
+import { capitalise, fieldWords } from "@/lib/expert-field"
 
 export async function SiteHeader() {
   const supabase = await createClient()
@@ -19,18 +20,25 @@ export async function SiteHeader() {
     userProfile = data
   }
 
-  const role: Role = userProfile?.role === "expert" ? "expert" : "user"
+  // Someone with a booking page of their own gets the schedule and its setup; everyone else, their bookings.
+  let field: string | null = null
+  if (userProfile?.role === "expert") {
+    const { data: expert } = await supabase.from("expert_profiles").select("field").eq("user_id", userProfile.id).maybeSingle()
+    field = expert?.field ?? null
+  }
+  const role: Role = field !== null ? "expert" : "user"
+  const meetings = `${capitalise(fieldWords(field).meeting)}s`
 
   return (
     <>
       <header className="sticky top-0 z-40 w-full border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/75">
         <div className="container flex h-14 items-center gap-6 md:h-16">
           <Logo />
-          {userProfile && <MainNav role={role} className="hidden md:flex" />}
+          {userProfile && <MainNav role={role} meetings={meetings} className="hidden md:flex" />}
           <div className="ml-auto flex items-center gap-1">
             <ModeToggle />
             {userProfile ? (
-              <UserNav user={userProfile} />
+              <UserNav user={{ ...userProfile, role }} />
             ) : (
               <>
                 {/* The directory is open to visitors. */}
@@ -41,14 +49,14 @@ export async function SiteHeader() {
                   <Link href="/login">Sign in</Link>
                 </Button>
                 <Button asChild>
-                  <Link href="/signup">Get started</Link>
+                  <Link href="/signup?role=expert">Get started</Link>
                 </Button>
               </>
             )}
           </div>
         </div>
       </header>
-      {userProfile && <MobileTabBar role={role} />}
+      {userProfile && <MobileTabBar role={role} meetings={meetings} />}
     </>
   )
 }

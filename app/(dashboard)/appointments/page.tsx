@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/page-header"
 import { EmptyState } from "@/components/empty-state"
 import { isAhead } from "@/lib/call-window"
 
-export const metadata = { title: "Appointments" }
+export const metadata = { title: "My bookings" }
 
 // Why the call page sent someone back here.
 const CALL_ERRORS: Record<string, string> = {
@@ -32,6 +32,13 @@ export default async function AppointmentsPage({
 
   if (!user) return null
 
+  // Bookings made as a guest under this account's address come over once the
+  // address is confirmed. Nothing to do when there are none.
+  await supabase.rpc("claim_client_records").then(
+    () => {},
+    () => {},
+  )
+
   // Get user's appointments with expert details and meeting URLs
   const { data: appointments } = await supabase
     .from("appointments")
@@ -40,7 +47,7 @@ export default async function AppointmentsPage({
       expert_profiles!inner(
         field,
         title,
-        hourly_rate,
+        handle,
         users!inner(full_name, avatar_url)
       ),
       reviews(rating, comment)
@@ -63,7 +70,7 @@ export default async function AppointmentsPage({
 
   return (
     <div className="space-y-8">
-      <PageHeader kicker="Bookings" title="Appointments" description="Your requests, confirmed bookings and history.">
+      <PageHeader kicker="Bookings" title="My bookings" description="What you have booked with others: requests, confirmed bookings and history.">
         <Button variant="outline" asChild>
           <Link href="/experts">
             <Search aria-hidden />
@@ -95,7 +102,7 @@ export default async function AppointmentsPage({
         <div className="rounded-xl border bg-card">
           <EmptyState
             icon={CalendarPlus}
-            title="No appointments yet"
+            title="Nothing booked yet"
             description="Find a tutor or an expert, pick a time and say what you want to cover."
           >
             <Button variant="pen" asChild>

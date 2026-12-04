@@ -38,7 +38,10 @@ interface ExpertData {
   title: string
   description: string | null
   expertise_areas: string[]
-  hourly_rate: number | null
+  /** The path of the booking page. */
+  handle: string
+  /** What they offer, for the "from" price. */
+  services?: { price_cents: number; is_active: boolean; newcomers_only: boolean }[] | null
   subscription_type: "free" | "premium"
   is_available: boolean
   rating: number
@@ -51,6 +54,12 @@ interface ExpertData {
     full_name: string
     avatar_url: string | null
   }
+}
+
+/** The lowest price of what an expert offers, in cents; a trial does not count. Null when nothing is on offer. */
+function fromCents(expert: ExpertData): number | null {
+  const prices = (expert.services ?? []).filter((s) => s.is_active && !s.newcomers_only).map((s) => s.price_cents)
+  return prices.length > 0 ? Math.min(...prices) : null
 }
 
 interface ExpertsSearchProps {
@@ -116,7 +125,7 @@ function ExpertCard({ expert }: { expert: ExpertData }) {
   const teaches = expert.field === "languages" ? expert.teaches || [] : []
   return (
     <Link
-      href={`/experts/${expert.id}`}
+      href={`/${expert.handle}`}
       className="group flex h-full flex-col rounded-xl border bg-card p-5 transition-[border-color,box-shadow] duration-150 hover:border-input hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <div className="flex items-center gap-3">
@@ -154,10 +163,18 @@ function ExpertCard({ expert }: { expert: ExpertData }) {
 
       <div className="mt-auto flex items-end justify-between gap-3 pt-5">
         <Rating expert={expert} />
-        <p className="text-right">
-          <span className="type-figure text-lg">{formatMoney(expert.hourly_rate)}</span>
-          <span className="text-sm text-muted-foreground"> / hour</span>
-        </p>
+        {fromCents(expert) !== null && (
+          <p className="text-right">
+            {fromCents(expert) === 0 ? (
+              <span className="type-figure text-lg">Free</span>
+            ) : (
+              <>
+                <span className="text-sm text-muted-foreground">from </span>
+                <span className="type-figure text-lg">{formatMoney((fromCents(expert) ?? 0) / 100)}</span>
+              </>
+            )}
+          </p>
+        )}
       </div>
     </Link>
   )
@@ -203,9 +220,12 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
           users!inner(
             full_name,
             avatar_url
-          )
+          ),
+          services(price_cents, is_active, newcomers_only)
         `)
           .eq("is_available", true)
+          // The directory lists only those who asked to be in it.
+          .eq("listed", true)
 
         // Apply filters
         if (searchFilters.field !== "all") {
@@ -220,10 +240,6 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
           query = query.gte("rating", searchFilters.minRating)
         }
 
-        if (searchFilters.maxHourlyRate < MAX_RATE) {
-          query = query.lte("hourly_rate", searchFilters.maxHourlyRate)
-        }
-
         if (searchFilters.subscriptionType !== "all") {
           query = query.eq("subscription_type", searchFilters.subscriptionType)
         }
@@ -231,7 +247,8 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
         // Apply sorting
         const sortColumn =
           searchFilters.sortBy === "price"
-            ? "hourly_rate"
+            ? // Prices belong to what each expert offers; they are sorted below, once loaded.
+              "rating"
             : searchFilters.sortBy === "reviews"
               ? "total_reviews"
               : searchFilters.sortBy === "newest"
@@ -248,6 +265,15 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
         if (error) throw error
 
         let filteredData: ExpertData[] = data || []
+
+        // Price: by the lowest price of what each one offers.
+        if (searchFilters.maxHourlyRate < MAX_RATE) {
+          filteredData = filteredData.filter((expert) => (fromCents(expert) ?? 0) <= searchFilters.maxHourlyRate * 100)
+        }
+        if (searchFilters.sortBy === "price") {
+          const direction = searchFilters.sortOrder === "asc" ? 1 : -1
+          filteredData = [...filteredData].sort((a, b) => direction * ((fromCents(a) ?? 0) - (fromCents(b) ?? 0)))
+        }
 
         // Apply text search and expertise filters on client side for better UX
         if (searchFilters.searchTerm) {
@@ -365,7 +391,7 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
       ? [
           {
             key: "rate",
-            label: `Up to ${formatMoney(filters.maxHourlyRate)} / hour`,
+            label: `From ${formatMoney(filters.maxHourlyRate)} or less`,
             remove: () => update({ maxHourlyRate: MAX_RATE }),
           },
         ]
@@ -547,7 +573,7 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
 
         <div className="space-y-2">
           <Label id="filter-rate" className="flex justify-between">
-            Hourly rate
+            Price from
             <span className="font-normal tabular-nums text-muted-foreground">
               {rateDraft >= MAX_RATE ? "Any" : `Up to ${formatMoney(rateDraft)}`}
             </span>

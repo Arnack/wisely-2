@@ -13,6 +13,7 @@ export type BookingErrorReason =
   | "forbidden"
   | "not-now"
   | "changed"
+  | "limit"
   | "hold-lost"
   | "payment-unavailable"
   | "failed"
@@ -31,7 +32,11 @@ export class BookingError extends Error {
 function fromDatabase(error: { code?: string; message: string }): BookingError {
   switch (error.code) {
     case "23505":
+    // The table's own rule against two bookings at one time.
+    case "23P01":
       return new BookingError("slot-taken")
+    case "54000":
+      return new BookingError("limit", error.message)
     case "23514":
       return new BookingError("slot-invalid", error.message)
     case "42501":
@@ -64,4 +69,53 @@ export async function call<T>(server: BookingServer, fn: string, args: Record<st
   const { data, error } = await server.db.rpc(fn, { p_secret: server.secret, ...args })
   if (error) throw fromDatabase(error)
   return data as T
+}
+
+/**
+ * A booking as the server reads it (booking_by_token, booking_context): all a
+ * page or an email about it needs, both people included. What each of them is
+ * shown is decided where it is used; never hand this whole to a browser.
+ */
+export interface BookingView {
+  id: string
+  /** The secret part of the booking's own link. */
+  token: string | null
+  status: "pending" | "approved" | "declined" | "completed" | "cancelled"
+  payment_status: "none" | "awaiting" | "authorized" | "captured" | "released" | "refunded"
+  livemode: boolean | null
+  title: string
+  note: string | null
+  scheduled_at: string
+  ends_at: string
+  duration_minutes: number
+  price_cents: number
+  service_fee_cents: number
+  refunded_cents: number | null
+  /** A lesson settled directly between the two: the price that was shown. */
+  direct_price_cents: number | null
+  direct_paid: boolean
+  currency: string
+  is_trial: boolean
+  auto_confirm: boolean
+  cancelled_by: "client" | "expert" | "system" | null
+  hold_expires_at: string | null
+  checkout_session: string | null
+  /** The client's account, when the booking is on one. */
+  user_id: string | null
+  room_key: string
+  external_call_url: string | null
+  expert: {
+    id: string
+    user_id: string
+    handle: string
+    name: string
+    email: string
+    avatar_url: string | null
+    timezone: string
+    field: string
+    contact_note: string
+    pay_note: string
+  }
+  client: { id: string; user_id: string | null; name: string; email: string | null; contact: string }
+  service: { id: string; name: string; slug: string } | null
 }

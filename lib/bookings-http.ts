@@ -9,6 +9,7 @@ const STATUS: Record<BookingErrorReason, number> = {
   forbidden: 403,
   "not-now": 409,
   changed: 409,
+  limit: 429,
   "hold-lost": 409,
   "payment-unavailable": 503,
   failed: 500,
@@ -23,6 +24,12 @@ export function bookingErrorResponse(error: unknown, context: string) {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const TOKEN = /^[0-9a-f]{64}$/
+
+/** The secret part of a booking's own link (/b/<token>). */
+export function isBookingToken(value: unknown): value is string {
+  return typeof value === "string" && TOKEN.test(value)
+}
 
 export function isUuid(value: unknown): value is string {
   return typeof value === "string" && UUID.test(value)

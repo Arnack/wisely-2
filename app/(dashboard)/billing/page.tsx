@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/page-header"
 import { PenTick } from "@/components/pen-marks"
 import { LocalTime } from "@/components/local-time"
 import { AwaitPlan, ManageButton, UpgradeButton } from "@/components/billing-actions"
+import { CreatePageButton } from "@/components/create-page-button"
 
 export const metadata = { title: "Plan and billing" }
 
@@ -27,6 +28,8 @@ export default async function BillingPage({
   const { data: profile } = await supabase.from("users").select("role").eq("id", user.id).single()
   const plan = planForRole(profile?.role)
   const details = PLANS[plan]
+  // Pro is for people who take bookings. Someone without a booking page has nothing to buy here.
+  const offered = plan === "expert_pro"
 
   const configured = billingConfigured()
   const livemode = stripeLivemode()
@@ -48,7 +51,11 @@ export default async function BillingPage({
         kicker="Account"
         title="Plan and billing"
         description={
-          subscription ? `You are on ${details.name}.` : `You are on the free plan. ${details.name} is ${price}.`
+          subscription
+            ? `You are on ${details.name}.`
+            : offered
+              ? `You are on the free plan. ${details.name} is ${price}.`
+              : "Booking a lesson or a session costs nothing beyond its price. Plans are for people who take bookings."
         }
       />
 
@@ -66,12 +73,12 @@ export default async function BillingPage({
 
       <section className="panel-action max-w-2xl p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="type-h2">{details.name}</h2>
+          <h2 className="type-h2">{offered || subscription ? details.name : PLANS.expert_pro.name}</h2>
           {subscription ? <Badge variant="brand">Active</Badge> : <p className="type-figure">{price}</p>}
         </div>
 
         <ul className="mt-5 space-y-2.5">
-          {details.perks.map((perk) => (
+          {(offered || subscription ? details.perks : PLANS.expert_pro.perks).map((perk) => (
             <li key={perk} className="flex items-start gap-2.5 text-sm">
               <PenTick className="mt-px" />
               {perk}
@@ -89,6 +96,11 @@ export default async function BillingPage({
                   <LocalTime iso={subscription.current_period_end} variant="date" className="text-foreground" />
                 </p>
               )}
+            </>
+          ) : !offered ? (
+            <>
+              <CreatePageButton variant="pen" />
+              <p className="text-sm text-muted-foreground">Pro is for people who take bookings. Booking others is free.</p>
             </>
           ) : configured ? (
             <>

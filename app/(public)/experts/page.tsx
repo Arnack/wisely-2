@@ -9,7 +9,7 @@ const HEADERS: Record<ExpertField | "all", { kicker: string; title: string; desc
   all: {
     kicker: "Directory",
     title: "Find a tutor or an expert",
-    description: "Language tutors, IT consultants and more. Every page shows the hourly rate and the open times.",
+    description: "Language tutors, IT consultants and more. Every page shows the prices and the open times.",
   },
   languages: {
     kicker: "Languages",
@@ -19,12 +19,12 @@ const HEADERS: Record<ExpertField | "all", { kicker: string; title: string; desc
   it: {
     kicker: "IT & tech",
     title: "Find an IT consultant",
-    description: "Code reviews, system design, interviews and careers in tech. The rate is on every page.",
+    description: "Code reviews, system design, interviews and careers in tech. Prices are on every page.",
   },
   other: {
     kicker: "Other fields",
     title: "Find an expert",
-    description: "Business, design, coaching and the rest. The rate is on every page.",
+    description: "Business, design, coaching and the rest. Prices are on every page.",
   },
 }
 
@@ -45,9 +45,12 @@ export default async function ExpertsPage({ searchParams }: ExpertsPageProps) {
       users!inner(
         full_name,
         avatar_url
-      )
+      ),
+      services(price_cents, is_active, newcomers_only)
     `)
     .eq("is_available", true)
+    // The directory lists only those who asked to be in it.
+    .eq("listed", true)
   if (field !== "all") query = query.eq("field", field)
   const { data: experts } = await query
     .order("subscription_type", { ascending: false })
@@ -58,6 +61,7 @@ export default async function ExpertsPage({ searchParams }: ExpertsPageProps) {
     .from("expert_profiles")
     .select("expertise_areas, teaches, field")
     .eq("is_available", true)
+    .eq("listed", true)
 
   const sorted = (values: string[]) => Array.from(new Set(values)).sort((a, b) => a.localeCompare(b))
   const allExpertiseAreas = sorted((allExperts ?? []).flatMap((expert: any) => expert.expertise_areas || []))

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { VideoCall } from "@/components/video-call"
 import { APPOINTMENT_ROOM_PREFIX, TEST_ROOM_PREFIX, callWindowState } from "@/lib/call-window"
+import { safeCallUrl } from "@/lib/scheduling"
 
 export const metadata = { title: "Call" }
 
@@ -44,7 +45,8 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
   }
 
   const isExpert = userProfile.role === "expert"
-  const appointmentsPath = isExpert ? "/expert/appointments" : "/appointments"
+  // Where someone is sent when the room is not theirs to enter: their schedule, or their own bookings.
+  const appointmentsPath = isExpert ? "/" : "/appointments"
 
   // A test call: no booking, nothing to check beyond being signed in.
   if (roomName.startsWith(TEST_ROOM_PREFIX) && /^[a-z0-9-]{6,64}$/i.test(roomName)) {
@@ -77,7 +79,7 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
         user_id,
         users(id, full_name)
       ),
-      users(full_name)
+      clients(name)
     `)
     .eq("id", appointmentId)
     .single()
@@ -100,6 +102,12 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
     redirect(`${appointmentsPath}?error=appointment-not-approved`)
   }
 
+  // A lesson held elsewhere has no room here: on to the expert's own link.
+  const outside = safeCallUrl(appointment.external_call_url)
+  if (outside) {
+    redirect(outside)
+  }
+
   // Open from 15 minutes before the start until 30 minutes after the end
   if (callWindowState(appointment.scheduled_at, appointment.duration_minutes) !== "open") {
     redirect(`${appointmentsPath}?error=call-time-invalid`)
@@ -107,16 +115,17 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
 
   const peerName: string | undefined = isCustomer
     ? appointment.expert_profiles?.users?.full_name
-    : appointment.users?.full_name
+    : appointment.clients?.name
 
   return (
     <VideoCall
       roomName={roomName}
+      channelKey={appointment.room_key}
       userId={user.id}
       userName={userProfile.full_name}
       userEmail={userProfile.email}
       peerName={peerName}
-      returnTo={appointmentsPath}
+      returnTo={isBookedExpert ? "/" : "/appointments"}
       appointment={{
         id: appointment.id,
         title: appointment.title,

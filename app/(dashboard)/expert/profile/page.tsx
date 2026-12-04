@@ -4,7 +4,7 @@ import { ExpertProfile } from "@/components/expert-profile"
 import { PageHeader } from "@/components/page-header"
 import { fieldWords } from "@/lib/expert-field"
 
-export const metadata = { title: "Profile" }
+export const metadata = { title: "Your page" }
 
 export default async function ExpertProfilePage() {
   const supabase = await createClient()
@@ -45,15 +45,15 @@ export default async function ExpertProfilePage() {
     .single()
 
   if (!expertProfile) {
-    redirect("/expert/dashboard")
+    redirect("/")
   }
 
   return (
     <div className="space-y-6">
       <PageHeader
-        kicker="Public profile"
-        title="Profile"
-        description={`This is what ${fieldWords(expertProfile.field).client}s read before they book you.`}
+        kicker="Booking page"
+        title="Your page"
+        description={`Your link, and what ${fieldWords(expertProfile.field).client}s read before they book you.`}
       />
 
       <ExpertProfile expertProfile={expertProfile} />

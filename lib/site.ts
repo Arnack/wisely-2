@@ -1,3 +1,5 @@
+import { BRAND } from "@/lib/brand"
+
 /**
  * The public origin of the site for this request, for building absolute URLs
  * and for checking that a request came from our own pages.
@@ -19,4 +21,10 @@ export function siteOrigin(request: Request): string {
   if (!forwardedHost) return url.origin
   const scheme = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || "https"
   return `${scheme}://${forwardedHost}`
+}
+
+/** The site's own address when there is no request to read it from: links in emails and calendar files. */
+export function publicOrigin(): string {
+  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, "")
+  return process.env.NODE_ENV === "development" ? "http://localhost:3000" : BRAND.url
 }

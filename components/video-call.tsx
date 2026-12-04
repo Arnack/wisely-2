@@ -29,9 +29,15 @@ import { cn } from "@/lib/utils"
 
 interface VideoCallProps {
   roomName: string
+  /** The room's own key, for a booking's call. The two people get it; nobody else does. */
+  channelKey?: string
+  /** Who this is in the room: an account's id, or a stand-in for a guest. */
   userId: string
   userName: string
-  userEmail: string
+  /** Set for someone with an account. A guest joins by the booking's secret link instead. */
+  userEmail?: string | null
+  /** A guest's booking link token: lets them mark the lesson as done on leaving. */
+  guestToken?: string
   /** The booking this call belongs to. Absent for a test call. */
   appointment?: {
     id: string
@@ -245,7 +251,17 @@ const clock = (seconds: number) =>
     .toString()
     .padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`
 
-export function VideoCall({ roomName, userId, userName, userEmail, appointment, peerName, returnTo }: VideoCallProps) {
+export function VideoCall({
+  roomName,
+  channelKey,
+  userId,
+  userName,
+  userEmail,
+  guestToken,
+  appointment,
+  peerName,
+  returnTo,
+}: VideoCallProps) {
   const router = useRouter()
   const { toast } = useToast()
   const media = useLocalMedia()
@@ -265,7 +281,7 @@ export function VideoCall({ roomName, userId, userName, userEmail, appointment, 
     [media.micOn, media.cameraOn, sharing],
   )
 
-  const call = usePeerCall({ roomName, userId, userName, localStream: media.stream, mediaState })
+  const call = usePeerCall({ roomName, channelKey, userId, userName, localStream: media.stream, mediaState })
   const { phase } = call
   const inRoom = phase !== "idle" && phase !== "full"
   const isTest = !appointment
@@ -319,6 +335,8 @@ export function VideoCall({ roomName, userId, userName, userEmail, appointment, 
 
   const handleJoin = () => {
     call.join()
+    // A guest has no account to keep a record against.
+    if (!userEmail) return
     // Keep a record of who joined which call. Never blocks the call itself.
     createClient()
       .from("call_logs")
@@ -345,10 +363,10 @@ export function VideoCall({ roomName, userId, userName, userEmail, appointment, 
     if (appointment && seconds > 60) {
       const end = new Date(appointment.scheduledAt).getTime() + appointment.durationMinutes * 60_000
       if (Date.now() >= end - 5 * 60_000) {
-        const response = await fetch(`/api/bookings/${appointment.id}`, {
+        const response = await fetch(guestToken ? "/api/bookings/guest" : `/api/bookings/${appointment.id}`, {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ action: "complete" }),
+          body: JSON.stringify(guestToken ? { token: guestToken, action: "complete" } : { action: "complete" }),
         }).catch(() => null)
         if (response?.ok) {
           toast({ title: "Session completed", description: "It has moved to your history." })

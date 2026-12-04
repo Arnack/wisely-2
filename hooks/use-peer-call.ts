@@ -66,6 +66,11 @@ type DataMessage = { t: "chat"; id: string; text: string; at: number } | ({ t: "
 
 interface UsePeerCallOptions {
   roomName: string
+  /**
+   * What the signalling channel is named after. A booking's room has a key of
+   * its own, so knowing the booking's id is not enough to listen in.
+   */
+  channelKey?: string
   userId: string
   userName: string
   /** Camera and microphone. May be null (joined without them) and may change. */
@@ -79,7 +84,7 @@ const newId = () =>
     ? crypto.randomUUID()
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
 
-export function usePeerCall({ roomName, userId, userName, localStream, mediaState }: UsePeerCallOptions) {
+export function usePeerCall({ roomName, channelKey, userId, userName, localStream, mediaState }: UsePeerCallOptions) {
   const [phase, setPhase] = useState<CallPhase>("idle")
   const [peer, setPeer] = useState<CallPeer | null>(null)
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null)
@@ -470,7 +475,7 @@ export function usePeerCall({ roomName, userId, userName, localStream, mediaStat
     setPhase("waiting")
 
     const me = clientId.current
-    const ch = createClient().channel(`call:${roomName}`, {
+    const ch = createClient().channel(`call:${channelKey || roomName}`, {
       config: { broadcast: { self: false }, presence: { key: me } },
     })
     channel.current = ch
@@ -504,7 +509,7 @@ export function usePeerCall({ roomName, userId, userName, localStream, mediaStat
         setSignalError(true)
       }
     })
-  }, [handleSignal, peerLeft, roomName, send])
+  }, [channelKey, handleSignal, peerLeft, roomName, send])
 
   /** Throw the connection away and negotiate again with the same person. Both sides rebuild. */
   const retry = useCallback(() => {

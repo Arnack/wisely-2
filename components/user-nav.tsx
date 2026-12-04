@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { CreditCard, LogOut, Settings, Video, Wallet } from "lucide-react"
+import { CalendarCheck, CreditCard, Link2, LogOut, Settings, Sparkles, Video, Wallet } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   DropdownMenu,
@@ -31,6 +31,16 @@ export function UserNav({ user }: UserNavProps) {
   const { toast } = useToast()
   const supabase = createClient()
   const isExpert = user.role === "expert"
+
+  // One kind of account: anyone can open a booking page of their own.
+  const createPage = async () => {
+    const { error } = await supabase.rpc("become_expert")
+    if (error) {
+      toast({ title: "Couldn't create your booking page", description: "Try again in a moment.", variant: "destructive" })
+      return
+    }
+    window.location.assign("/")
+  }
 
   const handleSignOut = async () => {
     try {
@@ -61,15 +71,32 @@ export function UserNav({ user }: UserNavProps) {
         <DropdownMenuLabel className="font-normal">
           <p className="truncate text-sm font-medium">{user.full_name}</p>
           <p className="truncate text-[0.8125rem] text-muted-foreground">{user.email}</p>
-          <p className="type-overline mt-2">{isExpert ? "Expert account" : "Customer account"}</p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {isExpert && (
+        {isExpert ? (
           <>
+            <DropdownMenuItem asChild>
+              <Link href="/expert/profile">
+                <Link2 aria-hidden />
+                Your page and link
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/appointments">
+                <CalendarCheck aria-hidden />
+                Bookings I made
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/expert/payouts">
                 <Wallet aria-hidden />
                 Payouts
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/billing">
+                <CreditCard aria-hidden />
+                Plan and billing
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
@@ -79,13 +106,12 @@ export function UserNav({ user }: UserNavProps) {
               </Link>
             </DropdownMenuItem>
           </>
+        ) : (
+          <DropdownMenuItem onClick={createPage}>
+            <Sparkles aria-hidden />
+            Create a booking page
+          </DropdownMenuItem>
         )}
-        <DropdownMenuItem asChild>
-          <Link href="/billing">
-            <CreditCard aria-hidden />
-            Plan and billing
-          </Link>
-        </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/call-demo">
             <Video aria-hidden />

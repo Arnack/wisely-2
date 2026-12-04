@@ -12,9 +12,10 @@ import { Switch } from "@/components/ui/switch"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { LoaderCircle, Plus, X } from "lucide-react"
+import { Check, Copy, ExternalLink, LoaderCircle, Plus, X } from "lucide-react"
 import { initials } from "@/lib/format"
-import { MIN_PAID_SESSION_CENTS, formatCents } from "@/lib/payouts"
+import { BRAND } from "@/lib/brand"
+import { looksLikeHandle } from "@/lib/scheduling"
 import { cn } from "@/lib/utils"
 import {
   EXPERT_FIELDS,
@@ -39,9 +40,12 @@ interface ExpertProfileData {
   title: string
   description: string | null
   expertise_areas: string[]
-  hourly_rate: number | null
   subscription_type: "free" | "premium"
   is_available: boolean
+  /** The path of the booking page: speakpick.com/<handle>. */
+  handle: string
+  /** Shown in the public directory. */
+  listed: boolean
   rating: number
   total_reviews: number
   created_at: string
@@ -51,7 +55,6 @@ interface ExpertProfileData {
   speaks: unknown
   video_host: string | null
   video_id: string | null
-  trial_price_cents: number | null
   users: {
     id: string
     email: string
@@ -144,20 +147,17 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
     full_name: expertProfile.users.full_name,
     title: expertProfile.title,
     description: expertProfile.description || "",
-    hourly_rate: expertProfile.hourly_rate || 0,
     expertise_areas: expertProfile.expertise_areas,
     is_available: expertProfile.is_available,
+    handle: expertProfile.handle,
+    listed: expertProfile.listed,
     field: (isExpertField(expertProfile.field) ? expertProfile.field : "languages") as ExpertField,
     teaches: expertProfile.teaches ?? [],
     speaks: readSpeaks(expertProfile.speaks),
   })
   const [videoInput, setVideoInput] = useState(videoWatchUrl(expertProfile.video_host, expertProfile.video_id))
   const [newSpoken, setNewSpoken] = useState<{ language: string; level: Level | "" }>({ language: "", level: "" })
-  // A trial: off, or a price in dollars (0 = free).
-  const [trialOn, setTrialOn] = useState(expertProfile.trial_price_cents !== null)
-  const [trialDollars, setTrialDollars] = useState(
-    expertProfile.trial_price_cents !== null ? String(expertProfile.trial_price_cents / 100) : "0",
-  )
+  const [copied, setCopied] = useState(false)
 
   const supabase = createClient()
   const { toast } = useToast()
@@ -165,18 +165,26 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
   const tutor = formData.field === "languages"
   const video = videoInput.trim() ? parseVideoUrl(videoInput) : null
   const videoInvalid = videoInput.trim() !== "" && video === null
-  const trialCents = Math.round((Number(trialDollars) || 0) * 100)
-  // Free, or at least the least a paid booking may cost.
-  const trialInvalid =
-    trialOn &&
-    (!/^\d+(\.\d{1,2})?$/.test(trialDollars.trim()) ||
-      (trialCents !== 0 && (trialCents < MIN_PAID_SESSION_CENTS || trialCents > 100000)))
+  const host = new URL(BRAND.url).hostname.replace(/^www\./, "")
+  const handle = formData.handle.trim().toLowerCase()
+  const handleInvalid = !looksLikeHandle(handle)
+  const handleChanged = handle !== expertProfile.handle
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/${expertProfile.handle}`)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      toast({ title: "Couldn't copy the link", description: "Select it and copy it by hand.", variant: "destructive" })
+    }
+  }
 
   const handleSave = async () => {
-    if (trialInvalid) {
+    if (handleInvalid) {
       toast({
-        title: "Check the trial price",
-        description: `Make it free (0) or at least ${formatCents(MIN_PAID_SESSION_CENTS)}.`,
+        title: "Check your link",
+        description: "Use 3 to 30 lowercase letters, numbers or hyphens.",
         variant: "destructive",
       })
       return
@@ -206,19 +214,28 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
         .update({
           title: formData.title,
           description: formData.description,
-          hourly_rate: formData.hourly_rate,
           expertise_areas: formData.expertise_areas,
           is_available: formData.is_available,
+          handle,
+          listed: formData.listed,
           field: formData.field,
           teaches: formData.teaches,
           speaks: formData.speaks,
           video_host: video?.host ?? null,
           video_id: video?.id ?? null,
-          trial_price_cents: trialOn ? trialCents : null,
           updated_at: new Date().toISOString(),
         })
         .eq("user_id", expertProfile.user_id)
 
+      // 23505: someone has that link. 23514: the site keeps that word for itself.
+      if (profileError && handleChanged && (profileError.code === "23505" || profileError.code === "23514")) {
+        toast({
+          title: profileError.code === "23505" ? "That link is taken" : "That link can't be used",
+          description: "Pick another one. Nothing was saved.",
+          variant: "destructive",
+        })
+        return
+      }
       if (profileError) throw profileError
 
       toast({
@@ -272,6 +289,99 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
 
   return (
     <div className="space-y-6">
+      {/* The link, and who can find it */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Your link</CardTitle>
+          <CardDescription>
+            Give it to your {words.client}s. They pick a time and book, with or without an account.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="handle">Link</Label>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <div
+                className={cn(
+                  "flex min-w-0 flex-1 items-center rounded-md border border-input bg-background text-sm focus-within:ring-2 focus-within:ring-ring",
+                  handleInvalid && "border-destructive",
+                )}
+              >
+                <span aria-hidden className="shrink-0 pl-3 text-muted-foreground">
+                  {host}/
+                </span>
+                <input
+                  id="handle"
+                  value={formData.handle}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, handle: e.target.value.toLowerCase().replace(/\s+/g, "-") }))}
+                  maxLength={30}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  aria-invalid={handleInvalid}
+                  aria-describedby="handle-help"
+                  className="h-10 min-w-0 flex-1 bg-transparent pr-3 outline-none"
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button type="button" variant="outline" onClick={copyLink} className="shrink-0">
+                  {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+                  {copied ? "Copied" : "Copy link"}
+                </Button>
+                <Button asChild variant="ghost" className="shrink-0">
+                  <a href={`/${expertProfile.handle}`} target="_blank" rel="noreferrer">
+                    <ExternalLink aria-hidden />
+                    Open
+                  </a>
+                </Button>
+              </div>
+            </div>
+            <p
+              id="handle-help"
+              className={cn("text-[0.8125rem] leading-5", handleInvalid ? "text-destructive" : "text-muted-foreground")}
+            >
+              {handleInvalid
+                ? "Use 3 to 30 lowercase letters, numbers or hyphens."
+                : handleChanged
+                  ? "Your old link stops working when you save."
+                  : "Lowercase letters, numbers and hyphens."}
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
+            <div>
+              <Label htmlFor="is_available">Take new bookings</Label>
+              <p className="mt-1 text-[0.8125rem] leading-5 text-muted-foreground">
+                {formData.is_available
+                  ? `Your page shows your open times and ${words.client}s can book.`
+                  : "Your page shows no times and nobody can book you."}
+              </p>
+            </div>
+            <Switch
+              id="is_available"
+              checked={formData.is_available}
+              onCheckedChange={(checked) => setFormData((prev) => ({ ...prev, is_available: checked }))}
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
+            <div>
+              <Label htmlFor="listed">Show me in the directory</Label>
+              <p className="mt-1 text-[0.8125rem] leading-5 text-muted-foreground">
+                {formData.listed
+                  ? `People looking for a ${words.pro} on ${BRAND.name} can find you.`
+                  : "Only people who have your link reach your page."}
+              </p>
+            </div>
+            <Switch
+              id="listed"
+              checked={formData.listed}
+              onCheckedChange={(checked) => setFormData((prev) => ({ ...prev, listed: checked }))}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
       {/* What they do: it decides the words the site uses with their students or clients */}
       <Card>
         <CardHeader>
@@ -318,7 +428,7 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
       <Card>
         <CardHeader>
           <CardTitle>About you</CardTitle>
-          <CardDescription>Your name, title, bio and rate, as shown on your public page.</CardDescription>
+          <CardDescription>Your name, headline and bio, as shown on your booking page.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="flex items-center gap-4">
@@ -369,46 +479,6 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
             />
           </div>
 
-          <div className="space-y-2 md:max-w-xs">
-            <Label htmlFor="hourly_rate">Hourly rate (USD)</Label>
-            <div className="relative">
-              <span
-                aria-hidden
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground"
-              >
-                $
-              </span>
-              <Input
-                id="hourly_rate"
-                type="number"
-                inputMode="numeric"
-                min="0"
-                step="5"
-                value={formData.hourly_rate}
-                onChange={(e) => setFormData((prev) => ({ ...prev, hourly_rate: parseInt(e.target.value) || 0 }))}
-                className="pl-7 tabular-nums"
-              />
-            </div>
-            <p className="text-[0.8125rem] leading-5 text-muted-foreground">
-              A {words.meeting}&apos;s price follows its length: 30 minutes costs half.
-            </p>
-          </div>
-
-          <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
-            <div>
-              <Label htmlFor="is_available">Take new bookings</Label>
-              <p className="mt-1 text-[0.8125rem] leading-5 text-muted-foreground">
-                {formData.is_available
-                  ? `You appear in search and ${words.client}s can request a time.`
-                  : "You are hidden from search and nobody can book you."}
-              </p>
-            </div>
-            <Switch
-              id="is_available"
-              checked={formData.is_available}
-              onCheckedChange={(checked) => setFormData((prev) => ({ ...prev, is_available: checked }))}
-            />
-          </div>
         </CardContent>
       </Card>
 
@@ -501,54 +571,6 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
           </CardContent>
         </Card>
       )}
-
-      {/* Trial */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <CardTitle>Trial {words.meeting}</CardTitle>
-              <CardDescription>
-                A new {words.client}&apos;s first booking with you, at a price of your own. Later bookings are at your
-                hourly rate.
-              </CardDescription>
-            </div>
-            <Switch id="trial" checked={trialOn} onCheckedChange={setTrialOn} aria-label={`Offer a trial ${words.meeting}`} />
-          </div>
-        </CardHeader>
-        {trialOn && (
-          <CardContent className="space-y-2">
-            <Label htmlFor="trial_price">Trial price (USD)</Label>
-            <div className="relative md:max-w-xs">
-              <span
-                aria-hidden
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground"
-              >
-                $
-              </span>
-              <Input
-                id="trial_price"
-                inputMode="decimal"
-                value={trialDollars}
-                onChange={(e) => setTrialDollars(e.target.value)}
-                aria-invalid={trialInvalid}
-                aria-describedby="trial-help"
-                className="pl-7 tabular-nums"
-              />
-            </div>
-            <p
-              id="trial-help"
-              className={cn("text-[0.8125rem] leading-5", trialInvalid ? "text-destructive" : "text-muted-foreground")}
-            >
-              {trialInvalid
-                ? `Make it free (0) or at least ${formatCents(MIN_PAID_SESSION_CENTS)}.`
-                : trialCents === 0
-                  ? `Free: no card is asked for, and nothing is paid for that ${words.meeting}.`
-                  : `The whole first booking costs ${formatCents(trialCents)}, whatever its length, and your usual fee applies.`}
-            </p>
-          </CardContent>
-        )}
-      </Card>
 
       {/* Tags */}
       <Card>
@@ -648,7 +670,7 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
         <p className="text-sm text-muted-foreground">Changes are saved only when you press Save.</p>
         <Button variant="pen" onClick={handleSave} disabled={isLoading} className="shrink-0">
           {isLoading && <LoaderCircle className="animate-spin" aria-hidden />}
-          {isLoading ? "Saving…" : "Save profile"}
+          {isLoading ? "Saving…" : "Save"}
         </Button>
       </div>
     </div>

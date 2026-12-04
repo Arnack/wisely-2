@@ -1,34 +1,47 @@
 import Link from "next/link"
 import { ContactLink, LegalPage, LegalSection } from "@/components/legal"
 import { BRAND } from "@/lib/brand"
+import { emailConfigured } from "@/lib/email"
 
 export const metadata = { title: "Privacy policy" }
 
 export default function PrivacyPage() {
+  // The mail service is named, and emails promised, only where emails are really sent.
+  const emails = emailConfigured()
   return (
     <LegalPage
       title="Privacy policy"
-      updated="1 December 2026"
-      intro={`${BRAND.name} lets people book one-to-one video consultations with experts. This page says what the service holds about you, who can see it and how to have it removed.`}
+      updated="4 December 2026"
+      intro={`${BRAND.name} lets people book one-to-one lessons and sessions with tutors and other experts, with or without an account. This page says what the service holds about you, who can see it and how to have it removed.`}
     >
       <LegalSection title="What we store">
         <ul>
           <li>
-            <strong>Your account.</strong> Your email address, your name, and whether you joined to book consultations
-            or to offer them. If you sign in with Google or Apple, they send us your email address, and your name and
+            <strong>Your account,</strong> if you have one. Your email address, your name, and whether you have a
+            booking page of your own. If you sign in with Google or Apple, they send us your email address, and your name and
             profile picture when they have them. A password, if you use one, is kept only in hashed form.
           </li>
           <li>
-            <strong>Expert profile</strong> (experts only). Your title, description, areas of expertise, hourly rate
-            and whether you are taking bookings.
+            <strong>Booking page</strong> (experts only). Your link, headline, description, what you offer and at
+            what price, your hours and time zone, and, kept private until a booking is confirmed, your call link and
+            what you wrote about how to reach and pay you.
           </li>
           <li>
-            <strong>Availability and bookings.</strong> The time slots an expert opens. For each booking: its time,
-            length and status, and the title and notes the client wrote.
+            <strong>Bookings.</strong> For each booking: its time, length and status, what was booked, and the note
+            the client wrote. For a booking paid by card: the amounts, and Stripe&apos;s references to the payment. We
+            never see or store card numbers.
           </li>
           <li>
-            <strong>Call records.</strong> When you join a call we note the room, your name, your email address and
-            the time.
+            <strong>If you book without an account.</strong> The name and email address you give, and a phone number
+            or messenger name if you add one. They are kept with the expert you booked, as their record of you.
+          </li>
+          <li>
+            <strong>An expert&apos;s notes.</strong> An expert can keep private notes about the people who book
+            them. Only that expert sees them.
+          </li>
+          <li>
+            <strong>Call records.</strong> When you join a call while signed in we note the room, your name, your
+            email address and the time.
           </li>
           <li>
             <strong>On your device.</strong> A cookie that keeps you signed in, and your choice of light or dark
@@ -55,12 +68,17 @@ export default function PrivacyPage() {
       <LegalSection title="Who can see what">
         <ul>
           <li>
-            Expert profiles are a directory. Anyone signed in can see an expert&apos;s name, profile picture, profile
-            details and email address.
+            An expert&apos;s booking page is public: their name, picture, description, what they offer and their open
+            times. An expert chooses whether to be listed in the directory. Anyone signed in can also see an
+            expert&apos;s email address.
           </li>
           <li>
-            When you book, that expert sees your name, profile picture, email address and what you wrote in the
-            booking.
+            When you book, that expert sees your name, email address, the contact you added and what you wrote, and
+            keeps them as their record of you.{emails ? " Emails about a booking let each of you reply to the other." : ""}
+          </li>
+          <li>
+            Anyone who has the link to a booking can see that booking. The link is given only to whoever made the
+            booking{emails ? ", on the page and in an email to the address they gave" : ""}.
           </li>
           <li>Other clients cannot see your account or your bookings.</li>
           <li>We do not sell your data and we do not use it for advertising.</li>
@@ -72,6 +90,8 @@ export default function PrivacyPage() {
           <li>Supabase: the database, sign-in and realtime messaging.</li>
           <li>Vercel: hosting for this website.</li>
           <li>Cloudflare: the server that helps set up calls.</li>
+          <li>Stripe: card payments, and payouts to experts.</li>
+          {emails && <li>Resend: the emails about bookings.</li>}
           <li>Google and Apple: only if you choose to sign in with them.</li>
         </ul>
       </LegalSection>
@@ -79,7 +99,8 @@ export default function PrivacyPage() {
       <LegalSection title="Keeping and deleting">
         <p>
           We keep your data for as long as your account exists. To delete your account, or to ask for a copy of your
-          data, write to <ContactLink />. Deleting an account removes its profile, its bookings and its call records.
+          data, write to <ContactLink />. Deleting an account removes its profile, its bookings and its call records. If
+          you booked without an account, write to us from the address you booked with and we remove your details.
         </p>
       </LegalSection>
 

@@ -8,8 +8,9 @@ import { StatusBadge } from "@/components/status-badge"
 import { EmptyState } from "@/components/empty-state"
 import { LocalTime } from "@/components/local-time"
 import { JoinCallButton } from "@/components/join-call-button"
+import { CreatePageButton } from "@/components/create-page-button"
 import { appointmentCallUrl, isAhead, tookPlace } from "@/lib/call-window"
-import { firstName, formatMoney, initials } from "@/lib/format"
+import { firstName, initials } from "@/lib/format"
 
 export default async function CustomerDashboardPage() {
   const supabase = await createClient()
@@ -23,6 +24,12 @@ export default async function CustomerDashboardPage() {
   // Get user profile
   const { data: userProfile } = await supabase.from("users").select("*").eq("id", user.id).single()
 
+  // Bookings made as a guest under this account's address come over once the address is confirmed.
+  await supabase.rpc("claim_client_records").then(
+    () => {},
+    () => {},
+  )
+
   const now = Date.now()
   const appointmentFields = `
       *,
@@ -30,8 +37,7 @@ export default async function CustomerDashboardPage() {
         field,
         title,
         users!inner(full_name, avatar_url),
-        rating,
-        hourly_rate
+        rating
       )
     `
 
@@ -64,6 +70,7 @@ export default async function CustomerDashboardPage() {
       users!inner(full_name, avatar_url)
     `)
     .eq("is_available", true)
+    .eq("listed", true)
     .order("subscription_type", { ascending: false })
     .order("rating", { ascending: false })
     .limit(4)
@@ -123,6 +130,7 @@ export default async function CustomerDashboardPage() {
               {nextSession.status === "approved" ? (
                 <JoinCallButton
                   href={nextSession.meeting_url || appointmentCallUrl(nextSession.id)}
+                  externalUrl={nextSession.external_call_url}
                   scheduledAt={nextSession.scheduled_at}
                   durationMinutes={nextSession.duration_minutes}
                   variant="pen"
@@ -200,7 +208,7 @@ export default async function CustomerDashboardPage() {
               {recommendedExperts.map((expert: any) => (
                 <li key={expert.id}>
                   <Link
-                    href={`/experts/${expert.id}`}
+                    href={`/${expert.handle}`}
                     className="flex items-center gap-3 p-4 transition-colors duration-150 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
                   >
                     <Avatar>
@@ -212,7 +220,6 @@ export default async function CustomerDashboardPage() {
                       <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">{expert.title}</p>
                     </div>
                     <div className="shrink-0 text-right text-sm">
-                      <p className="type-figure">{formatMoney(expert.hourly_rate)}/hr</p>
                       <p className="flex items-center justify-end gap-1 text-[0.8125rem] leading-5 text-muted-foreground tabular-nums">
                         <Star className="size-3.5 fill-star text-star" aria-hidden />
                         {Number(expert.rating ?? 0).toFixed(1)}
@@ -230,6 +237,17 @@ export default async function CustomerDashboardPage() {
           )}
         </section>
       </div>
+
+      {/* One kind of account: anyone can take bookings too */}
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-dashed p-5">
+        <div className="min-w-0">
+          <h2 className="font-medium">Teach or consult yourself?</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            Get a booking page of your own: a link people pick a time and book you through.
+          </p>
+        </div>
+        <CreatePageButton />
+      </section>
 
       {/* Recent sessions */}
       {completedAppointments.length > 0 && (

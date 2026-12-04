@@ -17,12 +17,18 @@ export const PLANS: Record<
   expert_pro: {
     name: "Expert Pro",
     lookupKey: "wisely_expert_pro_monthly",
-    perks: ["A Pro badge on your profile", "Your profile is listed before free profiles"],
+    perks: [
+      "A trial lesson or session for new clients, free or at a price of its own",
+      "A Pro badge on your page",
+      "Listed before free profiles in the directory",
+    ],
   },
+  // No longer offered: bookings are confirmed at once or in the order they come, so
+  // there is nothing left for it to do. Kept so that a subscription made earlier still reads.
   client_pro: {
     name: "Client Pro",
     lookupKey: "wisely_client_pro_monthly",
-    perks: ["Your booking requests are marked Pro", "Experts see your requests first"],
+    perks: [],
   },
 }
 

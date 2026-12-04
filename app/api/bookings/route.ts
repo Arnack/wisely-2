@@ -1,83 +1,91 @@
 import { after, NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
-import { bookingServer, createBooking, sweepBookings } from "@/lib/bookings-server"
+import { bookingServer, requestBooking, sweepBookings, type Person } from "@/lib/bookings-server"
 import { bookingErrorResponse, isUuid } from "@/lib/bookings-http"
+import { notifyBooking } from "@/lib/email"
 import { siteOrigin } from "@/lib/site"
 
 export const runtime = "nodejs"
 
+function text(value: unknown, max: number): string {
+  return typeof value === "string" ? value.trim().slice(0, max) : ""
+}
+
 /**
- * Request a booking. Replies with the booking id and, when the expert takes
- * payment, the Stripe page where the client's card is held.
+ * Book a lesson type at one of its open times, signed in or as a guest.
+ * Replies with the booking, the secret part of its own link, and, when it is
+ * paid by card, the Stripe page to pay on.
  */
 export async function POST(request: Request) {
   const origin = siteOrigin(request)
 
-  // Only our own pages may book for the signed-in person.
+  // Only our own pages may book.
   const from = request.headers.get("origin")
   if (from && from !== origin) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 })
+  }
+
+  const body = await request.json().catch(() => null)
+  // A field no person sees or fills in; scripts that fill in everything do.
+  if (text(body?.website, 200)) {
+    return NextResponse.json({ error: "invalid" }, { status: 400 })
+  }
+
+  const start = typeof body?.start === "string" ? new Date(body.start) : null
+  if (!isUuid(body?.expertId) || !isUuid(body?.serviceId) || !start || Number.isNaN(start.getTime())) {
+    return NextResponse.json({ error: "invalid" }, { status: 400 })
+  }
+
+  const server = bookingServer()
+  if (!server) {
+    return NextResponse.json({ error: "payment-unavailable" }, { status: 503 })
   }
 
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) {
-    return NextResponse.json({ error: "signed-out" }, { status: 401 })
+
+  let person: Person | null = null
+  if (user) {
+    const { data: profile } = await supabase.from("users").select("full_name").eq("id", user.id).single()
+    person = { id: user.id, email: user.email, name: profile?.full_name }
   }
 
-  const body = await request.json().catch(() => null)
-  const title = typeof body?.title === "string" ? body.title.trim() : ""
-  const description = typeof body?.description === "string" ? body.description.trim() : ""
-  if (!isUuid(body?.expertId) || !isUuid(body?.slotId) || !title || title.length > 200 || description.length > 2000) {
-    return NextResponse.json({ error: "invalid" }, { status: 400 })
+  const name = text(body.name, 120)
+  const email = text(body.email, 254)
+  if (!person && (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) {
+    return NextResponse.json({ error: "invalid", detail: "Your name and email address are needed." }, { status: 400 })
   }
 
   try {
-    const server = bookingServer()
-
-    if (!server) {
-      // This deployment has no server secret, so book as the signed-in person,
-      // the way the browser used to. The database allows that for unpaid bookings
-      // only, and takes the time and length from the slot.
-      const { data, error } = await supabase
-        .from("appointments")
-        .insert({
-          user_id: user.id,
-          expert_id: body.expertId,
-          availability_slot_id: body.slotId,
-          title,
-          description: description || null,
-          scheduled_at: new Date().toISOString(),
-          duration_minutes: 60,
-          status: "pending",
-        })
-        .select("id")
-        .single()
-
-      if (error) {
-        const reason = error.code === "23505" ? "slot-taken" : error.code === "42501" ? "payment-unavailable" : "failed"
-        if (reason === "failed") console.error("[bookings] direct insert failed", error.code, error.message)
-        return NextResponse.json({ error: reason }, { status: reason === "failed" ? 500 : 409 })
-      }
-      return NextResponse.json({ id: data.id, checkoutUrl: null })
-    }
-
-    const { data: profile } = await supabase.from("users").select("full_name").eq("id", user.id).single()
-    const booking = await createBooking(
+    const booking = await requestBooking(
       server,
-      supabase,
-      { id: user.id, email: user.email, name: profile?.full_name },
-      { expertId: body.expertId, slotId: body.slotId, title, description: description || null },
+      person,
+      person ? supabase : null,
+      {
+        expertId: body.expertId,
+        serviceId: body.serviceId,
+        start: start.toISOString(),
+        name: name || null,
+        email: email || null,
+        contact: text(body.contact, 120) || null,
+        note: text(body.note, 2000) || null,
+      },
       origin,
     )
 
-    // Tidy up lapsed holds and pay experts, without making this person wait.
-    after(() => sweepBookings().catch((error) => console.error("[bookings] sweep failed", error)))
+    after(async () => {
+      // A booking paid by card is announced once the card is held; the rest are settled now.
+      if (!booking.checkoutUrl) {
+        await notifyBooking(server, booking.id, booking.status === "approved" ? "confirmed" : "requested")
+      }
+      // Tidy up lapsed holds and pay experts, without making this person wait.
+      await sweepBookings().catch((error) => console.error("[bookings] sweep failed", error))
+    })
 
     return NextResponse.json(booking)
   } catch (error) {
-    return bookingErrorResponse(error, "could not create a booking")
+    return bookingErrorResponse(error, "could not make a booking")
   }
 }

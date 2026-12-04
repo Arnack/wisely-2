@@ -8,13 +8,14 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of use"
-      updated="1 December 2026"
-      intro={`These are the rules for using ${BRAND.name}. By creating an account you agree to them.`}
+      updated="4 December 2026"
+      intro={`These are the rules for using ${BRAND.name}. By creating an account, or by booking without one, you agree to them.`}
     >
       <LegalSection title="The service">
         <p>
-          {BRAND.name} is a place to find an expert, book a time with them and hold the consultation as a video call
-          in your browser. It is an early product: it may change, and it may at times be unavailable.
+          {BRAND.name} gives tutors and other experts a booking page: a link through which people pick a time and book
+          a lesson or a session with them. The meeting is held as a video call in the browser, or wherever the expert
+          says. It is an early product: it may change, and it may at times be unavailable.
         </p>
       </LegalSection>
 
@@ -27,24 +28,46 @@ export default function TermsPage() {
 
       <LegalSection title="Bookings">
         <ul>
-          <li>A client asks for one of the time slots an expert has opened.</li>
-          <li>A booking is confirmed only when the expert approves it. An expert may decline.</li>
-          <li>A confirmed booking has a call link. The call opens 15 minutes before the start time.</li>
+          <li>A client picks one of the times an expert&apos;s booking page offers. No account is needed: a name and an email address are enough.</li>
+          <li>
+            Each expert chooses whether a booking is confirmed at once, or is a request they approve or decline.
+          </li>
+          <li>
+            Whoever books gets a link to the booking. Anyone who has that link can see, join and cancel it, so keep
+            it to yourself.
+          </li>
+          <li>
+            A confirmed booking is held in a call room on this site, which opens 15 minutes before the start, or at a
+            link the expert gives (a video service of their own).
+          </li>
         </ul>
       </LegalSection>
 
       <LegalSection title="Experts">
         <p>
-          Experts are independent people, not employees of {BRAND.name}. Their profile, their rate and their advice
+          Experts are independent people, not employees of {BRAND.name}. Their page, their prices and their advice
           are their own. {BRAND.name} does not check their qualifications.
         </p>
       </LegalSection>
 
       <LegalSection title="Prices">
-        <p>
-          A profile shows the expert&apos;s hourly rate. {BRAND.name} does not take or process payments at the
-          moment.
-        </p>
+        <ul>
+          <li>The price of each lesson or session is shown before you book, in US dollars.</li>
+          <li>
+            <strong>Paid by card.</strong> The payment is taken by Stripe. A service fee is added and shown before
+            you pay. Your card is charged when the booking is confirmed; while a request waits for the expert it is
+            only held.
+          </li>
+          <li>
+            <strong>Cancelling.</strong> Cancel at least 24 hours before the start and the price is refunded; the
+            service fee is not. Later than that there is no refund. If the expert cancels or declines, you get
+            everything back.
+          </li>
+          <li>
+            <strong>Paid directly.</strong> Where a page says a price is paid directly to the expert, {BRAND.name}{" "}
+            takes no part in that payment, and any refund is between you and them.
+          </li>
+        </ul>
       </LegalSection>
 
       <LegalSection title="Conduct">
