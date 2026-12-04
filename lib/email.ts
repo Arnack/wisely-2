@@ -115,6 +115,8 @@ async function send(message: Message): Promise<void> {
 export type BookingEvent =
   /** The expert put the session in the schedule themselves. Only the client is told. */
   | "added"
+  /** The expert sent their notes from the session. Only the client is told, with a link: the notes stay on the page. */
+  | "notes"
   /** A request is waiting for the expert's answer. */
   | "requested"
   /** Confirmed at once, with no approval asked. */
@@ -253,6 +255,14 @@ export async function notifyBooking(
       lines: ["It is confirmed and in your schedule."],
       rows: aboutClient,
       button: { label: "Open your schedule", url: origin },
+    })
+  } else if (event === "notes") {
+    toClient({
+      subject: `Notes from your ${words.meeting} with ${tutor}`,
+      heading: `${capitalise(tutorFirst)} sent you notes`,
+      lines: [`What you covered, and anything to do before next time, are on your booking page.`],
+      rows: base,
+      button: { label: "Read the notes", url: clientLink },
     })
   } else if (event === "added") {
     toClient({

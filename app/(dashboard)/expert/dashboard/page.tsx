@@ -45,7 +45,7 @@ export default async function ExpertSchedulePage() {
   const [{ data: rows }, { data: serviceRows }, { data: ruleRows }, { data: clientRows }, { data: own }, { data: overrideRows }] = await Promise.all([
     supabase
       .from("appointments")
-      .select("*, clients(id, name, email, contact), reviews(rating, comment)")
+      .select("*, clients(id, name, email, contact), reviews(rating, comment), session_notes(notes, words, homework, shared_at)")
       .eq("expert_id", expert.id)
       .gte("scheduled_at", since)
       .order("scheduled_at", { ascending: true })

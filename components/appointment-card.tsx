@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Check, CreditCard, HandCoins, LoaderCircle, MapPin, X } from "lucide-react"
+import { Check, CreditCard, HandCoins, LoaderCircle, MapPin, NotebookPen, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
@@ -20,6 +20,7 @@ import {
 import { StatusBadge } from "@/components/status-badge"
 import { Badge } from "@/components/ui/badge"
 import { JoinCallButton } from "@/components/join-call-button"
+import { SessionNotesEditor, SessionNotesView, type NotesStatus } from "@/components/session-notes"
 import { SessionReview, Stars, type Review } from "@/components/session-review"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -31,6 +32,7 @@ import { callPlaceName, safeCallUrl } from "@/lib/scheduling"
 import { appointmentCallUrl, callWindow } from "@/lib/call-window"
 import { firstName, initials } from "@/lib/format"
 import { FREE_CANCEL_HOURS, formatCents } from "@/lib/payouts"
+import { hasNotes, readNotes } from "@/lib/session-notes"
 import { capitalise, fieldWords, type FieldWords } from "@/lib/expert-field"
 
 type Action = "approve" | "decline" | "cancel"
@@ -67,6 +69,8 @@ interface AppointmentCardProps {
     direct_paid_at?: string | null
     /** The client's review of the session, once it has taken place. */
     reviews?: Review | Review[] | null
+    /** What the expert wrote up from the session. A client is only ever given it once it is sent. */
+    session_notes?: unknown
     expert_profiles?: {
       /** What the expert does; it picks the words. */
       field?: string
@@ -192,6 +196,9 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
       : undefined
     : appointment.expert_profiles?.users
   const [placeOpen, setPlaceOpen] = useState(false)
+  const [notesOpen, setNotesOpen] = useState(false)
+  // What the editor reports once it has been opened; before that, what came with the list.
+  const [notesStatus, setNotesStatus] = useState<NotesStatus | null>(null)
   const [placeUrl, setPlaceUrl] = useState(appointment.external_call_url ?? "")
   const [saving, setSaving] = useState(false)
   const direct = appointment.direct_price_cents ?? 0
@@ -324,6 +331,27 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
       setPlaceOpen(false)
     }
   }
+
+  const notesRow = readNotes(Array.isArray(appointment.session_notes) ? appointment.session_notes[0] : appointment.session_notes)
+  // The expert writes notes on a session that is, or was, on: confirmed or done.
+  const canNote = isExpert && (appointment.status === "approved" || appointment.status === "completed")
+  const notesSent = notesStatus ? notesStatus.sent : Boolean(notesRow?.sharedAt)
+  const notesDraft = notesStatus ? notesStatus.hasText && !notesStatus.sent : Boolean(notesRow && !notesRow.sharedAt && hasNotes(notesRow))
+  // The client: only what was sent, and only if there is something in it.
+  const sentNotes = !isExpert && notesRow?.sharedAt && hasNotes(notesRow) ? notesRow : null
+  const notesButton =
+    canNote || sentNotes ? (
+      <Button variant="ghost" size="sm" onClick={() => setNotesOpen(true)}>
+        <NotebookPen aria-hidden />
+        {sentNotes
+          ? `Notes from ${firstName(person?.full_name) || `your ${words.pro}`}`
+          : notesSent
+            ? "Notes · sent"
+            : notesDraft
+              ? "Notes · not sent"
+              : "Notes"}
+      </Button>
+    ) : null
 
   const cancelButton = canCancel && (
     <AlertDialog>
@@ -478,6 +506,7 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
             />
             <div className="ml-auto flex flex-wrap items-center gap-1">
               {cancelButton}
+              {notesButton}
               {isExpert && (
                 <Button variant="ghost" size="sm" onClick={() => setPlaceOpen(true)}>
                   <MapPin aria-hidden />
@@ -486,6 +515,54 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
               )}
             </div>
           </div>
+        )}
+
+        {/* Past the join row: a session whose room has closed still has its notes */}
+        {!callUrl && notesButton && <div className="flex flex-wrap items-center gap-2 border-t pt-3">{notesButton}</div>}
+
+        {/* The expert writes up the session; the client reads what was sent */}
+        {canNote && (
+          <Dialog
+            open={notesOpen}
+            onOpenChange={(open) => {
+              setNotesOpen(open)
+              // Closed: the list is read again a moment later, once a save still on its way has landed.
+              if (!open) {
+                setTimeout(() => {
+                  setNotesStatus(null)
+                  router.refresh()
+                }, 2500)
+              }
+            }}
+          >
+            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-xl overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Notes for {client?.name || `your ${words.client}`}</DialogTitle>
+                <DialogDescription>
+                  What you covered, new words and homework from this {words.meeting}.
+                </DialogDescription>
+              </DialogHeader>
+              {notesOpen && (
+                <SessionNotesEditor
+                  appointmentId={appointment.id}
+                  clientName={firstName(client?.name) || `your ${words.client}`}
+                  meeting={words.meeting}
+                  onStatus={setNotesStatus}
+                />
+              )}
+            </DialogContent>
+          </Dialog>
+        )}
+        {sentNotes && (
+          <Dialog open={notesOpen} onOpenChange={setNotesOpen}>
+            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-xl overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Notes from {firstName(person?.full_name) || `your ${words.pro}`}</DialogTitle>
+                <DialogDescription>From this {words.meeting}.</DialogDescription>
+              </DialogHeader>
+              <SessionNotesView notes={sentNotes} />
+            </DialogContent>
+          </Dialog>
         )}
 
         {/* The expert moves one booking to another place */}

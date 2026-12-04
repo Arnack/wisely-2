@@ -50,7 +50,8 @@ export default async function AppointmentsPage({
         handle,
         users!inner(full_name, avatar_url)
       ),
-      reviews(rating, comment)
+      reviews(rating, comment),
+      session_notes(notes, words, homework, shared_at)
     `)
     .eq("user_id", user.id)
     .order("scheduled_at", { ascending: false })

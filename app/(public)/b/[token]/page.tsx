@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
 import { GuestBooking, type GuestBookingData } from "@/components/guest-booking"
-import { bookingByToken, bookingServer, confirmHold } from "@/lib/bookings-server"
+import { bookingByToken, bookingServer, confirmHold, sentNotesByToken } from "@/lib/bookings-server"
 import { isBookingToken } from "@/lib/bookings-http"
 import { emailConfigured } from "@/lib/email"
 import { googleCalendarUrl } from "@/lib/ics"
@@ -97,5 +97,8 @@ export default async function BookingLinkPage({ params, searchParams }: Props) {
           : "other",
   }
 
-  return <GuestBooking booking={data} emails={emailConfigured()} />
+  // What the expert wrote up and sent. A draft never reaches this page.
+  const notes = await sentNotesByToken(server, token).catch(() => null)
+
+  return <GuestBooking booking={data} emails={emailConfigured()} notes={notes} />
 }

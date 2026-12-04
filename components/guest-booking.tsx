@@ -22,12 +22,14 @@ import {
 } from "@/components/ui/alert-dialog"
 import { JoinCallButton, useCallWindow } from "@/components/join-call-button"
 import { LocalTime } from "@/components/local-time"
+import { SessionNotesView } from "@/components/session-notes"
 import { ShareLink } from "@/components/share-link"
 import { BRAND } from "@/lib/brand"
 import { capitalise, fieldWords } from "@/lib/expert-field"
 import { firstName, initials } from "@/lib/format"
 import { FREE_CANCEL_HOURS, formatCents } from "@/lib/payouts"
 import { callPlaceName, durationLabel } from "@/lib/scheduling"
+import { hasNotes, type SessionNotes } from "@/lib/session-notes"
 import { cn } from "@/lib/utils"
 
 /** What the page about one booking shows to whoever holds its link. Nothing here is private to the expert. */
@@ -72,7 +74,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   )
 }
 
-export function GuestBooking({ booking, emails }: { booking: GuestBookingData; emails: boolean }) {
+export function GuestBooking({ booking, emails, notes = null }: { booking: GuestBookingData; emails: boolean; notes?: SessionNotes | null }) {
   const router = useRouter()
   const { toast } = useToast()
   const [pending, setPending] = useState<"cancel" | "claim" | null>(null)
@@ -296,6 +298,15 @@ export function GuestBooking({ booking, emails }: { booking: GuestBookingData; e
           )}
         </dl>
       </section>
+
+      {notes && hasNotes(notes) && (
+        <section aria-labelledby="session-notes-title" className="rounded-xl border bg-card p-5 sm:p-6">
+          <h2 id="session-notes-title" className="type-h3">
+            Notes from {first}
+          </h2>
+          <SessionNotesView notes={notes} className="mt-3" />
+        </section>
+      )}
 
       {(live || booking.status === "approved") && !unpaid && (
         <div className="flex flex-wrap gap-2">

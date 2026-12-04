@@ -1,4 +1,5 @@
 import type Stripe from "stripe"
+import { readNotes, type SessionNotes } from "@/lib/session-notes"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { customerParam, ensureCustomer } from "@/lib/billing-server"
 import { BookingError, bookingServer, call, type BookingServer, type BookingView } from "@/lib/booking-db"
@@ -414,6 +415,11 @@ export async function actAsGuest(
 /** Read a booking by its secret link, for the pages a guest sees. Null when the link is nobody's. */
 export async function bookingByToken(server: BookingServer, token: string): Promise<BookingView | null> {
   return call<BookingView | null>(server, "booking_by_token", { p_token: token })
+}
+
+/** What the expert sent from the session, for the booking's own page. Null until they send it. */
+export async function sentNotesByToken(server: BookingServer, token: string): Promise<SessionNotes | null> {
+  return readNotes(await call<unknown>(server, "session_notes_for_guest", { p_token: token }))
 }
 
 /**

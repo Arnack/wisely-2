@@ -38,7 +38,8 @@ export default async function CustomerDashboardPage() {
         title,
         users!inner(full_name, avatar_url),
         rating
-      )
+      ),
+      session_notes(notes, words, homework, shared_at)
     `
 
   // What is ahead: soonest first. Reaches back a few hours so a call in progress still shows.

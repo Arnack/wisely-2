@@ -41,6 +41,14 @@ export const PLANS: Record<
 export const WHITEBOARD_NEEDS_PRO = false
 
 /**
+ * Who may write up a session for their client (notes, new words, homework).
+ * false: every expert, while it is new. true: only an expert on Pro.
+ * Today this is a rule of the pages only: before it is switched on, the
+ * database function that saves the notes has to check the plan too.
+ */
+export const SESSION_NOTES_NEED_PRO = false
+
+/**
  * Pro as the landing page and the plan page set it out: what it does today, and
  * what is planned for it. A planned line carries `soon` and is always shown with
  * that word; it moves to the perks above on the day it ships.
@@ -63,7 +71,12 @@ export const PRO_FEATURES: readonly { group: string; lines: readonly { name: str
       },
       { name: "Materials on screen:", text: "PDFs and slides you mark up together", soon: true },
       { name: "Exercises", text: "such as gap-fills and quizzes, answered live", soon: true },
-      { name: "Notes and homework", text: "sent to the client after each session", soon: true },
+      {
+        name: "Notes and homework",
+        text: SESSION_NOTES_NEED_PRO
+          ? "you write up after a session, for your client to read on their booking page"
+          : "you write up after a session, for your client to read on their booking page. Open to everyone while it is new",
+      },
     ],
   },
   {
