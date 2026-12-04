@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { VideoCall } from "@/components/video-call"
-import { WHITEBOARD_NEEDS_PRO } from "@/lib/billing"
+import { SESSION_NOTES_NEED_PRO, WHITEBOARD_NEEDS_PRO } from "@/lib/billing"
+import { fieldWords } from "@/lib/expert-field"
+import { firstName } from "@/lib/format"
 import { APPOINTMENT_ROOM_PREFIX, TEST_ROOM_PREFIX, callWindowState } from "@/lib/call-window"
 import { safeCallUrl } from "@/lib/scheduling"
 
@@ -79,6 +81,7 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
       *,
       expert_profiles(
         user_id,
+        field,
         subscription_type,
         users(id, full_name)
       ),
@@ -116,6 +119,7 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
     redirect(`${appointmentsPath}?error=call-time-invalid`)
   }
 
+  const words = fieldWords(appointment.expert_profiles?.field)
   const peerName: string | undefined = isCustomer
     ? appointment.expert_profiles?.users?.full_name
     : appointment.clients?.name
@@ -130,6 +134,15 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
       peerName={peerName}
       returnTo={isBookedExpert ? "/" : "/appointments"}
       canOpenBoard={isBookedExpert && (!WHITEBOARD_NEEDS_PRO || appointment.expert_profiles?.subscription_type === "premium")}
+      notesFor={
+        isBookedExpert && (!SESSION_NOTES_NEED_PRO || appointment.expert_profiles?.subscription_type === "premium")
+          ? {
+              appointmentId: appointment.id,
+              clientName: firstName(appointment.clients?.name) || `your ${words.client}`,
+              meeting: words.meeting,
+            }
+          : null
+      }
       appointment={{
         id: appointment.id,
         title: appointment.title,

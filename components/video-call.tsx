@@ -10,6 +10,7 @@ import {
   Mic,
   MicOff,
   MonitorUp,
+  NotebookPen,
   PenLine,
   PhoneOff,
   RotateCcw,
@@ -24,6 +25,7 @@ import { useToast } from "@/hooks/use-toast"
 import { CallBoard } from "@/components/call-board"
 import { CallLobby } from "@/components/call-lobby"
 import { ControlButton, Initials, StreamVideo } from "@/components/call-parts"
+import { SessionNotesEditor, type NotesStatus } from "@/components/session-notes"
 import { useCallBoard } from "@/hooks/use-call-board"
 import { useLocalMedia } from "@/hooks/use-local-media"
 import { usePeerCall, type MediaState } from "@/hooks/use-peer-call"
@@ -58,6 +60,11 @@ interface VideoCallProps {
    * once they have, and can then come and go from it too.
    */
   canOpenBoard?: boolean
+  /**
+   * Set for the expert of a booked session: they can write the session up
+   * beside the call. Never set for the person they meet.
+   */
+  notesFor?: { appointmentId: string; clientName: string; meeting: string } | null
 }
 
 const clock = (seconds: number) =>
@@ -76,6 +83,7 @@ export function VideoCall({
   peerName,
   returnTo,
   canOpenBoard = false,
+  notesFor = null,
 }: VideoCallProps) {
   const router = useRouter()
   const { toast } = useToast()
@@ -84,6 +92,10 @@ export function VideoCall({
   const [sharing, setSharing] = useState(false)
   const [canShare, setCanShare] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
+  // The side panel holds one thing at a time: the chat, or the expert's notes.
+  // Chat counts as read only while it is the chat that is showing.
+  const [notesOpen, setNotesOpen] = useState(false)
+  const notesStatus = useRef<NotesStatus | null>(null)
   const [draft, setDraft] = useState("")
   const [seenCount, setSeenCount] = useState(0)
   const [seconds, setSeconds] = useState(0)
@@ -213,6 +225,11 @@ export function VideoCall({
           toast({ title: "Session completed", description: "It has moved to your history." })
         }
       }
+    }
+
+    // Written up and not sent: say where it is. (The panel closing has saved it.)
+    if (notesStatus.current?.hasText && !notesStatus.current.sent) {
+      toast({ title: "Your notes are saved, not sent", description: "Send them from this session's card when you are ready." })
     }
 
     router.push(returnTo)
@@ -461,6 +478,37 @@ export function VideoCall({
           </div>
         </section>
 
+        {/* The expert's notes on this session. Closing the panel saves what is not saved yet. */}
+        {notesOpen && notesFor && (
+          <aside
+            aria-label="Notes"
+            className="flex flex-col overflow-hidden rounded-xl bg-room-surface max-md:absolute max-md:inset-x-3 max-md:inset-y-0 max-md:z-20 md:w-80 md:shrink-0"
+          >
+            <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/10 pl-4 pr-2">
+              <h2 className="type-h3">Notes for {notesFor.clientName}</h2>
+              <button
+                type="button"
+                onClick={() => setNotesOpen(false)}
+                aria-label="Close notes"
+                className="flex size-9 items-center justify-center rounded-md text-room-muted transition-colors hover:bg-white/10 hover:text-room-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent"
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            </div>
+            <div className="flex min-h-0 flex-1 flex-col p-4">
+              <SessionNotesEditor
+                appointmentId={notesFor.appointmentId}
+                clientName={notesFor.clientName}
+                meeting={notesFor.meeting}
+                tone="room"
+                onStatus={(status) => {
+                  notesStatus.current = status
+                }}
+              />
+            </div>
+          </aside>
+        )}
+
         {/* Chat */}
         {chatOpen && (
           <aside
@@ -555,7 +603,10 @@ export function VideoCall({
           label={chatOpen ? "Close chat" : unread > 0 ? `Open chat, ${unread} new` : "Open chat"}
           pressed={chatOpen}
           tone={chatOpen ? "active" : "default"}
-          onClick={() => setChatOpen((open) => !open)}
+          onClick={() => {
+            setNotesOpen(false)
+            setChatOpen((open) => !open)
+          }}
         >
           <MessageSquare aria-hidden />
           {unread > 0 && (
@@ -567,6 +618,19 @@ export function VideoCall({
             </span>
           )}
         </ControlButton>
+        {notesFor && (
+          <ControlButton
+            label={notesOpen ? "Close notes" : "Open notes"}
+            pressed={notesOpen}
+            tone={notesOpen ? "active" : "default"}
+            onClick={() => {
+              setChatOpen(false)
+              setNotesOpen((open) => !open)
+            }}
+          >
+            <NotebookPen aria-hidden />
+          </ControlButton>
+        )}
         <button
           type="button"
           onClick={handleLeave}
