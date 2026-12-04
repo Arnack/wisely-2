@@ -127,7 +127,8 @@ export function ExerciseLibrary({ initial, pro }: { initial: LibraryRow[]; pro: 
                     <span aria-hidden className="w-5 shrink-0 text-right text-sm tabular-nums text-muted-foreground">
                       {at + 1}
                     </span>
-                    <div className="min-w-0 flex-1">
+                    {/* Wide enough to read: on a phone the buttons go to a line of their own. */}
+                    <div className="min-w-[11rem] flex-1">
                       <p className="flex flex-wrap items-center gap-2 font-medium">
                         <span className="min-w-0 break-words">{row.title}</span>
                         {size === null && <Badge variant="destructive">Can't be read</Badge>}
@@ -136,7 +137,7 @@ export function ExerciseLibrary({ initial, pro }: { initial: LibraryRow[]; pro: 
                         {size === null ? "Something is wrong with what was saved. Remove it and write it again." : `${kind?.name ?? row.kind} · ${size}`}
                       </p>
                     </div>
-                    <div className="flex items-center gap-0.5">
+                    <div className="ml-auto flex items-center gap-0.5">
                       {pro && list.length > 1 && (
                         <>
                           <Button variant="ghost" size="icon" onClick={() => shift(row, -1)} disabled={at === 0} aria-label={`Move ${row.title} up`}>
