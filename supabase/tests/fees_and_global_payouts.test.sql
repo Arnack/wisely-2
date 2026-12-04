@@ -382,8 +382,10 @@ end $$;
 reset role;
 
 -- N1, N2 and G2 ended hours ago; N3 and N4 are still ahead. N4 gets a refund note.
-update public.appointments set scheduled_at = now() - interval '5 hours'
-where id in (select v from t_ids where k in ('n1', 'n2', 'g2'));
+-- (Each at its own hour, earliest first: one expert's confirmed bookings never overlap.)
+update public.appointments a set scheduled_at = now() - make_interval(hours => (5 + 2 * x.n)::integer)
+from (select v, row_number() over (order by k desc) as n from t_ids where k in ('n1', 'n2', 'g2')) x
+where a.id = x.v;
 
 do $$
 declare
@@ -540,8 +542,9 @@ end $$;
 reset role;
 
 -- ---- at most one payout a week, and never for a contested payment ---------------
-update public.appointments set scheduled_at = now() - interval '5 hours'
-where id in (select v from t_ids where k in ('n3', 'n4'));
+update public.appointments a set scheduled_at = now() - make_interval(hours => (11 + 2 * x.n)::integer)
+from (select v, row_number() over (order by k desc) as n from t_ids where k in ('n3', 'n4')) x
+where a.id = x.v;
 
 do $$
 declare
@@ -673,7 +676,9 @@ begin
 end $$;
 reset role;
 
-update public.appointments set scheduled_at = now() - interval '5 hours' where title = 'Cheap';
+update public.appointments a set scheduled_at = now() - make_interval(hours => (5 + 2 * x.n)::integer)
+from (select id, row_number() over (order by id) as n from public.appointments where title = 'Cheap') x
+where a.id = x.id;
 
 do $$
 declare
