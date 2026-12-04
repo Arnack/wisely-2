@@ -70,6 +70,8 @@ interface VideoCallProps {
    * an exercise when one is shown, and answers it.
    */
   canRunExercises?: boolean
+  /** The booking of this call, when its expert may give exercises as homework from here. */
+  homeworkFor?: string | null
   /**
    * Set for the expert of a booked session: they can write the session up
    * beside the call. Never set for the person they meet.
@@ -94,6 +96,7 @@ export function VideoCall({
   returnTo,
   canOpenBoard = false,
   canRunExercises = false,
+  homeworkFor = null,
   notesFor = null,
 }: VideoCallProps) {
   const router = useRouter()
@@ -350,7 +353,14 @@ export function VideoCall({
         >
           {boardOn && <CallBoard board={board} connected={phase === "connected"} peerName={firstName(otherName)} className="absolute inset-0" />}
           {exerciseOn && (
-            <CallExercise exercise={exercise} canRun={canRunExercises} connected={phase === "connected"} peerName={firstName(otherName)} className="absolute inset-0" />
+            <CallExercise
+              exercise={exercise}
+              canRun={canRunExercises}
+              connected={phase === "connected"}
+              peerName={firstName(otherName)}
+              homeworkFor={homeworkFor}
+              className="absolute inset-0"
+            />
           )}
 
           {/*

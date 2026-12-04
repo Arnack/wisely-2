@@ -141,6 +141,7 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
       canOpenBoard={isBookedExpert && (!WHITEBOARD_NEEDS_PRO || appointment.expert_profiles?.subscription_type === "premium")}
       // Strictly Pro. The list itself is handed out by the database, which checks the plan again.
       canRunExercises={isBookedExpert && appointment.expert_profiles?.subscription_type === "premium"}
+      homeworkFor={isBookedExpert && appointment.expert_profiles?.subscription_type === "premium" ? appointment.id : null}
       notesFor={
         isBookedExpert && (!SESSION_NOTES_NEED_PRO || appointment.expert_profiles?.subscription_type === "premium")
           ? {

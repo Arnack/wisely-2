@@ -36,6 +36,8 @@ export interface ExerciseRun {
   shown: Answer[] | null
   /** Tutor only: more than one message of a call can carry, so the student never got it. */
   tooLarge: boolean
+  /** Tutor only: which exercise of the library this is, to give it as homework. */
+  exerciseId: string | null
 }
 
 /**
@@ -184,6 +186,7 @@ export function useCallExercise({ linkCount, sendApp, subscribeApp }: Link, onPe
             marks: Array<Mark | null>(total).fill(null),
             shown: null,
             tooLarge: false,
+            exerciseId: null,
           }))
           peerShowed.current()
           return
@@ -296,6 +299,7 @@ export function useCallExercise({ linkCount, sendApp, subscribeApp }: Link, onPe
       shown: null,
       // Said to the tutor instead of being dropped without a word on the way.
       tooLarge: JSON.stringify({ t: "app", topic: TOPIC, body: message }).length > MESSAGE_ROOM,
+      exerciseId: exercise.id,
     }))
     sendRun()
   }

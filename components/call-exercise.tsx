@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { ArrowLeft, ArrowRight, Eye, LoaderCircle, Play, RotateCcw, TriangleAlert, X } from "lucide-react"
+import { ArrowLeft, ArrowRight, BookOpenCheck, Check, Eye, LoaderCircle, Play, RotateCcw, TriangleAlert, X } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { ExerciseIntro, ExercisePlayer, ExerciseProgress } from "@/components/exercise-view"
 import type { CallExerciseState, RunExercise } from "@/hooks/use-call-exercise"
@@ -15,6 +15,8 @@ interface CallExerciseProps {
   connected: boolean
   /** The other person's first name, or "". */
   peerName: string
+  /** The booking this call belongs to, when exercises can be given as its homework. */
+  homeworkFor?: string | null
   className?: string
 }
 
@@ -147,9 +149,25 @@ function Picker({ exercise, peerName }: { exercise: CallExerciseState; peerName:
  * person's answers arrive and has the controls; the other person answers it.
  * It is a sheet of the site's own paper on the dark room, like the whiteboard.
  */
-export function CallExercise({ exercise, canRun, connected, peerName, className }: CallExerciseProps) {
+export function CallExercise({ exercise, canRun, connected, peerName, homeworkFor = null, className }: CallExerciseProps) {
   const { run } = exercise
   const [keyOn, setKeyOn] = useState(false)
+  // Which exercises were given as homework from this call, and what came of asking.
+  const [given, setGiven] = useState<Record<string, "pending" | "given" | "failed">>({})
+  const giveAsHomework = async (exerciseId: string) => {
+    if (!homeworkFor || given[exerciseId] === "pending" || given[exerciseId] === "given") return
+    setGiven((now) => ({ ...now, [exerciseId]: "pending" }))
+    try {
+      const response = await fetch("/api/homework/assign", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ appointmentId: homeworkFor, exerciseIds: [exerciseId] }),
+      })
+      setGiven((now) => ({ ...now, [exerciseId]: response.ok ? "given" : "failed" }))
+    } catch {
+      setGiven((now) => ({ ...now, [exerciseId]: "failed" }))
+    }
+  }
   // A new exercise starts on the student's answers, not on the key.
   useEffect(() => setKeyOn(false), [run?.run])
 
@@ -237,6 +255,17 @@ export function CallExercise({ exercise, canRun, connected, peerName, className 
                     <Eye className="size-3.5" aria-hidden />
                     {run.shown ? "Answers shown" : "Show the answers"}
                   </button>
+                  {homeworkFor && run.exerciseId && (
+                    <button
+                      type="button"
+                      onClick={() => giveAsHomework(run.exerciseId as string)}
+                      disabled={given[run.exerciseId] === "pending" || given[run.exerciseId] === "given"}
+                      className={quietButton}
+                    >
+                      {given[run.exerciseId] === "given" ? <Check className="size-3.5" aria-hidden /> : <BookOpenCheck className="size-3.5" aria-hidden />}
+                      {given[run.exerciseId] === "given" ? "Given as homework" : given[run.exerciseId] === "failed" ? "Not given. Try again" : "Give as homework"}
+                    </button>
+                  )}
                 </div>
               </div>
             )}
