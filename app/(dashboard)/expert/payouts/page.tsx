@@ -149,6 +149,43 @@ export default async function ExpertPayoutsPage({
     .gt("price_cents", 0)
   const noRate = (cardPriced ?? 0) === 0
 
+  // What is waiting to be paid out: the expert's share of sessions charged by
+  // card and not yet sent. The sweep sends a session an hour after it has
+  // ended, so one still to come is shown apart from the next payout.
+  let waiting = { cents: 0, sessions: 0, laterCents: 0, laterSessions: 0 }
+  let bankCostCents: number | null = null
+  if (active && expert) {
+    const now = Date.now()
+    const [{ data: due }, { data: place }] = await Promise.all([
+      supabase
+        .from("appointments")
+        .select("expert_cents, scheduled_at, duration_minutes, risk_event")
+        .eq("expert_id", expert.id)
+        .eq("payment_livemode", livemode)
+        .eq("payment_status", "captured")
+        .eq("payout_status", "due")
+        .in("status", ["approved", "completed", "cancelled"]),
+      account ? supabase.from("payout_countries").select("payout_fee_cents").eq("code", account.country).maybeSingle() : Promise.resolve({ data: null }),
+    ])
+    for (const row of (due ?? []) as { expert_cents: number | null; scheduled_at: string; duration_minutes: number; risk_event: string | null }[]) {
+      // A payment that is contested or was refunded is not paid out.
+      if (row.risk_event) continue
+      const over = new Date(row.scheduled_at).getTime() + (row.duration_minutes + 60) * 60_000 < now
+      if (over) {
+        waiting.cents += row.expert_cents ?? 0
+        waiting.sessions += 1
+      } else {
+        waiting.laterCents += row.expert_cents ?? 0
+        waiting.laterSessions += 1
+      }
+    }
+    const fee = (place as { payout_fee_cents?: number | null } | null)?.payout_fee_cents
+    bankCostCents = global && typeof fee === "number" && fee > 0 ? fee : null
+  }
+  // On the weekly rail the next payout is not before a week after the last one.
+  const lastPayoutAt = global && history[0] ? new Date(history[0].created_at).getTime() : null
+  const notBefore = lastPayoutAt && lastPayoutAt + GLOBAL_PAYOUT_EVERY_DAYS * 86_400_000 > Date.now() ? new Date(lastPayoutAt + GLOBAL_PAYOUT_EVERY_DAYS * 86_400_000) : null
+
   // The fine print, kept out of the way in a block the expert can open.
   const rules = [
     `A ${words.client}'s card is charged when their booking is confirmed: at once, or when you approve the request, as you set in your hours. Until then it is only held.`,
@@ -206,6 +243,35 @@ export default async function ExpertPayoutsPage({
             Set a price by card
           </a>
         </p>
+      )}
+
+      {/* What is on its way: the first thing an expert with payouts on wants to know */}
+      {active && (
+        <section aria-labelledby="next-payout" className="max-w-2xl rounded-xl border bg-card p-6 sm:p-8">
+          <h2 id="next-payout" className="type-overline">
+            Next payout
+          </h2>
+          <p className="mt-1.5 font-heading text-[2.25rem] leading-none tabular-nums">{formatCents(waiting.cents)}</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {waiting.sessions > 0
+              ? `Your share of ${plural(waiting.sessions, words.meeting)}${bankCostCents ? `, less about ${formatCents(bankCostCents)} that the bank transfer costs` : ""}.`
+              : `Nothing is waiting to be sent. Your share of a ${words.meeting} paid by card shows here once it is over.`}
+          </p>
+          {waiting.laterSessions > 0 && (
+            <p className="mt-1 text-sm text-muted-foreground">
+              {formatCents(waiting.laterCents)} more is paid for {plural(waiting.laterSessions, words.meeting)} still to come, and joins once {waiting.laterSessions === 1 ? "it is" : "they are"} over.
+            </p>
+          )}
+          {waiting.sessions > 0 && (
+            <p className="mt-3 text-[0.8125rem] leading-5 text-muted-foreground">
+              {global
+                ? `Sent to your bank${country ? ` in ${country}` : ""} once the card payments have cleared, about a week after each ${words.meeting}, and at most once every ${GLOBAL_PAYOUT_EVERY_DAYS} days.${
+                    notBefore ? ` Not before ${notBefore.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}.` : ""
+                  }`
+                : `Sent within a day of each ${words.meeting} ending, then paid to your bank by Stripe.`}
+            </p>
+          )}
+        </section>
       )}
 
       <section className="panel-action max-w-2xl p-6 sm:p-8">
