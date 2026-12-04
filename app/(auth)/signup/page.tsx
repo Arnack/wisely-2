@@ -14,7 +14,7 @@ import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { BRAND } from "@/lib/brand"
 import { SIGNUP_ROLE_COOKIE, WISHED_HANDLE_COOKIE, handleFrom, rememberNextPath, safeNextPath } from "@/lib/auth"
-import { looksLikeHandle } from "@/lib/scheduling"
+import { useHandleState } from "@/hooks/use-handle-state"
 import { cn } from "@/lib/utils"
 
 /**
@@ -36,11 +36,12 @@ export default function SignUpPage() {
   const [next, setNext] = useState("/")
   /** The link asked for: typed on the landing page, or here. Kept for the first-run setup to offer. */
   const [handle, setHandle] = useState("")
-  const [handleTaken, setHandleTaken] = useState<boolean | null>(null)
   const [site, setSite] = useState("")
   const router = useRouter()
   const { toast } = useToast()
   const supabase = createClient()
+  const linkState = useHandleState(handle)
+  const linkRefused = linkState === "taken" || linkState === "kept"
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -52,29 +53,13 @@ export default function SignUpPage() {
     setSite(new URL(BRAND.url).hostname.replace(/^www\./, ""))
   }, [])
 
-  // Is the link free? Asked a moment after the typing stops; the wish is kept for a day either way.
+  // The wish is kept for a day, for the first-run setup to offer: only a link that can be had.
   useEffect(() => {
-    setHandleTaken(null)
-    if (!looksLikeHandle(handle)) {
-      document.cookie = `${WISHED_HANDLE_COOKIE}=; path=/; max-age=0; samesite=lax`
-      return
-    }
-    document.cookie = `${WISHED_HANDLE_COOKIE}=${handle}; path=/; max-age=86400; samesite=lax`
-    let stale = false
-    const timer = setTimeout(async () => {
-      const { data, error } = await supabase.from("expert_profiles").select("id").eq("handle", handle).maybeSingle()
-      if (stale || error) return
-      setHandleTaken(data !== null)
-      // A link someone has is no wish to carry into the setup.
-      if (data !== null) document.cookie = `${WISHED_HANDLE_COOKIE}=; path=/; max-age=0; samesite=lax`
-    }, 350)
-    return () => {
-      stale = true
-      clearTimeout(timer)
-    }
-    // The client is the same object for the life of the page.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [handle])
+    const keep = linkState === "free" || linkState === "checking" || linkState === "unknown"
+    document.cookie = keep
+      ? `${WISHED_HANDLE_COOKIE}=${handle}; path=/; max-age=86400; samesite=lax`
+      : `${WISHED_HANDLE_COOKIE}=; path=/; max-age=0; samesite=lax`
+  }, [handle, linkState])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -179,7 +164,7 @@ export default function SignUpPage() {
               <div
                 className={cn(
                   "flex h-10 items-center rounded-md border bg-card px-3 text-base shadow-xs focus-within:ring-2 focus-within:ring-ring md:text-sm [@media(pointer:coarse)]:h-11",
-                  handleTaken ? "border-destructive" : handleTaken === false ? "border-brand" : "border-input",
+                  linkRefused ? "border-destructive" : linkState === "free" ? "border-brand" : "border-input",
                 )}
               >
                 <span className="whitespace-nowrap text-muted-foreground">{site}/</span>
@@ -199,18 +184,21 @@ export default function SignUpPage() {
                 aria-live="polite"
                 className={cn(
                   "text-[0.8125rem] leading-5",
-                  handleTaken ? "text-destructive" : handleTaken === false ? "text-success-soft-foreground" : "text-muted-foreground",
+                  linkRefused ? "text-destructive" : linkState === "free" ? "text-success-soft-foreground" : "text-muted-foreground",
                 )}
               >
-                {handle === ""
-                  ? "The address people book you at. You can pick it later too."
-                  : !looksLikeHandle(handle)
-                    ? "3 to 30 lowercase letters, numbers or hyphens."
-                    : handleTaken
-                      ? "That link is taken. Try another."
-                      : handleTaken === false
-                        ? "No one has this link yet. You can change it later."
-                        : "Checking…"}
+                {
+                  {
+                    empty: "The address people book you at. You can pick it later too.",
+                    shape: "3 to 30 lowercase letters, numbers or hyphens.",
+                    own: "",
+                    checking: "Checking…",
+                    free: "This link is free. You can change it later.",
+                    taken: "That link is taken. Try another.",
+                    kept: "The site keeps that word for its own pages. Try another.",
+                    unknown: "You can change it later.",
+                  }[linkState]
+                }
               </p>
             </div>
           )}

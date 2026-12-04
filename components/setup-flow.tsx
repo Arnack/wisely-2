@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowRight, Check, ChevronRight, Copy, LoaderCircle } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
+import { useHandleState } from "@/hooks/use-handle-state"
 import { useToast } from "@/hooks/use-toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -106,7 +107,9 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
   const address = `${site}/${savedHandle}`
   const message = `Hi! You can now book ${words.meeting}s with me here: https://${address}. Pick any time that suits you.`
 
-  const handleOk = looksLikeHandle(handle)
+  // The link as typed: its shape is checked here, whether it can be had is asked of the database.
+  const linkState = useHandleState(handle, savedHandle)
+  const handleOk = looksLikeHandle(handle) && linkState !== "taken" && linkState !== "kept"
   const sessionName = name.trim() || choice.first
 
   const fail = (title: string, description = "Nothing changed. Try again in a moment.") =>
@@ -114,7 +117,14 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
 
   const saveWhat = async () => {
     if (!handleOk) {
-      fail("Check your link", "Use 3 to 30 lowercase letters, numbers or hyphens.")
+      fail(
+        "Check your link",
+        linkState === "taken"
+          ? "Someone has that link. Pick another one."
+          : linkState === "kept"
+            ? "The site keeps that word for its own pages. Pick another one."
+            : "Use 3 to 30 lowercase letters, numbers or hyphens.",
+      )
       return false
     }
     // Left blank, the headline is not sent, so the page keeps the one it has rather than an empty line.
@@ -315,8 +325,23 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
                     className="h-full min-w-0 flex-1 bg-transparent font-semibold outline-none"
                   />
                 </div>
-                <p id="setup-handle-help" className={cn(hint, handleOk ? "text-muted-foreground" : "text-destructive")}>
-                  {handleOk ? "The address you send to people." : "Use 3 to 30 lowercase letters, numbers or hyphens."}
+                <p
+                  id="setup-handle-help"
+                  aria-live="polite"
+                  className={cn(hint, !handleOk ? "text-destructive" : linkState === "free" ? "text-success-soft-foreground" : "text-muted-foreground")}
+                >
+                  {
+                    {
+                      empty: "Use 3 to 30 lowercase letters, numbers or hyphens.",
+                      shape: "Use 3 to 30 lowercase letters, numbers or hyphens.",
+                      own: "The address you send to people.",
+                      checking: "Checking…",
+                      free: "This link is free.",
+                      taken: "Someone has that link. Pick another one.",
+                      kept: "The site keeps that word for its own pages. Pick another one.",
+                      unknown: "The address you send to people.",
+                    }[linkState]
+                  }
                 </p>
               </div>
             </div>
