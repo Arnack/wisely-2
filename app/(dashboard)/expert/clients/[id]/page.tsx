@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { ChevronLeft } from "lucide-react"
 import { AppointmentCard } from "@/components/appointment-card"
 import { AddSession } from "@/components/add-session"
+import { ClientKept } from "@/components/client-kept"
 import { ClientRecord } from "@/components/client-record"
 import { PageHeader } from "@/components/page-header"
 import { ShareLink } from "@/components/share-link"
@@ -11,6 +12,7 @@ import { BRAND } from "@/lib/brand"
 import { isAhead } from "@/lib/call-window"
 import { emailConfigured } from "@/lib/email"
 import { fieldWords } from "@/lib/expert-field"
+import { firstName } from "@/lib/format"
 import { requireExpert } from "@/lib/expert-server"
 import { callPlaceName } from "@/lib/scheduling"
 
@@ -35,7 +37,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const [{ data: rows }, { data: serviceRows }, { data: own }] = await Promise.all([
     supabase
       .from("appointments")
-      .select("*, clients(id, name, email, contact), reviews(rating, comment)")
+      .select("*, clients(id, name, email, contact), reviews(rating, comment), session_notes(notes, words, homework, shared_at)")
       .eq("client_id", client.id)
       .order("scheduled_at", { ascending: false })
       .limit(200),
@@ -56,6 +58,11 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const now = Date.now()
   const ahead = bookings.filter((row) => isAhead(row, now)).reverse()
   const earlier = bookings.filter((row) => !isAhead(row, now))
+  // Sessions that took place: done, or confirmed and behind us.
+  const held = earlier.filter((row) => row.status === "completed" || row.status === "approved")
+  const since = held.length
+    ? new Date(held[held.length - 1].scheduled_at).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: expert.timezone })
+    : ""
 
   return (
     <div className="space-y-6">
@@ -67,7 +74,11 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         All {words.client}s
       </Link>
 
-      <PageHeader kicker={client.user_id ? `${words.client}, has an account` : words.client} title={client.name}>
+      <PageHeader
+        kicker={client.user_id ? `${words.client}, has an account` : words.client}
+        title={client.name}
+        description={held.length ? `${held.length} ${words.meeting}${held.length === 1 ? "" : "s"} since ${since}` : undefined}
+      >
         <AddSession
           field={expert.field}
           timezone={expert.timezone}
@@ -81,11 +92,17 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
       </PageHeader>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start">
-        <ClientRecord
-          client={{ id: client.id, name: client.name, email: client.email, contact: client.contact, notes: client.notes }}
-          field={expert.field}
-          removable={bookings.length === 0 && (rows ?? []).length === 0}
-        />
+        <div className="space-y-6">
+          <ClientRecord
+            client={{ id: client.id, name: client.name, email: client.email, contact: client.contact, notes: client.notes }}
+            field={expert.field}
+            removable={bookings.length === 0 && (rows ?? []).length === 0}
+          />
+          <ClientKept
+            // Notes belong to sessions that were on: a cancelled one keeps nothing.
+            sessions={bookings.filter((row) => row.status === "approved" || row.status === "completed")}
+            meeting={words.meeting} name={firstName(client.name) || `Your ${words.client}`} timezone={expert.timezone} />
+        </div>
 
         <div className="space-y-8">
           <section aria-labelledby="client-ahead" className="space-y-3">
