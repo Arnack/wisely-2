@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, ArrowDownUp, ChevronDown, Columns3, LoaderCircle, Link2, ListChecks, MousePointerClick, PenLine, RotateCcw } from "lucide-react"
+import { ArrowLeft, ArrowDownUp, ChevronDown, Columns3, LoaderCircle, Link2, ListChecks, MousePointerClick, PenLine, RotateCcw, Sparkles } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ExerciseIntro, ExercisePlayer, ExerciseProgress } from "@/components/exercise-view"
 import { KINDS, LIMITS, isWhole, judge, keyOf, parse, safeLink, studentView, tally, type Answer, type Item, type Kind, type Mark, type View } from "@/lib/exercises"
 import { cn } from "@/lib/utils"
@@ -91,13 +93,185 @@ function Preview({ kind, items, view, mode }: { kind: Kind; items: Item[]; view:
   )
 }
 
+const DRAFT_LEVELS = ["Any level", "A1", "A2", "B1", "B2", "C1", "C2"] as const
+const DRAFT_COUNTS = [4, 6, 8, 10] as const
+
+interface DraftAnswer {
+  title: string
+  instruction: string
+  source: string
+}
+
+/**
+ * Asks for a first draft from the AI. The tutor says what it is about; what
+ * comes back fills the text box, to be read and changed like anything typed.
+ */
+function DraftDialog({
+  open,
+  onOpenChange,
+  kind,
+  sequence,
+  replaces,
+  left,
+  onDraft,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  kind: Kind
+  sequence: boolean
+  /** There is text in the box already, and a draft takes its place. */
+  replaces: boolean
+  left: number | null
+  onDraft: (draft: DraftAnswer, left: number | null) => void
+}) {
+  const [topic, setTopic] = useState("")
+  const [level, setLevel] = useState<string>("Any level")
+  const [language, setLanguage] = useState("English")
+  const [count, setCount] = useState<number>(6)
+  const [material, setMaterial] = useState("")
+  const [pending, setPending] = useState(false)
+  const [problem, setProblem] = useState("")
+  const name = kindOf(kind).name
+  const ready = topic.trim() !== "" && language.trim() !== "" && !pending && left !== 0
+
+  const ask = async () => {
+    if (!ready) return
+    setPending(true)
+    setProblem("")
+    try {
+      const response = await fetch("/api/exercises/draft", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ kind, sequence, topic: topic.trim(), level, language: language.trim(), count, text: material.trim() }),
+      })
+      const body = await response.json().catch(() => null)
+      if (!response.ok || !body?.draft) {
+        setProblem(typeof body?.detail === "string" ? body.detail : "No draft came back this time. Try again in a moment.")
+        return
+      }
+      onDraft(body.draft as DraftAnswer, typeof body.left === "number" ? body.left : null)
+    } catch {
+      setProblem("No draft came back this time. Try again in a moment.")
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
+      <DialogContent className="max-h-[92dvh] max-w-md overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Draft with AI</DialogTitle>
+          <DialogDescription>
+            A first draft of a “{name}” exercise, to read and change before you save it.
+          </DialogDescription>
+        </DialogHeader>
+
+        <form
+          className="space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault()
+            void ask()
+          }}
+        >
+          <div className="space-y-1.5">
+            <Label htmlFor="draft-topic">What is it about?</Label>
+            <Input
+              id="draft-topic"
+              value={topic}
+              maxLength={160}
+              autoFocus
+              placeholder="Past simple or present perfect"
+              onChange={(event) => setTopic(event.target.value)}
+            />
+          </div>
+          <div className={cn("grid gap-3", kind === "groups" ? "grid-cols-2" : "grid-cols-3")}>
+            <div className="space-y-1.5">
+              <Label htmlFor="draft-level">Level</Label>
+              <Select value={level} onValueChange={setLevel}>
+                <SelectTrigger id="draft-level">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {DRAFT_LEVELS.map((value) => (
+                    <SelectItem key={value} value={value}>
+                      {value}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="draft-language">Language</Label>
+              <Input id="draft-language" value={language} maxLength={40} onChange={(event) => setLanguage(event.target.value)} />
+            </div>
+            {kind !== "groups" && (
+              <div className="space-y-1.5">
+                <Label htmlFor="draft-count">{kind === "bank" ? "Gaps" : kind === "pairs" ? "Pairs" : "Lines"}</Label>
+                <Select value={String(count)} onValueChange={(value) => setCount(Number(value))}>
+                  <SelectTrigger id="draft-count">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {DRAFT_COUNTS.map((value) => (
+                      <SelectItem key={value} value={String(value)}>
+                        {value}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="draft-text">
+              A text to build it on <span className="font-normal text-muted-foreground">(optional)</span>
+            </Label>
+            <Textarea id="draft-text" value={material} rows={3} maxLength={3000} onChange={(event) => setMaterial(event.target.value)} />
+          </div>
+
+          <p className="text-[0.8125rem] leading-5 text-muted-foreground">
+            This goes to DeepSeek, the AI service that writes the draft: the topic, the level, and the text if you paste one. Nothing about you or
+            your students. So leave names out of what you paste.
+          </p>
+          {replaces && <p className="text-[0.8125rem] leading-5 text-warning-soft-foreground">The draft takes the place of the text you have written.</p>}
+          <p role="alert" className={cn("text-[0.8125rem] leading-5 text-destructive", !problem && "hidden")}>
+            {problem}
+          </p>
+
+          <DialogFooter className="items-center gap-3 sm:justify-between">
+            <p className="text-[0.8125rem] leading-5 text-muted-foreground">
+              {left === null ? "100 drafts a month" : left === 0 ? "This month's drafts are used. There are more on the 1st." : `${left} of 100 left this month`}
+            </p>
+            <Button type="submit" variant="pen" disabled={!ready}>
+              {pending ? <LoaderCircle className="animate-spin" aria-hidden /> : <Sparkles aria-hidden />}
+              {pending ? "Writing…" : "Write a draft"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 /**
  * Where an exercise is written. On the left, plain lines in a small notation;
  * on the right, the exercise as the student will have it, drawn as one types.
  * What cannot be read is said line by line, and nothing with a problem is saved.
  */
-export function ExerciseEditor({ initial, lessons }: { initial: ExerciseDraft; lessons: string[] }) {
+export function ExerciseEditor({
+  initial,
+  lessons,
+  drafts,
+}: {
+  initial: ExerciseDraft
+  lessons: string[]
+  /** AI drafts: whether this site has them, and how many of the month's are left (null: none used yet, or unknown). */
+  drafts: { on: boolean; left: number | null }
+}) {
   const [draft, setDraft] = useState(initial)
+  const [drafting, setDrafting] = useState(false)
+  const [draftsLeft, setDraftsLeft] = useState(drafts.left)
   const [more, setMore] = useState(initial.passage !== "" || initial.link !== "")
   const [mode, setMode] = useState<"student" | "answers">("student")
   const [pane, setPane] = useState<"write" | "preview">("write")
@@ -190,12 +364,37 @@ export function ExerciseEditor({ initial, lessons }: { initial: ExerciseDraft; l
               {titleBad ? "Give it a title." : empty ? "Write the exercise first." : linkBad ? "The link has to start with https://." : "Put right what is marked below."}
             </p>
           )}
+          {drafts.on && (
+            <Button variant="outline" onClick={() => setDrafting(true)}>
+              <Sparkles aria-hidden />
+              Draft with AI
+            </Button>
+          )}
           <Button variant="pen" onClick={save} disabled={pending}>
             {pending && <LoaderCircle className="animate-spin" aria-hidden />}
             {pending ? "Saving…" : "Save"}
           </Button>
         </div>
       </div>
+
+      {drafts.on && (
+        <DraftDialog
+          open={drafting}
+          onOpenChange={setDrafting}
+          kind={draft.kind}
+          sequence={draft.sequence}
+          replaces={!empty}
+          left={draftsLeft}
+          onDraft={(answer, left) => {
+            // A title the tutor has already given stays theirs.
+            set({ source: answer.source, instruction: answer.instruction || draft.instruction, title: draft.title.trim() ? draft.title : answer.title })
+            setDraftsLeft(left)
+            setDrafting(false)
+            setTried(false)
+            toast({ title: "A draft is in the builder", description: "Read it through and change what you like. Nothing is saved until you save." })
+          }}
+        />
+      )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className={field}>

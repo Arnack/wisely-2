@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation"
 import { ExerciseEditor, NEW_EXERCISE, type ExerciseDraft } from "@/components/exercise-editor"
+import { draftsConfigured } from "@/lib/ai-drafts"
 import { isUuid } from "@/lib/bookings-http"
 import { isKind } from "@/lib/exercises"
 import { requireExpert } from "@/lib/expert-server"
@@ -39,5 +40,14 @@ export default async function ExercisePage({ params }: { params: Promise<{ id: s
     }
   }
 
-  return <ExerciseEditor initial={initial} lessons={lessons} />
+  // How many of this month's AI drafts are left, when any have been used.
+  const on = draftsConfigured()
+  let left: number | null = null
+  if (on) {
+    const month = `${new Date().toISOString().slice(0, 7)}-01`
+    const { data: usage } = await supabase.from("exercise_draft_usage").select("used").eq("expert_id", expert.id).eq("month", month).maybeSingle()
+    if (usage) left = Math.max(0, 100 - (usage.used as number))
+  }
+
+  return <ExerciseEditor initial={initial} lessons={lessons} drafts={{ on, left }} />
 }

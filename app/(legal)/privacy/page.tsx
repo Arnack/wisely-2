@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { ContactLink, LegalPage, LegalSection } from "@/components/legal"
+import { draftsConfigured } from "@/lib/ai-drafts"
 import { BRAND } from "@/lib/brand"
 import { emailConfigured } from "@/lib/email"
 
@@ -8,10 +9,12 @@ export const metadata = { title: "Privacy policy" }
 export default function PrivacyPage() {
   // The mail service is named, and emails promised, only where emails are really sent.
   const emails = emailConfigured()
+  // The same for the service that drafts exercises.
+  const drafts = draftsConfigured()
   return (
     <LegalPage
       title="Privacy policy"
-      updated="4 December 2026"
+      updated="5 December 2026"
       intro={`${BRAND.name} lets people book one-to-one lessons and sessions with tutors and other experts, with or without an account. This page says what the service holds about you, who can see it and how to have it removed.`}
     >
       <LegalSection title="What we store">
@@ -38,6 +41,10 @@ export default function PrivacyPage() {
           <li>
             <strong>An expert&apos;s notes.</strong> An expert can keep private notes about the people who book
             them. Only that expert sees them.
+          </li>
+          <li>
+            <strong>Exercises</strong> (experts only). The exercises an expert writes. Shown in a call, an exercise
+            goes straight from one browser to the other, and the answers given to it there are not kept.
           </li>
           <li>
             <strong>Call records.</strong> When you join a call while signed in we note the room, your name, your
@@ -92,6 +99,12 @@ export default function PrivacyPage() {
           <li>Cloudflare: the server that helps set up calls.</li>
           <li>Stripe: card payments, and payouts to experts.</li>
           {emails && <li>Resend: the emails about bookings.</li>}
+          {drafts && (
+            <li>
+              DeepSeek: writes a first draft of an exercise when an expert asks for one. It is sent the topic, the
+              level and any text the expert pastes in, and nothing about the expert or the people they teach.
+            </li>
+          )}
           <li>Google and Apple: only if you choose to sign in with them.</li>
         </ul>
       </LegalSection>
