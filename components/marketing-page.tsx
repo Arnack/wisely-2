@@ -33,6 +33,7 @@ import { emailConfigured } from "@/lib/email"
 import { FREE_CANCEL_HOURS, countryName, formatCents, formatPercent } from "@/lib/payouts"
 import { BRAND } from "@/lib/brand"
 import { PRO_FEATURES, PRO_PRICE_USD, freeFeatures } from "@/lib/billing"
+import { FEE_COMPARISON_CHECKED, MARKETPLACE_FEES, SHOW_FEE_COMPARISON } from "@/lib/fee-comparison"
 import { cn } from "@/lib/utils"
 
 /** What the database charges, for the page to quote. Null when it cannot be read. */
@@ -640,6 +641,77 @@ export async function MarketingPage() {
                     ? ` Each weekly payout has a bank cost, from ${formatCents(fees.payout_fee_min_cents)} to ${formatCents(fees.payout_fee_max_cents)} by country, taken from the payout.`
                     : ""}
                 </FeeCalculator>
+              </div>
+            )}
+
+            {/* Beside the marketplaces tutors come from. Shown only once switched on. */}
+            {fees && SHOW_FEE_COMPARISON && (
+              <div className="mt-5 rounded-xl border bg-background p-6 sm:p-7">
+                <h3 className="type-h3">Beside the tutoring marketplaces</h3>
+                <p className="mt-1.5 max-w-prose text-muted-foreground">
+                  They find you students, and charge for it. {BRAND.name} is for the students you already have, or find
+                  yourself: you keep them, and most of what they pay.
+                </p>
+                <div className="mt-4 overflow-x-auto">
+                  <table className="w-full min-w-[34rem] border-separate border-spacing-0 text-left text-sm">
+                    <thead>
+                      <tr className="text-[0.8125rem] text-muted-foreground">
+                        <th scope="col" className="border-b py-2 pr-4 font-medium">
+                          &nbsp;
+                        </th>
+                        <th scope="col" className="border-b py-2 pr-4 font-medium">
+                          Taken from a lesson
+                        </th>
+                        <th scope="col" className="border-b py-2 font-medium">
+                          From the first lesson with a new student
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr className="bg-brand-soft text-brand-soft-foreground">
+                        <th scope="row" className="rounded-l-lg py-3 pl-3 pr-4 font-semibold">
+                          {BRAND.name}, paid by card
+                        </th>
+                        <td className="py-3 pr-4">
+                          <span className="font-semibold tabular-nums">{range}</span>
+                          <span className="block text-[0.8125rem]">Falls with sessions held and good reviews.</span>
+                        </td>
+                        <td className="rounded-r-lg py-3 pr-3">The same as any other</td>
+                      </tr>
+                      <tr>
+                        <th scope="row" className="border-b py-3 pl-3 pr-4 font-semibold">
+                          {BRAND.name}, paid to you directly
+                        </th>
+                        <td className="border-b py-3 pr-4 font-semibold tabular-nums">0%</td>
+                        <td className="border-b py-3">Nothing</td>
+                      </tr>
+                      {MARKETPLACE_FEES.map((row) => (
+                        <tr key={row.name}>
+                          <th scope="row" className="border-b py-3 pl-3 pr-4 font-medium">
+                            {row.name}
+                          </th>
+                          <td className="border-b py-3 pr-4">
+                            <span className="font-medium tabular-nums">{row.fee}</span>
+                            <span className="block text-[0.8125rem] text-muted-foreground">{row.detail}</span>
+                          </td>
+                          <td className="border-b py-3">{row.first}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="mt-3 text-[0.8125rem] leading-5 text-muted-foreground">
+                  Their figures are from their own pages, read on {FEE_COMPARISON_CHECKED}:{" "}
+                  {MARKETPLACE_FEES.map((row, index) => (
+                    <span key={row.name}>
+                      {index > 0 && ", "}
+                      <a href={row.source} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-foreground">
+                        {row.name}
+                      </a>
+                    </span>
+                  ))}
+                  . They can change them; so can we, and ours are always on this page.
+                </p>
               </div>
             )}
           </div>
