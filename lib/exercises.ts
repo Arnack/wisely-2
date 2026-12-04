@@ -79,6 +79,19 @@ export function isKind(value: unknown): value is Kind {
   return KINDS.some((kind) => kind.value === value)
 }
 
+/** How many tries a student has at a homework exercise. The database refuses a fourth. */
+export const HOMEWORK_TRIES = 3
+
+/** "First try 5 of 8 · best 8 of 8 · 2 tries", or that nothing was handed in yet. */
+export function homeworkResult(attempts: { n: number; score: number; total: number }[]): string {
+  if (attempts.length === 0) return "Not started"
+  const sorted = [...attempts].sort((a, b) => a.n - b.n)
+  const first = sorted[0]
+  const best = sorted.reduce((top, attempt) => (attempt.score > top.score ? attempt : top), first)
+  if (sorted.length === 1) return `First try ${first.score} of ${first.total}`
+  return `First try ${first.score} of ${first.total} · best ${best.score} of ${best.total} · ${sorted.length} tries`
+}
+
 /** The same numbers the database checks. Change both together. */
 export const LIMITS = {
   title: 80,
