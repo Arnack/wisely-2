@@ -26,6 +26,13 @@ interface ExercisePlayerProps {
   onAnswer?: (unit: number, answer: Answer) => void
   /** Looked at, not answered: the tutor's copy of what the student is doing. */
   readOnly?: boolean
+  /**
+   * When a typed answer counts. "pause" (the default): once the student stops
+   * typing for a moment, leaves the field or presses Enter, so a word is not
+   * marked letter by letter. "each": at every letter, for a page where nothing
+   * is marked until a button is pressed.
+   */
+  typing?: "pause" | "each"
   className?: string
 }
 
@@ -217,23 +224,50 @@ function SeqChip({ id, data, to, text, locked, onTap }: { id: string; data: From
   )
 }
 
-/** A typed answer. It counts once the student leaves the field or presses Enter, not at every letter. */
-function GapInput({ answer, mark, label, onCommit }: { answer: string; mark: Mark | null; label: string; onCommit: (text: string) => void }) {
+/** How long a student may stop typing before what is there counts as their answer. */
+const TYPING_PAUSE_MS = 1500
+
+/**
+ * A typed answer. It counts when the student pauses, leaves the field or
+ * presses Enter (or at every letter, where the page asks for that), so that
+ * a button pressed straight from the field already has what was typed.
+ */
+function GapInput({ answer, mark, label, each, onCommit }: { answer: string; mark: Mark | null; label: string; each: boolean; onCommit: (text: string) => void }) {
   const [draft, setDraft] = useState(answer)
   const focused = useRef(false)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const latest = useRef({ draft, answer, onCommit })
+  latest.current = { draft, answer, onCommit }
   // Answers put back from outside (the tutor cleared them, or the page was reopened) replace what is typed.
   useEffect(() => {
     if (!focused.current) setDraft(answer)
   }, [answer])
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current)
+    },
+    [],
+  )
   const changed = draft.trim() !== answer.trim()
   const commit = () => {
-    if (changed) onCommit(draft.trim())
+    if (timer.current) clearTimeout(timer.current)
+    const now = latest.current
+    if (now.draft.trim() !== now.answer.trim()) now.onCommit(now.draft.trim())
   }
   return (
     <>
       <input
         value={draft}
-        onChange={(event) => setDraft(event.target.value)}
+        onChange={(event) => {
+          const text = event.target.value
+          setDraft(text)
+          if (timer.current) clearTimeout(timer.current)
+          if (each) {
+            if (text.trim() !== answer.trim()) onCommit(text.trim())
+          } else {
+            timer.current = setTimeout(commit, TYPING_PAUSE_MS)
+          }
+        }}
         onFocus={() => (focused.current = true)}
         onBlur={() => {
           focused.current = false
@@ -296,7 +330,7 @@ function Shown({ answer, mark, right, block }: { answer: Answer | null | undefin
   )
 }
 
-export function ExercisePlayer({ view, answers, marks, shown = null, onAnswer, readOnly = false, className }: ExercisePlayerProps) {
+export function ExercisePlayer({ view, answers, marks, shown = null, onAnswer, readOnly = false, typing = "pause", className }: ExercisePlayerProps) {
   const dndId = useId()
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
   const [picked, setPicked] = useState<From | null>(null)
@@ -410,7 +444,7 @@ export function ExercisePlayer({ view, answers, marks, shown = null, onAnswer, r
     if (shown) return <Shown answer={answers[unit]} mark={markOf(unit)} right={shown[unit]} />
     if (view.kind === "bank") return slot(unit, label, true)
     if (view.kind === "gaps") {
-      return locked ? <Static answer={answers[unit]} mark={markOf(unit)} /> : <GapInput answer={one(unit)} mark={markOf(unit)} label={label} onCommit={(text) => answer(unit, text)} />
+      return locked ? <Static answer={answers[unit]} mark={markOf(unit)} /> : <GapInput answer={one(unit)} mark={markOf(unit)} label={label} each={typing === "each"} onCommit={(text) => answer(unit, text)} />
     }
     if (!gap) return null
     if (gap.pick > 1) {

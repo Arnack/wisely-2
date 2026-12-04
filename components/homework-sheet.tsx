@@ -95,7 +95,8 @@ function HomeworkCard({ initial, number, access, onChanged }: { initial: Student
       <div className="mt-4 space-y-4">
         {(item.tries > 0 || item.done) && <ExerciseProgress {...state} />}
         <ExerciseIntro passage={item.passage} link={item.link} />
-        <ExercisePlayer view={item.view} answers={answers} marks={marks} shown={item.shown} onAnswer={answer} />
+        {/* Nothing is marked until the button is pressed, so what is typed counts at once: the button may be pressed straight from a field. */}
+        <ExercisePlayer view={item.view} answers={answers} marks={marks} shown={item.shown} onAnswer={answer} typing="each" />
 
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t pt-4">
           <p className="min-w-0 text-[0.8125rem] leading-5 text-muted-foreground" aria-live="polite">
