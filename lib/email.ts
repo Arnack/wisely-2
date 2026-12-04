@@ -20,7 +20,10 @@ export function emailConfigured(): boolean {
 }
 
 function sender(): string {
-  return process.env.EMAIL_FROM || `${BRAND.name} <bookings@${new URL(BRAND.url).hostname.replace(/^www\./, "")}>`
+  // The mail provider is set up on the "mail." subdomain (that is where its DNS
+  // records are), so that is where mail is sent from. Replies go to the other
+  // person through Reply-To, never to this address.
+  return process.env.EMAIL_FROM || `${BRAND.name} <bookings@mail.${new URL(BRAND.url).hostname.replace(/^www\./, "")}>`
 }
 
 interface Message {
@@ -117,6 +120,9 @@ export type BookingEvent =
   | "added"
   /** The expert sent their notes from the session. Only the client is told, with a link: the notes stay on the page. */
   | "notes"
+  /** A confirmed session is a day away, or less than an hour away. Both people are told, once each. */
+  | "reminder-day"
+  | "reminder-hour"
   /** A request is waiting for the expert's answer. */
   | "requested"
   /** Confirmed at once, with no approval asked. */
@@ -253,6 +259,26 @@ export async function notifyBooking(
       subject: `New booking: ${view.client.name}`,
       heading: `${view.client.name} booked a ${words.meeting}`,
       lines: ["It is confirmed and in your schedule."],
+      rows: aboutClient,
+      button: { label: "Open your schedule", url: origin },
+    })
+  } else if (event === "reminder-day" || event === "reminder-hour") {
+    const soon = event === "reminder-hour"
+    toClient({
+      subject: soon ? `Starting soon: your ${words.meeting} with ${tutor}` : `Coming up: your ${words.meeting} with ${tutor}`,
+      heading: soon ? `Your ${words.meeting} starts within the hour` : `Your ${words.meeting} is coming up`,
+      lines: [
+        soon
+          ? "The button opens your booking, where you join."
+          : "The button opens your booking, where you join, add it to your calendar, or cancel if you can't make it.",
+      ],
+      rows: confirmedRows,
+      button: { label: "Open your booking", url: clientLink },
+    })
+    toExpert({
+      subject: soon ? `Starting soon: ${view.client.name}` : `Coming up: ${view.client.name}`,
+      heading: soon ? `${view.client.name} within the hour` : `${view.client.name} is coming up`,
+      lines: [soon ? "Your schedule has the room, or the link you set." : "Nothing to do. This is a reminder."],
       rows: aboutClient,
       button: { label: "Open your schedule", url: origin },
     })
