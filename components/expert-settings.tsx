@@ -3,6 +3,7 @@
 import type React from "react"
 import { useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { LoaderCircle } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
@@ -23,7 +24,13 @@ import { BRAND } from "@/lib/brand"
 interface ExpertSettingsProps {
   expertProfile: { subscription_type: "free" | "premium" }
   user: { email: string }
+  /** How this account can sign in besides its password: "google", "apple". */
+  providers?: string[]
+  /** The site is sending email. When it is not, nothing here says that it does. */
+  emails?: boolean
 }
+
+const PROVIDER_NAMES: Record<string, string> = { google: "Google", apple: "Apple" }
 
 /** One setting: what it is on the left, the one thing you can do about it on the right. */
 function Row({ label, value, children }: { label: string; value: React.ReactNode; children?: React.ReactNode }) {
@@ -42,7 +49,9 @@ function Row({ label, value, children }: { label: string; value: React.ReactNode
  * Account settings: only what can actually be changed here. Email and
  * password go through Supabase Auth; the plan lives on the billing page.
  */
-export function ExpertSettings({ expertProfile, user }: ExpertSettingsProps) {
+export function ExpertSettings({ expertProfile, user, providers = [], emails = false }: ExpertSettingsProps) {
+  const router = useRouter()
+  const [leaving, setLeaving] = useState(false)
   const [pending, setPending] = useState(false)
   const [emailOpen, setEmailOpen] = useState(false)
   const [passwordOpen, setPasswordOpen] = useState(false)
@@ -113,6 +122,15 @@ export function ExpertSettings({ expertProfile, user }: ExpertSettingsProps) {
   }
 
   const pro = expertProfile.subscription_type === "premium"
+  const linked = providers.filter((provider) => provider in PROVIDER_NAMES)
+
+  const signOut = async () => {
+    setLeaving(true)
+    // This device only: other browsers stay signed in.
+    await supabase.auth.signOut({ scope: "local" })
+    router.push("/")
+    router.refresh()
+  }
 
   return (
     <div className="row-list max-w-2xl">
@@ -189,9 +207,39 @@ export function ExpertSettings({ expertProfile, user }: ExpertSettingsProps) {
         </Dialog>
       </Row>
 
+      {linked.map((provider) => (
+        <Row
+          key={provider}
+          label={PROVIDER_NAMES[provider]}
+          value={<span className="whitespace-normal">You can sign in with {PROVIDER_NAMES[provider]}.</span>}
+        >
+          <Badge variant="secondary">Connected</Badge>
+        </Row>
+      ))}
+
+      {emails && (
+        <Row
+          label="Emails about bookings"
+          value={
+            <span className="whitespace-normal">
+              A new booking or request, a cancellation, a change. The person who booked gets the same, with the link to their booking.
+            </span>
+          }
+        >
+          <Badge variant="secondary">Always on</Badge>
+        </Row>
+      )}
+
       <Row label="Plan" value={<Badge variant={pro ? "brand" : "secondary"}>{pro ? "Pro" : "Free"}</Badge>}>
         <Button variant="outline" asChild>
           <Link href="/billing">Plan and billing</Link>
+        </Button>
+      </Row>
+
+      <Row label="Sign out" value="On this device only.">
+        <Button variant="outline" onClick={signOut} disabled={leaving}>
+          {leaving && <LoaderCircle className="animate-spin" aria-hidden />}
+          Sign out
         </Button>
       </Row>
 

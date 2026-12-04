@@ -3,6 +3,7 @@ import { redirect } from "next/navigation"
 import { ExpertSettings } from "@/components/expert-settings"
 import { AccountTabs } from "@/components/account-tabs"
 import { PageHeader } from "@/components/page-header"
+import { emailConfigured } from "@/lib/email"
 
 export const metadata = { title: "Settings" }
 
@@ -51,11 +52,13 @@ export default async function ExpertSettingsPage() {
   return (
     <div className="space-y-6">
       <AccountTabs />
-      <PageHeader kicker="Account" title="Settings" description="Your sign-in details and plan." />
+      <PageHeader kicker="Account" title="Settings" description={emailConfigured() ? "How you sign in, the emails you get, and the account itself." : "How you sign in, and the account itself."} />
 
       <ExpertSettings
         expertProfile={expertProfile}
         user={userProfile}
+        providers={Array.isArray(user.app_metadata?.providers) ? (user.app_metadata.providers as string[]) : []}
+        emails={emailConfigured()}
       />
     </div>
   )
