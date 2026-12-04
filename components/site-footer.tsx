@@ -4,9 +4,11 @@ import { BRAND } from "@/lib/brand"
 
 // Shown to people who are not signed in, so nothing here leads to a sign-in wall.
 const LINKS = [
-  { href: "/experts?field=languages", label: "Find a tutor" },
   { href: "/#how-it-works", label: "How it works" },
-  { href: "/signup?role=expert", label: "Start teaching" },
+  { href: "/#pricing", label: "Pricing" },
+  // The directory stays open to visitors; it is not what the site leads with.
+  { href: "/experts", label: "Directory" },
+  { href: "/signup?role=expert", label: "Create your page" },
   { href: "/login", label: "Sign in" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
@@ -18,7 +20,7 @@ export function SiteFooter() {
       <div className="container flex flex-col gap-6 py-10 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-2">
           <Logo />
-          <p className="text-sm text-muted-foreground">One-to-one video consultations with people who have done it.</p>
+          <p className="text-sm text-muted-foreground">A booking link, a schedule and your clients in one place.</p>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
           {LINKS.map((link) => (

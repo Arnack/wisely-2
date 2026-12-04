@@ -2,13 +2,17 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ChevronLeft } from "lucide-react"
 import { AppointmentCard } from "@/components/appointment-card"
+import { AddSession } from "@/components/add-session"
 import { ClientRecord } from "@/components/client-record"
 import { PageHeader } from "@/components/page-header"
 import { ShareLink } from "@/components/share-link"
 import { isUuid } from "@/lib/bookings-http"
+import { BRAND } from "@/lib/brand"
 import { isAhead } from "@/lib/call-window"
+import { emailConfigured } from "@/lib/email"
 import { fieldWords } from "@/lib/expert-field"
 import { requireExpert } from "@/lib/expert-server"
+import { callPlaceName } from "@/lib/scheduling"
 
 export const metadata = { title: "Client" }
 
@@ -28,12 +32,24 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
     .maybeSingle()
   if (!client) notFound()
 
-  const { data: rows } = await supabase
-    .from("appointments")
-    .select("*, clients(id, name, email, contact), reviews(rating, comment)")
-    .eq("client_id", client.id)
-    .order("scheduled_at", { ascending: false })
-    .limit(200)
+  const [{ data: rows }, { data: serviceRows }, { data: own }] = await Promise.all([
+    supabase
+      .from("appointments")
+      .select("*, clients(id, name, email, contact), reviews(rating, comment)")
+      .eq("client_id", client.id)
+      .order("scheduled_at", { ascending: false })
+      .limit(200),
+    // For adding a session for this client by hand.
+    supabase
+      .from("services")
+      .select("id, name, duration_minutes, price_cents")
+      .eq("expert_id", expert.id)
+      .eq("is_active", true)
+      .order("position")
+      .order("created_at"),
+    supabase.from("expert_private").select("call_link").eq("expert_id", expert.id).maybeSingle(),
+  ])
+  const usualPlace = expert.call_place === "link" && own?.call_link ? callPlaceName(own.call_link) : `${BRAND.name} room`
 
   // A request the client never paid for never reached this expert.
   const bookings: any[] = (rows ?? []).filter((row: any) => !(row.payment_status === "released" && !row.stripe_payment_intent_id))
@@ -52,6 +68,15 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
       </Link>
 
       <PageHeader kicker={client.user_id ? `${words.client}, has an account` : words.client} title={client.name}>
+        <AddSession
+          field={expert.field}
+          timezone={expert.timezone}
+          services={(serviceRows ?? []) as { id: string; name: string; duration_minutes: number; price_cents: number }[]}
+          clients={[{ id: client.id, name: client.name, email: client.email }]}
+          clientId={client.id}
+          usualPlace={usualPlace}
+          emails={emailConfigured()}
+        />
         <ShareLink path={`/${expert.handle}`} label="Copy your booking link" />
       </PageHeader>
 
@@ -71,7 +96,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
               ahead.map((row) => <AppointmentCard key={row.id} appointment={row} isExpert field={expert.field} />)
             ) : (
               <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">
-                Nothing booked. Send them your link to pick a time.
+                Nothing booked. Send them your link to pick a time, or add a {words.meeting} yourself.
               </p>
             )}
           </section>

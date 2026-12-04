@@ -32,24 +32,43 @@ export async function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-40 w-full border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/75">
-        <div className="container flex h-14 items-center gap-6 md:h-16">
-          <Logo />
-          {userProfile && <MainNav role={role} meetings={meetings} className="hidden md:flex" />}
+        <div className="container flex h-14 items-center gap-3 md:h-16 md:gap-6">
+          <div className="shrink-0 whitespace-nowrap">
+            <Logo />
+          </div>
+          {userProfile ? (
+            <MainNav role={role} meetings={meetings} className="hidden md:flex" />
+          ) : (
+            <nav aria-label="Site" className="hidden items-center gap-1 md:flex">
+              {[
+                { href: "/#how-it-works", label: "How it works" },
+                { href: "/#who", label: "Who it's for" },
+                { href: "/#pricing", label: "Pricing" },
+              ].map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="inline-flex h-10 items-center rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          )}
           <div className="ml-auto flex items-center gap-1">
-            <ModeToggle />
+            {/* A visitor on a phone has room for the two buttons only. */}
+            <div className={userProfile ? undefined : "hidden sm:block"}>
+              <ModeToggle />
+            </div>
             {userProfile ? (
               <UserNav user={{ ...userProfile, role }} />
             ) : (
               <>
-                {/* The directory is open to visitors. */}
-                <Button variant="ghost" asChild className="hidden sm:inline-flex">
-                  <Link href="/experts?field=languages">Find a tutor</Link>
-                </Button>
                 <Button variant="ghost" asChild>
                   <Link href="/login">Sign in</Link>
                 </Button>
                 <Button asChild>
-                  <Link href="/signup?role=expert">Get started</Link>
+                  <Link href="/signup?role=expert">Create your page</Link>
                 </Button>
               </>
             )}

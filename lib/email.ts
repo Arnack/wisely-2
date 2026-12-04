@@ -113,6 +113,8 @@ async function send(message: Message): Promise<void> {
 
 /** What happened to a booking that its people should hear about. */
 export type BookingEvent =
+  /** The expert put the session in the schedule themselves. Only the client is told. */
+  | "added"
   /** A request is waiting for the expert's answer. */
   | "requested"
   /** Confirmed at once, with no approval asked. */
@@ -149,7 +151,13 @@ function price(view: BookingView, pro: string): string {
 }
 
 /** Tell both people about a change to a booking. Safe to call twice for the same change. */
-export async function notifyBooking(server: BookingServer, bookingId: string, event: BookingEvent): Promise<void> {
+export async function notifyBooking(
+  server: BookingServer,
+  bookingId: string,
+  event: BookingEvent,
+  /** One more line for the client, for what the email cannot work out itself. */
+  extra?: string,
+): Promise<void> {
   if (!emailConfigured()) return
   const origin = publicOrigin()
   let view: BookingView | null
@@ -245,6 +253,18 @@ export async function notifyBooking(server: BookingServer, bookingId: string, ev
       lines: ["It is confirmed and in your schedule."],
       rows: aboutClient,
       button: { label: "Open your schedule", url: origin },
+    })
+  } else if (event === "added") {
+    toClient({
+      subject: `${tutor} booked you in`,
+      heading: `${capitalise(tutorFirst)} booked you in`,
+      lines: [
+        "It is in the schedule already. The button opens your booking, where you join, add it to your calendar or cancel.",
+        ...(extra ? [extra] : []),
+      ],
+      rows: confirmedRows,
+      button: { label: "Open your booking", url: clientLink },
+      footnote: cancelNote,
     })
   } else if (event === "approved") {
     toClient({

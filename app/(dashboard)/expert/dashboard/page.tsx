@@ -3,16 +3,19 @@ import { Check, ExternalLink, Star } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { AddSession } from "@/components/add-session"
 import { ExpertSchedule, type ScheduleRow } from "@/components/expert-schedule"
 import { PageHeader } from "@/components/page-header"
 import { ShareLink } from "@/components/share-link"
 import { StatStrip } from "@/components/stat-strip"
 import { billingConfigured } from "@/lib/billing-server"
 import { BRAND } from "@/lib/brand"
+import { emailConfigured } from "@/lib/email"
 import { tookPlace } from "@/lib/call-window"
 import { capitalise, fieldWords } from "@/lib/expert-field"
 import { plural } from "@/lib/format"
 import { formatCents } from "@/lib/payouts"
+import { callPlaceName } from "@/lib/scheduling"
 import { stripeLivemode } from "@/lib/stripe"
 import { cn } from "@/lib/utils"
 
@@ -36,7 +39,7 @@ export default async function ExpertSchedulePage() {
   const now = Date.now()
   const since = new Date(now - 120 * 86_400_000).toISOString()
 
-  const [{ data: rows }, { count: serviceCount }, { count: ruleCount }] = await Promise.all([
+  const [{ data: rows }, { data: serviceRows }, { count: ruleCount }, { data: clientRows }, { data: own }] = await Promise.all([
     supabase
       .from("appointments")
       .select("*, clients(id, name, email, contact), reviews(rating, comment)")
@@ -44,9 +47,21 @@ export default async function ExpertSchedulePage() {
       .gte("scheduled_at", since)
       .order("scheduled_at", { ascending: true })
       .limit(500),
-    supabase.from("services").select("id", { count: "exact", head: true }).eq("expert_id", expert.id).eq("is_active", true),
+    supabase
+      .from("services")
+      .select("id, name, duration_minutes, price_cents")
+      .eq("expert_id", expert.id)
+      .eq("is_active", true)
+      .order("position")
+      .order("created_at"),
     supabase.from("availability_rules").select("id", { count: "exact", head: true }).eq("expert_id", expert.id),
+    // For adding a session by hand: who it can be for, and where sessions are usually held.
+    supabase.from("clients").select("id, name, email").eq("expert_id", expert.id).order("name").limit(500),
+    supabase.from("expert_private").select("call_link").eq("expert_id", expert.id).maybeSingle(),
   ])
+  const services = (serviceRows ?? []) as { id: string; name: string; duration_minutes: number; price_cents: number }[]
+  const serviceCount = services.length
+  const usualPlace = expert.call_place === "link" && own?.call_link ? callPlaceName(own.call_link) : `${BRAND.name} room`
 
   // A request the client never paid for never reached this expert; the database
   // hides those too, this keeps the list right either way.
@@ -78,7 +93,7 @@ export default async function ExpertSchedulePage() {
   )
   const earnedCents = earning.reduce((total: number, row: any) => total + (row.expert_cents || 0), 0)
 
-  const hasLessons = (serviceCount ?? 0) > 0
+  const hasLessons = serviceCount > 0
   const hasHours = (ruleCount ?? 0) > 0
   const ready = hasLessons && hasHours
   const host = new URL(BRAND.url).hostname.replace(/^www\./, "")
@@ -122,7 +137,17 @@ export default async function ExpertSchedulePage() {
           </span>
         }
       >
-        <ShareLink path={path} variant={ready ? "pen" : "outline"} />
+        {ready && (
+          <AddSession
+            field={expert.field}
+            timezone={expert.timezone}
+            services={services}
+            clients={(clientRows ?? []) as { id: string; name: string; email: string | null }[]}
+            usualPlace={usualPlace}
+            emails={emailConfigured()}
+          />
+        )}
+        <ShareLink path={path} variant="outline" />
         <Button variant="ghost" asChild>
           <a href={path} target="_blank" rel="noreferrer">
             <ExternalLink aria-hidden />

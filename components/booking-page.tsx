@@ -67,31 +67,30 @@ export function BookingPage({ data, serviceId }: { data: BookingPageData; servic
         </div>
       </header>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start lg:gap-12">
-        {/* Booking: the one panel that asks for action */}
-        <aside id="book" className="panel-action scroll-mt-20 p-5 sm:p-6 lg:sticky lg:top-24 lg:order-2">
-          <h2 className="type-h2">Book {first}</h2>
-          <div className="mt-4">
-            <BookingFlow
-              expert={{
-                id: expert.id,
-                name: first,
-                field: expert.field,
-                confirmMode: expert.confirm_mode,
-                isAvailable: expert.is_available,
-                horizonDays: expert.horizon_days,
-              }}
-              services={services}
-              initialServiceId={serviceId}
-              takesPayment={takesPayment}
-              viewer={viewer ? { name: viewer.name, email: viewer.email, owner: viewer.owner } : null}
-              emails={emails}
-            />
-          </div>
-        </aside>
+      {/* Booking: the one panel that asks for action */}
+      <section id="book" aria-label={`Book ${first}`} className="panel-action scroll-mt-20 overflow-hidden">
+        <BookingFlow
+          expert={{
+            id: expert.id,
+            name: first,
+            fullName: expert.name,
+            field: expert.field,
+            confirmMode: expert.confirm_mode,
+            isAvailable: expert.is_available,
+            horizonDays: expert.horizon_days,
+            callPlace: expert.call_place,
+          }}
+          services={services}
+          initialServiceId={serviceId}
+          takesPayment={takesPayment}
+          viewer={viewer ? { name: viewer.name, email: viewer.email, owner: viewer.owner } : null}
+          emails={emails}
+        />
+      </section>
 
-        {/* Who they are */}
-        <article className="space-y-8 lg:order-1">
+      {/* Who they are, and what others said */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start lg:gap-16">
+        <article className="space-y-8">
           {video && (
             <section aria-label="Introduction video">
               <div className="aspect-video overflow-hidden rounded-xl border bg-muted">
@@ -151,39 +150,39 @@ export function BookingPage({ data, serviceId }: { data: BookingPageData; servic
               </ul>
             </section>
           )}
-
-          {reviews.length > 0 && (
-            <section aria-labelledby="reviews">
-              <h2 id="reviews" className="type-h3">
-                Reviews
-              </h2>
-              <ul className="row-list mt-3">
-                {reviews.map((review, index) => (
-                  <li key={index} className="space-y-1.5 p-4">
-                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                      <Stars value={review.rating} />
-                      <span className="sr-only">{review.rating} out of 5</span>
-                      <span className="text-muted-foreground">
-                        {new Date(review.created_at).toLocaleDateString("en", {
-                          month: "long",
-                          year: "numeric",
-                          timeZone: "UTC",
-                        })}
-                      </span>
-                      {review.paid && <Badge variant="muted">Paid {words.meeting}</Badge>}
-                    </p>
-                    {review.comment && <p className="max-w-prose whitespace-pre-line leading-6">{review.comment}</p>}
-                  </li>
-                ))}
-              </ul>
-              {expert.total_reviews > reviews.length && (
-                <p className="mt-2 text-sm text-muted-foreground">
-                  The latest {reviews.length} of {plural(expert.total_reviews, "review")}.
-                </p>
-              )}
-            </section>
-          )}
         </article>
+
+        {reviews.length > 0 && (
+          <section aria-labelledby="reviews">
+            <h2 id="reviews" className="type-h3">
+              Reviews
+            </h2>
+            <ul className="row-list mt-3">
+              {reviews.map((review, index) => (
+                <li key={index} className="space-y-1.5 p-4">
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                    <Stars value={review.rating} />
+                    <span className="sr-only">{review.rating} out of 5</span>
+                    <span className="text-muted-foreground">
+                      {new Date(review.created_at).toLocaleDateString("en", {
+                        month: "long",
+                        year: "numeric",
+                        timeZone: "UTC",
+                      })}
+                    </span>
+                    {review.paid && <Badge variant="muted">Paid {words.meeting}</Badge>}
+                  </p>
+                  {review.comment && <p className="max-w-prose whitespace-pre-line leading-6">{review.comment}</p>}
+                </li>
+              ))}
+            </ul>
+            {expert.total_reviews > reviews.length && (
+              <p className="mt-2 text-sm text-muted-foreground">
+                The latest {reviews.length} of {plural(expert.total_reviews, "review")}.
+              </p>
+            )}
+          </section>
+        )}
       </div>
     </div>
   )

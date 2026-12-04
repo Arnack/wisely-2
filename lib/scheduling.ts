@@ -151,6 +151,37 @@ export function formatInZone(iso: string | Date, zone: string, options: Intl.Dat
   }
 }
 
+/**
+ * The instant a wall-clock time falls on in a zone: "2026-12-10", 1200 minutes
+ * after midnight, "Asia/Bangkok". Where the clocks skip an hour the time after
+ * the gap is given; where they repeat one, the first of the two.
+ */
+export function instantInZone(day: string, minutes: number, zone: string): string {
+  const [y, m, d] = day.split("-").map(Number)
+  const wall = Date.UTC(y, m - 1, d, 0, minutes)
+  const offsetAt = (at: number) => {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: zone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    }).formatToParts(new Date(at))
+    const part = (type: string) => Number(parts.find((x) => x.type === type)?.value)
+    return Date.UTC(part("year"), part("month") - 1, part("day"), part("hour"), part("minute"), part("second")) - at
+  }
+  try {
+    // The offset at a first guess, then again at the instant that guess gives: right on both sides of a clock change.
+    const first = wall - offsetAt(wall)
+    return new Date(wall - offsetAt(first)).toISOString()
+  } catch {
+    return new Date(wall).toISOString()
+  }
+}
+
 /** "2026-12-24" plus days, as the same kind of key. Works on calendar days, not instants. */
 export function addDays(dayKey: string, days: number): string {
   const [y, m, d] = dayKey.split("-").map(Number)

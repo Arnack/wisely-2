@@ -32,6 +32,57 @@ export const PLANS: Record<
   },
 }
 
+/**
+ * Pro as the landing page and the plan page set it out: what it does today, and
+ * what is planned for it. A planned line carries `soon` and is always shown with
+ * that word; it moves to the perks above on the day it ships.
+ */
+export const PRO_FEATURES: readonly { group: string; lines: readonly { name: string; text: string; soon?: boolean }[] }[] = [
+  {
+    group: "More kinds of sessions",
+    lines: [
+      { name: "Trial session", text: "for new clients, free or at its own price" },
+      { name: "Group sessions:", text: "several people in one time", soon: true },
+      { name: "Bundles", text: "of 5 or 10 sessions, paid up front", soon: true },
+    ],
+  },
+  {
+    group: "A room made for teaching",
+    lines: [
+      { name: "Whiteboard", text: "you both draw on, kept with the client's record", soon: true },
+      { name: "Materials on screen:", text: "PDFs and slides you mark up together", soon: true },
+      { name: "Exercises", text: "such as gap-fills and quizzes, answered live", soon: true },
+      { name: "Notes and homework", text: "sent to the client after each session", soon: true },
+    ],
+  },
+  {
+    group: "Fewer missed sessions",
+    lines: [{ name: "Email reminders", text: "to you and your client, a day and an hour before", soon: true }],
+  },
+  {
+    group: "On your page",
+    lines: [
+      { name: "Pro badge", text: "next to your name" },
+      { name: "Listed first", text: "in the directory, ahead of free pages" },
+    ],
+  },
+]
+
+/** Everything the free plan covers, as the landing page and the plan page list it. Only what works today. */
+export function freeFeatures(options: { emails: boolean }): string[] {
+  return [
+    "Your booking page and link",
+    "Any number of session types and prices",
+    "Weekly hours, days off and one-off hours",
+    "Sessions you add yourself, once or every week",
+    "Client records with your notes",
+    ...(options.emails ? ["Booking emails with the link, to you and your client"] : []),
+    "A room with video, screen sharing and chat",
+    "Or your own Zoom, Meet or Teams link",
+    "Payments made to you directly, with no fee",
+  ]
+}
+
 export function planForRole(role: string | null | undefined): Plan {
   return role === "expert" ? "expert_pro" : "client_pro"
 }

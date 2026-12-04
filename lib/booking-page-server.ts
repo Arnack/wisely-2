@@ -2,7 +2,7 @@ import { cache } from "react"
 import { notFound } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { expertTakesPayment } from "@/lib/bookings-server"
-import { looksLikeHandle, type ConfirmMode, type Service } from "@/lib/scheduling"
+import { looksLikeHandle, type CallPlace, type ConfirmMode, type Service } from "@/lib/scheduling"
 
 /** Server only: what an expert's public booking page shows. */
 
@@ -36,6 +36,8 @@ export interface BookingPageData {
     confirm_mode: ConfirmMode
     is_available: boolean
     horizon_days: number
+    /** Where sessions are held: the room here, or a link of the expert's own. The link itself stays private. */
+    call_place: CallPlace
     /** On the Pro plan. */
     pro: boolean
   }
@@ -108,6 +110,7 @@ export const loadBookingPage = cache(async (rawHandle: string): Promise<BookingP
       confirm_mode: expert.confirm_mode,
       is_available: expert.is_available,
       horizon_days: expert.horizon_days,
+      call_place: expert.call_place === "link" ? "link" : "room",
       pro,
     },
     // A trial is offered while the expert is on Pro, as the database has it.

@@ -3,7 +3,7 @@
 import type React from "react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { ChevronLeft, ChevronRight, Clock, Globe, LoaderCircle } from "lucide-react"
+import { ArrowRight, CalendarDays, ChevronLeft, Globe, LoaderCircle, RotateCcw, Video } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
+import { BRAND } from "@/lib/brand"
 import { fieldWords } from "@/lib/expert-field"
 import { FREE_CANCEL_HOURS, SERVICE_FEE_CENTS, formatCents } from "@/lib/payouts"
 import {
@@ -23,6 +24,7 @@ import {
   formatInZone,
   timeZones,
   zoneLabel,
+  type CallPlace,
   type ConfirmMode,
   type Service,
 } from "@/lib/scheduling"
@@ -33,10 +35,13 @@ interface BookingFlowProps {
     id: string
     /** A first name, or "the tutor". */
     name: string
+    /** The full name, for the summary. */
+    fullName: string
     field: string
     confirmMode: ConfirmMode
     isAvailable: boolean
     horizonDays: number
+    callPlace: CallPlace
   }
   services: Service[]
   /** The lesson type the link named, if it named one. */
@@ -57,9 +62,29 @@ const cellDate = (key: string) => {
   return new Date(y, m - 1, d)
 }
 
+/** The heading of one of the three choices: its number, then what to pick. */
+function StepHeading({ n, children, aside }: { n: number; children: React.ReactNode; aside?: React.ReactNode }) {
+  return (
+    <div className="flex min-h-9 items-center justify-between gap-3">
+      <h3 className="flex items-center gap-2.5 text-sm font-semibold leading-5">
+        <span
+          aria-hidden
+          className="flex size-[1.375rem] items-center justify-center rounded-full bg-foreground text-xs tabular-nums text-background"
+        >
+          {n}
+        </span>
+        {children}
+      </h3>
+      {aside}
+    </div>
+  )
+}
+
 /**
- * Booking, in three steps on one panel: what, when, who. Open times come from
- * the database for the month on screen and are shown in the visitor's zone.
+ * Booking on one panel. What, which day and what time are picked side by side
+ * and stay on screen together, so changing one never hides the others; the
+ * person's details follow on a second step. Open times come from the database
+ * for the month on screen and are shown in the visitor's zone.
  */
 export function BookingFlow({ expert, services, initialServiceId, takesPayment, viewer, emails }: BookingFlowProps) {
   const router = useRouter()
@@ -70,9 +95,9 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
   const [mounted, setMounted] = useState(false)
   const [zone, setZone] = useState("UTC")
   const [zones, setZones] = useState<string[]>([])
-  const [serviceId, setServiceId] = useState<string | null>(
-    initialServiceId ?? (services.length === 1 ? services[0].id : null),
-  )
+  /** Whether the visitor's own language writes times as 4:00 pm; they can switch. */
+  const [twelveHour, setTwelveHour] = useState(false)
+  const [serviceId, setServiceId] = useState<string | null>(initialServiceId ?? services[0]?.id ?? null)
   const [month, setMonth] = useState<Date>(() => new Date())
   /** Open times by "<service>:<month>", as instants. */
   const [loaded, setLoaded] = useState<Record<string, string[]>>({})
@@ -80,6 +105,7 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
   const [loadFailed, setLoadFailed] = useState(false)
   const [day, setDay] = useState<string | null>(null)
   const [start, setStart] = useState<string | null>(null)
+  const [step, setStep] = useState<"pick" | "details">("pick")
   const [form, setForm] = useState({ name: "", email: "", contact: "", note: "", website: "" })
   const [submitting, setSubmitting] = useState(false)
   const skippedEmptyMonth = useRef(false)
@@ -92,8 +118,19 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
     const own = browserTimeZone()
     setZone(own)
     setZones([...new Set([own, ...timeZones()])].sort())
+    try {
+      setTwelveHour(new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12 === true)
+    } catch {
+      // The default stays.
+    }
     setMounted(true)
   }, [])
+
+  const clock = useCallback(
+    (iso: string) =>
+      formatInZone(iso, zone, twelveHour ? { hour: "numeric", minute: "2-digit", hour12: true } : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
+    [twelveHour, zone],
+  )
 
   // The furthest month worth showing: nothing is offered past the expert's horizon.
   const lastMonth = useMemo(() => {
@@ -152,11 +189,22 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
 
   const monthLoaded = serviceId ? loaded[`${serviceId}:${monthKey(month)}`] : undefined
 
-  // Land on the first day that has a time. If this month has none left, look at the next once.
+  // Keep what is picked true to what is open. A time picked for one lesson may not be open for
+  // another, which can be longer; then it is let go. With no day picked, land on the first that
+  // has a time, and if this month has none left, look at the next once.
   useEffect(() => {
-    if (!serviceId || !monthLoaded || start) return
-    const inMonth = [...byDay.keys()].filter((key) => key.startsWith(monthKey(month))).sort()
+    if (!serviceId || !monthLoaded) return
+    if (start) {
+      const startDay = dayKeyInZone(start, zone)
+      if (byDay.get(startDay)?.includes(start)) {
+        if (day !== startDay) setDay(startDay)
+        return
+      }
+      setStart(null)
+      setStep("pick")
+    }
     if (day && byDay.has(day)) return
+    const inMonth = [...byDay.keys()].filter((key) => key.startsWith(monthKey(month))).sort()
     if (inMonth.length > 0) {
       setDay(inMonth[0])
     } else if (!skippedEmptyMonth.current && monthKey(month) === monthKey(new Date()) && monthKey(lastMonth) !== monthKey(month)) {
@@ -165,10 +213,9 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
     } else {
       setDay(null)
     }
-  }, [byDay, day, lastMonth, month, monthLoaded, serviceId, start])
+  }, [byDay, day, lastMonth, month, monthLoaded, serviceId, start, zone])
 
-  // Each step replaces the last in the same panel; bring its top back into view when it is off screen.
-  const step = !serviceId ? "what" : !start ? "when" : "who"
+  // The details replace the three choices in the same panel; bring its top back into view when it is off screen.
   const firstStep = useRef(true)
   useEffect(() => {
     if (firstStep.current) {
@@ -179,12 +226,16 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
     if (panel && panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ block: "start", behavior: "smooth" })
   }, [step])
 
-  const chooseService = (id: string | null) => {
-    setServiceId(id)
-    setDay(null)
-    setStart(null)
+  const chooseService = (id: string) => {
+    if (id === serviceId) return
+    // The day and the time stay picked while the new lesson's times load; the check above drops them if they are not open for it.
     skippedEmptyMonth.current = false
-    setMonth(new Date())
+    setServiceId(id)
+  }
+
+  const chooseDay = (key: string) => {
+    setDay(key)
+    if (start && dayKeyInZone(start, zone) !== key) setStart(null)
   }
 
   const priceText = (s: Service) =>
@@ -223,6 +274,7 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
         if (result?.error === "slot-taken") {
           toast({ title: "That time has just been taken", description: "Pick another one.", variant: "destructive" })
           setStart(null)
+          setStep("pick")
           void load(service.id, month, true)
         } else if (result?.error === "limit" || result?.error === "slot-invalid" || result?.error === "invalid") {
           toast({
@@ -255,7 +307,7 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
   /* ───────── nothing to book ───────── */
   if (!expert.isAvailable || services.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="p-5 text-sm text-muted-foreground sm:p-6">
         {expert.name} is not taking bookings right now. Check back later.
       </p>
     )
@@ -263,293 +315,78 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
 
   if (!mounted) {
     return (
-      <div className="space-y-3" aria-hidden>
-        <Skeleton className="h-16 w-full" />
-        <Skeleton className="h-16 w-full" />
-        <Skeleton className="h-10 w-2/3" />
+      <div className="grid gap-4 p-5 sm:p-6 lg:grid-cols-3" aria-hidden>
+        <Skeleton className="h-56 w-full" />
+        <Skeleton className="h-56 w-full" />
+        <Skeleton className="h-56 w-full" />
       </div>
     )
   }
 
-  /* ───────── 1. what ───────── */
-  if (!service) {
-    return (
-      <div>
-        <p className="type-overline">Pick a {words.meeting}</p>
-        <ul className="mt-2 space-y-2">
-          {services.map((s) => (
-            <li key={s.id}>
-              <button
-                type="button"
-                onClick={() => chooseService(s.id)}
-                className="flex w-full items-center gap-3 rounded-lg border border-input bg-card p-3.5 text-left transition-colors duration-150 hover:border-brand hover:bg-brand-soft/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-center gap-2 font-medium">
-                    {s.name}
-                    {s.newcomers_only && <Badge variant="brand">First booking</Badge>}
-                  </span>
-                  <span className="mt-0.5 block text-[0.8125rem] leading-5 text-muted-foreground">
-                    {durationLabel(s.duration_minutes)} · <span className="type-figure text-foreground">{priceText(s)}</span>
-                  </span>
-                  {s.description && (
-                    <span className="mt-1 block text-[0.8125rem] leading-5 text-muted-foreground">{s.description}</span>
-                  )}
-                </span>
-                <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    )
-  }
+  const end = service && start ? new Date(new Date(start).getTime() + service.duration_minutes * 60_000).toISOString() : null
+  const total = service ? service.price_cents + SERVICE_FEE_CENTS : 0
+  const zoneName = zone.replace(/_/g, " ").split("/").pop() ?? zone
 
-  const chosen = (
-    <div className="flex items-start justify-between gap-3 rounded-lg bg-brand-soft p-3.5 text-brand-soft-foreground">
-      <div className="min-w-0">
-        <p className="font-medium">{service.name}</p>
-        <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[0.8125rem] leading-5">
-          <span className="inline-flex items-center gap-1">
-            <Clock className="size-3.5" aria-hidden />
-            {durationLabel(service.duration_minutes)}
-          </span>
-          <span className="type-figure">{priceText(service)}</span>
-        </p>
-      </div>
-      {services.length > 1 && (
-        <button
-          type="button"
-          onClick={() => chooseService(null)}
-          className="shrink-0 rounded-sm text-[0.8125rem] font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          Change
-        </button>
-      )}
-    </div>
-  )
-
-  /* ───────── 2. when ───────── */
-  if (!start) {
-    const times = day ? (byDay.get(day) ?? []) : []
-    const nothingAtAll = monthLoaded !== undefined && byDay.size === 0 && !loading
+  /* ───────── 2. who: the summary on one side, the form on the other ───────── */
+  if (step === "details" && service && start && end) {
+    const refundBy = new Date(new Date(start).getTime() - FREE_CANCEL_HOURS * 3_600_000).toISOString()
+    const refundOpen = new Date(refundBy).getTime() > Date.now()
 
     return (
-      <div className="space-y-4">
-        {chosen}
-
-        <div className="rounded-lg border">
-          <Calendar
-            mode="single"
-            month={month}
-            onMonthChange={setMonth}
-            fromMonth={new Date()}
-            toMonth={lastMonth}
-            selected={day ? cellDate(day) : undefined}
-            onSelect={(date) => date && setDay(cellKey(date))}
-            disabled={(date) => !byDay.has(cellKey(date))}
-            modifiers={{ open: (date) => byDay.has(cellKey(date)) }}
-            modifiersClassNames={{ open: "font-semibold" }}
-            showOutsideDays={false}
-            className="mx-auto w-fit"
-            classNames={{
-              head_cell: "w-10 rounded-md text-[0.8rem] font-normal text-muted-foreground",
-              cell: "relative size-10 p-0 text-center text-sm",
-              day: "size-10 rounded-md p-0 font-normal transition-colors hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-selected:opacity-100",
-              day_selected: "bg-brand font-semibold text-brand-foreground hover:bg-brand",
-              day_today: "underline underline-offset-4",
-              day_disabled: "text-muted-foreground/50 hover:bg-transparent",
-            }}
-          />
-        </div>
-
-        <div>
-          <p className="type-overline flex items-center gap-2" aria-live="polite">
-            {day
-              ? formatInZone(`${day}T12:00:00Z`, "UTC", { weekday: "long", day: "numeric", month: "long" })
-              : "Open times"}
-            {loading && <LoaderCircle className="size-3.5 animate-spin" aria-hidden />}
-          </p>
-          {times.length > 0 ? (
-            <ul className="mt-2 grid grid-cols-3 gap-2">
-              {times.map((iso) => (
-                <li key={iso}>
-                  <button
-                    type="button"
-                    onClick={() => setStart(iso)}
-                    className="h-11 w-full rounded-md border border-input bg-card text-sm font-medium tabular-nums transition-colors duration-150 hover:border-brand hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {formatInZone(iso, zone, { hour: "numeric", minute: "2-digit" })}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 text-sm text-muted-foreground">
-              {loadFailed ? (
-                <>
-                  The times didn&apos;t load.{" "}
-                  <button
-                    type="button"
-                    onClick={() => load(service.id, month, true)}
-                    className="font-medium text-brand underline-offset-4 hover:underline"
-                  >
-                    Try again
-                  </button>
-                </>
-              ) : loading || monthLoaded === undefined ? (
-                "Looking for open times…"
-              ) : nothingAtAll ? (
-                `${expert.name} has no open times right now. Check back later.`
-              ) : (
-                "Nothing open this month. Try the next one."
-              )}
-            </p>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 text-[0.8125rem] leading-5 text-muted-foreground">
-          <Globe className="size-3.5 shrink-0" aria-hidden />
-          <label htmlFor="booking-zone" className="shrink-0">
-            Times are in
-          </label>
-          <select
-            id="booking-zone"
-            value={zone}
-            onChange={(e) => {
-              setZone(e.target.value)
-              setDay(null)
-            }}
-            className="min-w-0 flex-1 truncate rounded-sm bg-transparent py-1 font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      <div className="grid grid-cols-1 gap-px bg-border md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+        <div className="min-w-0 bg-background p-5 sm:p-6">
+          <button
+            type="button"
+            onClick={() => setStep("pick")}
+            className="-ml-1 inline-flex min-h-9 items-center gap-0.5 rounded-sm text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {zones.map((name) => (
-              <option key={name} value={name}>
-                {zoneLabel(name)}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-    )
-  }
+            <ChevronLeft className="size-4" aria-hidden />
+            Change the {words.meeting} or the time
+          </button>
 
-  /* ───────── 3. who ───────── */
-  const end = new Date(new Date(start).getTime() + service.duration_minutes * 60_000).toISOString()
-  const total = service.price_cents + SERVICE_FEE_CENTS
+          <p className="mt-4 text-[0.8125rem] leading-5 text-muted-foreground">You are booking {expert.fullName || expert.name}</p>
+          <h3 className="type-h2 mt-1">
+            {service.name}, {durationLabel(service.duration_minutes)}
+          </h3>
 
-  return (
-    <form onSubmit={submit} className="space-y-4">
-      {chosen}
+          <dl className="mt-4 space-y-3.5 text-sm">
+            <div className="flex gap-3">
+              <dt className="mt-0.5 shrink-0 text-brand">
+                <CalendarDays className="size-4" aria-hidden />
+                <span className="sr-only">When</span>
+              </dt>
+              <dd>
+                <span className="block font-medium">{formatInZone(start, zone, { weekday: "long", day: "numeric", month: "long" })}</span>
+                <span className="block tabular-nums text-muted-foreground">
+                  {clock(start)} to {clock(end)}, {zoneName} time
+                </span>
+              </dd>
+            </div>
+            <div className="flex gap-3">
+              <dt className="mt-0.5 shrink-0 text-brand">
+                <Video className="size-4" aria-hidden />
+                <span className="sr-only">Where</span>
+              </dt>
+              <dd>
+                {expert.callPlace === "room" ? (
+                  <>
+                    <span className="block font-medium">{BRAND.name} room</span>
+                    <span className="block text-muted-foreground">Video in your browser. Nothing to install.</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="block font-medium">Online, on {expert.name}&apos;s own call link</span>
+                    <span className="block text-muted-foreground">The link is on your booking once it is confirmed.</span>
+                  </>
+                )}
+              </dd>
+            </div>
+          </dl>
 
-      <div className="flex items-start justify-between gap-3 rounded-lg border p-3.5">
-        <div className="min-w-0">
-          <p className="font-medium">{formatInZone(start, zone, { weekday: "long", day: "numeric", month: "long" })}</p>
-          <p className="mt-0.5 text-[0.8125rem] leading-5 text-muted-foreground">
-            <span className="tabular-nums">
-              {formatInZone(start, zone, { hour: "numeric", minute: "2-digit" })} –{" "}
-              {formatInZone(end, zone, { hour: "numeric", minute: "2-digit" })}
-            </span>
-            , {zone.replace(/_/g, " ")} time
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setStart(null)}
-          className="inline-flex shrink-0 items-center gap-0.5 rounded-sm text-[0.8125rem] font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <ChevronLeft className="size-3.5" aria-hidden />
-          Change
-        </button>
-      </div>
-
-      {viewer?.owner ? (
-        <p role="status" className="rounded-lg bg-warning-soft p-3.5 text-sm text-warning-soft-foreground">
-          This is your own page, as your {words.client}s see it. You can&apos;t book yourself: send them the link instead.
-        </p>
-      ) : guest ? (
-        <div className="space-y-3">
-          <div className="space-y-2">
-            <Label htmlFor="booking-name">Your name</Label>
-            <Input
-              id="booking-name"
-              autoComplete="name"
-              required
-              maxLength={120}
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="booking-email">Email</Label>
-            <Input
-              id="booking-email"
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              required
-              maxLength={254}
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              aria-describedby="booking-email-help"
-            />
-            <p id="booking-email-help" className="text-[0.8125rem] leading-5 text-muted-foreground">
-              {emails
-                ? "We send the link to your booking here. No account is needed."
-                : "No account is needed. The next page is your booking: keep its link."}
-            </p>
-          </div>
-        </div>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          Booking as <span className="font-medium text-foreground">{viewer.name || viewer.email}</span>
-        </p>
-      )}
-
-      {!viewer?.owner && (
-        <>
-          <div className="space-y-2">
-            <Label htmlFor="booking-contact">
-              Phone or messenger <span className="font-normal text-muted-foreground">(optional)</span>
-            </Label>
-            <Input
-              id="booking-contact"
-              maxLength={120}
-              placeholder="Telegram, WhatsApp…"
-              value={form.contact}
-              onChange={(e) => setForm({ ...form, contact: e.target.value })}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="booking-note">
-              Anything {expert.name} should know <span className="font-normal text-muted-foreground">(optional)</span>
-            </Label>
-            <Textarea
-              id="booking-note"
-              rows={3}
-              maxLength={2000}
-              placeholder={words.topicExample}
-              value={form.note}
-              onChange={(e) => setForm({ ...form, note: e.target.value })}
-            />
-          </div>
-          {/* Not for people: left empty by anyone who can see the page. */}
-          <div className="hidden" aria-hidden>
-            <label htmlFor="booking-website">Website</label>
-            <input
-              id="booking-website"
-              tabIndex={-1}
-              autoComplete="off"
-              value={form.website}
-              onChange={(e) => setForm({ ...form, website: e.target.value })}
-            />
-          </div>
-
-          {service.price_cents > 0 && (
-            <dl className="space-y-1.5 border-t pt-4 text-sm">
+          {service.price_cents > 0 ? (
+            <dl className="mt-5 space-y-2 border-t pt-4 text-sm">
               <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-muted-foreground">
-                  {service.name}, {durationLabel(service.duration_minutes)}
-                </dt>
+                <dt className="text-muted-foreground">{service.name}</dt>
                 <dd className="type-figure">{formatCents(service.price_cents)}</dd>
               </div>
               {online ? (
@@ -558,43 +395,375 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
                     <dt className="text-muted-foreground">Service fee</dt>
                     <dd className="type-figure">{formatCents(SERVICE_FEE_CENTS)}</dd>
                   </div>
-                  <div className="flex items-baseline justify-between gap-4 border-t pt-2">
+                  <div className="flex items-baseline justify-between gap-4 border-t pt-2.5">
                     <dt className="font-medium">Total</dt>
-                    <dd className="type-figure text-lg">{formatCents(total)}</dd>
+                    <dd className="type-figure text-[1.375rem] leading-7">{formatCents(total)}</dd>
                   </div>
                 </>
               ) : (
                 <p className="text-[0.8125rem] leading-5 text-muted-foreground">
-                  You pay {expert.name} directly. They tell you how once you are booked.
+                  You pay {expert.name} directly, not here. They tell you how once you are booked.
                 </p>
               )}
             </dl>
+          ) : (
+            <p className="mt-5 border-t pt-4 text-sm">
+              <span className="type-figure">Free</span>
+            </p>
           )}
 
-          <Button type="submit" variant="pen" size="lg" className="w-full" disabled={!canSubmit}>
-            {submitting && <LoaderCircle className="animate-spin" aria-hidden />}
-            {submitting
-              ? "One moment…"
-              : online
-                ? instant
-                  ? `Pay ${formatCents(total)} and book`
-                  : `Hold ${formatCents(total)} and send the request`
-                : instant
-                  ? "Book"
-                  : "Send the request"}
-          </Button>
+          {online && (
+            <p className="mt-4 flex items-start gap-2 rounded-lg bg-brand-soft p-3 text-[0.8125rem] leading-5 text-brand-soft-foreground">
+              <RotateCcw className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+              <span>
+                {refundOpen
+                  ? `Cancel by ${formatInZone(refundBy, zone, { weekday: "long", day: "numeric", month: "long" })}, ${clock(refundBy)} and you get ${formatCents(service.price_cents)} back. The service fee is not refunded.`
+                  : `This starts in less than ${FREE_CANCEL_HOURS} hours, so it can't be refunded if you cancel.`}
+              </span>
+            </p>
+          )}
+        </div>
 
-          <p className="text-[0.8125rem] leading-5 text-muted-foreground">
-            {online
-              ? instant
-                ? `You pay on Stripe's page. Cancel up to ${FREE_CANCEL_HOURS} hours before the start and the price comes back; the ${formatCents(SERVICE_FEE_CENTS)} service fee does not.`
-                : `Your card is held on Stripe's page and charged only if ${expert.name} confirms. After that you can cancel up to ${FREE_CANCEL_HOURS} hours before the start and get the price back; the ${formatCents(SERVICE_FEE_CENTS)} service fee is not refunded.`
-              : instant
-                ? "Your time is confirmed as soon as you book."
-                : `${expert.name} confirms each request. ${emails ? "You hear back by email." : "Their answer shows on your booking's page."}`}
+        <form onSubmit={submit} className="min-w-0 space-y-4 bg-card p-5 sm:p-6">
+          <h3 className="type-h2">Your details</h3>
+
+          {viewer?.owner ? (
+            <p role="status" className="rounded-lg bg-warning-soft p-3.5 text-sm text-warning-soft-foreground">
+              This is your own page, as your {words.client}s see it. You can&apos;t book yourself: send them the link instead.
+            </p>
+          ) : guest ? (
+            <div className="space-y-3">
+              <div className="space-y-2">
+                <Label htmlFor="booking-name">Name</Label>
+                <Input
+                  id="booking-name"
+                  autoComplete="name"
+                  required
+                  maxLength={120}
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="booking-email">Email</Label>
+                <Input
+                  id="booking-email"
+                  type="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  required
+                  maxLength={254}
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  aria-describedby="booking-email-help"
+                />
+                <p id="booking-email-help" className="text-[0.8125rem] leading-5 text-muted-foreground">
+                  {emails
+                    ? "The link to your booking is sent here. No account is needed."
+                    : "No account is needed. The next page is your booking: keep its link."}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Booking as <span className="font-medium text-foreground">{viewer.name || viewer.email}</span>
+            </p>
+          )}
+
+          {!viewer?.owner && (
+            <>
+              <div className="space-y-2">
+                <Label htmlFor="booking-contact">
+                  Phone or messenger <span className="font-normal text-muted-foreground">(optional)</span>
+                </Label>
+                <Input
+                  id="booking-contact"
+                  maxLength={120}
+                  placeholder="Telegram, WhatsApp…"
+                  value={form.contact}
+                  onChange={(e) => setForm({ ...form, contact: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="booking-note">
+                  Anything {expert.name} should know <span className="font-normal text-muted-foreground">(optional)</span>
+                </Label>
+                <Textarea
+                  id="booking-note"
+                  rows={3}
+                  maxLength={2000}
+                  placeholder={words.topicExample}
+                  value={form.note}
+                  onChange={(e) => setForm({ ...form, note: e.target.value })}
+                />
+              </div>
+              {/* Not for people: left empty by anyone who can see the page. */}
+              <div className="hidden" aria-hidden>
+                <label htmlFor="booking-website">Website</label>
+                <input
+                  id="booking-website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={form.website}
+                  onChange={(e) => setForm({ ...form, website: e.target.value })}
+                />
+              </div>
+
+              <Button type="submit" variant="pen" size="lg" className="w-full" disabled={!canSubmit}>
+                {submitting && <LoaderCircle className="animate-spin" aria-hidden />}
+                {submitting
+                  ? "One moment…"
+                  : online
+                    ? instant
+                      ? `Pay ${formatCents(total)} and book`
+                      : `Hold ${formatCents(total)} and send the request`
+                    : instant
+                      ? "Book"
+                      : "Send the request"}
+              </Button>
+
+              <p className="text-[0.8125rem] leading-5 text-muted-foreground">
+                {online
+                  ? instant
+                    ? "You pay on Stripe's page, and your time is confirmed as soon as you have."
+                    : `Your card is held on Stripe's page and charged only if ${expert.name} confirms.`
+                  : instant
+                    ? "Your time is confirmed as soon as you book."
+                    : `${expert.name} confirms each request. ${emails ? "You hear back by email." : "Their answer shows on your booking's page."}`}
+              </p>
+            </>
+          )}
+        </form>
+      </div>
+    )
+  }
+
+  /* ───────── 1. what, which day, what time ───────── */
+  const times = day ? (byDay.get(day) ?? []) : []
+  const nothingAtAll = monthLoaded !== undefined && byDay.size === 0 && !loading
+
+  return (
+    <div className="flex flex-col gap-px bg-border">
+      <div className="grid grid-cols-1 gap-px md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,0.9fr)]">
+        {/* What */}
+        <div className="min-w-0 bg-card p-5 md:col-span-2 lg:col-span-1">
+          <StepHeading n={1}>Pick a {words.meeting}</StepHeading>
+          <div role="radiogroup" aria-label={`Pick a ${words.meeting}`} className="mt-3 grid gap-2 md:grid-cols-2 lg:grid-cols-1">
+            {services.map((s) => {
+              const on = s.id === serviceId
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => chooseService(s.id)}
+                  className={cn(
+                    "flex min-h-[3.75rem] w-full items-start gap-3 rounded-lg border-[1.5px] p-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    on ? "border-brand bg-brand-soft text-brand-soft-foreground" : "border-input bg-card hover:border-brand hover:bg-brand-soft/40",
+                  )}
+                >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "mt-1 size-4 shrink-0 rounded-full bg-card",
+                      on ? "border-[5px] border-brand" : "border-[1.5px] border-input",
+                    )}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-medium leading-[1.375rem]">
+                      {s.name}
+                      {s.newcomers_only && <Badge variant="brand">First booking</Badge>}
+                    </span>
+                    <span className={cn("block text-[0.8125rem] leading-[1.125rem]", !on && "text-muted-foreground")}>
+                      {durationLabel(s.duration_minutes)}
+                      {s.description ? ` · ${s.description}` : ""}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-right">
+                    <span className="type-figure block leading-[1.375rem]">
+                      {s.price_cents === 0 ? "Free" : formatCents(s.price_cents)}
+                    </span>
+                    {s.price_cents > 0 && (
+                      <span className={cn("block text-xs leading-[1.125rem]", !on && "text-muted-foreground")}>
+                        {s.pay_online && takesPayment ? "by card" : `paid to ${expert.name}`}
+                      </span>
+                    )}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* Which day */}
+        <div className="min-w-0 bg-card p-5">
+          <StepHeading n={2}>Pick a day</StepHeading>
+          <Calendar
+            mode="single"
+            month={month}
+            onMonthChange={setMonth}
+            fromMonth={new Date()}
+            toMonth={lastMonth}
+            selected={day ? cellDate(day) : undefined}
+            onSelect={(date) => date && chooseDay(cellKey(date))}
+            disabled={(date) => !byDay.has(cellKey(date))}
+            modifiers={{ open: (date) => byDay.has(cellKey(date)) }}
+            modifiersClassNames={{ open: "bg-brand-soft font-semibold text-brand-soft-foreground" }}
+            showOutsideDays={false}
+            weekStartsOn={1}
+            className="mx-auto mt-2 w-fit p-0"
+            classNames={{
+              caption_label: "text-sm font-medium",
+              head_cell: "w-11 rounded-md text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground",
+              row: "mt-1.5 flex w-full gap-0",
+              cell: "relative size-11 p-0.5 text-center text-sm",
+              day: "size-10 rounded-lg p-0 font-normal tabular-nums transition-colors hover:ring-2 hover:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-selected:opacity-100",
+              day_selected: "!bg-brand font-semibold !text-brand-foreground hover:ring-0",
+              day_today: "ring-1 ring-input",
+              day_disabled: "text-muted-foreground/60 hover:ring-0",
+            }}
+          />
+          <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8125rem] leading-5 text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden className="size-3 rounded bg-brand-soft" />
+              Has open times
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden className="size-3 rounded bg-brand" />
+              Picked
+            </span>
           </p>
-        </>
-      )}
-    </form>
+        </div>
+
+        {/* What time */}
+        <div className="flex min-w-0 flex-col bg-card p-5">
+          <StepHeading
+            n={3}
+            aside={
+              <div role="group" aria-label="How times are written" className="inline-flex rounded-lg bg-muted p-0.5 text-xs font-medium">
+                {[
+                  { label: "12h", value: true },
+                  { label: "24h", value: false },
+                ].map((option) => (
+                  <button
+                    key={option.label}
+                    type="button"
+                    aria-pressed={twelveHour === option.value}
+                    onClick={() => setTwelveHour(option.value)}
+                    className={cn(
+                      "min-h-8 rounded-md px-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      twelveHour === option.value ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            }
+          >
+            Pick a time
+          </StepHeading>
+
+          <p className="type-h3 mt-3 flex items-center gap-2" aria-live="polite">
+            {day ? formatInZone(`${day}T12:00:00Z`, "UTC", { weekday: "long", day: "numeric", month: "long" }) : "Open times"}
+            {loading && <LoaderCircle className="size-3.5 animate-spin text-muted-foreground" aria-hidden />}
+          </p>
+
+          {times.length > 0 ? (
+            <ul className="mt-2.5 grid grid-cols-3 gap-2 md:grid-cols-2 xl:grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))]">
+              {times.map((iso) => {
+                const on = iso === start
+                return (
+                  <li key={iso}>
+                    <button
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setStart(iso)}
+                      className={cn(
+                        "h-11 w-full rounded-lg border-[1.5px] text-sm font-medium tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        on ? "border-brand bg-brand text-brand-foreground" : "border-input bg-card hover:border-brand hover:bg-brand-soft",
+                      )}
+                    >
+                      {clock(iso)}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : (
+            <p className="mt-2.5 text-sm text-muted-foreground">
+              {loadFailed ? (
+                <>
+                  The times didn&apos;t load.{" "}
+                  <button
+                    type="button"
+                    onClick={() => service && load(service.id, month, true)}
+                    className="font-medium text-brand underline-offset-4 hover:underline"
+                  >
+                    Try again
+                  </button>
+                </>
+              ) : loading || monthLoaded === undefined ? (
+                "Looking for open times…"
+              ) : nothingAtAll ? (
+                `${expert.name} has no open times for this right now. Check back later.`
+              ) : (
+                "Nothing open this month. Try the next one."
+              )}
+            </p>
+          )}
+
+          <div className="mt-auto flex items-center gap-2 pt-4 text-[0.8125rem] leading-5 text-brand-soft-foreground">
+            <Globe className="size-3.5 shrink-0" aria-hidden />
+            <label htmlFor="booking-zone" className="shrink-0">
+              Times in
+            </label>
+            <select
+              id="booking-zone"
+              value={zone}
+              onChange={(e) => {
+                const next = e.target.value
+                setZone(next)
+                // The same instant can fall on another day there.
+                setDay(start ? dayKeyInZone(start, next) : null)
+              }}
+              className="min-h-9 min-w-0 flex-1 truncate rounded-sm bg-transparent font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {zones.map((name) => (
+                <option key={name} value={name}>
+                  {zoneLabel(name)}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* What is picked so far, and the way on */}
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-background px-5 py-3.5">
+        <div className="min-w-0">
+          {service ? (
+            <>
+              <p className="font-medium">
+                {service.name} · {durationLabel(service.duration_minutes)}
+              </p>
+              <p className="text-sm tabular-nums text-muted-foreground" aria-live="polite">
+                {start && end
+                  ? `${formatInZone(start, zone, { weekday: "short", day: "numeric", month: "short" })}, ${clock(start)} to ${clock(end)}`
+                  : "Pick a day and a time"}{" "}
+                · {online ? `${formatCents(service.price_cents)} + ${formatCents(SERVICE_FEE_CENTS)} service fee` : priceText(service)}
+              </p>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">Pick a {words.meeting} to see the open times.</p>
+          )}
+        </div>
+        <Button type="button" size="lg" className="w-full sm:w-auto" disabled={!service || !start} onClick={() => setStep("details")}>
+          Continue
+          <ArrowRight aria-hidden />
+        </Button>
+      </div>
+    </div>
   )
 }

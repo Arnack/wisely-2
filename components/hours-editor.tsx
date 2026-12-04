@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { LoaderCircle, Plus, X } from "lucide-react"
+import { Copy, LoaderCircle, Paintbrush, Plus, X } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { Button } from "@/components/ui/button"
@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { HoursGrid, addRange, hoursLabel, type Range, type Week } from "@/components/hours-grid"
 import { capitalise, fieldWords } from "@/lib/expert-field"
 import {
   WEEKDAYS,
@@ -43,19 +44,35 @@ interface Stretch {
   end: string
 }
 
-/** A time input cannot say 24:00, so a stretch that runs to midnight ends at 23:55 here. */
+/** A time input cannot say 24:00, so a stretch that runs to midnight shows as 23:55 there. It is saved as it was unless changed. */
 const shown = (minutes: number) => minutesToTime(Math.min(minutes, 1435))
 
-function byDay(rules: HoursRule[]): Record<number, Stretch[]> {
-  const days: Record<number, Stretch[]> = {}
-  for (const { n } of WEEKDAYS) days[n] = []
-  for (const rule of [...rules].sort((a, b) => a.start - b.start)) {
-    days[rule.weekday]?.push({ start: shown(rule.start), end: shown(rule.end) })
-  }
-  return days
+/** The most stretches a week of hours can hold, as the database has it. */
+const MAX_STRETCHES = 42
+
+function weekOf(rules: HoursRule[]): Week {
+  const week: Week = {}
+  for (const { n } of WEEKDAYS) week[n] = []
+  for (const rule of [...rules].sort((x, y) => x.start - y.start)) week[rule.weekday]?.push({ start: rule.start, end: rule.end })
+  return week
 }
 
-/** Why a day's stretches cannot be saved, or null when they can. */
+const countStretches = (week: Week) => WEEKDAYS.reduce((sum, { n }) => sum + (week[n]?.length ?? 0), 0)
+
+/** Why a day's hours cannot be saved, or null when they can. */
+function dayProblem(ranges: Range[]): string | null {
+  for (const range of ranges) {
+    if (range.start % 5 !== 0 || range.end % 5 !== 0) return "Use times on the five minutes: 9:00, 9:05, 9:10."
+    if (range.start >= range.end) return "The end has to be after the start."
+  }
+  const sorted = [...ranges].sort((x, y) => x.start - y.start)
+  for (let i = 1; i < sorted.length; i += 1) {
+    if (sorted[i].start < sorted[i - 1].end) return "These hours overlap."
+  }
+  return null
+}
+
+/** Why a single day's typed hours cannot be saved, or null when they can. */
 function problem(stretches: Stretch[]): string | null {
   const ranges: [number, number][] = []
   for (const stretch of stretches) {
@@ -134,16 +151,20 @@ export function HoursEditor({
 
   // ---- weekly hours ----
   const fresh = rules.length === 0
-  const [days, setDays] = useState<Record<number, Stretch[]>>(() =>
-    fresh
-      ? // A place to start from; nothing is open until it is saved.
-        byDay([1, 2, 3, 4, 5].map((weekday) => ({ weekday, start: 540, end: 1020 })))
-      : byDay(rules),
-  )
+  // A place to start from when nothing is set; nothing is open until it is saved.
+  const starting = fresh ? weekOf([1, 2, 3, 4, 5].map((weekday) => ({ weekday, start: 540, end: 1020 }))) : weekOf(rules)
+  const [week, setWeek] = useState<Week>(starting)
   const [zone, setZone] = useState(timezone)
   const [zones, setZones] = useState<string[]>([timezone])
   const [savingHours, setSavingHours] = useState(false)
   const [hoursSaved, setHoursSaved] = useState(!fresh)
+  /** What is saved, to tell whether anything has changed since. */
+  const [savedKey, setSavedKey] = useState(() => (fresh ? "" : JSON.stringify([starting, timezone])))
+  const [view, setView] = useState<"grid" | "list">("grid")
+  const [wholeDay, setWholeDay] = useState(() =>
+    WEEKDAYS.some(({ n }) => starting[n].some((range) => range.start < 360 || range.end > 1320)),
+  )
+  const [tooMany, setTooMany] = useState(false)
 
   useEffect(() => {
     // The browser knows the list of zones, and the zone the expert is in.
@@ -153,9 +174,20 @@ export function HoursEditor({
     setZones([...new Set([timezone, own, ...all])].sort())
   }, [fresh, timezone])
 
-  const firstProblem = WEEKDAYS.map(({ n }) => problem(days[n])).find(Boolean) ?? null
+  const firstProblem = WEEKDAYS.map(({ n }) => dayProblem(week[n])).find(Boolean) ?? null
+  const dirty = JSON.stringify([week, zone]) !== savedKey
+  const totalHours = hoursLabel(WEEKDAYS.flatMap(({ n }) => week[n]))
 
-  const setDay = (weekday: number, stretches: Stretch[]) => setDays((prev) => ({ ...prev, [weekday]: stretches }))
+  /** Takes a change to the week unless it would hold more stretches than can be saved. */
+  const changeWeek = (next: Week) => {
+    if (countStretches(next) > MAX_STRETCHES && countStretches(next) > countStretches(week)) {
+      setTooMany(true)
+      return
+    }
+    setTooMany(false)
+    setWeek(next)
+  }
+  const setDay = (weekday: number, ranges: Range[]) => changeWeek({ ...week, [weekday]: ranges })
 
   const saveHours = async () => {
     if (firstProblem) {
@@ -164,7 +196,7 @@ export function HoursEditor({
     }
     setSavingHours(true)
     const payload = WEEKDAYS.flatMap(({ n }) =>
-      days[n].map((stretch) => ({ weekday: n, start: timeToMinutes(stretch.start), end: timeToMinutes(stretch.end) })),
+      [...week[n]].sort((x, y) => x.start - y.start).map((range) => ({ weekday: n, start: range.start, end: range.end })),
     )
     const { error } = await supabase.rpc("hours_save", { p_timezone: zone, p_rules: payload })
     setSavingHours(false)
@@ -174,6 +206,7 @@ export function HoursEditor({
       return
     }
     setHoursSaved(true)
+    setSavedKey(JSON.stringify([week, zone]))
     toast({ title: "Hours saved", description: `Your booking page shows open times from them, in ${zone.replace(/_/g, " ")} time.` })
     router.refresh()
   }
@@ -241,52 +274,132 @@ export function HoursEditor({
   const today = new Date().toISOString().slice(0, 10)
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Weekly hours</CardTitle>
-          <CardDescription>
-            When {words.client}s can book you. Open times are worked out from these and from the bookings you already have.
-          </CardDescription>
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_21rem] xl:items-start">
+      <Card className="min-w-0">
+        <CardHeader className="gap-4 sm:flex-row sm:items-start sm:justify-between sm:space-y-0">
+          <div className="min-w-0 space-y-1.5">
+            <CardTitle>Weekly hours</CardTitle>
+            <CardDescription>
+              When {words.client}s can book you, the same every week. <span className="font-medium tabular-nums text-foreground">{totalHours === "Off" ? "Nothing open yet." : `${totalHours} a week.`}</span>
+            </CardDescription>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-3">
+            <p
+              aria-live="polite"
+              className={cn(
+                "inline-flex items-center gap-1.5 text-[0.8125rem] font-medium leading-5",
+                dirty ? "text-warning-soft-foreground" : "text-success-soft-foreground",
+              )}
+            >
+              <span aria-hidden className="size-1.5 rounded-full bg-current" />
+              {dirty ? "Unsaved changes" : "Saved"}
+            </p>
+            <Button variant="pen" onClick={saveHours} disabled={savingHours || !dirty}>
+              {savingHours && <LoaderCircle className="animate-spin" aria-hidden />}
+              {savingHours ? "Saving…" : "Save hours"}
+            </Button>
+          </div>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-4">
           {!hoursSaved && (
             <p role="status" className="rounded-lg bg-brand-soft p-3.5 text-sm text-brand-soft-foreground">
               These are a place to start from. Change them to suit you, then save: nothing is open until you do.
             </p>
           )}
 
-          <div className="space-y-2 md:max-w-sm">
-            <Label htmlFor="timezone">Time zone</Label>
-            <select
-              id="timezone"
-              value={zone}
-              onChange={(e) => setZone(e.target.value)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {zones.map((name) => (
-                <option key={name} value={name}>
-                  {zoneLabel(name)}
-                </option>
-              ))}
-            </select>
-            <p className="text-[0.8125rem] leading-5 text-muted-foreground">
-              Your hours are in this zone. Everyone who books sees them in their own.
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+            <div className="min-w-0 space-y-1.5 sm:w-72">
+              <Label htmlFor="timezone">Your time zone</Label>
+              <select
+                id="timezone"
+                value={zone}
+                onChange={(e) => setZone(e.target.value)}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {zones.map((name) => (
+                  <option key={name} value={name}>
+                    {zoneLabel(name)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => changeWeek({ ...week, 2: week[1].map((r) => ({ ...r })), 3: week[1].map((r) => ({ ...r })), 4: week[1].map((r) => ({ ...r })), 5: week[1].map((r) => ({ ...r })) })}
+              >
+                <Copy aria-hidden />
+                Copy Monday to Tue–Fri
+              </Button>
+              <div role="group" aria-label="View" className="hidden rounded-lg bg-muted p-0.5 text-sm font-medium md:inline-flex">
+                {(["grid", "list"] as const).map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={view === option}
+                    onClick={() => setView(option)}
+                    className={cn(
+                      "min-h-8 rounded-md px-3 capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      view === option ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <p className="text-[0.8125rem] leading-5 text-muted-foreground">
+            Your hours are in this zone. Everyone who books sees them in their own.
+          </p>
+
+          {tooMany && (
+            <p role="alert" className="rounded-lg bg-warning-soft p-3 text-sm text-warning-soft-foreground">
+              A week holds {MAX_STRETCHES} separate stretches at most. Join some of them up before adding more.
+            </p>
+          )}
+
+          {/* The week to paint on: wide screens only, and only while the grid is picked. */}
+          <div className={cn("hidden overflow-hidden rounded-lg border", view === "grid" && "md:block")}>
+            <p className="flex items-start gap-2 border-b bg-background px-3.5 py-2.5 text-sm">
+              <Paintbrush className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
+              <span>
+                <span className="font-medium">Drag over the week</span>{" "}
+                <span className="text-muted-foreground">to mark the hours you work. Start on marked hours and the drag clears them.</span>
+              </span>
+            </p>
+            <HoursGrid week={week} onChange={changeWeek} wholeDay={wholeDay} />
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t px-3.5 py-2.5 text-[0.8125rem] leading-5 text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <span aria-hidden className="size-3 rounded-sm bg-brand-soft shadow-[inset_3px_0_0_0_oklch(var(--brand))]" />
+                Open for booking
+              </span>
+              <button
+                type="button"
+                onClick={() => setWholeDay((value) => !value)}
+                className="rounded-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {wholeDay ? "Show 06:00 to 22:00" : "Show the whole day"}
+              </button>
+              <span className="sm:ml-auto">Half-hour steps. For exact minutes, use the list.</span>
             </p>
           </div>
 
-          <ul className="divide-y rounded-lg border">
+          {/* The same hours as rows: always on a phone, and on wide screens when the list is picked. */}
+          <ul className={cn("divide-y rounded-lg border", view === "grid" && "md:hidden")}>
             {WEEKDAYS.map(({ n, label }) => {
-              const stretches = days[n]
-              const open = stretches.length > 0
-              const issue = problem(stretches)
+              const ranges = week[n]
+              const open = ranges.length > 0
+              const issue = dayProblem(ranges)
               return (
                 <li key={n} className="flex flex-col gap-3 p-3 sm:flex-row sm:items-start sm:gap-4 sm:p-4">
                   <div className="flex w-36 shrink-0 items-center gap-3 sm:pt-2">
                     <Switch
                       id={`day-${n}`}
                       checked={open}
-                      onCheckedChange={(checked) => setDay(n, checked ? [{ start: "09:00", end: "17:00" }] : [])}
+                      onCheckedChange={(checked) => setDay(n, checked ? [{ start: 540, end: 1020 }] : [])}
                     />
                     <Label htmlFor={`day-${n}`} className={cn(!open && "text-muted-foreground")}>
                       {label}
@@ -295,16 +408,17 @@ export function HoursEditor({
 
                   <div className="min-w-0 flex-1 space-y-2">
                     {!open && <p className="text-sm text-muted-foreground sm:pt-2">Closed</p>}
-                    {stretches.map((stretch, index) => (
+                    {ranges.map((range, index) => (
                       <div key={index} className="flex items-center gap-2">
                         <Input
                           type="time"
                           step={300}
-                          value={stretch.start}
+                          value={shown(range.start)}
                           aria-label={`${label}, from`}
-                          onChange={(e) =>
-                            setDay(n, stretches.map((s, i) => (i === index ? { ...s, start: e.target.value } : s)))
-                          }
+                          onChange={(e) => {
+                            const minutes = timeToMinutes(e.target.value)
+                            if (minutes !== null) setDay(n, ranges.map((r, i) => (i === index ? { ...r, start: minutes } : r)))
+                          }}
                           className="w-[7.5rem] tabular-nums"
                         />
                         <span aria-hidden className="text-muted-foreground">
@@ -313,11 +427,12 @@ export function HoursEditor({
                         <Input
                           type="time"
                           step={300}
-                          value={stretch.end}
+                          value={shown(range.end)}
                           aria-label={`${label}, until`}
-                          onChange={(e) =>
-                            setDay(n, stretches.map((s, i) => (i === index ? { ...s, end: e.target.value } : s)))
-                          }
+                          onChange={(e) => {
+                            const minutes = timeToMinutes(e.target.value)
+                            if (minutes !== null) setDay(n, ranges.map((r, i) => (i === index ? { ...r, end: minutes } : r)))
+                          }}
                           className="w-[7.5rem] tabular-nums"
                         />
                         <Button
@@ -325,20 +440,19 @@ export function HoursEditor({
                           variant="ghost"
                           size="icon"
                           aria-label={`Remove these hours on ${label}`}
-                          onClick={() => setDay(n, stretches.filter((_, i) => i !== index))}
+                          onClick={() => setDay(n, ranges.filter((_, i) => i !== index))}
                         >
                           <X aria-hidden />
                         </Button>
-                        {index === stretches.length - 1 && stretches.length < 4 && (
+                        {index === ranges.length - 1 && ranges.length < 6 && range.end <= 1320 && (
                           <Button
                             type="button"
                             variant="ghost"
                             size="icon"
                             aria-label={`Add more hours on ${label}`}
                             onClick={() => {
-                              const last = timeToMinutes(stretch.end) ?? 1020
-                              const start = Math.min(last + 60, 1320)
-                              setDay(n, [...stretches, { start: minutesToTime(start), end: minutesToTime(Math.min(start + 120, 1435)) }])
+                              const start = Math.min(range.end + 60, 1320)
+                              setDay(n, addRange(ranges, { start, end: Math.min(start + 120, 1440) }))
                             }}
                           >
                             <Plus aria-hidden />
@@ -352,19 +466,13 @@ export function HoursEditor({
               )
             })}
           </ul>
-
-          <div className="flex justify-end">
-            <Button variant="pen" onClick={saveHours} disabled={savingHours}>
-              {savingHours && <LoaderCircle className="animate-spin" aria-hidden />}
-              {savingHours ? "Saving…" : "Save hours"}
-            </Button>
-          </div>
         </CardContent>
       </Card>
 
+      <div className="min-w-0 space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Days off and special hours</CardTitle>
+          <CardTitle>Days off and one-off hours</CardTitle>
           <CardDescription>A single day that differs from your weekly hours: a holiday, or a day with other hours.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -459,7 +567,7 @@ export function HoursEditor({
         <CardContent className="space-y-6">
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">A new booking is</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
               {(
                 [
                   {
@@ -498,7 +606,7 @@ export function HoursEditor({
             </div>
           </fieldset>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-1">
             <div className="space-y-2">
               <Label htmlFor="rule-notice">Book at least</Label>
               <Select value={String(notice)} onValueChange={(value) => setNotice(Number(value))}>
@@ -530,7 +638,7 @@ export function HoursEditor({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="rule-buffer">Between {words.meeting}s</Label>
+              <Label htmlFor="rule-buffer">Between sessions</Label>
               <Select value={String(buffer)} onValueChange={(value) => setBuffer(Number(value))}>
                 <SelectTrigger id="rule-buffer">
                   <SelectValue />
@@ -557,6 +665,7 @@ export function HoursEditor({
           </div>
         </CardContent>
       </Card>
+      </div>
     </div>
   )
 }
