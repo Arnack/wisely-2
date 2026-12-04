@@ -120,6 +120,8 @@ export type BookingEvent =
   | "added"
   /** The expert sent their notes from the session. Only the client is told, with a link: the notes stay on the page. */
   | "notes"
+  /** The expert gave exercises to do after the session. Only the client is told, with a link to them. */
+  | "homework"
   /** A confirmed session is a day away, or less than an hour away. Both people are told, once each. */
   | "reminder-day"
   | "reminder-hour"
@@ -289,6 +291,14 @@ export async function notifyBooking(
       lines: [`What you covered, and anything to do before next time, are on your booking page.`],
       rows: base,
       button: { label: "Read the notes", url: clientLink },
+    })
+  } else if (event === "homework") {
+    toClient({
+      subject: `Exercises from ${tutor}`,
+      heading: `${capitalise(tutorFirst)} gave you exercises to do`,
+      lines: ["They open from your booking page. You have three tries at each, and see what is right as soon as you check."],
+      rows: base,
+      button: { label: "Open the exercises", url: view.token ? `${clientLink}/homework` : clientLink },
     })
   } else if (event === "added") {
     toClient({

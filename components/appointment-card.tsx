@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Check, CreditCard, HandCoins, LoaderCircle, MapPin, NotebookPen, X } from "lucide-react"
+import { Check, CreditCard, HandCoins, LoaderCircle, MapPin, NotebookPen, Puzzle, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
@@ -20,6 +20,7 @@ import {
 import { StatusBadge } from "@/components/status-badge"
 import { Badge } from "@/components/ui/badge"
 import { JoinCallButton } from "@/components/join-call-button"
+import { HomeworkManager } from "@/components/homework-manager"
 import { SessionNotesEditor, SessionNotesView, type NotesStatus } from "@/components/session-notes"
 import { SessionReview, Stars, type Review } from "@/components/session-review"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -71,6 +72,8 @@ interface AppointmentCardProps {
     reviews?: Review | Review[] | null
     /** What the expert wrote up from the session. A client is only ever given it once it is sent. */
     session_notes?: unknown
+    /** Exercises given as homework. Read by the expert only; the client's count comes in `homework`. */
+    homework?: { id: string }[] | null
     expert_profiles?: {
       /** What the expert does; it picks the words. */
       field?: string
@@ -93,6 +96,10 @@ interface AppointmentCardProps {
   isExpert?: boolean
   /** The expert's field, when the card is the expert's own (the booking does not carry it then). */
   field?: string | null
+  /** The expert is on Pro: exercises can be given as homework. */
+  pro?: boolean
+  /** For the client: how many exercises were given after this booking, and how many are finished. */
+  homework?: { total: number; done: number } | null
   /** Called after the booking changed, with its new status. */
   onChanged?: (appointmentId: string, status: string) => void
 }
@@ -171,7 +178,7 @@ function failure(error: string | undefined, detail: string | null | undefined) {
   }
 }
 
-export function AppointmentCard({ appointment, isExpert = false, field, onChanged }: AppointmentCardProps) {
+export function AppointmentCard({ appointment, isExpert = false, field, onChanged, pro = false, homework = null }: AppointmentCardProps) {
   const words = fieldWords(appointment.expert_profiles?.field ?? field)
   const [pendingAction, setPendingAction] = useState<Action | null>(null)
   // Dates are shown in the viewer's zone, which only the browser knows.
@@ -197,6 +204,8 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
     : appointment.expert_profiles?.users
   const [placeOpen, setPlaceOpen] = useState(false)
   const [notesOpen, setNotesOpen] = useState(false)
+  const [homeworkOpen, setHomeworkOpen] = useState(false)
+  const [homeworkGiven, setHomeworkGiven] = useState<number | null>(null)
   // What the editor reports once it has been opened; before that, what came with the list.
   const [notesStatus, setNotesStatus] = useState<NotesStatus | null>(null)
   const [placeUrl, setPlaceUrl] = useState(appointment.external_call_url ?? "")
@@ -350,6 +359,23 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
             : notesDraft
               ? "Notes · not sent"
               : "Notes"}
+      </Button>
+    ) : null
+
+  // Exercises as homework. The expert gives them on a session that is, or was, on; the client opens what was given.
+  const givenCount = homeworkGiven ?? appointment.homework?.length ?? 0
+  const homeworkButton =
+    canNote && (pro || givenCount > 0) ? (
+      <Button variant="ghost" size="sm" onClick={() => setHomeworkOpen(true)}>
+        <Puzzle aria-hidden />
+        {givenCount > 0 ? `Exercises · ${givenCount}` : "Exercises"}
+      </Button>
+    ) : !isExpert && homework && homework.total > 0 ? (
+      <Button variant="ghost" size="sm" asChild>
+        <Link href={`/appointments/${appointment.id}/homework`}>
+          <Puzzle aria-hidden />
+          {homework.done === homework.total ? "Exercises · done" : `Exercises · ${homework.done} of ${homework.total} done`}
+        </Link>
       </Button>
     ) : null
 
@@ -507,6 +533,7 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
             <div className="ml-auto flex flex-wrap items-center gap-1">
               {cancelButton}
               {notesButton}
+              {homeworkButton}
               {isExpert && (
                 <Button variant="ghost" size="sm" onClick={() => setPlaceOpen(true)}>
                   <MapPin aria-hidden />
@@ -518,7 +545,27 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
         )}
 
         {/* Past the join row: a session whose room has closed still has its notes */}
-        {!callUrl && notesButton && <div className="flex flex-wrap items-center gap-2 border-t pt-3">{notesButton}</div>}
+        {!callUrl && (notesButton || homeworkButton) && (
+          <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+            {notesButton}
+            {homeworkButton}
+          </div>
+        )}
+
+        {/* The expert gives exercises to do after the session, and sees how they went */}
+        {canNote && (
+          <Dialog open={homeworkOpen} onOpenChange={setHomeworkOpen}>
+            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-xl overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Exercises for {client?.name || `your ${words.client}`}</DialogTitle>
+                <DialogDescription>To do after this {words.meeting}, on their own. Each is marked as soon as they check it.</DialogDescription>
+              </DialogHeader>
+              {homeworkOpen && (
+                <HomeworkManager appointmentId={appointment.id} clientName={firstName(client?.name) || `your ${words.client}`} pro={pro} onCount={setHomeworkGiven} />
+              )}
+            </DialogContent>
+          </Dialog>
+        )}
 
         {/* The expert writes up the session; the client reads what was sent */}
         {canNote && (

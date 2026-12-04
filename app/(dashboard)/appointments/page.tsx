@@ -5,7 +5,9 @@ import { AppointmentCard } from "@/components/appointment-card"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/page-header"
 import { EmptyState } from "@/components/empty-state"
+import { bookingServer } from "@/lib/booking-db"
 import { isAhead } from "@/lib/call-window"
+import { homeworkCounts } from "@/lib/homework-server"
 
 export const metadata = { title: "My bookings" }
 
@@ -55,6 +57,11 @@ export default async function AppointmentsPage({
     `)
     .eq("user_id", user.id)
     .order("scheduled_at", { ascending: false })
+
+  // Exercises given after a booking: how many, and how many are finished. The rows
+  // themselves hold the answers, so only these counts come to this page.
+  const server = bookingServer()
+  const homework = server ? await homeworkCounts(server, user.id) : new Map<string, { total: number; done: number }>()
 
   const now = Date.now()
   const isUpcoming = (apt: any) => isAhead(apt, now)
@@ -119,7 +126,7 @@ export default async function AppointmentsPage({
             </h2>
             {upcoming.length > 0 ? (
               upcoming.map((appointment) => (
-                <AppointmentCard key={appointment.id} appointment={appointment} isExpert={false} />
+                <AppointmentCard key={appointment.id} appointment={appointment} isExpert={false} homework={homework.get(appointment.id) ?? null} />
               ))
             ) : (
               <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">Nothing coming up.</p>
@@ -132,7 +139,7 @@ export default async function AppointmentsPage({
                 Earlier
               </h2>
               {earlier.map((appointment) => (
-                <AppointmentCard key={appointment.id} appointment={appointment} isExpert={false} />
+                <AppointmentCard key={appointment.id} appointment={appointment} isExpert={false} homework={homework.get(appointment.id) ?? null} />
               ))}
             </section>
           )}

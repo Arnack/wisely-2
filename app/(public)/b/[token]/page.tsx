@@ -3,6 +3,7 @@ import { GuestBooking, type GuestBookingData } from "@/components/guest-booking"
 import { bookingByToken, bookingServer, confirmHold, sentNotesByToken } from "@/lib/bookings-server"
 import { isBookingToken } from "@/lib/bookings-http"
 import { emailConfigured } from "@/lib/email"
+import { homeworkProgress } from "@/lib/homework-server"
 import { googleCalendarUrl } from "@/lib/ics"
 import { publicOrigin } from "@/lib/site"
 import { getStripe } from "@/lib/stripe"
@@ -100,5 +101,8 @@ export default async function BookingLinkPage({ params, searchParams }: Props) {
   // What the expert wrote up and sent. A draft never reaches this page.
   const notes = await sentNotesByToken(server, token).catch(() => null)
 
-  return <GuestBooking booking={data} emails={emailConfigured()} notes={notes} />
+  // Exercises given to do afterwards: only how many, and how many are finished.
+  const exercises = await homeworkProgress(server, { token }).catch(() => null)
+
+  return <GuestBooking booking={data} emails={emailConfigured()} notes={notes} exercises={exercises} />
 }

@@ -74,7 +74,18 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   )
 }
 
-export function GuestBooking({ booking, emails, notes = null }: { booking: GuestBookingData; emails: boolean; notes?: SessionNotes | null }) {
+export function GuestBooking({
+  booking,
+  emails,
+  notes = null,
+  exercises = null,
+}: {
+  booking: GuestBookingData
+  emails: boolean
+  notes?: SessionNotes | null
+  /** Exercises the expert gave to do afterwards: how many, and how many are finished. */
+  exercises?: { total: number; done: number } | null
+}) {
   const router = useRouter()
   const { toast } = useToast()
   const [pending, setPending] = useState<"cancel" | "claim" | null>(null)
@@ -305,6 +316,23 @@ export function GuestBooking({ booking, emails, notes = null }: { booking: Guest
             Notes from {first}
           </h2>
           <SessionNotesView notes={notes} className="mt-3" />
+        </section>
+      )}
+
+      {exercises && exercises.total > 0 && (
+        <section aria-labelledby="exercises-title" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-xl border bg-card p-5 sm:p-6">
+          <div className="min-w-0">
+            <h2 id="exercises-title" className="type-h3">
+              Exercises from {first}
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {exercises.total === 1 ? "One exercise" : `${exercises.total} exercises`} to do on your own.{" "}
+              {exercises.done === exercises.total ? "All done." : exercises.done > 0 ? `${exercises.done} done so far.` : "Each is marked as soon as you check it."}
+            </p>
+          </div>
+          <Button variant={exercises.done === exercises.total ? "outline" : "pen"} asChild>
+            <Link href={`/b/${booking.token}/homework`}>{exercises.done === exercises.total ? "Look at them again" : exercises.done > 0 ? "Carry on" : "Start"}</Link>
+          </Button>
         </section>
       )}
 

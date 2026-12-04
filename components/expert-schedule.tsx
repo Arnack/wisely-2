@@ -50,10 +50,13 @@ function dayLabel(iso: string, now: number): string {
 export function ExpertSchedule({
   appointments: initial,
   field,
+  pro = false,
   week,
 }: {
   appointments: ScheduleRow[]
   field: string
+  /** On Pro: exercises can be given as homework from a booking. */
+  pro?: boolean
   /** What the week view needs: the expert's zone and hours, and what adding a session from it takes. Absent until the page is set up. */
   week?: {
     timezone: string
@@ -116,7 +119,7 @@ export function ExpertSchedule({
   }
 
   const card = (row: ScheduleRow) => (
-    <AppointmentCard key={row.id} appointment={row as never} isExpert field={field} onChanged={changed} />
+    <AppointmentCard key={row.id} appointment={row as never} isExpert field={field} pro={pro} onChanged={changed} />
   )
 
   const opened = openId ? (appointments.find((row) => row.id === openId) ?? null) : null

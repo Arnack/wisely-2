@@ -4,6 +4,7 @@ import { ChevronLeft } from "lucide-react"
 import { AppointmentCard } from "@/components/appointment-card"
 import { AddSession } from "@/components/add-session"
 import { ClientKept } from "@/components/client-kept"
+import { ClientHomework } from "@/components/client-homework"
 import { ClientRecord } from "@/components/client-record"
 import { PageHeader } from "@/components/page-header"
 import { ShareLink } from "@/components/share-link"
@@ -37,7 +38,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const [{ data: rows }, { data: serviceRows }, { data: own }] = await Promise.all([
     supabase
       .from("appointments")
-      .select("*, clients(id, name, email, contact), reviews(rating, comment), session_notes(notes, words, homework, shared_at)")
+      .select("*, clients(id, name, email, contact), reviews(rating, comment), session_notes(notes, words, homework, shared_at), homework(id, title, homework_attempts(n, score, total))")
       .eq("client_id", client.id)
       .order("scheduled_at", { ascending: false })
       .limit(200),
@@ -102,6 +103,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
             // Notes belong to sessions that were on: a cancelled one keeps nothing.
             sessions={bookings.filter((row) => row.status === "approved" || row.status === "completed")}
             meeting={words.meeting} name={firstName(client.name) || `Your ${words.client}`} timezone={expert.timezone} />
+          <ClientHomework sessions={bookings} name={firstName(client.name) || `Your ${words.client}`} timezone={expert.timezone} />
         </div>
 
         <div className="space-y-8">
@@ -110,7 +112,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
               Coming up
             </h2>
             {ahead.length > 0 ? (
-              ahead.map((row) => <AppointmentCard key={row.id} appointment={row} isExpert field={expert.field} />)
+              ahead.map((row) => <AppointmentCard key={row.id} appointment={row} isExpert field={expert.field} pro={expert.subscription_type === "premium"} />)
             ) : (
               <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">
                 Nothing booked. Send them your link to pick a time, or add a {words.meeting} yourself.
@@ -124,7 +126,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
                 Earlier
               </h2>
               {earlier.map((row) => (
-                <AppointmentCard key={row.id} appointment={row} isExpert field={expert.field} />
+                <AppointmentCard key={row.id} appointment={row} isExpert field={expert.field} pro={expert.subscription_type === "premium"} />
               ))}
             </section>
           )}
