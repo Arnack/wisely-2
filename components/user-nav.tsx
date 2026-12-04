@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { CalendarCheck, CreditCard, Link2, LogOut, Settings, Sparkles, Video, Wallet } from "lucide-react"
+import { CalendarCheck, CreditCard, Link2, LogOut, Puzzle, Settings, Sparkles, Video, Wallet } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   DropdownMenu,
@@ -85,6 +85,12 @@ export function UserNav({ user }: UserNavProps) {
               <Link href="/appointments">
                 <CalendarCheck aria-hidden />
                 Bookings I made
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/expert/exercises">
+                <Puzzle aria-hidden />
+                Exercises
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>

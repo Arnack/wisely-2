@@ -24,11 +24,12 @@
 
 export type Kind = "choice" | "gaps" | "bank" | "pairs" | "order" | "groups"
 
-export const KINDS: readonly { value: Kind; name: string; hint: string; instruction: string; example: string }[] = [
+export const KINDS: readonly { value: Kind; name: string; hint: string; how: string; instruction: string; example: string }[] = [
   {
     value: "choice",
     name: "Choose",
     hint: "Pick the right option inside the sentence.",
+    how: "Put the options in brackets, the right one first: [went/has gone]. Several right ones get a star: [*a/*b/c]. True or false: The sun rises in the west. [False/True]",
     instruction: "Choose the right option.",
     example: "She [went/has gone/goes] to Paris last year.\nI [have lived/lived] here since 2019.",
   },
@@ -36,6 +37,7 @@ export const KINDS: readonly { value: Kind; name: string; hint: string; instruct
     value: "gaps",
     name: "Type",
     hint: "Type the missing word.",
+    how: "Put the answer in brackets: I [have] a cat. Other spellings that count go after a bar: [colour|color].",
     instruction: "Fill in the gaps.",
     example: "My favourite [colour|color] is blue.\nShe [has] two brothers.",
   },
@@ -43,6 +45,7 @@ export const KINDS: readonly { value: Kind; name: string; hint: string; instruct
     value: "bank",
     name: "Drag words",
     hint: "Move words from a bank into the blanks of a text.",
+    how: "Write the text and put brackets round the words to take out. A wrong word for the bank goes after a slash: [went/goed].",
     instruction: "Move the words into the gaps.",
     example: "The English [language] is music. The speech of any English speaker is [similar] to a sound of a brook: it is [harmonious/special], quick and soft.",
   },
@@ -50,6 +53,7 @@ export const KINDS: readonly { value: Kind; name: string; hint: string; instruct
     value: "pairs",
     name: "Match",
     hint: "Match each item on the left with one on the right.",
+    how: "One pair to a line: left = right.",
     instruction: "Match the pairs.",
     example: "apple = manzana\nbread = pan\nmilk = leche",
   },
@@ -57,6 +61,7 @@ export const KINDS: readonly { value: Kind; name: string; hint: string; instruct
     value: "order",
     name: "Put in order",
     hint: "Put the words of a sentence, or the lines of a text, in order.",
+    how: "One sentence to a line. Its words are shuffled for the student.",
     instruction: "Put the words in the right order.",
     example: "I have lived here since 2019.\nShe went to Rome last year.",
   },
@@ -64,6 +69,7 @@ export const KINDS: readonly { value: Kind; name: string; hint: string; instruct
     value: "groups",
     name: "Sort",
     hint: "Sort words into groups.",
+    how: "One group to a line: Name: word, word, word.",
     instruction: "Sort the words into the groups.",
     example: "Present simple: every day, usually, on Mondays\nPresent continuous: now, at the moment, today",
   },
@@ -387,7 +393,7 @@ export function storedSize(value: unknown): number {
 /* ───────────── What the student sees ───────────── */
 
 export type View =
-  | { kind: "choice"; items: { text: string[]; gaps: { options: string[]; many: boolean }[] }[] }
+  | { kind: "choice"; items: { text: string[]; gaps: { options: string[]; /** How many options are right: 1, or "choose two". */ pick: number }[] }[] }
   | { kind: "gaps"; items: { text: string[] }[] }
   | { kind: "bank"; items: { text: string[] }[]; bank: string[] }
   | { kind: "pairs"; lefts: string[]; rights: string[] }
@@ -434,7 +440,7 @@ export function studentView(exercise: Pick<Exercise, "kind" | "items">, seed: st
       kind,
       items: (exercise.items as TextItem[]).map((item) => ({
         text: item.text,
-        gaps: item.gaps.map((gap) => ({ options: shuffle([...gap.ok, ...gap.no]), many: gap.ok.length > 1 })),
+        gaps: item.gaps.map((gap) => ({ options: shuffle([...gap.ok, ...gap.no]), pick: gap.ok.length })),
       })),
     }
   }
@@ -541,6 +547,46 @@ export function judge(exercise: Pick<Exercise, "kind" | "items">, view: View, un
   }
   const key = keyOf(exercise, view)[unit]
   return typeof key === "string" && key !== "" && fold(key) === fold(one) ? "right" : "wrong"
+}
+
+/** Nothing answered: an empty text, or no parts. Such a unit gets no mark at all. */
+export function isBlank(answer: Answer | null | undefined): boolean {
+  if (answer == null) return true
+  return typeof answer === "string" ? answer.trim() === "" : answer.length === 0
+}
+
+/**
+ * Whether an answer is whole enough to be marked. Someone half way through
+ * choosing two options, or through putting a sentence in order, is not wrong yet.
+ */
+export function isWhole(view: View, unit: number, answer: Answer | null | undefined): boolean {
+  if (isBlank(answer)) return false
+  if (view.kind === "order") return Array.isArray(answer) && answer.length === (view.items[unit]?.parts.length ?? 0)
+  if (view.kind === "choice") {
+    let at = unit
+    for (const item of view.items) {
+      if (at < item.gaps.length) {
+        const pick = item.gaps[at].pick
+        return pick > 1 ? Array.isArray(answer) && answer.length >= pick : true
+      }
+      at -= item.gaps.length
+    }
+    return false
+  }
+  return true
+}
+
+/** How an exercise stands: of its units, how many are answered right and how many wrong. */
+export function tally(view: View, answers: readonly (Answer | null | undefined)[], marks: readonly (Mark | null | undefined)[]) {
+  const total = unitCount(view)
+  let right = 0
+  let wrong = 0
+  for (let unit = 0; unit < total; unit++) {
+    if (!isWhole(view, unit, answers[unit])) continue
+    if (marks[unit] === "right") right += 1
+    else if (marks[unit] === "wrong") wrong += 1
+  }
+  return { total, right, wrong }
 }
 
 /** An answer as it came over a wire, made safe to keep: short texts only. */

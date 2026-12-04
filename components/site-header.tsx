@@ -5,7 +5,7 @@ import { MainNav, MobileTabBar, type Role } from "@/components/main-nav"
 import { UserNav } from "@/components/user-nav"
 import { ModeToggle } from "@/components/mode-toggle"
 import { Button } from "@/components/ui/button"
-import { capitalise, fieldWords } from "@/lib/expert-field"
+import { capitalise, fieldWords, isTutorField } from "@/lib/expert-field"
 
 export async function SiteHeader() {
   const supabase = await createClient()
@@ -28,6 +28,7 @@ export async function SiteHeader() {
   }
   const role: Role = field !== null ? "expert" : "user"
   const meetings = `${capitalise(fieldWords(field).meeting)}s`
+  const exercises = isTutorField(field)
 
   return (
     <>
@@ -37,7 +38,7 @@ export async function SiteHeader() {
             <Logo />
           </div>
           {userProfile ? (
-            <MainNav role={role} meetings={meetings} className="hidden md:flex" />
+            <MainNav role={role} meetings={meetings} exercises={exercises} className="hidden md:flex" />
           ) : (
             <nav aria-label="Site" className="hidden items-center gap-1 md:flex">
               {[
@@ -75,7 +76,7 @@ export async function SiteHeader() {
           </div>
         </div>
       </header>
-      {userProfile && <MobileTabBar role={role} meetings={meetings} />}
+      {userProfile && <MobileTabBar role={role} meetings={meetings} exercises={exercises} />}
     </>
   )
 }

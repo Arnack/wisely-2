@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { CalendarCheck, CalendarDays, Clock, GraduationCap, Home, Search, Users, type LucideIcon } from "lucide-react"
+import { CalendarCheck, CalendarDays, Clock, GraduationCap, Home, Puzzle, Search, Users, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export type Role = "user" | "expert"
@@ -19,12 +19,14 @@ interface NavItem {
 // the plan) are in the menu behind the avatar, so neither list repeats the other.
 // "expert" is someone with a booking page of their own; `meetings` is what they
 // call what they offer ("Lessons", "Sessions").
-function navFor(role: Role, meetings: string): NavItem[] {
+// `exercises`: tutors get a tab for their exercises; other experts find them in the menu.
+function navFor(role: Role, meetings: string, exercises: boolean): NavItem[] {
   return role === "expert"
     ? [
         { href: "/", label: "Schedule", icon: CalendarDays },
         { href: "/expert/clients", label: "Clients", icon: Users },
         { href: "/expert/lessons", label: meetings, icon: GraduationCap },
+        ...(exercises ? [{ href: "/expert/exercises", label: "Exercises", icon: Puzzle }] : []),
         { href: "/expert/hours", label: "Hours", icon: Clock },
       ]
     : [
@@ -42,17 +44,19 @@ function isActive(pathname: string, href: string) {
 export function MainNav({
   role = "user",
   meetings = "Sessions",
+  exercises = false,
   className,
 }: {
   role?: Role
   meetings?: string
+  exercises?: boolean
   className?: string
 }) {
   const pathname = usePathname()
 
   return (
     <nav aria-label="Main" className={cn("items-center gap-1", className)}>
-      {navFor(role, meetings).map((item) => {
+      {navFor(role, meetings, exercises).map((item) => {
         const active = isActive(pathname, item.href)
         return (
           <Link
@@ -73,9 +77,9 @@ export function MainNav({
 }
 
 /** Bottom tab bar on phones and small tablets: icon over a short label. */
-export function MobileTabBar({ role = "user", meetings = "Sessions" }: { role?: Role; meetings?: string }) {
+export function MobileTabBar({ role = "user", meetings = "Sessions", exercises = false }: { role?: Role; meetings?: string; exercises?: boolean }) {
   const pathname = usePathname()
-  const items = navFor(role, meetings)
+  const items = navFor(role, meetings, exercises)
 
   return (
     <nav

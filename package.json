@@ -10,6 +10,7 @@
     "generate-data": "node scripts/generate-sample-data.js"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
     "@fullcalendar/core": "^6.1.17",
     "@fullcalendar/daygrid": "^6.1.17",
     "@fullcalendar/interaction": "^6.1.17",
