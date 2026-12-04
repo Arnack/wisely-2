@@ -42,6 +42,9 @@ begin
   perform public.exercise_save(null, 'groups', 'Tenses', '', '', 'A: x', false, '', '',
     '[{"name":"Simple","members":["usually"]},{"name":"Continuous","members":["now"]}]');
   assert (select count(*) from public.exercises) = 6, 'each kind saves, and the owner reads them';
+  assert (select count(*) from public.exercises_to_run()) = 6, 'and gets them, with the answers, to show in a call';
+  assert (select string_agg(r.title, ', ') from public.exercises_to_run() r where r.lesson = 'Unit 1') = 'Past or perfect, Spelling, Warm-up',
+    'in the order of the lesson';
 
   -- New ones go to the end of their lesson.
   assert (select array_agg(position order by position) from public.exercises where lesson = 'Unit 1') = array[0, 1, 2],
@@ -138,6 +141,11 @@ begin
     raise exception 'TEST FAILED: an expert without Pro saved an exercise';
   exception when sqlstate 'PRO01' then null;
   end;
+  begin
+    perform count(*) from public.exercises_to_run();
+    raise exception 'TEST FAILED: an expert without Pro got exercises to show in a call';
+  exception when sqlstate 'PRO01' then null;
+  end;
 end $$;
 
 -- ---- another expert on Pro: neither reads nor writes someone else's --------------
@@ -148,6 +156,7 @@ declare
   gone integer;
 begin
   assert (select count(*) from public.exercises) = 0, 'a Pro expert reads only their own';
+  assert (select count(*) from public.exercises_to_run()) = 0, 'and has only their own to show';
   begin
     perform public.exercise_save(theirs, 'pairs', 'Taken over', '', '', 'a = b', false, '', '', '[{"left":"a","right":"b"},{"left":"c","right":"d"}]');
     raise exception 'TEST FAILED: another expert wrote over an exercise';
@@ -170,6 +179,11 @@ begin
     raise exception 'TEST FAILED: someone who is not an expert saved an exercise';
   exception when insufficient_privilege then null;
   end;
+  begin
+    perform count(*) from public.exercises_to_run();
+    raise exception 'TEST FAILED: someone who is not an expert got exercises to show';
+  exception when insufficient_privilege then null;
+  end;
 end $$;
 
 set local role anon;
@@ -183,6 +197,11 @@ begin
   begin
     perform public.exercise_save(null, 'pairs', 'Mine', '', '', 'a = b', false, '', '', '[{"left":"a","right":"b"},{"left":"c","right":"d"}]');
     raise exception 'TEST FAILED: a visitor saved an exercise';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform count(*) from public.exercises_to_run();
+    raise exception 'TEST FAILED: a visitor got exercises to show';
   exception when insufficient_privilege then null;
   end;
 end $$;
@@ -210,6 +229,11 @@ begin
   begin
     perform public.exercise_order(array[(select v from t_ids where k = 'choice')]);
     raise exception 'TEST FAILED: exercises were reordered after Pro ended';
+  exception when sqlstate 'PRO01' then null;
+  end;
+  begin
+    perform count(*) from public.exercises_to_run();
+    raise exception 'TEST FAILED: exercises were handed out for a call after Pro ended';
   exception when sqlstate 'PRO01' then null;
   end;
   delete from public.exercises where id = (select v from t_ids where k = 'pairs');
