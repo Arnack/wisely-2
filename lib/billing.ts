@@ -71,6 +71,7 @@ export const PRO_FEATURES: readonly { group: string; lines: readonly { name: str
       },
       { name: "Materials on screen:", text: "PDFs and slides you mark up together", soon: true },
       { name: "Exercises", text: "you write yourself or draft with AI: gap-fills, word dragging, matching and sorting, answered live in the call and marked at once" },
+      { name: "Homework from your exercises:", text: "three tries, marked on the spot, and you see how each went" },
       {
         name: "Notes and homework",
         text: SESSION_NOTES_NEED_PRO

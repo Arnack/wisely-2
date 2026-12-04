@@ -420,7 +420,7 @@ export async function MarketingPage() {
                   { icon: MessageSquare, title: "Chat beside the call", text: "for a link, a word, a correction." },
                   { icon: PenLine, title: "A whiteboard", text: "you both draw and type on, next to the video." },
                   ...(paid
-                    ? [{ icon: Puzzle, title: "Exercises", text: "you write yourself: gaps to fill, words to drag, pairs to match. Answered live and marked at once. With Pro." }]
+                    ? [{ icon: Puzzle, title: "Exercises", text: "you write yourself or draft with AI: gaps to fill, words to drag, pairs to match. Answered live, marked at once, and given as homework. With Pro." }]
                     : []),
                 ].map(({ icon: Icon, title, text }) => (
                   <li key={title} className="flex items-start gap-3">
@@ -436,7 +436,7 @@ export async function MarketingPage() {
               {paid && (
                 <p className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-muted-foreground">
                   <span className="rounded-md bg-muted px-1.5 py-px text-[0.6875rem] font-medium leading-4">Soon, with Pro</span>
-                  Materials on screen, and homework from your exercises.
+                  Materials on screen: PDFs and slides you mark up together.
                 </p>
               )}
             </div>

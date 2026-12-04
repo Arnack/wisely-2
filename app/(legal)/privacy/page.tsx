@@ -43,8 +43,10 @@ export default function PrivacyPage() {
             them. Only that expert sees them.
           </li>
           <li>
-            <strong>Exercises</strong> (experts only). The exercises an expert writes. Shown in a call, an exercise
-            goes straight from one browser to the other, and the answers given to it there are not kept.
+            <strong>Exercises.</strong> The exercises an expert writes. Shown in a call, an exercise goes straight
+            from one browser to the other, and the answers given to it there are not kept. Given as homework, each
+            try is kept with the booking: the answers and which were right. The expert who gave it and the person
+            who did it see them.
           </li>
           <li>
             <strong>Call records.</strong> When you join a call while signed in we note the room, your name, your
