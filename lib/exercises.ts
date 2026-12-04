@@ -644,6 +644,64 @@ export function readItems(kind: unknown, value: unknown): Item[] | null {
   return items
 }
 
+/**
+ * A view as it came over a call, checked. It is drawn on the student's screen
+ * as it stands, so anything that is not exactly a view is refused.
+ */
+export function readView(value: unknown): View | null {
+  if (!value || typeof value !== "object") return null
+  const view = value as Record<string, unknown>
+  const rows = (list: unknown): Record<string, unknown>[] | null =>
+    Array.isArray(list) && list.length >= 1 && list.length <= LIMITS.items && list.every((row) => row && typeof row === "object") ? (list as Record<string, unknown>[]) : null
+
+  if (view.kind === "choice" || view.kind === "gaps" || view.kind === "bank") {
+    const list = rows(view.items)
+    if (!list) return null
+    const texts: string[][] = []
+    for (const row of list) {
+      if (!isTexts(row.text, 2, LIMITS.gaps + 1, LIMITS.source)) return null
+      texts.push(row.text)
+    }
+    if (view.kind === "gaps") return { kind: "gaps", items: texts.map((text) => ({ text })) }
+    if (view.kind === "bank") {
+      if (!isTexts(view.bank, 1, LIMITS.items * LIMITS.gaps * LIMITS.options, LIMITS.word)) return null
+      return { kind: "bank", items: texts.map((text) => ({ text })), bank: view.bank }
+    }
+    const items: { text: string[]; gaps: { options: string[]; pick: number }[] }[] = []
+    for (const [at, row] of list.entries()) {
+      if (!Array.isArray(row.gaps) || row.gaps.length !== texts[at].length - 1) return null
+      const gaps: { options: string[]; pick: number }[] = []
+      for (const raw of row.gaps) {
+        const gap = raw as Record<string, unknown> | null
+        if (!gap || !isTexts(gap.options, 2, LIMITS.options * 2, LIMITS.word)) return null
+        if (typeof gap.pick !== "number" || !Number.isInteger(gap.pick) || gap.pick < 1 || gap.pick >= gap.options.length) return null
+        gaps.push({ options: gap.options, pick: gap.pick })
+      }
+      items.push({ text: texts[at], gaps })
+    }
+    return { kind: "choice", items }
+  }
+  if (view.kind === "pairs") {
+    if (!isTexts(view.lefts, 2, LIMITS.items, LIMITS.side) || !isTexts(view.rights, view.lefts.length, view.lefts.length, LIMITS.side)) return null
+    return { kind: "pairs", lefts: view.lefts, rights: view.rights }
+  }
+  if (view.kind === "order") {
+    const list = rows(view.items)
+    if (!list) return null
+    const items: { parts: string[] }[] = []
+    for (const row of list) {
+      if (!isTexts(row.parts, 2, LIMITS.parts, LIMITS.side * 2)) return null
+      items.push({ parts: row.parts })
+    }
+    return { kind: "order", items }
+  }
+  if (view.kind === "groups") {
+    if (!isTexts(view.names, 2, LIMITS.groups, LIMITS.word) || !isTexts(view.pool, 2, LIMITS.groups * LIMITS.members, LIMITS.word)) return null
+    return { kind: "groups", names: view.names, pool: view.pool }
+  }
+  return null
+}
+
 /** A YouTube address as the id to embed, or null. Nothing else is embedded. */
 export function youtubeId(link: string): string | null {
   const match = link.trim().match(/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/watch\?(?:.*&)?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})(?:[?&#].*)?$/)

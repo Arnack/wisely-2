@@ -13,6 +13,7 @@ import {
   NotebookPen,
   PenLine,
   PhoneOff,
+  Puzzle,
   RotateCcw,
   SendHorizontal,
   TriangleAlert,
@@ -23,15 +24,19 @@ import {
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { CallBoard } from "@/components/call-board"
+import { CallExercise } from "@/components/call-exercise"
 import { CallLobby } from "@/components/call-lobby"
 import { ControlButton, Initials, StreamVideo } from "@/components/call-parts"
 import { SessionNotesEditor, type NotesStatus } from "@/components/session-notes"
 import { useCallBoard } from "@/hooks/use-call-board"
+import { useCallExercise } from "@/hooks/use-call-exercise"
 import { useLocalMedia } from "@/hooks/use-local-media"
 import { usePeerCall, type MediaState } from "@/hooks/use-peer-call"
 import { BRAND } from "@/lib/brand"
 import { firstName } from "@/lib/format"
 import { cn } from "@/lib/utils"
+
+type Stage = "video" | "board" | "exercise"
 
 interface VideoCallProps {
   roomName: string
@@ -61,6 +66,11 @@ interface VideoCallProps {
    */
   canOpenBoard?: boolean
   /**
+   * This person has exercises to show (an expert on Pro). The other side gets
+   * an exercise when one is shown, and answers it.
+   */
+  canRunExercises?: boolean
+  /**
    * Set for the expert of a booked session: they can write the session up
    * beside the call. Never set for the person they meet.
    */
@@ -83,6 +93,7 @@ export function VideoCall({
   peerName,
   returnTo,
   canOpenBoard = false,
+  canRunExercises = false,
   notesFor = null,
 }: VideoCallProps) {
   const router = useRouter()
@@ -115,8 +126,8 @@ export function VideoCall({
   const title = appointment?.title ?? "Test call"
   const otherName = call.peer?.name || peerName || ""
 
-  // What fills the stage: the other person, or the whiteboard with them in a tile.
-  const [stage, setStage] = useState<"video" | "board">("video")
+  // What fills the stage: the other person, or the whiteboard or an exercise with them in a tile.
+  const [stage, setStage] = useState<Stage>("video")
   // The other side has opened the board in this call, so this side may come and go from it.
   const [boardOffered, setBoardOffered] = useState(false)
   const board = useCallBoard(call, () => {
@@ -126,11 +137,25 @@ export function VideoCall({
   })
   const hasBoard = canOpenBoard || boardOffered
   const boardOn = hasBoard && stage === "board"
-  const showStage = (next: "video" | "board") => {
+  const showStage = (next: Stage) => {
     setStage(next)
     // Only the one who may open it brings the other person along.
     if (next === "board" && canOpenBoard) board.announce()
   }
+  // An exercise: whoever shows one takes the other person to it; taking it off brings them back.
+  const exercise = useCallExercise(
+    call,
+    () => {
+      setStage("exercise")
+      toast({ title: `${firstName(otherName) || "The other person"} opened an exercise` })
+    },
+    () => setStage((now) => (now === "exercise" ? "video" : now)),
+  )
+  const hasExercise = canRunExercises || exercise.run !== null
+  const exerciseOn = hasExercise && stage === "exercise"
+  // The stage is taken by something to work on, and the two videos are tiles beside it.
+  const tiled = boardOn || exerciseOn
+  const stages: Stage[] = ["video", ...(hasBoard ? (["board"] as const) : []), ...(hasExercise ? (["exercise"] as const) : [])]
   // Someone who joins (or comes back) while the board is up is brought to it too:
   // what was said before they were connected never reached them.
   const announceBoard = useRef(() => {})
@@ -292,9 +317,9 @@ export function VideoCall({
           {otherName && <span className="font-normal text-room-muted"> · {otherName}</span>}
         </p>
         <div className="ml-auto flex shrink-0 items-center gap-3">
-          {hasBoard && (
+          {stages.length > 1 && (
             <div role="group" aria-label="What is on the stage" className="inline-flex rounded-lg bg-white/10 p-0.5">
-              {(["video", "board"] as const).map((mode) => (
+              {stages.map((mode) => (
                 <button
                   key={mode}
                   type="button"
@@ -305,8 +330,8 @@ export function VideoCall({
                     stage === mode ? "bg-room-foreground text-room" : "text-room-foreground hover:bg-white/10",
                   )}
                 >
-                  {mode === "video" ? <Video className="size-4" aria-hidden /> : <PenLine className="size-4" aria-hidden />}
-                  <span className="max-sm:sr-only">{mode === "video" ? "Video" : "Whiteboard"}</span>
+                  {mode === "video" ? <Video className="size-4" aria-hidden /> : mode === "board" ? <PenLine className="size-4" aria-hidden /> : <Puzzle className="size-4" aria-hidden />}
+                  <span className="max-sm:sr-only">{mode === "video" ? "Video" : mode === "board" ? "Whiteboard" : "Exercise"}</span>
                 </button>
               ))}
             </div>
@@ -324,6 +349,9 @@ export function VideoCall({
           className="relative min-w-0 flex-1 overflow-hidden rounded-xl bg-room-surface"
         >
           {boardOn && <CallBoard board={board} connected={phase === "connected"} peerName={firstName(otherName)} className="absolute inset-0" />}
+          {exerciseOn && (
+            <CallExercise exercise={exercise} canRun={canRunExercises} connected={phase === "connected"} peerName={firstName(otherName)} className="absolute inset-0" />
+          )}
 
           {/*
             The other person: the whole stage, or a tile beside the board. Only the
@@ -333,7 +361,7 @@ export function VideoCall({
           <div
             className={cn(
               "absolute overflow-hidden",
-              boardOn
+              tiled
                 ? "bottom-2 right-[7.75rem] z-10 aspect-video w-28 rounded-lg bg-room shadow-lg ring-1 ring-white/15 sm:bottom-auto sm:right-3 sm:top-3 sm:w-40"
                 : "inset-0",
             )}
@@ -348,7 +376,7 @@ export function VideoCall({
             )}
           />
 
-          {!remoteShowsVideo && boardOn && (
+          {!remoteShowsVideo && tiled && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-center">
               <Initials name={otherName || "?"} className="size-8 text-xs sm:size-10 sm:text-sm" />
               <p className="text-[0.6875rem] leading-4 text-room-muted">
@@ -357,7 +385,7 @@ export function VideoCall({
             </div>
           )}
 
-          {!remoteShowsVideo && !boardOn && (
+          {!remoteShowsVideo && !tiled && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
               {phase === "waiting" && (
                 <>
@@ -423,12 +451,12 @@ export function VideoCall({
           )}
 
           {/* Their name */}
-          {(phase === "connected" || phase === "reconnecting") && otherName && boardOn && !call.remoteMedia.mic && (
+          {(phase === "connected" || phase === "reconnecting") && otherName && tiled && !call.remoteMedia.mic && (
             <span className="absolute bottom-1.5 left-1.5 flex size-6 items-center justify-center rounded-full bg-room/80">
               <MicOff className="size-3.5" aria-label={`${firstName(otherName)} is muted`} />
             </span>
           )}
-          {(phase === "connected" || phase === "reconnecting") && otherName && !boardOn && (
+          {(phase === "connected" || phase === "reconnecting") && otherName && !tiled && (
             <p className="absolute bottom-3 left-3 inline-flex max-w-[60%] items-center gap-1.5 rounded-md bg-room/70 px-2.5 py-1 text-[0.8125rem] font-medium backdrop-blur">
               {!call.remoteMedia.mic && <MicOff className="size-3.5 shrink-0" aria-label="Muted" />}
               <span className="truncate">{otherName}</span>
@@ -453,7 +481,7 @@ export function VideoCall({
             className={cn(
               "absolute right-3 z-10 aspect-video w-28 overflow-hidden rounded-lg bg-room shadow-lg ring-1 ring-white/15",
               // Beside the board the two tiles sit together: one under the other on a wide screen, side by side on a phone.
-              boardOn ? "bottom-2 right-2 sm:bottom-auto sm:right-3 sm:top-[6.875rem] sm:w-40" : "bottom-3 sm:w-52 sm:rounded-xl",
+              tiled ? "bottom-2 right-2 sm:bottom-auto sm:right-3 sm:top-[6.875rem] sm:w-40" : "bottom-3 sm:w-52 sm:rounded-xl",
             )}
           >
             {media.cameraOn && !sharing ? (

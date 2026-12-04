@@ -53,6 +53,10 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
 
   // A test call: no booking, nothing to check beyond being signed in.
   if (roomName.startsWith(TEST_ROOM_PREFIX) && /^[a-z0-9-]{6,64}$/i.test(roomName)) {
+    // An expert on Pro can try their exercises here, with a second tab as the student.
+    const { data: ownPage } = isExpert
+      ? await supabase.from("expert_profiles").select("subscription_type").eq("user_id", user.id).maybeSingle()
+      : { data: null }
     return (
       <VideoCall
         roomName={roomName}
@@ -61,6 +65,7 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
         userEmail={userProfile.email}
         returnTo="/call-demo"
         canOpenBoard
+        canRunExercises={ownPage?.subscription_type === "premium"}
       />
     )
   }
@@ -134,6 +139,8 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
       peerName={peerName}
       returnTo={isBookedExpert ? "/" : "/appointments"}
       canOpenBoard={isBookedExpert && (!WHITEBOARD_NEEDS_PRO || appointment.expert_profiles?.subscription_type === "premium")}
+      // Strictly Pro. The list itself is handed out by the database, which checks the plan again.
+      canRunExercises={isBookedExpert && appointment.expert_profiles?.subscription_type === "premium"}
       notesFor={
         isBookedExpert && (!SESSION_NOTES_NEED_PRO || appointment.expert_profiles?.subscription_type === "premium")
           ? {
