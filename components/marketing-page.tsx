@@ -6,14 +6,15 @@ import {
   CalendarPlus,
   Check,
   CreditCard,
+  Info,
+  Link2,
+  MessageCircle,
   MessageSquare,
   Mic,
   MonitorUp,
   PenLine,
   PhoneOff,
-  Info,
-  Link2,
-  MessageCircle,
+  Puzzle,
   RotateCcw,
   ShieldCheck,
   Tag,
@@ -418,6 +419,9 @@ export async function MarketingPage() {
                   { icon: MonitorUp, title: "Screen sharing", text: "for slides, a text you read together, or code." },
                   { icon: MessageSquare, title: "Chat beside the call", text: "for a link, a word, a correction." },
                   { icon: PenLine, title: "A whiteboard", text: "you both draw and type on, next to the video." },
+                  ...(paid
+                    ? [{ icon: Puzzle, title: "Exercises", text: "you write yourself: gaps to fill, words to drag, pairs to match. Answered live and marked at once. With Pro." }]
+                    : []),
                 ].map(({ icon: Icon, title, text }) => (
                   <li key={title} className="flex items-start gap-3">
                     <span aria-hidden className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-soft-foreground">
@@ -432,7 +436,7 @@ export async function MarketingPage() {
               {paid && (
                 <p className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-muted-foreground">
                   <span className="rounded-md bg-muted px-1.5 py-px text-[0.6875rem] font-medium leading-4">Soon, with Pro</span>
-                  Materials on screen, exercises, notes and homework.
+                  Materials on screen, and homework from your exercises.
                 </p>
               )}
             </div>

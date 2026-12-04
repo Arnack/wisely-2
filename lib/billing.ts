@@ -70,7 +70,7 @@ export const PRO_FEATURES: readonly { group: string; lines: readonly { name: str
         text: WHITEBOARD_NEEDS_PRO ? "you both draw and type on during the call" : "you both draw and type on during the call. Open to everyone while it is new",
       },
       { name: "Materials on screen:", text: "PDFs and slides you mark up together", soon: true },
-      { name: "Exercises", text: "such as gap-fills and quizzes, answered live", soon: true },
+      { name: "Exercises", text: "you write yourself: gap-fills, word dragging, matching and sorting, answered live in the call and marked at once" },
       {
         name: "Notes and homework",
         text: SESSION_NOTES_NEED_PRO
