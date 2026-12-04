@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 import { ExpertProfile } from "@/components/expert-profile"
+import { AccountTabs } from "@/components/account-tabs"
 import { PageHeader } from "@/components/page-header"
 import { fieldWords } from "@/lib/expert-field"
 
@@ -50,6 +51,7 @@ export default async function ExpertProfilePage() {
 
   return (
     <div className="space-y-6">
+      <AccountTabs />
       <PageHeader
         kicker="Booking page"
         title="Your page"

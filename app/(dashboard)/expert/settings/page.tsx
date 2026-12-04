@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 import { ExpertSettings } from "@/components/expert-settings"
+import { AccountTabs } from "@/components/account-tabs"
 import { PageHeader } from "@/components/page-header"
 
 export const metadata = { title: "Settings" }
@@ -49,6 +50,7 @@ export default async function ExpertSettingsPage() {
 
   return (
     <div className="space-y-6">
+      <AccountTabs />
       <PageHeader kicker="Account" title="Settings" description="Your sign-in details and plan." />
 
       <ExpertSettings

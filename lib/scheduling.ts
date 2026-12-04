@@ -141,6 +141,18 @@ export function dayKeyInZone(iso: string | Date, zone: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(date)
 }
 
+/** How far into its day an instant falls in a time zone, in minutes: 18:30 is 1110. */
+export function minutesInZone(iso: string | Date, zone: string): number {
+  const date = typeof iso === "string" ? new Date(iso) : iso
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", hour: "2-digit", minute: "2-digit" }).formatToParts(date)
+    const part = (type: string) => Number(parts.find((x) => x.type === type)?.value)
+    return part("hour") * 60 + part("minute")
+  } catch {
+    return date.getUTCHours() * 60 + date.getUTCMinutes()
+  }
+}
+
 /** A date or time in a time zone, in the reader's own language. */
 export function formatInZone(iso: string | Date, zone: string, options: Intl.DateTimeFormatOptions): string {
   const date = typeof iso === "string" ? new Date(iso) : iso

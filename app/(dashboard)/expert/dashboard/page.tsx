@@ -15,7 +15,7 @@ import { tookPlace } from "@/lib/call-window"
 import { capitalise, fieldWords } from "@/lib/expert-field"
 import { plural } from "@/lib/format"
 import { formatCents } from "@/lib/payouts"
-import { callPlaceName } from "@/lib/scheduling"
+import { callPlaceName, type DayOverride, type HoursRule } from "@/lib/scheduling"
 import { stripeLivemode } from "@/lib/stripe"
 import { cn } from "@/lib/utils"
 
@@ -39,7 +39,7 @@ export default async function ExpertSchedulePage() {
   const now = Date.now()
   const since = new Date(now - 120 * 86_400_000).toISOString()
 
-  const [{ data: rows }, { data: serviceRows }, { count: ruleCount }, { data: clientRows }, { data: own }] = await Promise.all([
+  const [{ data: rows }, { data: serviceRows }, { data: ruleRows }, { data: clientRows }, { data: own }, { data: overrideRows }] = await Promise.all([
     supabase
       .from("appointments")
       .select("*, clients(id, name, email, contact), reviews(rating, comment)")
@@ -54,14 +54,25 @@ export default async function ExpertSchedulePage() {
       .eq("is_active", true)
       .order("position")
       .order("created_at"),
-    supabase.from("availability_rules").select("id", { count: "exact", head: true }).eq("expert_id", expert.id),
+    supabase.from("availability_rules").select("weekday, start_minute, end_minute").eq("expert_id", expert.id),
     // For adding a session by hand: who it can be for, and where sessions are usually held.
     supabase.from("clients").select("id, name, email").eq("expert_id", expert.id).order("name").limit(500),
     supabase.from("expert_private").select("call_link").eq("expert_id", expert.id).maybeSingle(),
+    // Single days that differ from the weekly hours, from a month back: the week view can be turned back that far.
+    supabase
+      .from("availability_overrides")
+      .select("day, start_minute, end_minute")
+      .eq("expert_id", expert.id)
+      .gte("day", new Date(now - 31 * 86_400_000).toISOString().slice(0, 10)),
   ])
+  const rules = ((ruleRows ?? []) as { weekday: number; start_minute: number; end_minute: number }[]).map(
+    (rule): HoursRule => ({ weekday: rule.weekday, start: rule.start_minute, end: rule.end_minute }),
+  )
+  const ruleCount = rules.length
   const services = (serviceRows ?? []) as { id: string; name: string; duration_minutes: number; price_cents: number }[]
   const serviceCount = services.length
   const usualPlace = expert.call_place === "link" && own?.call_link ? callPlaceName(own.call_link) : `${BRAND.name} room`
+  const clients = (clientRows ?? []) as { id: string; name: string; email: string | null }[]
 
   // A request the client never paid for never reached this expert; the database
   // hides those too, this keeps the list right either way.
@@ -94,7 +105,7 @@ export default async function ExpertSchedulePage() {
   const earnedCents = earning.reduce((total: number, row: any) => total + (row.expert_cents || 0), 0)
 
   const hasLessons = serviceCount > 0
-  const hasHours = (ruleCount ?? 0) > 0
+  const hasHours = ruleCount > 0
   const ready = hasLessons && hasHours
   const host = new URL(BRAND.url).hostname.replace(/^www\./, "")
   const path = `/${expert.handle}`
@@ -142,7 +153,7 @@ export default async function ExpertSchedulePage() {
             field={expert.field}
             timezone={expert.timezone}
             services={services}
-            clients={(clientRows ?? []) as { id: string; name: string; email: string | null }[]}
+            clients={clients}
             usualPlace={usualPlace}
             emails={emailConfigured()}
           />
@@ -196,7 +207,20 @@ export default async function ExpertSchedulePage() {
         </section>
       )}
 
-      <ExpertSchedule appointments={appointments} field={expert.field} />
+      <ExpertSchedule
+        appointments={appointments}
+        field={expert.field}
+        week={
+          ready
+            ? {
+                timezone: expert.timezone,
+                rules,
+                overrides: (overrideRows ?? []) as DayOverride[],
+                adding: { services, clients, usualPlace, emails: emailConfigured() },
+              }
+            : undefined
+        }
+      />
 
       {heldCount > 0 && (
         <StatStrip

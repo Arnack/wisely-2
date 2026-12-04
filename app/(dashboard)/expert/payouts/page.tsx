@@ -24,6 +24,7 @@ import {
 } from "@/lib/payouts"
 import { plural } from "@/lib/format"
 import { Badge } from "@/components/ui/badge"
+import { AccountTabs } from "@/components/account-tabs"
 import { PageHeader } from "@/components/page-header"
 import { PenTick } from "@/components/pen-marks"
 import {
@@ -175,6 +176,7 @@ export default async function ExpertPayoutsPage({
 
   return (
     <div className="space-y-6">
+      <AccountTabs />
       <PageHeader
         kicker="Account"
         title="Payouts"

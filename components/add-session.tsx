@@ -26,6 +26,13 @@ export interface AddSessionProps {
   emails: boolean
   /** Open with this client picked. */
   clientId?: string
+  /** Opened from outside (the week on the schedule) and not by its own button. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** The day and the time to open on, in the expert's zone: "2026-12-10" and "18:00". */
+  start?: { day: string; time: string } | null
+  /** Without its own button, when something else opens it. */
+  trigger?: boolean
   variant?: ButtonProps["variant"]
   size?: ButtonProps["size"]
   label?: string
@@ -89,12 +96,32 @@ const cardClass = (on: boolean) =>
  * at once and never goes through a card: it is paid to the expert directly, or
  * not charged for.
  */
-export function AddSession({ field, timezone, services, clients, usualPlace, emails, clientId, variant = "pen", size, label = "Add session" }: AddSessionProps) {
+export function AddSession({
+  field,
+  timezone,
+  services,
+  clients,
+  usualPlace,
+  emails,
+  clientId,
+  open: openFromOutside,
+  onOpenChange,
+  start,
+  trigger = true,
+  variant = "pen",
+  size,
+  label = "Add session",
+}: AddSessionProps) {
   const router = useRouter()
   const { toast } = useToast()
   const words = fieldWords(field)
 
-  const [open, setOpen] = useState(false)
+  const [openInside, setOpenInside] = useState(false)
+  const open = openFromOutside ?? openInside
+  const setOpen = (next: boolean) => {
+    onOpenChange?.(next)
+    if (openFromOutside === undefined) setOpenInside(next)
+  }
   const [who, setWho] = useState<"client" | "new">(clientId || clients.length > 0 ? "client" : "new")
   const [client, setClient] = useState(clientId ?? clients[0]?.id ?? "")
   const [person, setPerson] = useState({ name: "", email: "" })
@@ -120,6 +147,14 @@ export function AddSession({ field, timezone, services, clients, usualPlace, ema
   useEffect(() => {
     if (open && !day) setDay(addDays(dayKeyInZone(new Date(), timezone), 1))
   }, [day, open, timezone])
+  // Opened on a time picked in the week: start from it.
+  useEffect(() => {
+    if (open && start) {
+      setDay(start.day)
+      setTime(start.time)
+      setRepeat("once")
+    }
+  }, [open, start])
 
   const service = services.find((s) => s.id === what) ?? null
   const minutes = service ? service.duration_minutes : Number(own.minutes)
@@ -264,12 +299,14 @@ export function AddSession({ field, timezone, services, clients, usualPlace, ema
         if (!next) reset()
       }}
     >
-      <DialogTrigger asChild>
-        <Button variant={variant} size={size}>
-          <Plus aria-hidden />
-          {label}
-        </Button>
-      </DialogTrigger>
+      {trigger && (
+        <DialogTrigger asChild>
+          <Button variant={variant} size={size}>
+            <Plus aria-hidden />
+            {label}
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-xl">
         <DialogHeader className="border-b px-5 py-4 text-left sm:px-6">
           <DialogTitle className="type-h2">{done ? `${done.added.length === 1 ? "It is" : "They are"} in your schedule` : `Add a ${words.meeting}`}</DialogTitle>

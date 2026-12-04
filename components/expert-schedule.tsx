@@ -2,12 +2,17 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { CalendarDays, Inbox } from "lucide-react"
+import { AddSession, type AddSessionProps } from "@/components/add-session"
 import { AppointmentCard } from "@/components/appointment-card"
 import { EmptyState } from "@/components/empty-state"
+import { ScheduleWeek, type WeekBooking } from "@/components/schedule-week"
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { isAhead, tookPlace } from "@/lib/call-window"
 import { capitalise, fieldWords } from "@/lib/expert-field"
+import type { DayOverride, HoursRule } from "@/lib/scheduling"
+import { cn } from "@/lib/utils"
 
 type Status = "pending" | "approved" | "declined" | "completed" | "cancelled"
 
@@ -42,8 +47,26 @@ function dayLabel(iso: string, now: number): string {
  * Where a booking sits depends on its status and on the clock, and every
  * booking is in exactly one place.
  */
-export function ExpertSchedule({ appointments: initial, field }: { appointments: ScheduleRow[]; field: string }) {
+export function ExpertSchedule({
+  appointments: initial,
+  field,
+  week,
+}: {
+  appointments: ScheduleRow[]
+  field: string
+  /** What the week view needs: the expert's zone and hours, and what adding a session from it takes. Absent until the page is set up. */
+  week?: {
+    timezone: string
+    rules: HoursRule[]
+    overrides: DayOverride[]
+    adding: Pick<AddSessionProps, "services" | "clients" | "usualPlace" | "emails">
+  }
+}) {
   const [appointments, setAppointments] = useState(initial)
+  // On a wide screen the week comes first; a phone always gets the list.
+  const [view, setView] = useState<"week" | "list">("week")
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [adding, setAdding] = useState<{ day: string; time: string } | null>(null)
   // Days are the reader's own, which only the browser knows.
   const [now, setNow] = useState<number | null>(null)
   const words = fieldWords(field)
@@ -96,8 +119,76 @@ export function ExpertSchedule({ appointments: initial, field }: { appointments:
     <AppointmentCard key={row.id} appointment={row as never} isExpert field={field} onChanged={changed} />
   )
 
+  const opened = openId ? (appointments.find((row) => row.id === openId) ?? null) : null
+  const weekShown = Boolean(week) && view === "week"
+
   return (
-    <Tabs defaultValue="upcoming" className="w-full">
+    <div className="space-y-5">
+      {week && (
+        <div className="hidden justify-end md:flex">
+          <div role="group" aria-label="View" className="inline-flex rounded-lg bg-muted p-0.5 text-sm font-medium">
+            {(["week", "list"] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={view === option}
+                onClick={() => setView(option)}
+                className={cn(
+                  "min-h-9 rounded-md px-3.5 capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  view === option ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {week && weekShown && (
+        <div className="hidden space-y-6 md:block">
+          {groups.requests.length > 0 && (
+            <section aria-labelledby="week-requests" className="space-y-3">
+              <h2 id="week-requests" className="type-kicker">
+                To confirm · {groups.requests.length}
+              </h2>
+              {groups.requests.map(card)}
+            </section>
+          )}
+          <ScheduleWeek
+            bookings={appointments as unknown as WeekBooking[]}
+            timezone={week.timezone}
+            rules={week.rules}
+            overrides={week.overrides}
+            now={now}
+            onOpen={setOpenId}
+            onAdd={(day, time) => setAdding({ day, time })}
+          />
+        </div>
+      )}
+
+      {/* A booking picked on the week, with everything that can be done with it. */}
+      <Dialog open={opened !== null} onOpenChange={(next) => !next && setOpenId(null)}>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-3 pt-10 sm:max-w-2xl sm:p-4 sm:pt-11">
+          <DialogTitle className="sr-only">{opened ? opened.title : "Booking"}</DialogTitle>
+          <DialogDescription className="sr-only">The booking, and what you can do with it.</DialogDescription>
+          {opened && card(opened)}
+        </DialogContent>
+      </Dialog>
+
+      {week && (
+        <AddSession
+          field={field}
+          timezone={week.timezone}
+          {...week.adding}
+          trigger={false}
+          open={adding !== null}
+          onOpenChange={(next) => !next && setAdding(null)}
+          start={adding}
+        />
+      )}
+
+    <Tabs defaultValue="upcoming" className={cn("w-full", weekShown && "md:hidden")}>
       <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         <TabsList>
           <TabsTrigger value="upcoming" className="gap-1.5">
@@ -163,5 +254,6 @@ export function ExpertSchedule({ appointments: initial, field }: { appointments:
         )}
       </TabsContent>
     </Tabs>
+    </div>
   )
 }
