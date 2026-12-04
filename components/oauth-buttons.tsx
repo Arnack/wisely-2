@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { SIGNUP_ROLE_COOKIE, rememberNextPath } from "@/lib/auth"
+import { cn } from "@/lib/utils"
 
 type Provider = "google" | "apple"
 
@@ -111,21 +112,23 @@ export function OAuthButtons({ role, next }: { role?: "user" | "expert"; next?: 
     }
   }
 
+  const shown = PROVIDERS.filter((provider) => providers.includes(provider.id))
+
   return (
-    <div className="mt-6">
+    <div className="mt-4">
       <p className="flex items-center gap-3 text-[0.8125rem] text-muted-foreground">
         <span aria-hidden className="h-px flex-1 bg-border" />
         or
         <span aria-hidden className="h-px flex-1 bg-border" />
       </p>
-      <div className="mt-4 grid gap-2">
-        {PROVIDERS.filter((provider) => providers.includes(provider.id)).map(({ id, label, Logo }) => (
+      <div className={cn("mt-3 grid grid-cols-1 gap-2", shown.length > 1 && "sm:grid-cols-2")}>
+        {shown.map(({ id, label, Logo }) => (
           <Button
             key={id}
             type="button"
             variant="outline"
             size="lg"
-            className="w-full"
+            className="w-full px-3"
             disabled={pending !== null}
             onClick={() => signIn(id)}
           >

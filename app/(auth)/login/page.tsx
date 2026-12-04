@@ -66,7 +66,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="w-full max-w-sm">
+    <div className="w-full max-w-md">
       <h1 className="type-h1">Welcome back</h1>
       <p className="mt-2 text-muted-foreground">Sign in to see your bookings.</p>
 
@@ -80,7 +80,7 @@ export default function LoginPage() {
         </p>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-5 rounded-xl border bg-card p-5 sm:p-6">
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4 rounded-xl border bg-card p-5">
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
           <Input
@@ -112,7 +112,7 @@ export default function LoginPage() {
 
       <OAuthButtons next={next} />
 
-      <p className="mt-6 text-sm text-muted-foreground">
+      <p className="mt-4 text-sm text-muted-foreground">
         New here?{" "}
         <Link
           href={next === "/" ? "/signup" : `/signup?next=${encodeURIComponent(next)}`}

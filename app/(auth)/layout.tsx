@@ -14,7 +14,8 @@ export default function AuthLayout({
         <Logo />
         <ModeToggle />
       </header>
-      <main className="container flex flex-1 items-start justify-center pb-16 pt-8 sm:pt-16">{children}</main>
+      {/* Short enough to show a whole form, button included, on a small laptop screen. */}
+      <main className="container flex flex-1 items-start justify-center pb-10 pt-6 lg:items-center lg:pb-8 lg:pt-2">{children}</main>
     </div>
   )
 }

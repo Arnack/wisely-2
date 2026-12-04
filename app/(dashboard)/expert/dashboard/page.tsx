@@ -1,4 +1,6 @@
 import Link from "next/link"
+import { cookies } from "next/headers"
+import { redirect } from "next/navigation"
 import { Check, ExternalLink, Star } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { Badge } from "@/components/ui/badge"
@@ -9,6 +11,7 @@ import { PageHeader } from "@/components/page-header"
 import { ShareLink } from "@/components/share-link"
 import { StatStrip } from "@/components/stat-strip"
 import { billingConfigured } from "@/lib/billing-server"
+import { SETUP_LATER_COOKIE } from "@/lib/auth"
 import { BRAND } from "@/lib/brand"
 import { emailConfigured } from "@/lib/email"
 import { tookPlace } from "@/lib/call-window"
@@ -107,6 +110,10 @@ export default async function ExpertSchedulePage() {
   const hasLessons = serviceCount > 0
   const hasHours = ruleCount > 0
   const ready = hasLessons && hasHours
+  // Nothing set up at all: the first run does it in four short steps.
+  if (!hasLessons && !hasHours && !(await cookies()).get(SETUP_LATER_COOKIE)) {
+    redirect("/expert/setup")
+  }
   const host = new URL(BRAND.url).hostname.replace(/^www\./, "")
   const path = `/${expert.handle}`
 

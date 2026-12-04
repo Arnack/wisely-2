@@ -76,7 +76,7 @@ export function LandingHero({ site }: { site: string }) {
   return (
     <section className="relative isolate overflow-hidden">
       <div aria-hidden className="bg-paper absolute inset-0 -z-10" />
-      <div className="container grid grid-cols-1 items-center gap-12 py-14 md:py-24 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-16">
+      <div className="container grid grid-cols-1 items-center gap-10 py-10 md:py-12 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-16 lg:py-9">
         <div className="max-w-2xl">
           <p className="type-kicker">For tutors, coaches and consultants</p>
           <h1 className="type-display mt-4 text-balance">
@@ -91,24 +91,39 @@ export function LandingHero({ site }: { site: string }) {
             Booking, a live {example.unit} room and payments, all on one link of your own.
           </p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button variant="pen" size="lg" asChild>
-              <Link href="/signup?role=expert">
-                Create your booking page
-                <ArrowRight aria-hidden />
-              </Link>
+          <form action="/signup" method="get" className="mt-8 flex max-w-xl flex-col gap-3 sm:flex-row">
+            <input type="hidden" name="role" value="expert" />
+            <div className="flex h-12 min-w-0 shrink-0 items-center rounded-md border border-input bg-card px-3.5 text-base shadow-xs focus-within:ring-2 focus-within:ring-ring sm:flex-1 sm:shrink">
+              <label htmlFor="claim-handle" className="whitespace-nowrap text-muted-foreground">
+                {site}/
+              </label>
+              <input
+                id="claim-handle"
+                name="handle"
+                placeholder="your-name"
+                autoComplete="off"
+                spellCheck={false}
+                maxLength={30}
+                className="h-full min-w-0 flex-1 bg-transparent font-medium outline-none placeholder:font-normal"
+              />
+            </div>
+            <Button type="submit" variant="pen" size="lg" className="h-12">
+              Create your page
+              <ArrowRight aria-hidden />
             </Button>
-            <Button variant="outline" size="lg" asChild>
-              <Link href="#how-it-works">How it works</Link>
-            </Button>
-          </div>
-          <p className="mt-3 text-[0.8125rem] leading-5 text-muted-foreground">Free to start. No card needed.</p>
+          </form>
+          <p className="mt-3 text-[0.8125rem] leading-5 text-muted-foreground">
+            Free to start. No card needed.{" "}
+            <Link href="#how-it-works" className="font-medium text-brand underline-offset-4 hover:underline">
+              How it works
+            </Link>
+          </p>
         </div>
 
         <figure className="mx-auto w-full max-w-[27rem]">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <p id="example-for" className="text-[0.8125rem] leading-5 text-muted-foreground">
-              An example page for a
+              Try an example page for a
             </p>
             <div role="group" aria-labelledby="example-for" className="inline-flex rounded-lg bg-muted p-0.5">
               {EXAMPLES.map((item, index) => (
@@ -132,16 +147,16 @@ export function LandingHero({ site }: { site: string }) {
           </div>
 
           <div className="panel-action overflow-hidden">
-            <p className="flex items-center gap-2 border-b bg-muted px-3.5 py-2.5 text-[0.8125rem] font-medium leading-5 text-muted-foreground">
+            <p className="flex items-center gap-2 border-b bg-muted px-3.5 py-2 text-[0.8125rem] font-medium leading-5 text-muted-foreground">
               <Link2 className="size-3.5" aria-hidden />
               <span>
                 {site}/<span className="text-foreground">{example.handle}</span>
               </span>
             </p>
-            <div className="flex items-center gap-3 px-[1.125rem] pt-4">
+            <div className="flex items-center gap-3 px-4 pt-3.5">
               <div
                 aria-hidden
-                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand-soft-foreground"
+                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand-soft-foreground"
               >
                 {example.initials}
               </div>
@@ -155,7 +170,7 @@ export function LandingHero({ site }: { site: string }) {
               </p>
             </div>
 
-            <div className="space-y-4 p-[1.125rem]">
+            <div className="space-y-3 p-4 pt-3.5">
               <div role="group" aria-label="Pick a session" className="space-y-2">
                 {example.sessions.map((item, index) => {
                   const on = index === session
@@ -166,7 +181,7 @@ export function LandingHero({ site }: { site: string }) {
                       aria-pressed={on}
                       onClick={() => setSession(index)}
                       className={cn(
-                        "flex min-h-[3.25rem] w-full items-center gap-3 rounded-lg border-[1.5px] px-3 py-2 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        "flex min-h-11 w-full items-center gap-3 rounded-lg border-[1.5px] px-3 py-1.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         on ? "border-brand bg-brand-soft text-brand-soft-foreground" : "border-input bg-card hover:border-brand",
                       )}
                     >
@@ -174,9 +189,9 @@ export function LandingHero({ site }: { site: string }) {
                         aria-hidden
                         className={cn("size-4 shrink-0 rounded-full bg-card", on ? "border-[5px] border-brand" : "border-[1.5px] border-input")}
                       />
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium leading-5">{item.name}</span>
-                        <span className={cn("block text-[0.8125rem] leading-[1.125rem]", !on && "text-muted-foreground")}>{item.meta}</span>
+                      <span className="min-w-0 flex-1 text-sm leading-5">
+                        <span className="font-medium">{item.name}</span>{" "}
+                        <span className={cn("whitespace-nowrap text-[0.8125rem]", !on && "text-muted-foreground")}>· {item.meta}</span>
                       </span>
                       <span className="type-figure">{item.price}</span>
                     </button>
@@ -194,7 +209,7 @@ export function LandingHero({ site }: { site: string }) {
                       aria-pressed={on}
                       onClick={() => setDay(index)}
                       className={cn(
-                        "h-11 rounded-lg text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        "h-10 rounded-lg text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(pointer:coarse)]:h-11",
                         on ? "bg-brand text-brand-foreground" : "bg-brand-soft text-brand-soft-foreground hover:ring-2 hover:ring-brand",
                       )}
                     >
@@ -214,7 +229,7 @@ export function LandingHero({ site }: { site: string }) {
                       aria-pressed={on}
                       onClick={() => setTime(index)}
                       className={cn(
-                        "h-11 rounded-lg border-[1.5px] text-sm font-medium tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        "h-10 rounded-lg border-[1.5px] text-sm font-medium tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(pointer:coarse)]:h-11",
                         on ? "border-brand bg-brand text-brand-foreground" : "border-input bg-card hover:border-brand",
                       )}
                     >
@@ -224,7 +239,7 @@ export function LandingHero({ site }: { site: string }) {
                 })}
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t pt-3.5">
+              <div className="flex items-center justify-between gap-3 border-t pt-3">
                 <p className="min-w-0 text-[0.8125rem] leading-5 tabular-nums text-muted-foreground" aria-live="polite">
                   <span className="block text-sm font-medium text-foreground">
                     {picked.name} · {picked.price}
@@ -233,16 +248,14 @@ export function LandingHero({ site }: { site: string }) {
                 </p>
                 <span
                   aria-hidden
-                  className="inline-flex h-11 min-w-24 shrink-0 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground"
+                  className="inline-flex h-10 min-w-24 shrink-0 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground"
                 >
                   Book
                 </span>
               </div>
             </div>
           </div>
-          <figcaption className="mt-3.5 text-center text-[0.8125rem] leading-5 text-muted-foreground">
-            Try it: this is what booking you on {BRAND.name} looks like.
-          </figcaption>
+          <figcaption className="sr-only">This is what booking you on {BRAND.name} looks like.</figcaption>
         </figure>
       </div>
     </section>
