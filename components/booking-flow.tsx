@@ -371,7 +371,7 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
                 {expert.callPlace === "room" ? (
                   <>
                     <span className="block font-medium">{BRAND.name} room</span>
-                    <span className="block text-muted-foreground">Video in your browser. Nothing to install.</span>
+                    <span className="block text-muted-foreground">A live video room, opened from your booking. Nothing to install.</span>
                   </>
                 ) : (
                   <>

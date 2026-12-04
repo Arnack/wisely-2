@@ -6,7 +6,7 @@ import { BookingFlow } from "@/components/booking-flow"
 import { Stars } from "@/components/session-review"
 import type { BookingPageData } from "@/lib/booking-page-server"
 import { emailConfigured } from "@/lib/email"
-import { fieldWords, levelShort, readSpeaks, videoEmbedUrl } from "@/lib/expert-field"
+import { fieldWords, isTutorField, levelShort, readSpeaks, videoEmbedUrl } from "@/lib/expert-field"
 import { firstName, initials, plural } from "@/lib/format"
 
 /**
@@ -18,7 +18,7 @@ export function BookingPage({ data, serviceId }: { data: BookingPageData; servic
   const emails = emailConfigured()
   const { expert, services, reviews, takesPayment, viewer } = data
   const words = fieldWords(expert.field)
-  const tutor = expert.field === "languages"
+  const tutor = isTutorField(expert.field)
   const teaches = tutor ? expert.teaches : []
   const speaks = tutor ? readSpeaks(expert.speaks) : []
   const video = videoEmbedUrl(expert.video_host, expert.video_id)

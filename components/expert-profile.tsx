@@ -32,6 +32,8 @@ import {
   type ExpertField,
   type Level,
   type Spoken,
+  isTutorField,
+  offeredField,
 } from "@/lib/expert-field"
 
 interface ExpertProfileData {
@@ -151,7 +153,7 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
     is_available: expertProfile.is_available,
     handle: expertProfile.handle,
     listed: expertProfile.listed,
-    field: (isExpertField(expertProfile.field) ? expertProfile.field : "languages") as ExpertField,
+    field: (isExpertField(expertProfile.field) ? offeredField(expertProfile.field) : "languages") as ExpertField,
     teaches: expertProfile.teaches ?? [],
     speaks: readSpeaks(expertProfile.speaks),
   })
@@ -162,7 +164,7 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
   const supabase = createClient()
   const { toast } = useToast()
   const words = fieldWords(formData.field)
-  const tutor = formData.field === "languages"
+  const tutor = isTutorField(formData.field)
   const video = videoInput.trim() ? parseVideoUrl(videoInput) : null
   const videoInvalid = videoInput.trim() !== "" && video === null
   const host = new URL(BRAND.url).hostname.replace(/^www\./, "")
@@ -393,7 +395,7 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
         <CardContent>
           <fieldset>
             <legend className="sr-only">What you offer</legend>
-            <div className="grid gap-2 sm:grid-cols-3">
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {EXPERT_FIELDS.map((option) => {
                 const active = formData.field === option.value
                 return (
@@ -486,8 +488,12 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
       {tutor && (
         <Card>
           <CardHeader>
-            <CardTitle>Languages</CardTitle>
-            <CardDescription>Students search by the language they want to learn.</CardDescription>
+            <CardTitle>{formData.field === "languages" ? "Languages" : "What you teach"}</CardTitle>
+            <CardDescription>
+              {formData.field === "languages"
+                ? "Students search by the language they want to learn."
+                : "The subjects you teach, and the languages you can teach them in."}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-3">

@@ -14,7 +14,7 @@ export default function TermsPage() {
       <LegalSection title="The service">
         <p>
           {BRAND.name} gives tutors and other experts a booking page: a link through which people pick a time and book
-          a lesson or a session with them. The meeting is held as a video call in the browser, or wherever the expert
+          a lesson or a session with them. The meeting is held as a video call on the site, or wherever the expert
           says. It is an early product: it may change, and it may at times be unavailable.
         </p>
       </LegalSection>

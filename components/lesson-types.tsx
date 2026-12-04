@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { EmptyState } from "@/components/empty-state"
 import { BRAND } from "@/lib/brand"
-import { capitalise, fieldWords } from "@/lib/expert-field"
+import { capitalise, fieldWords, isTutorField } from "@/lib/expert-field"
 import { MIN_PAID_SESSION_CENTS, formatCents } from "@/lib/payouts"
 import { DURATIONS, bookingPath, durationLabel, slugify, type Service } from "@/lib/scheduling"
 import { cn } from "@/lib/utils"
@@ -261,7 +261,7 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
                     id="service-name"
                     value={draft.name}
                     maxLength={60}
-                    placeholder={field === "languages" ? "Conversation practice" : "Strategy session"}
+                    placeholder={isTutorField(field) ? "Conversation practice" : "Strategy session"}
                     onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                   />
                 </div>

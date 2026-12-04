@@ -1,22 +1,39 @@
 /**
- * What an expert does, and the words the site uses for it. Language tutors come
- * first (they are who Speak Pick is for at launch); IT consultants and anyone
- * else use the same pages with their own words. Safe to import in the browser.
+ * What an expert does, and the words the site uses for it. Tutors come first
+ * (they are who Speak Pick started with); coaches, consultants and anyone else
+ * use the same pages with their own words. Safe to import in the browser.
  *
  * Only visible text changes with the field. Routes, code and database names stay
  * "expert", "appointment" and "user".
  */
 
-export type ExpertField = "languages" | "it" | "other"
+/** "it" is an older value: still stored for the pages that have it, read as consulting, no longer offered. */
+export type ExpertField = "languages" | "tutoring" | "coaching" | "consulting" | "it" | "other"
 
+/** The fields a person can pick, in the order they are offered. */
 export const EXPERT_FIELDS: { value: ExpertField; label: string; short: string; hint: string }[] = [
   { value: "languages", label: "Language tutoring", short: "Languages", hint: "You teach a language." },
-  { value: "it", label: "IT consulting", short: "IT & tech", hint: "Code reviews, architecture, careers in tech." },
-  { value: "other", label: "Something else", short: "Other", hint: "Business, design, coaching and the rest." },
+  { value: "tutoring", label: "Tutoring in another subject", short: "Tutoring", hint: "Maths, sciences, music, exam preparation." },
+  { value: "coaching", label: "Coaching or mentoring", short: "Coaching", hint: "Careers, skills, habits, sport." },
+  { value: "consulting", label: "Consulting", short: "Consulting", hint: "IT, business, design, law, money." },
+  { value: "other", label: "Something else", short: "Other", hint: "Anything people book your time for." },
 ]
 
 export function isExpertField(value: unknown): value is ExpertField {
-  return value === "languages" || value === "it" || value === "other"
+  return (
+    value === "languages" || value === "tutoring" || value === "coaching" || value === "consulting" || value === "it" || value === "other"
+  )
+}
+
+/** The field as it is offered and filtered by: the older "it" counts as consulting. */
+export function offeredField(field: string | null | undefined): ExpertField {
+  if (field === "it") return "consulting"
+  return isExpertField(field) ? field : "other"
+}
+
+/** Tutors, of a language or of anything else: their pages speak of lessons and students, and say what they teach. */
+export function isTutorField(field: string | null | undefined): boolean {
+  return field === "languages" || field === "tutoring"
 }
 
 export interface FieldWords {
@@ -54,6 +71,67 @@ const WORDS: Record<ExpertField, FieldWords> = {
       "Job interviews",
       "Writing",
       "Travel",
+    ],
+  },
+  tutoring: {
+    pro: "tutor",
+    meeting: "lesson",
+    client: "student",
+    topicExample: "For example, quadratic equations before the exam",
+    titleExample: "For example, Maths for GCSE and A-level",
+    tags: [
+      "Exam preparation",
+      "Homework help",
+      "For children",
+      "For adults",
+      "For beginners",
+      "School programme",
+      "University level",
+      "Maths",
+      "Physics",
+      "Chemistry",
+      "Programming",
+      "Music",
+    ],
+  },
+  coaching: {
+    pro: "coach",
+    meeting: "session",
+    client: "client",
+    topicExample: "For example, getting ready for a move into management",
+    titleExample: "For example, Career coach for product people",
+    tags: [
+      "Career change",
+      "Interview preparation",
+      "Leadership",
+      "Public speaking",
+      "Productivity",
+      "Mentoring",
+      "CV review",
+      "Portfolio review",
+      "Wellbeing",
+      "Sport",
+    ],
+  },
+  consulting: {
+    pro: "consultant",
+    meeting: "session",
+    client: "client",
+    topicExample: "For example, a review of my system design",
+    titleExample: "For example, Cloud architecture and cost reviews",
+    tags: [
+      "Code review",
+      "System design",
+      "Architecture",
+      "Cloud",
+      "Data",
+      "Security",
+      "Startups",
+      "Business",
+      "Marketing",
+      "Finance",
+      "Legal",
+      "Design",
     ],
   },
   it: {

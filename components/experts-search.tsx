@@ -30,7 +30,7 @@ import {
 import { EmptyState } from "@/components/empty-state"
 import { formatMoney, initials, plural } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import { EXPERT_FIELDS, fieldWords, isExpertField, type ExpertField } from "@/lib/expert-field"
+import { EXPERT_FIELDS, fieldWords, isExpertField, isTutorField, offeredField, type ExpertField } from "@/lib/expert-field"
 
 interface ExpertData {
   id: string
@@ -122,7 +122,7 @@ function Rating({ expert }: { expert: ExpertData }) {
 
 function ExpertCard({ expert }: { expert: ExpertData }) {
   const areas = expert.expertise_areas || []
-  const teaches = expert.field === "languages" ? expert.teaches || [] : []
+  const teaches = isTutorField(expert.field) ? expert.teaches || [] : []
   return (
     <Link
       href={`/${expert.handle}`}
@@ -192,7 +192,7 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
 
   // Filters in force. Every change applies straight away.
   const [filters, setFilters] = useState<SearchFilters>(() => ({
-    field: isExpertField(searchParams.get("field")) ? (searchParams.get("field") as ExpertField) : "all",
+    field: isExpertField(searchParams.get("field")) ? offeredField(searchParams.get("field")) : "all",
     language: searchParams.get("field") === "languages" ? searchParams.get("language") || "" : "",
     searchTerm: searchParams.get("search") || "",
     selectedExpertise: searchParams.get("expertise")?.split(",").filter(Boolean) || [],
@@ -229,7 +229,8 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
 
         // Apply filters
         if (searchFilters.field !== "all") {
-          query = query.eq("field", searchFilters.field)
+          // Pages made before consulting had its own name are kept under it.
+          query = searchFilters.field === "consulting" ? query.in("field", ["consulting", "it"]) : query.eq("field", searchFilters.field)
         }
 
         if (searchFilters.field === "languages" && searchFilters.language) {

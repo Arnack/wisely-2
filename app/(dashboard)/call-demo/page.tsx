@@ -35,7 +35,7 @@ export default function CallDemoPage() {
       <PageHeader
         kicker="Calls"
         title="Test a call"
-        description="Check your camera, microphone and connection before a session. Calls run in the browser, directly between the two people on them."
+        description="Check your camera, microphone and connection before a session. Calls run right here on the site, directly between the two people on them."
       />
 
       <ol className="row-list">

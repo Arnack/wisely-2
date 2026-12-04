@@ -81,7 +81,7 @@ export function MeetingPlace({ expertId, field, initialPlace, initialLink, initi
   }
 
   const options: { value: CallPlace; label: string; hint: string }[] = [
-    { value: "room", label: `${BRAND.name} room`, hint: "Video in the browser. Nothing to install, no account needed to join." },
+    { value: "room", label: `${BRAND.name} room`, hint: "A live video room built into the site. Nothing to install, no account needed to join." },
     { value: "link", label: "My own link", hint: "Zoom, Google Meet, Teams or anything else you already use." },
   ]
 

@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { ExpertsSearch } from "@/components/experts-search"
 import { PageHeader } from "@/components/page-header"
-import { isExpertField, type ExpertField } from "@/lib/expert-field"
+import { isExpertField, offeredField, type ExpertField } from "@/lib/expert-field"
 
 export const metadata = { title: "Find a tutor or an expert" }
 
@@ -9,22 +9,38 @@ const HEADERS: Record<ExpertField | "all", { kicker: string; title: string; desc
   all: {
     kicker: "Directory",
     title: "Find a tutor or an expert",
-    description: "Language tutors, IT consultants and more. Every page shows the prices and the open times.",
+    description: "Tutors, coaches, consultants and more. Every page shows the prices and the open times.",
   },
   languages: {
     kicker: "Languages",
     title: "Find a language tutor",
     description: "Every tutor's page shows the price, the open times and reviews from students who took a lesson.",
   },
+  tutoring: {
+    kicker: "Tutoring",
+    title: "Find a tutor",
+    description: "Maths, sciences, music and exam preparation. Every tutor's page shows the price and the open times.",
+  },
+  coaching: {
+    kicker: "Coaching",
+    title: "Find a coach or a mentor",
+    description: "Careers, skills, habits and sport. Prices are on every page.",
+  },
+  consulting: {
+    kicker: "Consulting",
+    title: "Find a consultant",
+    description: "IT, business, design, law and money. Prices are on every page.",
+  },
+  // Pages made before consulting had its own name; they are listed under it.
   it: {
-    kicker: "IT & tech",
-    title: "Find an IT consultant",
-    description: "Code reviews, system design, interviews and careers in tech. Prices are on every page.",
+    kicker: "Consulting",
+    title: "Find a consultant",
+    description: "IT, business, design, law and money. Prices are on every page.",
   },
   other: {
     kicker: "Other fields",
     title: "Find an expert",
-    description: "Business, design, coaching and the rest. Prices are on every page.",
+    description: "Anything people book time for. Prices are on every page.",
   },
 }
 
@@ -34,7 +50,7 @@ interface ExpertsPageProps {
 
 export default async function ExpertsPage({ searchParams }: ExpertsPageProps) {
   const { field: requested } = await searchParams
-  const field = isExpertField(requested) ? requested : "all"
+  const field = isExpertField(requested) ? offeredField(requested) : "all"
   const supabase = await createClient()
 
   // The first page of results, already narrowed to the field in the address.

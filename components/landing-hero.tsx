@@ -4,7 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import { ArrowRight, Link2, Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { PenTick, PenUnderline } from "@/components/pen-marks"
+import { PenUnderline } from "@/components/pen-marks"
 import { BRAND } from "@/lib/brand"
 import { cn } from "@/lib/utils"
 
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 const EXAMPLES = [
   {
     tab: "Tutor",
+    unit: "lesson",
     people: "students",
     handle: "amelia",
     initials: "AH",
@@ -26,6 +27,7 @@ const EXAMPLES = [
   },
   {
     tab: "Coach",
+    unit: "session",
     people: "clients",
     handle: "daniel",
     initials: "DO",
@@ -40,6 +42,7 @@ const EXAMPLES = [
   },
   {
     tab: "Consultant",
+    unit: "session",
     people: "clients",
     handle: "priya",
     initials: "PN",
@@ -58,9 +61,9 @@ const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"]
 const TIMES = ["09:00", "10:30", "16:00", "18:00"]
 
 /**
- * The top of the landing page: the pitch on one side and, on the other, a
+ * The top of the landing page: a short pitch on one side and, on the other, a
  * booking page a visitor can try. The switch above the example changes whose
- * page it is, and with it the word in the headline.
+ * page it is, and with it the words in the pitch.
  */
 export function LandingHero({ site }: { site: string }) {
   const [who, setWho] = useState(0)
@@ -75,17 +78,17 @@ export function LandingHero({ site }: { site: string }) {
       <div aria-hidden className="bg-paper absolute inset-0 -z-10" />
       <div className="container grid grid-cols-1 items-center gap-12 py-14 md:py-24 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-16">
         <div className="max-w-2xl">
-          <p className="type-kicker">For tutors, coaches, consultants and other experts</p>
+          <p className="type-kicker">For tutors, coaches and consultants</p>
           <h1 className="type-display mt-4 text-balance">
+            Your {example.unit}s,{" "}
             <span className="relative inline-block whitespace-nowrap">
-              One link.
+              wherever
               <PenUnderline />
             </span>{" "}
-            Your {example.people} book themselves.
+            your {example.people} are.
           </h1>
           <p className="mt-6 max-w-xl text-[1.1875rem] leading-[1.875rem] text-muted-foreground">
-            Set your sessions and hours once, then send the link. People pick a time and book, with no account. Where
-            you meet and how you are paid stays up to you.
+            Booking, a live {example.unit} room and payments, all on one link of your own.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -100,19 +103,6 @@ export function LandingHero({ site }: { site: string }) {
             </Button>
           </div>
           <p className="mt-3 text-[0.8125rem] leading-5 text-muted-foreground">Free to start. No card needed.</p>
-
-          <ul className="mt-8 space-y-2.5">
-            {[
-              "No fee on anything paid to you directly",
-              "Meet in the browser, or keep your Zoom or Meet link",
-              "Nobody needs an account to book you",
-            ].map((promise) => (
-              <li key={promise} className="flex items-start gap-2.5">
-                <PenTick className="mt-0.5" />
-                {promise}
-              </li>
-            ))}
-          </ul>
         </div>
 
         <figure className="mx-auto w-full max-w-[27rem]">

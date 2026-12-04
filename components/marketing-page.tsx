@@ -5,6 +5,11 @@ import {
   CalendarCheck,
   CalendarPlus,
   Check,
+  CreditCard,
+  MessageSquare,
+  Mic,
+  MonitorUp,
+  PhoneOff,
   Info,
   Link2,
   MessageCircle,
@@ -27,6 +32,7 @@ import { emailConfigured } from "@/lib/email"
 import { FREE_CANCEL_HOURS, countryName, formatCents, formatPercent } from "@/lib/payouts"
 import { BRAND } from "@/lib/brand"
 import { PRO_FEATURES, PRO_PRICE_USD, freeFeatures } from "@/lib/billing"
+import { cn } from "@/lib/utils"
 
 /** What the database charges, for the page to quote. Null when it cannot be read. */
 interface Schedule extends PublicFees {
@@ -145,7 +151,7 @@ export async function MarketingPage() {
     {
       icon: Video,
       title: "Meet wherever you like",
-      text: "The room in the browser is there if you want it. Or put in your own Zoom, Google Meet or Teams link, for every session or for a single booking.",
+      text: `${BRAND.name} has a live video room of its own, there if you want it. Or put in your own Zoom, Google Meet or Teams link, for every session or for a single booking.`,
       mark: "Any call link works",
     },
     {
@@ -191,17 +197,17 @@ export async function MarketingPage() {
       text: "Everyone who books has a record: their sessions, how to reach them and your own notes. Add the people you already work with.",
     },
     {
-      icon: Video,
-      title: "A room made for sessions",
-      text: "Video, screen sharing and chat in the browser, with nothing to install. It opens 15 minutes before the start.",
-    },
-    {
       icon: CalendarPlus,
       title: "Add sessions yourself",
       text: "Agreed a time by message? Put it in your schedule in a few taps: once, or every week for a whole term.",
     },
     ...(paid
       ? [
+          {
+            icon: CreditCard,
+            title: "Paid your way",
+            text: "By card when booking, with your share sent to your bank every week, or directly to you with no fee. You choose for each kind of session.",
+          },
           {
             icon: ShieldCheck,
             title: "Your time is protected",
@@ -274,7 +280,7 @@ export async function MarketingPage() {
       : {
           icon: Video,
           title: "Nothing to install.",
-          text: "The session runs in the browser, or wherever you already meet.",
+          text: "The session opens straight from their booking, or wherever you already meet.",
         },
   ]
 
@@ -287,7 +293,7 @@ export async function MarketingPage() {
     },
     {
       q: "Can I keep using Zoom or Google Meet?",
-      a: "Yes. Add your link once and every booking carries it, or set a different link for one booking. The room in the browser is there for when you want it, and it opens 15 minutes before the start.",
+      a: "Yes. Add your link once and every booking carries it, or set a different link for one booking. The site's own live room is there for when you want it, and it opens 15 minutes before the start.",
     },
     {
       q: "Can I bring the students I already have?",
@@ -391,6 +397,82 @@ export async function MarketingPage() {
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        {/* The room */}
+        <section id="room" className="scroll-mt-16 border-b">
+          <div className="container grid grid-cols-1 items-center gap-10 py-14 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16">
+            <div>
+              <Kicker>The live room</Kicker>
+              <h2 className="type-h1 mt-3 text-balance">Every booking comes with a room of its own</h2>
+              <p className="mt-3.5 max-w-xl text-[1.0625rem] leading-7 text-muted-foreground">
+                One click from the booking and you are face to face. Nothing to install, and no account for the person
+                you meet.
+              </p>
+              <ul className="mt-6 space-y-3">
+                {[
+                  { icon: Video, title: "Video and sound", text: "that start with one click, 15 minutes before the time." },
+                  { icon: MonitorUp, title: "Screen sharing", text: "for slides, a text you read together, or code." },
+                  { icon: MessageSquare, title: "Chat beside the call", text: "for a link, a word, a correction." },
+                ].map(({ icon: Icon, title, text }) => (
+                  <li key={title} className="flex items-start gap-3">
+                    <span aria-hidden className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-soft-foreground">
+                      <Icon className="size-4" />
+                    </span>
+                    <span>
+                      <span className="font-medium">{title}</span> <span className="text-muted-foreground">{text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {paid && (
+                <p className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-muted-foreground">
+                  <span className="rounded-md bg-muted px-1.5 py-px text-[0.6875rem] font-medium leading-4">Soon, with Pro</span>
+                  A whiteboard you both draw on, materials on screen, notes and homework.
+                </p>
+              )}
+            </div>
+
+            {/* A picture of the room, not the room: nothing here is clickable. */}
+            <div aria-hidden className="overflow-hidden rounded-2xl border-[1.5px] border-foreground bg-primary text-primary-foreground shadow-pen-lg">
+              <div className="flex items-center justify-between gap-3 border-b border-primary-foreground/15 px-4 py-2.5 text-[0.8125rem]">
+                <span className="font-medium">Lesson with Marta</span>
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-primary-foreground/10 px-2 py-0.5 tabular-nums">
+                  <span className="size-1.5 rounded-full bg-brand" />
+                  24:12
+                </span>
+              </div>
+              <div className="grid grid-cols-[minmax(0,1fr)_9.5rem] gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
+                <div className="relative flex aspect-[4/3] items-center justify-center rounded-xl bg-primary-foreground/10">
+                  <span className="flex size-20 items-center justify-center rounded-full bg-warning-soft font-heading text-2xl text-warning-soft-foreground">
+                    MK
+                  </span>
+                  <span className="absolute bottom-2 left-2 rounded bg-primary/70 px-1.5 py-0.5 text-xs font-medium">Marta</span>
+                  <span className="absolute bottom-2 right-2 flex h-14 w-20 items-center justify-center rounded-lg border border-primary-foreground/40 bg-primary-foreground/15">
+                    <span className="flex size-8 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand-soft-foreground">
+                      AH
+                    </span>
+                  </span>
+                </div>
+                <div className="flex flex-col justify-end gap-2 rounded-xl bg-card p-2.5 text-[0.75rem] leading-4 text-foreground">
+                  <p className="self-start rounded-lg rounded-bl-sm bg-muted px-2 py-1.5">Can you send the cue card?</p>
+                  <p className="self-end rounded-lg rounded-br-sm bg-brand-soft px-2 py-1.5 text-brand-soft-foreground">Here it is, page 2</p>
+                  <p className="rounded-md border px-2 py-1.5 text-muted-foreground">Write a message</p>
+                </div>
+              </div>
+              <div className="flex items-center justify-center gap-2 border-t border-primary-foreground/15 px-3 py-2.5">
+                {[Mic, Video, MonitorUp, MessageSquare].map((Icon, index) => (
+                  <span key={index} className={cn("flex size-10 items-center justify-center rounded-lg", index === 2 ? "bg-brand text-brand-foreground" : "bg-primary-foreground/10")}>
+                    <Icon className="size-[1.125rem]" />
+                  </span>
+                ))}
+                <span className="ml-2 flex h-10 items-center gap-1.5 rounded-lg bg-destructive px-3 text-[0.8125rem] font-semibold text-destructive-foreground">
+                  <PhoneOff className="size-4" />
+                  Leave
+                </span>
+              </div>
+            </div>
           </div>
         </section>
 

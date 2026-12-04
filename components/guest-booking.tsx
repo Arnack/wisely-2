@@ -284,7 +284,7 @@ export function GuestBooking({ booking, emails }: { booking: GuestBookingData; e
               ) : (
                 <>
                   <p className="font-medium">The {BRAND.name} room</p>
-                  <p className="text-muted-foreground">Video in your browser, opened from this page. Nothing to install.</p>
+                  <p className="text-muted-foreground">A live video room, opened from this page. Nothing to install.</p>
                 </>
               )}
             </Row>
