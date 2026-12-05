@@ -5,6 +5,8 @@ import type React from "react"
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { useLocale, useTranslations } from "next-intl"
+import type { AuthError } from "@supabase/supabase-js"
 import { LoaderCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -42,6 +44,18 @@ export default function SignUpPage() {
   const supabase = createClient()
   const linkState = useHandleState(handle)
   const linkRefused = linkState === "taken" || linkState === "kept"
+  const t = useTranslations("auth")
+  const locale = useLocale()
+
+  // Why the sign-in service refused. Its own words are in English: they stay for an English reader; in another
+  // language a reason this page knows is said in that language, and any other one plainly.
+  const refusal = (error: AuthError): string => {
+    if (locale === "en" && error.message) return error.message
+    if (error.code === "user_already_exists" || error.code === "email_exists") return t("signup.errors.emailTaken")
+    if (error.status === 429 || error.code === "over_request_rate_limit" || error.code === "over_email_send_rate_limit")
+      return t("signup.errors.rateLimit")
+    return t("signup.errors.other")
+  }
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -87,8 +101,8 @@ export default function SignUpPage() {
 
       if (error) {
         toast({
-          title: "Couldn't create your account",
-          description: error.message,
+          title: t("signup.failedTitle"),
+          description: refusal(error),
           variant: "destructive",
         })
         return
@@ -101,16 +115,16 @@ export default function SignUpPage() {
       }
 
       toast({
-        title: `Welcome to ${BRAND.name}`,
-        description: "Your account is ready.",
+        title: t("signup.readyTitle", { brand: BRAND.name }),
+        description: t("signup.readyText"),
       })
 
       router.push(next)
       router.refresh()
     } catch (error) {
       toast({
-        title: "Couldn't create your account",
-        description: "Something went wrong on our side. Try again in a moment.",
+        title: t("signup.failedTitle"),
+        description: t("signup.ourSide"),
         variant: "destructive",
       })
     } finally {
@@ -121,13 +135,15 @@ export default function SignUpPage() {
   if (sentTo) {
     return (
       <div className="w-full max-w-sm">
-        <h1 className="type-h1">Check your email</h1>
+        <h1 className="type-h1">{t("signup.sent.title")}</h1>
         <p className="mt-2 text-muted-foreground">
-          We sent a link to <span className="break-all font-medium text-foreground">{sentTo}</span>. Open it to confirm
-          your address, then sign in.
+          {t.rich("signup.sent.text", {
+            email: sentTo,
+            strong: (chunks) => <span className="break-all font-medium text-foreground">{chunks}</span>,
+          })}
         </p>
         <Button variant="pen" size="lg" className="mt-8 w-full" asChild>
-          <Link href="/login">Go to sign in</Link>
+          <Link href="/login">{t("signup.sent.action")}</Link>
         </Button>
       </div>
     )
@@ -137,20 +153,21 @@ export default function SignUpPage() {
   return (
     <div className="grid w-full max-w-md grid-cols-1 gap-6 lg:max-w-[58rem] lg:grid-cols-[minmax(0,1fr)_28rem] lg:items-center lg:gap-16">
       <div>
-        <h1 className="type-h1 text-balance">{role === "expert" ? "Create your booking page" : "Create your account"}</h1>
+        <h1 className="type-h1 text-balance">{t("signup.title", { role })}</h1>
         <p className="mt-2 text-muted-foreground lg:mt-3 lg:text-[1.0625rem] lg:leading-7">
-          {role === "expert"
-            ? "An account, and a link people book you through. It takes a minute."
-            : "It keeps your bookings in one place. It takes a minute."}
+          {t("signup.text", { role })}
         </p>
         <p className="mt-3 text-sm text-muted-foreground lg:mt-5">
-          Already have an account?{" "}
-          <Link
-            href={next === "/" ? "/login" : `/login?next=${encodeURIComponent(next)}`}
-            className="font-medium text-brand underline-offset-4 hover:underline"
-          >
-            Sign in
-          </Link>
+          {t.rich("signup.haveAccount", {
+            link: (chunks) => (
+              <Link
+                href={next === "/" ? "/login" : `/login?next=${encodeURIComponent(next)}`}
+                className="font-medium text-brand underline-offset-4 hover:underline"
+              >
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       </div>
 
@@ -159,7 +176,9 @@ export default function SignUpPage() {
           {role === "expert" && site && (
             <div className="space-y-2">
               <Label htmlFor="handle">
-                Your link <span className="font-normal text-muted-foreground">(optional)</span>
+                {t.rich("signup.link.label", {
+                  hint: (chunks) => <span className="font-normal text-muted-foreground">{chunks}</span>,
+                })}
               </Label>
               <div
                 className={cn(
@@ -172,7 +191,7 @@ export default function SignUpPage() {
                   id="handle"
                   value={handle}
                   onChange={(e) => setHandle(handleFrom(e.target.value))}
-                  placeholder="your-name"
+                  placeholder={t("signup.link.placeholder")}
                   autoComplete="off"
                   spellCheck={false}
                   aria-describedby="handle-hint"
@@ -187,24 +206,13 @@ export default function SignUpPage() {
                   linkRefused ? "text-destructive" : linkState === "free" ? "text-success-soft-foreground" : "text-muted-foreground",
                 )}
               >
-                {
-                  {
-                    empty: "The address people book you at. You can pick it later too.",
-                    shape: "3 to 30 lowercase letters, numbers or hyphens.",
-                    own: "",
-                    checking: "Checking…",
-                    free: "This link is free. You can change it later.",
-                    taken: "That link is taken. Try another.",
-                    kept: "The site keeps that word for its own pages. Try another.",
-                    unknown: "You can change it later.",
-                  }[linkState]
-                }
+                {linkState === "own" ? "" : t(`signup.link.state.${linkState}`)}
               </p>
             </div>
           )}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="fullName">Full name</Label>
+              <Label htmlFor="fullName">{t("signup.fullName")}</Label>
               <Input
                 id="fullName"
                 type="text"
@@ -215,12 +223,12 @@ export default function SignUpPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("signup.email")}</Label>
               <Input
                 id="email"
                 type="email"
                 autoComplete="email"
-                placeholder="name@example.com"
+                placeholder={t("signup.emailPlaceholder")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -229,9 +237,9 @@ export default function SignUpPage() {
           </div>
           <div className="space-y-2">
             <div className="flex items-baseline justify-between gap-3">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t("signup.password")}</Label>
               <span id="password-hint" className="text-[0.8125rem] leading-none text-muted-foreground">
-                At least 6 characters
+                {t("signup.passwordHint")}
               </span>
             </div>
             <Input
@@ -247,22 +255,25 @@ export default function SignUpPage() {
           </div>
           <Button type="submit" variant="pen" size="lg" className="w-full" disabled={isLoading}>
             {isLoading && <LoaderCircle className="animate-spin" aria-hidden />}
-            {isLoading ? "Creating account…" : "Create account"}
+            {isLoading ? t("signup.submitting") : t("signup.submit")}
           </Button>
         </form>
 
         <OAuthButtons role={role} next={next} />
 
         <p className="mt-4 text-[0.8125rem] leading-5 text-muted-foreground">
-          By creating an account you agree to the{" "}
-          <Link href="/terms" className="underline underline-offset-4 hover:text-foreground">
-            terms
-          </Link>{" "}
-          and the{" "}
-          <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
-            privacy policy
-          </Link>
-          .
+          {t.rich("signup.agree", {
+            terms: (chunks) => (
+              <Link href="/terms" className="underline underline-offset-4 hover:text-foreground">
+                {chunks}
+              </Link>
+            ),
+            privacy: (chunks) => (
+              <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       </div>
     </div>

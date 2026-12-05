@@ -48,31 +48,62 @@ export const WHITEBOARD_NEEDS_PRO = false
  */
 export const SESSION_NOTES_NEED_PRO = false
 
+/** The names the landing page finds a group of Pro lines by in its messages (`landing.pricing.pro.groups.*`). */
+export type ProGroupKey = "sessions" | "room" | "reminders" | "page"
+
+/**
+ * The names the landing page finds a Pro line by in its messages (`landing.pricing.pro.lines.*`).
+ * A line whose text depends on a switch has one name for each wording.
+ */
+export type ProLineKey =
+  | "trial"
+  | "groups"
+  | "bundles"
+  | "whiteboard"
+  | "whiteboardOpen"
+  | "materials"
+  | "exercises"
+  | "homework"
+  | "notes"
+  | "notesOpen"
+  | "reminders"
+  | "badge"
+  | "listedFirst"
+
 /**
  * Pro as the landing page and the plan page set it out: what it does today, and
  * what is planned for it. A planned line carries `soon` and is always shown with
  * that word; it moves to the perks above on the day it ships.
+ * `key` is how a translated page finds the same text in its messages; the English here is what the plan page shows.
  */
-export const PRO_FEATURES: readonly { group: string; lines: readonly { name: string; text: string; soon?: boolean }[] }[] = [
+export const PRO_FEATURES: readonly {
+  key: ProGroupKey
+  group: string
+  lines: readonly { key: ProLineKey; name: string; text: string; soon?: boolean }[]
+}[] = [
   {
+    key: "sessions",
     group: "More kinds of sessions",
     lines: [
-      { name: "Trial session", text: "for new clients, free or at its own price" },
-      { name: "Group sessions:", text: "several people in one time", soon: true },
-      { name: "Bundles", text: "of 5 or 10 sessions, paid up front", soon: true },
+      { key: "trial", name: "Trial session", text: "for new clients, free or at its own price" },
+      { key: "groups", name: "Group sessions:", text: "several people in one time", soon: true },
+      { key: "bundles", name: "Bundles", text: "of 5 or 10 sessions, paid up front", soon: true },
     ],
   },
   {
+    key: "room",
     group: "A room made for teaching",
     lines: [
       {
+        key: WHITEBOARD_NEEDS_PRO ? "whiteboard" : "whiteboardOpen",
         name: "Whiteboard",
         text: WHITEBOARD_NEEDS_PRO ? "you both draw and type on during the call" : "you both draw and type on during the call. Open to everyone while it is new",
       },
-      { name: "Materials on screen:", text: "PDFs and slides you mark up together", soon: true },
-      { name: "Exercises", text: "you write yourself or draft with AI: gap-fills, word dragging, matching and sorting, answered live in the call and marked at once" },
-      { name: "Homework from your exercises:", text: "three tries, marked on the spot, and you see how each went" },
+      { key: "materials", name: "Materials on screen:", text: "PDFs and slides you mark up together", soon: true },
+      { key: "exercises", name: "Exercises", text: "you write yourself or draft with AI: gap-fills, word dragging, matching and sorting, answered live in the call and marked at once" },
+      { key: "homework", name: "Homework from your exercises:", text: "three tries, marked on the spot, and you see how each went" },
       {
+        key: SESSION_NOTES_NEED_PRO ? "notes" : "notesOpen",
         name: "Notes and homework",
         text: SESSION_NOTES_NEED_PRO
           ? "you write up after a session, for your client to read on their booking page"
@@ -81,31 +112,41 @@ export const PRO_FEATURES: readonly { group: string; lines: readonly { name: str
     ],
   },
   {
+    key: "reminders",
     group: "Fewer missed sessions",
-    lines: [{ name: "Email reminders", text: "to you and your client, a day and an hour before", soon: true }],
+    lines: [{ key: "reminders", name: "Email reminders", text: "to you and your client, a day and an hour before", soon: true }],
   },
   {
+    key: "page",
     group: "On your page",
     lines: [
-      { name: "Pro badge", text: "next to your name" },
-      { name: "Listed first", text: "in the directory, ahead of free pages" },
+      { key: "badge", name: "Pro badge", text: "next to your name" },
+      { key: "listedFirst", name: "Listed first", text: "in the directory, ahead of free pages" },
     ],
   },
 ]
 
+/** The names the landing page finds a line of the free plan by in its messages (`landing.pricing.free.lines.*`). */
+export type FreeFeatureKey = "page" | "types" | "hours" | "added" | "clients" | "emails" | "room" | "ownLink" | "direct"
+
+/** The free plan, line by line: `key` for a translated page to look the text up by, `text` as the plan page shows it. */
+export function freeFeatureLines(options: { emails: boolean }): { key: FreeFeatureKey; text: string }[] {
+  return [
+    { key: "page", text: "Your booking page and link" },
+    { key: "types", text: "Any number of session types and prices" },
+    { key: "hours", text: "Weekly hours, days off and one-off hours" },
+    { key: "added", text: "Sessions you add yourself, once or every week" },
+    { key: "clients", text: "Client records with your notes" },
+    ...(options.emails ? [{ key: "emails" as const, text: "Booking emails with the link, to you and your client" }] : []),
+    { key: "room", text: "A room with video, screen sharing and chat" },
+    { key: "ownLink", text: "Or your own Zoom, Meet or Teams link" },
+    { key: "direct", text: "Payments made to you directly, with no fee" },
+  ]
+}
+
 /** Everything the free plan covers, as the landing page and the plan page list it. Only what works today. */
 export function freeFeatures(options: { emails: boolean }): string[] {
-  return [
-    "Your booking page and link",
-    "Any number of session types and prices",
-    "Weekly hours, days off and one-off hours",
-    "Sessions you add yourself, once or every week",
-    "Client records with your notes",
-    ...(options.emails ? ["Booking emails with the link, to you and your client"] : []),
-    "A room with video, screen sharing and chat",
-    "Or your own Zoom, Meet or Teams link",
-    "Payments made to you directly, with no fee",
-  ]
+  return freeFeatureLines(options).map((line) => line.text)
 }
 
 export function planForRole(role: string | null | undefined): Plan {

@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
 import { LoaderCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { createClient } from "@/lib/supabase/client"
@@ -41,9 +42,9 @@ function AppleLogo() {
   )
 }
 
-const PROVIDERS: { id: Provider; label: string; Logo: () => React.JSX.Element }[] = [
-  { id: "google", label: "Continue with Google", Logo: GoogleLogo },
-  { id: "apple", label: "Continue with Apple", Logo: AppleLogo },
+const PROVIDERS: { id: Provider; Logo: () => React.JSX.Element }[] = [
+  { id: "google", Logo: GoogleLogo },
+  { id: "apple", Logo: AppleLogo },
 ]
 
 /** The providers switched on in the Supabase project. A button only shows for those. */
@@ -64,6 +65,8 @@ export function OAuthButtons({ role, next }: { role?: "user" | "expert"; next?: 
   const [providers, setProviders] = useState<Provider[]>([])
   const [pending, setPending] = useState<Provider | null>(null)
   const { toast } = useToast()
+  const t = useTranslations("auth")
+  const locale = useLocale()
 
   useEffect(() => {
     let cancelled = false
@@ -105,8 +108,9 @@ export function OAuthButtons({ role, next }: { role?: "user" | "expert"; next?: 
     if (error) {
       setPending(null)
       toast({
-        title: "Couldn't start the sign-in",
-        description: error.message,
+        title: t("oauth.failedTitle"),
+        // The sign-in service's own words are in English; in another language it is said plainly.
+        description: (locale === "en" && error.message) || t("oauth.failedText"),
         variant: "destructive",
       })
     }
@@ -118,11 +122,11 @@ export function OAuthButtons({ role, next }: { role?: "user" | "expert"; next?: 
     <div className="mt-4">
       <p className="flex items-center gap-3 text-[0.8125rem] text-muted-foreground">
         <span aria-hidden className="h-px flex-1 bg-border" />
-        or
+        {t("oauth.or")}
         <span aria-hidden className="h-px flex-1 bg-border" />
       </p>
       <div className={cn("mt-3 grid grid-cols-1 gap-2", shown.length > 1 && "sm:grid-cols-2")}>
-        {shown.map(({ id, label, Logo }) => (
+        {shown.map(({ id, Logo }) => (
           <Button
             key={id}
             type="button"
@@ -133,7 +137,7 @@ export function OAuthButtons({ role, next }: { role?: "user" | "expert"; next?: 
             onClick={() => signIn(id)}
           >
             {pending === id ? <LoaderCircle className="animate-spin" aria-hidden /> : <Logo />}
-            {label}
+            {t(`oauth.${id}`)}
           </Button>
         ))}
       </div>

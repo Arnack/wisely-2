@@ -4,6 +4,7 @@ import type React from "react"
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { LoaderCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -20,6 +21,7 @@ export default function WelcomePage() {
   const router = useRouter()
   const { toast } = useToast()
   const supabase = createClient()
+  const t = useTranslations("auth")
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -42,8 +44,8 @@ export default function WelcomePage() {
     if (error) {
       setIsSaving(false)
       toast({
-        title: "Couldn't save your name",
-        description: "Nothing changed. Try again in a moment.",
+        title: t("welcome.failedTitle"),
+        description: t("welcome.failedText"),
         variant: "destructive",
       })
       return
@@ -55,12 +57,12 @@ export default function WelcomePage() {
 
   return (
     <div className="w-full max-w-sm">
-      <h1 className="type-h1">What should we call you?</h1>
-      <p className="mt-2 text-muted-foreground">People see this name on bookings and in calls.</p>
+      <h1 className="type-h1">{t("welcome.title")}</h1>
+      <p className="mt-2 text-muted-foreground">{t("welcome.text")}</p>
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-5 rounded-xl border bg-card p-5 sm:p-6">
         <div className="space-y-2">
-          <Label htmlFor="fullName">Full name</Label>
+          <Label htmlFor="fullName">{t("welcome.fullName")}</Label>
           <Input
             id="fullName"
             autoComplete="name"
@@ -72,7 +74,7 @@ export default function WelcomePage() {
         </div>
         <Button type="submit" variant="pen" size="lg" className="w-full" disabled={isSaving || !userId}>
           {isSaving && <LoaderCircle className="animate-spin" aria-hidden />}
-          {isSaving ? "Saving…" : "Continue"}
+          {isSaving ? t("welcome.saving") : t("welcome.submit")}
         </Button>
       </form>
     </div>

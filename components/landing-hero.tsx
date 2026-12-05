@@ -1,64 +1,33 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import Link from "next/link"
+import { useLocale, useTranslations } from "next-intl"
 import { ArrowRight, Link2, Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { PenUnderline } from "@/components/pen-marks"
 import { BRAND } from "@/lib/brand"
+import { dateLocale } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
-/** Three made-up pages, to show that the same page serves different trades. Not real people. */
+/** What each example page offers: a free first booking, the usual one and one more. */
+const SLOTS = ["first", "main", "extra"] as const
+
+/**
+ * Three made-up pages, to show that the same page serves different trades. Not real people.
+ * Their names, lines, sessions and prices are messages (`examples` in hero.json);
+ * here is only what reads the same in every language.
+ */
 const EXAMPLES = [
-  {
-    tab: "Tutor",
-    unit: "lesson",
-    people: "students",
-    handle: "amelia",
-    initials: "AH",
-    name: "Amelia Hart",
-    line: "English for IELTS and interviews",
-    rating: "4.9",
-    sessions: [
-      { name: "Trial lesson", meta: "25 min · first booking", price: "Free" },
-      { name: "Lesson", meta: "50 min", price: "$20" },
-      { name: "Conversation", meta: "25 min", price: "$12" },
-    ],
-  },
-  {
-    tab: "Coach",
-    unit: "session",
-    people: "clients",
-    handle: "daniel",
-    initials: "DO",
-    name: "Daniel Okafor",
-    line: "Career coaching for product people",
-    rating: "5.0",
-    sessions: [
-      { name: "Intro call", meta: "20 min · first booking", price: "Free" },
-      { name: "Coaching session", meta: "60 min", price: "$80" },
-      { name: "CV review", meta: "45 min", price: "$60" },
-    ],
-  },
-  {
-    tab: "Consultant",
-    unit: "session",
-    people: "clients",
-    handle: "priya",
-    initials: "PN",
-    name: "Priya Nair",
-    line: "Cloud architecture and cost reviews",
-    rating: "4.8",
-    sessions: [
-      { name: "Discovery call", meta: "30 min · first booking", price: "Free" },
-      { name: "Consultation", meta: "60 min", price: "$150" },
-      { name: "Architecture review", meta: "90 min", price: "$240" },
-    ],
-  },
+  { kind: "tutor", handle: "amelia", rating: 4.9, minutes: { first: 25, main: 50, extra: 25 } },
+  { kind: "coach", handle: "daniel", rating: 5, minutes: { first: 20, main: 60, extra: 45 } },
+  { kind: "consultant", handle: "priya", rating: 4.8, minutes: { first: 30, main: 60, extra: 90 } },
 ] as const
 
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"]
-const TIMES = ["09:00", "10:30", "16:00", "18:00"]
+/** Monday to Friday, as days after a Monday. */
+const DAYS = [0, 1, 2, 3, 4]
+/** 09:00, 10:30, 16:00 and 18:00, as minutes after midnight. */
+const TIMES = [540, 630, 960, 1080]
 
 /**
  * The top of the landing page: a short pitch on one side and, on the other, a
@@ -70,25 +39,47 @@ export function LandingHero({ site }: { site: string }) {
   const [session, setSession] = useState(1)
   const [day, setDay] = useState(0)
   const [time, setTime] = useState(2)
+  const t = useTranslations("hero")
+  const common = useTranslations("common")
+  const locale = useLocale()
   const example = EXAMPLES[who]
-  const picked = example.sessions[session]
+  const picked = SLOTS[session]
+
+  // Written in the page's language, not the browser's, so the server and the browser start from the same words.
+  const { days, times } = useMemo(() => {
+    const tag = dateLocale(locale)
+    const weekday = new Intl.DateTimeFormat(tag, { weekday: "short", timeZone: "UTC" })
+    const clock = new Intl.DateTimeFormat(tag, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" })
+    return {
+      // 1 January 2024 was a Monday.
+      days: DAYS.map((n) => weekday.format(new Date(Date.UTC(2024, 0, 1 + n)))),
+      times: TIMES.map((minutes) => clock.format(new Date(Date.UTC(2024, 0, 1, 0, minutes)))),
+    }
+  }, [locale])
+
+  const sessionName = (slot: (typeof SLOTS)[number]) => t(`examples.${example.kind}.sessions.${slot}.name`)
+  const sessionPrice = (slot: (typeof SLOTS)[number]) =>
+    slot === "first" ? common("price.free") : t(`examples.${example.kind}.sessions.${slot}.price`)
 
   return (
     <section className="relative isolate overflow-hidden">
       <div aria-hidden className="bg-paper absolute inset-0 -z-10" />
       <div className="container grid grid-cols-1 items-center gap-10 py-10 md:py-12 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-16 lg:py-9">
         <div className="max-w-2xl">
-          <p className="type-kicker">For tutors, coaches and consultants</p>
+          <p className="type-kicker">{t("kicker")}</p>
           <h1 className="type-display mt-4 text-balance">
-            Your {example.unit}s,{" "}
-            <span className="relative inline-block whitespace-nowrap">
-              wherever
-              <PenUnderline />
-            </span>{" "}
-            your {example.people} are.
+            {t.rich("headline", {
+              pro: example.kind,
+              pen: (chunks) => (
+                <span className="relative inline-block whitespace-nowrap">
+                  {chunks}
+                  <PenUnderline />
+                </span>
+              ),
+            })}
           </h1>
           <p className="mt-6 max-w-xl text-[1.1875rem] leading-[1.875rem] text-muted-foreground">
-            Booking, a live {example.unit} room and payments, all on one link of your own.
+            {t("pitch", { pro: example.kind })}
           </p>
 
           <form action="/signup" method="get" className="mt-8 flex max-w-xl flex-col gap-3 sm:flex-row">
@@ -100,7 +91,7 @@ export function LandingHero({ site }: { site: string }) {
               <input
                 id="claim-handle"
                 name="handle"
-                placeholder="your-name"
+                placeholder={t("claim.placeholder")}
                 autoComplete="off"
                 spellCheck={false}
                 maxLength={30}
@@ -108,27 +99,30 @@ export function LandingHero({ site }: { site: string }) {
               />
             </div>
             <Button type="submit" variant="pen" size="lg" className="h-12">
-              Create your page
+              {t("claim.submit")}
               <ArrowRight aria-hidden />
             </Button>
           </form>
           <p className="mt-3 text-[0.8125rem] leading-5 text-muted-foreground">
-            Free to start. No card needed.{" "}
-            <Link href="#how-it-works" className="font-medium text-brand underline-offset-4 hover:underline">
-              How it works
-            </Link>
+            {t.rich("claim.note", {
+              link: (chunks) => (
+                <Link href="#how-it-works" className="font-medium text-brand underline-offset-4 hover:underline">
+                  {chunks}
+                </Link>
+              ),
+            })}
           </p>
         </div>
 
         <figure className="mx-auto w-full max-w-[27rem]">
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <p id="example-for" className="text-[0.8125rem] leading-5 text-muted-foreground">
-              Try an example page for a
+              {t("example.label")}
             </p>
             <div role="group" aria-labelledby="example-for" className="inline-flex rounded-lg bg-muted p-0.5">
               {EXAMPLES.map((item, index) => (
                 <button
-                  key={item.tab}
+                  key={item.kind}
                   type="button"
                   aria-pressed={index === who}
                   onClick={() => {
@@ -140,7 +134,7 @@ export function LandingHero({ site }: { site: string }) {
                     index === who ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  {item.tab}
+                  {t(`examples.${item.kind}.tab`)}
                 </button>
               ))}
             </div>
@@ -158,25 +152,26 @@ export function LandingHero({ site }: { site: string }) {
                 aria-hidden
                 className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand-soft-foreground"
               >
-                {example.initials}
+                {t(`examples.${example.kind}.initials`)}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="type-h3 truncate">{example.name}</p>
-                <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">{example.line}</p>
+                <p className="type-h3 truncate">{t(`examples.${example.kind}.name`)}</p>
+                <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">{t(`examples.${example.kind}.line`)}</p>
               </div>
               <p className="flex items-center gap-1 text-sm font-medium tabular-nums">
                 <Star className="size-4 fill-star text-star" aria-hidden />
-                {example.rating}
+                {example.rating.toFixed(1)}
               </p>
             </div>
 
             <div className="space-y-3 p-4 pt-3.5">
-              <div role="group" aria-label="Pick a session" className="space-y-2">
-                {example.sessions.map((item, index) => {
+              <div role="group" aria-label={t("example.pickSession")} className="space-y-2">
+                {SLOTS.map((slot, index) => {
                   const on = index === session
+                  const duration = common("duration.minutes", { count: example.minutes[slot] })
                   return (
                     <button
-                      key={item.name}
+                      key={slot}
                       type="button"
                       aria-pressed={on}
                       onClick={() => setSession(index)}
@@ -190,26 +185,29 @@ export function LandingHero({ site }: { site: string }) {
                         className={cn("size-4 shrink-0 rounded-full bg-card", on ? "border-[5px] border-brand" : "border-[1.5px] border-input")}
                       />
                       <span className="min-w-0 flex-1 text-sm leading-5">
-                        <span className="font-medium">{item.name}</span>{" "}
-                        <span className={cn("whitespace-nowrap text-[0.8125rem]", !on && "text-muted-foreground")}>· {item.meta}</span>
+                        <span className="font-medium">{sessionName(slot)}</span>{" "}
+                        <span className={cn("whitespace-nowrap text-[0.8125rem]", !on && "text-muted-foreground")}>
+                          {slot === "first" ? t("example.metaFirst", { duration }) : t("example.meta", { duration })}
+                        </span>
                       </span>
-                      <span className="type-figure">{item.price}</span>
+                      <span className="type-figure">{sessionPrice(slot)}</span>
                     </button>
                   )
                 })}
               </div>
 
-              <div role="group" aria-label="Pick a day" className="grid grid-cols-5 gap-2">
-                {DAYS.map((label, index) => {
+              <div role="group" aria-label={t("example.pickDay")} className="grid grid-cols-5 gap-2">
+                {days.map((label, index) => {
                   const on = index === day
                   return (
                     <button
-                      key={label}
+                      key={index}
                       type="button"
                       aria-pressed={on}
                       onClick={() => setDay(index)}
                       className={cn(
-                        "h-10 rounded-lg text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(pointer:coarse)]:h-11",
+                        // Some languages write a weekday small; alone on a button it starts with a capital all the same.
+                        "h-10 rounded-lg text-sm font-semibold transition-colors duration-150 first-letter:uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(pointer:coarse)]:h-11",
                         on ? "bg-brand text-brand-foreground" : "bg-brand-soft text-brand-soft-foreground hover:ring-2 hover:ring-brand",
                       )}
                     >
@@ -219,12 +217,12 @@ export function LandingHero({ site }: { site: string }) {
                 })}
               </div>
 
-              <div role="group" aria-label="Pick a time" className="grid grid-cols-4 gap-2">
-                {TIMES.map((label, index) => {
+              <div role="group" aria-label={t("example.pickTime")} className="grid grid-cols-4 gap-2">
+                {times.map((label, index) => {
                   const on = index === time
                   return (
                     <button
-                      key={label}
+                      key={index}
                       type="button"
                       aria-pressed={on}
                       onClick={() => setTime(index)}
@@ -242,20 +240,20 @@ export function LandingHero({ site }: { site: string }) {
               <div className="flex items-center justify-between gap-3 border-t pt-3">
                 <p className="min-w-0 text-[0.8125rem] leading-5 tabular-nums text-muted-foreground" aria-live="polite">
                   <span className="block text-sm font-medium text-foreground">
-                    {picked.name} · {picked.price}
+                    {t("example.picked", { name: sessionName(picked), price: sessionPrice(picked) })}
                   </span>
-                  {DAYS[day]}, {TIMES[time]}
+                  <span className="block first-letter:uppercase">{t("example.when", { day: days[day], time: times[time] })}</span>
                 </p>
                 <span
                   aria-hidden
                   className="inline-flex h-10 min-w-24 shrink-0 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground"
                 >
-                  Book
+                  {t("example.book")}
                 </span>
               </div>
             </div>
           </div>
-          <figcaption className="sr-only">This is what booking you on {BRAND.name} looks like.</figcaption>
+          <figcaption className="sr-only">{t("example.caption", { brand: BRAND.name })}</figcaption>
         </figure>
       </div>
     </section>
