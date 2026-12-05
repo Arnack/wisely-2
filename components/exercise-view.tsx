@@ -1,6 +1,7 @@
 "use client"
 
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "react"
+import { useTranslations } from "next-intl"
 import { DndContext, DragOverlay, PointerSensor, pointerWithin, rectIntersection, useDraggable, useDroppable, useSensor, useSensors, type CollisionDetection, type DragEndEvent } from "@dnd-kit/core"
 import { Check, ExternalLink, GripVertical, X } from "lucide-react"
 import { fold, isWhole, safeLink, unitOffsets, youtubeId, type Answer, type Mark, type View } from "@/lib/exercises"
@@ -59,12 +60,13 @@ const TONE: Record<Mark, string> = {
 }
 
 function MarkIcon({ mark, className }: { mark: Mark | null; className?: string }) {
+  const t = useTranslations("exercise")
   if (!mark) return null
   const Icon = mark === "right" ? Check : X
   return (
     <>
       <Icon className={cn("size-3.5 shrink-0", mark === "right" ? "text-success" : "text-destructive", className)} aria-hidden />
-      <span className="sr-only">{mark === "right" ? "right" : "wrong"}</span>
+      <span className="sr-only">{mark === "right" ? t("mark.right") : t("mark.wrong")}</span>
     </>
   )
 }
@@ -300,6 +302,7 @@ const said = (answer: Answer | null | undefined) => (Array.isArray(answer) ? ans
 
 /** A blank that is only looked at: what the student put there, or nothing yet. */
 function Static({ answer, mark, block }: { answer: Answer | null | undefined; mark: Mark | null; block?: boolean }) {
+  const t = useTranslations("exercise")
   const text = said(answer)
   return (
     <span
@@ -310,7 +313,7 @@ function Static({ answer, mark, block }: { answer: Answer | null | undefined; ma
         mark && TONE[mark],
       )}
     >
-      {text ? <span className="min-w-0 break-words py-1">{text}</span> : <span className="sr-only">not answered yet</span>}
+      {text ? <span className="min-w-0 break-words py-1">{text}</span> : <span className="sr-only">{t("player.notAnswered")}</span>}
       <MarkIcon mark={mark} />
     </span>
   )
@@ -331,6 +334,7 @@ function Shown({ answer, mark, right, block }: { answer: Answer | null | undefin
 }
 
 export function ExercisePlayer({ view, answers, marks, shown = null, onAnswer, readOnly = false, typing = "pause", className }: ExercisePlayerProps) {
+  const t = useTranslations("exercise")
   const dndId = useId()
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
   const [picked, setPicked] = useState<From | null>(null)
@@ -440,7 +444,7 @@ export function ExercisePlayer({ view, answers, marks, shown = null, onAnswer, r
   }
 
   const blank = (unit: number, gap?: { options: string[]; pick: number }) => {
-    const label = `Gap ${unit + 1}`
+    const label = t("player.gap", { number: unit + 1 })
     if (shown) return <Shown answer={answers[unit]} mark={markOf(unit)} right={shown[unit]} />
     if (view.kind === "bank") return slot(unit, label, true)
     if (view.kind === "gaps") {
@@ -451,8 +455,8 @@ export function ExercisePlayer({ view, answers, marks, shown = null, onAnswer, r
       const now = many(unit)
       const mark = markOf(unit)
       return (
-        <span role="group" aria-label={`${label}: choose ${gap.pick}`} className="mx-1 inline-flex flex-wrap items-center gap-1 rounded-md border border-dashed border-input px-1 py-0.5 align-middle">
-          <span className="px-1 text-xs leading-4 text-muted-foreground">choose {gap.pick}</span>
+        <span role="group" aria-label={t("player.gapChoose", { number: unit + 1, count: gap.pick })} className="mx-1 inline-flex flex-wrap items-center gap-1 rounded-md border border-dashed border-input px-1 py-0.5 align-middle">
+          <span className="px-1 text-xs leading-4 text-muted-foreground">{t("player.choose", { count: gap.pick })}</span>
           {gap.options.map((option) => {
             const on = now.includes(option)
             return (
@@ -543,7 +547,7 @@ export function ExercisePlayer({ view, answers, marks, shown = null, onAnswer, r
           {view.lefts.map((left, unit) => (
             <li key={unit} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-3">
               <span className="flex min-h-9 items-center rounded-md border bg-card px-3 py-1.5 text-[0.9375rem] leading-5">{left}</span>
-              {slot(unit, `The match for ${left}`, false)}
+              {slot(unit, t("player.matchFor", { item: left }), false)}
             </li>
           ))}
         </ul>
@@ -566,7 +570,7 @@ export function ExercisePlayer({ view, answers, marks, shown = null, onAnswer, r
                 className={cn("flex min-h-11 gap-1.5 rounded-lg border border-dashed border-input p-1.5", long ? "flex-col items-stretch" : "flex-wrap items-center", mark && TONE[mark])}
               >
                 {placed.length === 0 && (
-                  <span className="px-1.5 py-1 text-sm leading-5 text-muted-foreground">{locked ? "Nothing here yet" : long ? "Tap the lines in order, or drag them here" : "Tap the words in order, or drag them here"}</span>
+                  <span className="px-1.5 py-1 text-sm leading-5 text-muted-foreground">{locked ? t("player.order.empty") : long ? t("player.order.hintLines") : t("player.order.hintWords")}</span>
                 )}
                 {placed.map((word, at) => (
                   <SeqChip
@@ -584,7 +588,7 @@ export function ExercisePlayer({ view, answers, marks, shown = null, onAnswer, r
               {!shown && pool(item.parts, placed, unit)}
               {shown && mark !== "right" && Array.isArray(key) && (
                 <p className="text-[0.9375rem] leading-6">
-                  <span className="text-muted-foreground">Answer: </span>
+                  <span className="text-muted-foreground">{t("player.order.answer")} </span>
                   {long ? (
                     <span className="mt-1 block space-y-1">
                       {key.map((part, at) => (
@@ -623,7 +627,7 @@ export function ExercisePlayer({ view, answers, marks, shown = null, onAnswer, r
                   />
                 ),
             )}
-            {placedCount === view.pool.length && <span className="px-1.5 text-sm leading-5 text-muted-foreground">Everything is sorted.</span>}
+            {placedCount === view.pool.length && <span className="px-1.5 text-sm leading-5 text-muted-foreground">{t("player.groups.allSorted")}</span>}
           </Zone>
         )}
         <div className={cn("grid grid-cols-1 gap-3 sm:grid-cols-2", view.names.length === 3 && "lg:grid-cols-3", view.names.length >= 4 && "lg:grid-cols-4")}>
@@ -662,7 +666,7 @@ export function ExercisePlayer({ view, answers, marks, shown = null, onAnswer, r
                   type="button"
                   className="mt-2 rounded text-[0.8125rem] font-medium leading-5 text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  Put “{picked.text}” here
+                  {t("player.groups.putHere", { word: picked.text })}
                 </button>
               )}
             </Zone>
@@ -683,7 +687,7 @@ export function ExercisePlayer({ view, answers, marks, shown = null, onAnswer, r
       }}
       onDragEnd={onDragEnd}
       onDragCancel={() => setDragged(null)}
-      accessibility={{ screenReaderInstructions: { draggable: "Press Enter to pick this word up, then Enter on the place for it." } }}
+      accessibility={{ screenReaderInstructions: { draggable: t("player.dragInstructions") } }}
     >
       <div className={className}>{body}</div>
       <DragOverlay dropAnimation={null}>
@@ -700,12 +704,13 @@ export function ExercisePlayer({ view, answers, marks, shown = null, onAnswer, r
 
 /** How an exercise stands, as a bar: green for right, red for wrong, the rest still to do. */
 export function ExerciseProgress({ total, right, wrong, className }: { total: number; right: number; wrong: number; className?: string }) {
+  const t = useTranslations("exercise")
   const share = (count: number) => `${(count / Math.max(1, total)) * 100}%`
   return (
     <div className={cn("flex items-center gap-2.5", className)}>
       <div
         role="img"
-        aria-label={`${right} of ${total} right${wrong > 0 ? `, ${wrong} wrong` : ""}`}
+        aria-label={wrong > 0 ? t("progress.labelWithWrong", { right, total, wrong }) : t("progress.label", { right, total })}
         className="flex h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-foreground/10"
       >
         <span className="bg-success transition-[width] duration-300 ease-out" style={{ width: share(right) }} />
@@ -720,6 +725,7 @@ export function ExerciseProgress({ total, right, wrong, className }: { total: nu
 
 /** What stands above an exercise: a text to read, and a video or a recording to follow. */
 export function ExerciseIntro({ passage, link, className }: { passage: string; link: string; className?: string }) {
+  const t = useTranslations("exercise")
   const text = passage.trim()
   const safe = safeLink(link)
   const video = youtubeId(link)
@@ -738,7 +744,7 @@ export function ExerciseIntro({ passage, link, className }: { passage: string; l
         <div className="aspect-video w-full max-w-xl overflow-hidden rounded-lg border bg-muted">
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${video}`}
-            title="Video for this exercise"
+            title={t("intro.videoTitle")}
             loading="lazy"
             allow="encrypted-media; picture-in-picture; fullscreen"
             referrerPolicy="strict-origin-when-cross-origin"

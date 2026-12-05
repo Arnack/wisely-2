@@ -1,11 +1,14 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
 import { ArrowLeft, Copy, LoaderCircle, Mic, MicOff, RotateCcw, TriangleAlert, Video, VideoOff, Volume2 } from "lucide-react"
 import { ControlButton, Initials, StreamVideo } from "@/components/call-parts"
+import { LocaleSwitch } from "@/components/locale-switch"
 import type { LocalMedia, MediaDeviceChoice } from "@/hooks/use-local-media"
 import { BRAND } from "@/lib/brand"
 import { firstName } from "@/lib/format"
+import { dateLocale } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 interface CallLobbyProps {
@@ -39,6 +42,7 @@ function audioContextClass(): AudioContextClass | null {
  * let the meter start yet), so silence is never reported as "we can't hear you".
  */
 function MicLevel({ stream, on }: { stream: MediaStream | null; on: boolean }) {
+  const t = useTranslations("lobby.mic")
   const bar = useRef<HTMLSpanElement>(null)
   const [heard, setHeard] = useState(false)
   const [running, setRunning] = useState(false)
@@ -101,15 +105,7 @@ function MicLevel({ stream, on }: { stream: MediaStream | null; on: boolean }) {
     }
   }, [track])
 
-  const note = !track
-    ? "No microphone found"
-    : !on
-      ? "Your microphone is muted"
-      : heard
-        ? "We can hear you"
-        : running
-          ? "Say something: the bar should move"
-          : "Say something to test your microphone"
+  const note = !track ? t("none") : !on ? t("muted") : heard ? t("heard") : running ? t("sayToMove") : t("sayToTest")
 
   return (
     <div className="mt-3 flex items-center gap-3">
@@ -170,32 +166,34 @@ function useTestSound(speakerId: string) {
   return { play, playing }
 }
 
-/** "Today, 16:00 to 16:50", in the viewer's own time. */
-function whenLine(now: number, scheduledAt: string, minutes: number): string {
+/**
+ * The parts of "Today, 16:00 to 16:50", in the viewer's own time: which day it
+ * is (a day next to today has a word of its own; any other is `other`, and is
+ * written as `date`), and the clock at each end. The message puts them together.
+ */
+function whenParts(now: number, scheduledAt: string, minutes: number, locale: string) {
   const start = new Date(scheduledAt)
   const end = new Date(start.getTime() + minutes * 60_000)
   const dayOf = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
   const days = Math.round((dayOf(start) - dayOf(new Date(now))) / 86_400_000)
-  const day =
-    days === 0
-      ? "Today"
-      : days === 1
-        ? "Tomorrow"
-        : days === -1
-          ? "Yesterday"
-          : start.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })
-  const time = (date: Date) => date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
-  return `${day}, ${time(start)} to ${time(end)}`
+  // English keeps the form of the viewer's own computer, as before translation.
+  const tag = locale === "en" ? undefined : dateLocale(locale)
+  const time = (date: Date) => date.toLocaleTimeString(tag, { hour: "2-digit", minute: "2-digit" })
+  return {
+    day: days === 0 ? "today" : days === 1 ? "tomorrow" : days === -1 ? "yesterday" : "other",
+    date: start.toLocaleDateString(tag, { weekday: "short", day: "numeric", month: "short" }),
+    start: time(start),
+    end: time(end),
+  }
 }
 
-/** "starts in 12 min", "has started", or nothing when it is far off or over. */
-function startsLine(now: number, scheduledAt: string, minutes: number): string {
+/** How soon it starts: the minutes left, 0 once it has started, or null when it is far off or over. */
+function startsIn(now: number, scheduledAt: string, minutes: number): number | null {
   const start = new Date(scheduledAt).getTime()
   const end = start + minutes * 60_000
   const left = Math.ceil((start - now) / 60_000)
-  if (left > 60 || now >= end) return ""
-  if (left >= 1) return `starts in ${left} min`
-  return "has started"
+  if (left > 60 || now >= end) return null
+  return left >= 1 ? left : 0
 }
 
 const selectClass =
@@ -215,13 +213,14 @@ function DeviceSelect({
   /** An entry before the devices, for "whatever the computer uses". */
   first?: string
 }) {
+  const t = useTranslations("lobby.devices")
   return (
     <>
       <span className="text-sm text-room-muted">{label}</span>
       <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)} className={selectClass} style={{ colorScheme: "dark" }}>
         {first && <option value="">{first}</option>}
         {/* The device in use, when the browser's list does not name it. */}
-        {!first && value && !options.some((option) => option.id === value) && <option value={value}>In use now</option>}
+        {!first && value && !options.some((option) => option.id === value) && <option value={value}>{t("inUse")}</option>}
         {options.map((option) => (
           <option key={option.id} value={option.id}>
             {option.label}
@@ -240,6 +239,12 @@ function DeviceSelect({
  * phone Join comes before the device pickers for the same reason.
  */
 export function CallLobby({ media, userName, title, isTest, otherName, appointment, full, onJoin, onBack, onCopyLink }: CallLobbyProps) {
+  const t = useTranslations("lobby")
+  // The microphone and camera buttons are the room's own, and are named as they are there.
+  const controls = useTranslations("call.controls")
+  const actions = useTranslations("common.actions")
+  const locale = useLocale()
+
   // The clock is the viewer's: nothing about time is drawn until the page is in their browser.
   const [now, setNow] = useState<number | null>(null)
   useEffect(() => {
@@ -252,15 +257,15 @@ export function CallLobby({ media, userName, title, isTest, otherName, appointme
 
   const mediaNotice =
     media.access === "blocked"
-      ? "Your browser is blocking the camera and microphone. Allow them from the address bar, then try again."
+      ? t("media.blocked")
       : media.access === "unavailable"
-        ? "No camera or microphone was found. You can still join to watch and listen."
+        ? t("media.unavailable")
         : media.access === "audio-only"
-          ? "No camera found, so you'll join with sound only."
+          ? t("media.audioOnly")
           : ""
 
-  const starts = appointment && now ? startsLine(now, appointment.scheduledAt, appointment.durationMinutes) : ""
-  const when = appointment && now ? whenLine(now, appointment.scheduledAt, appointment.durationMinutes) : ""
+  const starts = appointment && now ? startsIn(now, appointment.scheduledAt, appointment.durationMinutes) : null
+  const when = appointment && now ? whenParts(now, appointment.scheduledAt, appointment.durationMinutes, locale) : null
   const seenBy = firstName(otherName)
 
   const { cameras, mics, speakers } = media.devices
@@ -274,14 +279,17 @@ export function CallLobby({ media, userName, title, isTest, otherName, appointme
           {BRAND.name}
           <span aria-hidden className="size-1.5 rounded-full bg-room-accent" />
         </p>
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-room-muted transition-colors hover:bg-white/10 hover:text-room-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent"
-        >
-          <ArrowLeft className="size-4" aria-hidden />
-          Back
-        </button>
+        <div className="flex items-center gap-1">
+          <LocaleSwitch tone="room" />
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-room-muted transition-colors hover:bg-white/10 hover:text-room-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent"
+          >
+            <ArrowLeft className="size-4" aria-hidden />
+            {actions("back")}
+          </button>
+        </div>
       </header>
 
       <main className="flex flex-1 items-center justify-center px-4 pb-6">
@@ -298,19 +306,17 @@ export function CallLobby({ media, userName, title, isTest, otherName, appointme
                   ) : (
                     <Initials name={userName} className="size-20 text-2xl" />
                   )}
-                  <p className="text-sm text-room-muted">
-                    {media.access === "asking" ? "Asking for your camera and microphone…" : "Your camera is off"}
-                  </p>
+                  <p className="text-sm text-room-muted">{media.access === "asking" ? t("preview.asking") : t("preview.cameraOff")}</p>
                 </div>
               )}
               {media.access !== "asking" && (
                 <p className="absolute left-3 top-3 rounded-md bg-room/70 px-2 py-1 text-xs font-medium backdrop-blur">
-                  {isTest || !seenBy ? "You" : `You, as ${seenBy} will see you`}
+                  {isTest || !seenBy ? t("preview.you") : t("preview.youSeenBy", { name: seenBy })}
                 </p>
               )}
               <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2">
                 <ControlButton
-                  label={media.micOn ? "Mute microphone" : "Unmute microphone"}
+                  label={media.micOn ? controls("mute") : controls("unmute")}
                   pressed={!media.micOn}
                   tone={media.micOn ? "default" : "off"}
                   disabled={!media.hasMic}
@@ -320,7 +326,7 @@ export function CallLobby({ media, userName, title, isTest, otherName, appointme
                   {media.micOn ? <Mic aria-hidden /> : <MicOff aria-hidden />}
                 </ControlButton>
                 <ControlButton
-                  label={media.cameraOn ? "Turn camera off" : "Turn camera on"}
+                  label={media.cameraOn ? controls("cameraOff") : controls("cameraOn")}
                   pressed={!media.cameraOn}
                   tone={media.cameraOn ? "default" : "off"}
                   disabled={!media.hasCamera}
@@ -338,20 +344,32 @@ export function CallLobby({ media, userName, title, isTest, otherName, appointme
           <div className="flex min-w-0 flex-col">
             <div className="order-1">
               <p className="text-xs font-semibold uppercase leading-4 tracking-[0.08em] text-room-accent">
-                {isTest ? "Test call" : starts ? `Your session · ${starts}` : "Your session"}
+                {isTest
+                  ? t("test.eyebrow")
+                  : starts === null
+                    ? t("session.eyebrow")
+                    : starts >= 1
+                      ? t("session.startsIn", { minutes: starts })
+                      : t("session.started")}
               </p>
-              <h1 className="type-h2 mt-2 text-balance">{isTest ? "Check your setup" : title}</h1>
+              <h1 className="type-h2 mt-2 text-balance">{isTest ? t("test.title") : title}</h1>
               <p className="mt-1.5 text-room-muted">
                 {isTest
-                  ? "Open this page in a second browser or on your phone to see both sides."
-                  : [when && `${when}.`, otherName && `With ${otherName}.`].filter(Boolean).join(" ") || "Check your camera and sound, then join."}
+                  ? t("test.hint")
+                  : when && otherName
+                    ? t("session.whenWith", { ...when, name: otherName })
+                    : when
+                      ? t("session.when", when)
+                      : otherName
+                        ? t("session.with", { name: otherName })
+                        : t("session.check")}
               </p>
             </div>
 
             {full ? (
               <p role="alert" className="order-2 mt-4 flex items-start gap-2.5 rounded-lg bg-white/10 p-3 text-sm">
                 <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-                Two people are already in this call. If one of them is you, close the other tab first.
+                {t("full")}
               </p>
             ) : (
               mediaNotice && (
@@ -367,7 +385,7 @@ export function CallLobby({ media, userName, title, isTest, otherName, appointme
                       className="ml-[1.625rem] mt-1.5 inline-flex items-center gap-1.5 font-medium text-room-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent"
                     >
                       <RotateCcw className="size-3.5" aria-hidden />
-                      Try again
+                      {actions("tryAgain")}
                     </button>
                   )}
                 </div>
@@ -377,9 +395,17 @@ export function CallLobby({ media, userName, title, isTest, otherName, appointme
             {/* Camera, microphone and speakers: after Join on a phone, so Join stays in view. */}
             {hasPickers && (
               <div className="order-4 mt-5 grid grid-cols-[5.75rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 md:order-3">
-                {cameras.length > 0 && <DeviceSelect label="Camera" value={media.cameraId} options={cameras} onChange={media.chooseCamera} />}
-                {mics.length > 0 && <DeviceSelect label="Microphone" value={media.micId} options={mics} onChange={media.chooseMic} />}
-                {pickSpeaker && <DeviceSelect label="Sound" value={media.speakerId} options={speakers} onChange={media.chooseSpeaker} first="Your computer's choice" />}
+                {cameras.length > 0 && <DeviceSelect label={t("devices.camera")} value={media.cameraId} options={cameras} onChange={media.chooseCamera} />}
+                {mics.length > 0 && <DeviceSelect label={t("devices.microphone")} value={media.micId} options={mics} onChange={media.chooseMic} />}
+                {pickSpeaker && (
+                  <DeviceSelect
+                    label={t("devices.sound")}
+                    value={media.speakerId}
+                    options={speakers}
+                    onChange={media.chooseSpeaker}
+                    first={t("devices.computerChoice")}
+                  />
+                )}
               </div>
             )}
 
@@ -391,7 +417,7 @@ export function CallLobby({ media, userName, title, isTest, otherName, appointme
                 className="inline-flex h-[3.25rem] items-center justify-center gap-2 rounded-md bg-room-accent px-6 text-base font-medium text-room-accent-foreground shadow-[3px_3px_0_oklch(var(--room-foreground))] transition-[background-color,box-shadow,transform] duration-150 hover:bg-room-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent focus-visible:ring-offset-2 focus-visible:ring-offset-room active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_oklch(var(--room-foreground))] disabled:pointer-events-none disabled:opacity-50"
               >
                 <Video className="size-5" aria-hidden />
-                {full ? "Try to join again" : "Join call"}
+                {full ? t("joinAgain") : t("join")}
               </button>
               <div className="flex flex-wrap items-center justify-between gap-x-3">
                 <button
@@ -401,7 +427,7 @@ export function CallLobby({ media, userName, title, isTest, otherName, appointme
                   className="inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-room-muted transition-colors hover:bg-white/10 hover:text-room-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent disabled:text-room-accent"
                 >
                   <Volume2 className="size-4" aria-hidden />
-                  {sound.playing ? "Playing…" : "Play a test sound"}
+                  {sound.playing ? t("testSoundPlaying") : t("testSound")}
                 </button>
                 {isTest && (
                   <button
@@ -410,15 +436,13 @@ export function CallLobby({ media, userName, title, isTest, otherName, appointme
                     className="inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-room-muted transition-colors hover:bg-white/10 hover:text-room-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent"
                   >
                     <Copy className="size-4" aria-hidden />
-                    Copy link
+                    {actions("copyLink")}
                   </button>
                 )}
               </div>
             </div>
 
-            <p className="order-5 mt-2 text-[0.8125rem] leading-5 text-room-muted">
-              The call is not recorded. Sound and video go directly between the two of you.
-            </p>
+            <p className="order-5 mt-2 text-[0.8125rem] leading-5 text-room-muted">{t("notRecorded")}</p>
           </div>
         </div>
       </main>

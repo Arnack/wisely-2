@@ -1,12 +1,17 @@
+import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
+import { getTranslations } from "next-intl/server"
 import { VideoCall } from "@/components/video-call"
 import { bookingByToken, bookingServer } from "@/lib/bookings-server"
 import { isBookingToken } from "@/lib/bookings-http"
 import { appointmentRoomName, callWindowState } from "@/lib/call-window"
-import { fieldWords } from "@/lib/expert-field"
+import { fieldArgs } from "@/lib/expert-field"
 import { safeCallUrl } from "@/lib/scheduling"
 
-export const metadata = { title: "Call", robots: { index: false, follow: false } }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("call.meta")
+  return { title: t("title"), robots: { index: false, follow: false } }
+}
 
 /**
  * The call room of a booking, entered by the booking's secret link: no account
@@ -30,6 +35,8 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
 
   if (callWindowState(view.scheduled_at, view.duration_minutes) !== "open") redirect(back)
 
+  const common = await getTranslations("common")
+
   return (
     <VideoCall
       roomName={appointmentRoomName(view.id)}
@@ -38,7 +45,8 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
       userId={`client-${view.client.id}`}
       userName={view.client.name}
       guestToken={token}
-      peerName={view.expert.name || `your ${fieldWords(view.expert.field).pro}`}
+      // With no name the room has sentences of its own ("Waiting for the other person"); a stand-in is not a name.
+      peerName={view.expert.name || undefined}
       returnTo={back}
       appointment={{
         id: view.id,

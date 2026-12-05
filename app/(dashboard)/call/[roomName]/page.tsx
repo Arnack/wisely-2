@@ -1,14 +1,20 @@
+import type { Metadata } from "next"
 import { redirect } from "next/navigation"
+import { getTranslations } from "next-intl/server"
 import { createClient } from "@/lib/supabase/server"
 import { getViewer } from "@/lib/viewer"
 import { VideoCall } from "@/components/video-call"
 import { SESSION_NOTES_NEED_PRO, WHITEBOARD_NEEDS_PRO } from "@/lib/billing"
-import { fieldWords } from "@/lib/expert-field"
+import { fieldArgs, fieldWords } from "@/lib/expert-field"
 import { firstName } from "@/lib/format"
+import { appLocale } from "@/lib/i18n-server"
 import { APPOINTMENT_ROOM_PREFIX, TEST_ROOM_PREFIX, callWindowState } from "@/lib/call-window"
 import { safeCallUrl } from "@/lib/scheduling"
 
-export const metadata = { title: "Call" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations({ locale: await appLocale(), namespace: "call.meta" })
+  return { title: t("title") }
+}
 
 interface CallPageProps {
   params: Promise<{
@@ -124,6 +130,7 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
   }
 
   const words = fieldWords(appointment.expert_profiles?.field)
+  const t = await getTranslations({ locale: await appLocale(), namespace: "call" })
   const peerName: string | undefined = isCustomer
     ? appointment.expert_profiles?.users?.full_name
     : appointment.clients?.name
@@ -145,7 +152,7 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
         isBookedExpert && (!SESSION_NOTES_NEED_PRO || appointment.expert_profiles?.subscription_type === "premium")
           ? {
               appointmentId: appointment.id,
-              clientName: firstName(appointment.clients?.name) || `your ${words.client}`,
+              clientName: firstName(appointment.clients?.name) || t("yourClient", fieldArgs(appointment.expert_profiles?.field)),
               meeting: words.meeting,
             }
           : null

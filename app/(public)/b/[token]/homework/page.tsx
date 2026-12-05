@@ -1,12 +1,17 @@
+import type { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { getTranslations } from "next-intl/server"
 import { HomeworkSheet } from "@/components/homework-sheet"
 import { bookingByToken, bookingServer } from "@/lib/bookings-server"
 import { isBookingToken } from "@/lib/bookings-http"
-import { fieldWords } from "@/lib/expert-field"
+import { fieldArgs } from "@/lib/expert-field"
 import { firstName } from "@/lib/format"
 import { homeworkForStudent } from "@/lib/homework-server"
 
-export const metadata = { title: "Exercises", robots: { index: false, follow: false } }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("homework")
+  return { title: t("meta.title"), robots: { index: false, follow: false } }
+}
 
 /**
  * The exercises an expert gave after a session, reached from the booking's own
@@ -25,7 +30,8 @@ export default async function BookingHomeworkPage({ params }: { params: Promise<
     <HomeworkSheet
       initial={items}
       access={{ token }}
-      from={firstName(view.expert.name) || `your ${fieldWords(view.expert.field).pro}`}
+      from={firstName(view.expert.name)}
+      pro={fieldArgs(view.expert.field).pro}
       backHref={`/b/${token}`}
     />
   )

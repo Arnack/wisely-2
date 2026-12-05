@@ -2,6 +2,7 @@
 
 import type React from "react"
 import { useEffect, useRef, useState } from "react"
+import { useTranslations } from "next-intl"
 import { Eraser, Highlighter, Pencil, Trash2, Type, Undo2 } from "lucide-react"
 import { BOARD_HEIGHT, BOARD_WIDTH, type BoardItem, type CallBoardState } from "@/hooks/use-call-board"
 import { cn } from "@/lib/utils"
@@ -9,22 +10,24 @@ import { cn } from "@/lib/utils"
 /**
  * Ink is content, not theme: a red line must be the same red on both screens,
  * whatever theme each person uses. So these are fixed, like the sheet itself.
+ * `key` is the colour's name among the messages (board: colors.*).
  */
 const COLORS = [
-  { name: "Black", value: "#1f1b16" },
-  { name: "Green", value: "#1f7a63" },
-  { name: "Red", value: "#c8372d" },
-  { name: "Amber", value: "#c9820f" },
+  { key: "black", value: "#1f1b16" },
+  { key: "green", value: "#1f7a63" },
+  { key: "red", value: "#c8372d" },
+  { key: "amber", value: "#c9820f" },
 ] as const
 const PAPER = "#fbfaf6"
 
 type Tool = "pen" | "marker" | "text" | "eraser"
 
-const TOOLS: { value: Tool; label: string; icon: typeof Pencil }[] = [
-  { value: "pen", label: "Pen", icon: Pencil },
-  { value: "marker", label: "Highlighter", icon: Highlighter },
-  { value: "text", label: "Text", icon: Type },
-  { value: "eraser", label: "Eraser", icon: Eraser },
+/** Each tool's name is a message (board: tools.*). */
+const TOOLS: { value: Tool; icon: typeof Pencil }[] = [
+  { value: "pen", icon: Pencil },
+  { value: "marker", icon: Highlighter },
+  { value: "text", icon: Type },
+  { value: "eraser", icon: Eraser },
 ]
 
 const PEN_SIZE = 5
@@ -87,6 +90,7 @@ interface CallBoardProps {
  * React, so drawing stays smooth however much is on the sheet.
  */
 export function CallBoard({ board, connected, peerName, className }: CallBoardProps) {
+  const t = useTranslations("board")
   const [tool, setTool] = useState<Tool>("pen")
   const [color, setColor] = useState<string>(COLORS[0].value)
   const [confirmClear, setConfirmClear] = useState(false)
@@ -207,10 +211,14 @@ export function CallBoard({ board, connected, peerName, className }: CallBoardPr
 
   const note =
     board.peerHasBoard === false
-      ? `${peerName || "The other person"} has an older version of this page open and can't see the board. Ask them to reload it.`
+      ? peerName
+        ? t("note.peerOld", { name: peerName })
+        : t("note.peerOldNoName")
       : !connected
-        ? `Only you see this for now. ${peerName || "The other person"} gets it on joining.`
-        : "The board lasts for this call. It is not saved."
+        ? peerName
+          ? t("note.alone", { name: peerName })
+          : t("note.aloneNoName")
+        : t("note.notSaved")
 
   const button = (on: boolean) =>
     cn(
@@ -225,7 +233,7 @@ export function CallBoard({ board, connected, peerName, className }: CallBoardPr
       <svg
         ref={svg}
         role="img"
-        aria-label="Whiteboard"
+        aria-label={t("label")}
         viewBox={`0 0 ${BOARD_WIDTH} ${BOARD_HEIGHT}`}
         className={cn("size-full touch-none select-none", tool === "text" ? "cursor-text" : tool === "eraser" ? "cursor-cell" : "cursor-crosshair")}
         onPointerDown={onPointerDown}
@@ -254,7 +262,7 @@ export function CallBoard({ board, connected, peerName, className }: CallBoardPr
           autoFocus
           value={draft}
           maxLength={200}
-          aria-label="Text for the board"
+          aria-label={t("textLabel")}
           onChange={(event) => setDraft(event.target.value)}
           onBlur={commitText}
           onKeyDown={(event) => {
@@ -273,12 +281,12 @@ export function CallBoard({ board, connected, peerName, className }: CallBoardPr
       <div className="absolute left-2 top-2 z-10 max-w-[calc(100%-1rem)]">
         <div
           role="toolbar"
-          aria-label="Drawing tools"
+          aria-label={t("toolsLabel")}
           aria-orientation="vertical"
           className="flex flex-wrap items-center gap-0.5 rounded-xl bg-room/90 p-1 shadow-lg ring-1 ring-white/10 backdrop-blur sm:flex-col sm:flex-nowrap"
         >
-          {TOOLS.map(({ value, label, icon: Icon }) => (
-            <button key={value} type="button" aria-label={label} title={label} aria-pressed={tool === value} onClick={() => setTool(value)} className={button(tool === value)}>
+          {TOOLS.map(({ value, icon: Icon }) => (
+            <button key={value} type="button" aria-label={t(`tools.${value}`)} title={t(`tools.${value}`)} aria-pressed={tool === value} onClick={() => setTool(value)} className={button(tool === value)}>
               <Icon aria-hidden />
             </button>
           ))}
@@ -287,8 +295,8 @@ export function CallBoard({ board, connected, peerName, className }: CallBoardPr
             <button
               key={item.value}
               type="button"
-              aria-label={item.name}
-              title={item.name}
+              aria-label={t(`colors.${item.key}`)}
+              title={t(`colors.${item.key}`)}
               aria-pressed={color === item.value}
               onClick={() => {
                 setColor(item.value)
@@ -304,13 +312,13 @@ export function CallBoard({ board, connected, peerName, className }: CallBoardPr
             </button>
           ))}
           <span aria-hidden className={divider} />
-          <button type="button" aria-label="Undo" title="Undo your last line" onClick={board.undo} disabled={!board.items.some((item) => item.mine)} className={cn(button(false), "disabled:opacity-40")}>
+          <button type="button" aria-label={t("undo.label")} title={t("undo.title")} onClick={board.undo} disabled={!board.items.some((item) => item.mine)} className={cn(button(false), "disabled:opacity-40")}>
             <Undo2 aria-hidden />
           </button>
           <button
             type="button"
-            aria-label="Clear the board"
-            title="Clear the board"
+            aria-label={t("clear.label")}
+            title={t("clear.label")}
             aria-expanded={confirmClear}
             onClick={() => setConfirmClear(!confirmClear)}
             disabled={board.items.length === 0}
@@ -324,10 +332,10 @@ export function CallBoard({ board, connected, peerName, className }: CallBoardPr
         {confirmClear && (
           <div
             role="alertdialog"
-            aria-label="Clear the board"
+            aria-label={t("clear.label")}
             className="absolute left-0 top-full z-20 mt-1 flex items-center gap-1 whitespace-nowrap rounded-xl bg-room/95 p-1.5 pl-3 shadow-lg ring-1 ring-white/10 backdrop-blur sm:bottom-0 sm:left-full sm:top-auto sm:ml-1 sm:mt-0"
           >
-            <span className="mr-1.5 text-[0.8125rem] text-room-foreground">Clear it for both of you?</span>
+            <span className="mr-1.5 text-[0.8125rem] text-room-foreground">{t("clear.question")}</span>
             <button
               type="button"
               onClick={() => {
@@ -336,14 +344,14 @@ export function CallBoard({ board, connected, peerName, className }: CallBoardPr
               }}
               className="h-9 rounded-lg bg-room-foreground px-3 text-[0.8125rem] font-medium text-room transition-colors hover:bg-room-foreground/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent"
             >
-              Clear
+              {t("clear.confirm")}
             </button>
             <button
               type="button"
               onClick={() => setConfirmClear(false)}
               className="h-9 rounded-lg px-3 text-[0.8125rem] font-medium text-room-foreground transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent"
             >
-              Keep
+              {t("clear.keep")}
             </button>
           </div>
         )}

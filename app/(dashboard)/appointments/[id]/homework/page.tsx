@@ -1,14 +1,20 @@
+import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
+import { getTranslations } from "next-intl/server"
 import { HomeworkSheet } from "@/components/homework-sheet"
 import { bookingServer } from "@/lib/bookings-server"
 import { isUuid } from "@/lib/bookings-http"
-import { fieldWords } from "@/lib/expert-field"
+import { fieldArgs } from "@/lib/expert-field"
 import { firstName } from "@/lib/format"
 import { homeworkForStudent } from "@/lib/homework-server"
+import { appLocale } from "@/lib/i18n-server"
 import { createClient } from "@/lib/supabase/server"
 import { getViewer } from "@/lib/viewer"
 
-export const metadata = { title: "Exercises" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations({ locale: await appLocale(), namespace: "homework" })
+  return { title: t("meta.title") }
+}
 
 /** The exercises given after one of the signed-in person's own bookings. */
 export default async function AppointmentHomeworkPage({ params }: { params: Promise<{ id: string }> }) {
@@ -31,7 +37,8 @@ export default async function AppointmentHomeworkPage({ params }: { params: Prom
     <HomeworkSheet
       initial={items}
       access={{ appointmentId: id }}
-      from={firstName(expert?.users?.full_name ?? "") || `your ${fieldWords(expert?.field).pro}`}
+      from={firstName(expert?.users?.full_name ?? "")}
+      pro={fieldArgs(expert?.field).pro}
       backHref="/appointments"
     />
   )

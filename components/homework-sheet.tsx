@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import { ArrowLeft, Check, LoaderCircle } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -13,6 +14,7 @@ import { HOMEWORK_TRIES, isBlank, tally, type Answer, type Mark } from "@/lib/ex
 type Access = { token: string } | { appointmentId: string }
 
 function HomeworkCard({ initial, number, access, onChanged }: { initial: StudentHomework; number: number; access: Access; onChanged: (item: StudentHomework) => void }) {
+  const t = useTranslations("homework")
   const [item, setItem] = useState(initial)
   const [answers, setAnswers] = useState<(Answer | null)[]>(initial.answers)
   const [marks, setMarks] = useState<(Mark | null)[]>(initial.marks)
@@ -55,7 +57,7 @@ function HomeworkCard({ initial, number, access, onChanged }: { initial: Student
       })
       const body = await response.json().catch(() => null)
       if (!response.ok || !body?.homework) {
-        setProblem(typeof body?.detail === "string" ? body.detail : "That didn't go through. Try again in a moment.")
+        setProblem(typeof body?.detail === "string" ? body.detail : t("card.status.failed"))
         return
       }
       const next = body.homework as StudentHomework
@@ -65,7 +67,7 @@ function HomeworkCard({ initial, number, access, onChanged }: { initial: Student
       setTouched(false)
       onChanged(next)
     } catch {
-      setProblem("That didn't go through. Try again in a moment.")
+      setProblem(t("card.status.failed"))
     } finally {
       setPending(false)
     }
@@ -75,18 +77,18 @@ function HomeworkCard({ initial, number, access, onChanged }: { initial: Student
     <section aria-label={item.title} className="rounded-xl border bg-card p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <p className="type-overline">Exercise {number}</p>
+          <p className="type-overline">{t("card.number", { number })}</p>
           <h2 className="type-h3 mt-1 break-words">{item.title}</h2>
           {item.instruction && <p className="mt-1 text-[0.9375rem] leading-6 text-muted-foreground">{item.instruction}</p>}
         </div>
         {item.done ? (
           <Badge variant={perfect ? "success" : "muted"} className="shrink-0">
-            {perfect ? "All right" : `Finished · ${item.score} of ${item.total}`}
+            {perfect ? t("card.perfect") : t("card.finished", { score: item.score, total: item.total })}
           </Badge>
         ) : (
           item.tries > 0 && (
             <Badge variant="warning" className="shrink-0">
-              {left === 1 ? "1 try left" : `${left} tries left`}
+              {t("card.triesLeft", { count: left })}
             </Badge>
           )
         )}
@@ -104,20 +106,20 @@ function HomeworkCard({ initial, number, access, onChanged }: { initial: Student
               <span className="text-destructive">{problem}</span>
             ) : item.done ? (
               perfect ? (
-                item.tries === 1 ? "All right on the first try." : `All right on try ${item.tries}.`
+                item.tries === 1 ? t("card.status.perfectFirst") : t("card.status.perfectLater", { tries: item.tries })
               ) : (
-                "That was the last try. The right answers are shown."
+                t("card.status.lastTry")
               )
             ) : item.tries === 0 ? (
-              "Three tries. After each you see what is right and what is not."
+              t("card.status.start")
             ) : (
-              `${item.score} of ${item.total} right. Change what is wrong and check again.`
+              t("card.status.score", { score: item.score, total: item.total })
             )}
           </p>
           {!item.done && (
             <Button onClick={check} disabled={pending || nothing || (item.tries > 0 && !touched)}>
               {pending ? <LoaderCircle className="animate-spin" aria-hidden /> : <Check aria-hidden />}
-              {pending ? "Checking…" : item.tries === 0 ? "Check my answers" : "Check again"}
+              {pending ? t("card.check.pending") : item.tries === 0 ? t("card.check.first") : t("card.check.again")}
             </Button>
           )}
         </div>
@@ -131,7 +133,21 @@ function HomeworkCard({ initial, number, access, onChanged }: { initial: Student
  * answered here and checked on the server: the page never holds a right
  * answer until the exercise is finished.
  */
-export function HomeworkSheet({ initial, access, from, backHref }: { initial: StudentHomework[]; access: Access; from: string; backHref: string }) {
+export function HomeworkSheet({
+  initial,
+  access,
+  from,
+  pro,
+  backHref,
+}: {
+  initial: StudentHomework[]
+  access: Access
+  /** The expert's first name, or "" when it is not known: then the page says "your tutor", by `pro`. */
+  from: string
+  pro: "tutor" | "coach" | "consultant" | "expert"
+  backHref: string
+}) {
+  const t = useTranslations("homework")
   const [done, setDone] = useState(() => new Set(initial.filter((item) => item.done).map((item) => item.id)))
 
   return (
@@ -142,11 +158,17 @@ export function HomeworkSheet({ initial, access, from, backHref }: { initial: St
           className="inline-flex items-center gap-1.5 rounded text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ArrowLeft className="size-4" aria-hidden />
-          Your booking
+          {t("sheet.back")}
         </Link>
-        <h1 className="type-h1 mt-2 text-balance">Exercises from {from}</h1>
+        <h1 className="type-h1 mt-2 text-balance">{from ? t("sheet.title", { name: from }) : t("sheet.titleNoName", { pro })}</h1>
         <p className="mt-1.5 text-muted-foreground" aria-live="polite">
-          {done.size === initial.length ? "All done." : `${done.size} of ${initial.length} done.`} {from} sees how you get on.
+          {done.size === initial.length
+            ? from
+              ? t("sheet.allDone", { name: from })
+              : t("sheet.allDoneNoName", { pro })
+            : from
+              ? t("sheet.someDone", { done: done.size, total: initial.length, name: from })
+              : t("sheet.someDoneNoName", { done: done.size, total: initial.length, pro })}
         </p>
       </div>
 

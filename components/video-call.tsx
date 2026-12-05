@@ -3,6 +3,7 @@
 import type React from "react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import {
   Copy,
   LoaderCircle,
@@ -101,6 +102,8 @@ export function VideoCall({
 }: VideoCallProps) {
   const router = useRouter()
   const { toast } = useToast()
+  const t = useTranslations("call")
+  const actions = useTranslations("common.actions")
   const media = useLocalMedia()
 
   const [sharing, setSharing] = useState(false)
@@ -126,7 +129,7 @@ export function VideoCall({
   const { phase } = call
   const inRoom = phase !== "idle" && phase !== "full"
   const isTest = !appointment
-  const title = appointment?.title ?? "Test call"
+  const title = appointment?.title ?? t("testCall")
   const otherName = call.peer?.name || peerName || ""
 
   // What fills the stage: the other person, or the whiteboard or an exercise with them in a tile.
@@ -136,7 +139,8 @@ export function VideoCall({
   const board = useCallBoard(call, () => {
     setBoardOffered(true)
     setStage("board")
-    toast({ title: `${firstName(otherName) || "The other person"} opened the whiteboard` })
+    const name = firstName(otherName)
+    toast({ title: name ? t("toast.boardOpenedBy", { name }) : t("toast.boardOpened") })
   })
   const hasBoard = canOpenBoard || boardOffered
   const boardOn = hasBoard && stage === "board"
@@ -150,7 +154,8 @@ export function VideoCall({
     call,
     () => {
       setStage("exercise")
-      toast({ title: `${firstName(otherName) || "The other person"} opened an exercise` })
+      const name = firstName(otherName)
+      toast({ title: name ? t("toast.exerciseOpenedBy", { name }) : t("toast.exerciseOpened") })
     },
     () => setStage((now) => (now === "exercise" ? "video" : now)),
   )
@@ -250,14 +255,14 @@ export function VideoCall({
           body: JSON.stringify(guestToken ? { token: guestToken, action: "complete" } : { action: "complete" }),
         }).catch(() => null)
         if (response?.ok) {
-          toast({ title: "Session completed", description: "It has moved to your history." })
+          toast({ title: t("toast.completedTitle"), description: t("toast.completedDescription") })
         }
       }
     }
 
     // Written up and not sent: say where it is. (The panel closing has saved it.)
     if (notesStatus.current?.hasText && !notesStatus.current.sent) {
-      toast({ title: "Your notes are saved, not sent", description: "Send them from this session's card when you are ready." })
+      toast({ title: t("toast.notesSavedTitle"), description: t("toast.notesSavedDescription") })
     }
 
     router.push(returnTo)
@@ -267,9 +272,9 @@ export function VideoCall({
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href)
-      toast({ title: "Link copied", description: "Open it in another browser or on another device." })
+      toast({ title: t("toast.linkCopiedTitle"), description: t("toast.linkCopiedDescription") })
     } catch {
-      toast({ title: "Couldn't copy the link", variant: "destructive" })
+      toast({ title: t("toast.linkNotCopied"), variant: "destructive" })
     }
   }
 
@@ -282,7 +287,7 @@ export function VideoCall({
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center gap-2 bg-room text-sm text-room-muted">
         <LoaderCircle className="size-4 animate-spin" aria-hidden />
-        Leaving the call…
+        {t("leaving")}
       </div>
     )
   }
@@ -321,7 +326,7 @@ export function VideoCall({
         </p>
         <div className="ml-auto flex shrink-0 items-center gap-3">
           {stages.length > 1 && (
-            <div role="group" aria-label="What is on the stage" className="inline-flex rounded-lg bg-white/10 p-0.5">
+            <div role="group" aria-label={t("stage.choose")} className="inline-flex rounded-lg bg-white/10 p-0.5">
               {stages.map((mode) => (
                 <button
                   key={mode}
@@ -334,12 +339,12 @@ export function VideoCall({
                   )}
                 >
                   {mode === "video" ? <Video className="size-4" aria-hidden /> : mode === "board" ? <PenLine className="size-4" aria-hidden /> : <Puzzle className="size-4" aria-hidden />}
-                  <span className="max-sm:sr-only">{mode === "video" ? "Video" : mode === "board" ? "Whiteboard" : "Exercise"}</span>
+                  <span className="max-sm:sr-only">{mode === "video" ? t("stage.video") : mode === "board" ? t("stage.board") : t("stage.exercise")}</span>
                 </button>
               ))}
             </div>
           )}
-          <p className="text-sm tabular-nums text-room-muted" aria-label="Time connected">
+          <p className="text-sm tabular-nums text-room-muted" aria-label={t("stage.timeConnected")}>
             {clock(seconds)}
           </p>
         </div>
@@ -348,7 +353,7 @@ export function VideoCall({
       <div className="relative flex min-h-0 flex-1 gap-3 px-3 sm:px-4">
         {/* Stage */}
         <section
-          aria-label="Call"
+          aria-label={t("stage.label")}
           className="relative min-w-0 flex-1 overflow-hidden rounded-xl bg-room-surface"
         >
           {boardOn && <CallBoard board={board} connected={phase === "connected"} peerName={firstName(otherName)} className="absolute inset-0" />}
@@ -390,7 +395,7 @@ export function VideoCall({
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-center">
               <Initials name={otherName || "?"} className="size-8 text-xs sm:size-10 sm:text-sm" />
               <p className="text-[0.6875rem] leading-4 text-room-muted">
-                {phase === "waiting" ? "Not here yet" : phase === "connecting" ? "Connecting…" : phase === "failed" ? "Couldn't connect" : "Camera off"}
+                {phase === "waiting" ? t("tile.waiting") : phase === "connecting" ? t("tile.connecting") : phase === "failed" ? t("tile.failed") : t("tile.cameraOff")}
               </p>
             </div>
           )}
@@ -402,11 +407,9 @@ export function VideoCall({
                   <Initials name={otherName || "?"} className="size-20 text-2xl" />
                   <div>
                     <p className="type-h3">
-                      {otherName ? `Waiting for ${firstName(otherName)} to join` : "Waiting for the other person"}
+                      {otherName ? t("waiting.titleNamed", { name: firstName(otherName) }) : t("waiting.title")}
                     </p>
-                    <p className="mt-1 text-sm text-room-muted">
-                      {isTest ? "Open this link somewhere else to connect." : "The call starts as soon as they arrive."}
-                    </p>
+                    <p className="mt-1 text-sm text-room-muted">{isTest ? t("waiting.hintTest") : t("waiting.hint")}</p>
                   </div>
                   {isTest && (
                     <button
@@ -415,7 +418,7 @@ export function VideoCall({
                       className="inline-flex h-10 items-center gap-2 rounded-md bg-white/10 px-4 text-sm font-medium transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent"
                     >
                       <Copy className="size-4" aria-hidden />
-                      Copy link
+                      {actions("copyLink")}
                     </button>
                   )}
                 </>
@@ -424,7 +427,9 @@ export function VideoCall({
               {phase === "connecting" && (
                 <>
                   <LoaderCircle className="size-6 animate-spin text-room-accent" aria-hidden />
-                  <p className="type-h3">Connecting to {firstName(otherName) || "the other person"}…</p>
+                  <p className="type-h3">
+                    {firstName(otherName) ? t("connecting.titleNamed", { name: firstName(otherName) }) : t("connecting.title")}
+                  </p>
                 </>
               )}
 
@@ -432,11 +437,8 @@ export function VideoCall({
                 <>
                   <TriangleAlert className="size-6 text-warning" aria-hidden />
                   <div className="max-w-sm">
-                    <p className="type-h3">Couldn't connect</p>
-                    <p className="mt-1 text-sm text-room-muted">
-                      The call runs directly between the two of you, and one of the networks is blocking that. Try
-                      again, or switch to another network such as mobile data.
-                    </p>
+                    <p className="type-h3">{t("failed.title")}</p>
+                    <p className="mt-1 text-sm text-room-muted">{t("failed.description")}</p>
                   </div>
                   <button
                     type="button"
@@ -444,7 +446,7 @@ export function VideoCall({
                     className="inline-flex h-10 items-center gap-2 rounded-md bg-room-accent px-4 text-sm font-medium text-room-accent-foreground transition-colors hover:bg-room-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent focus-visible:ring-offset-2 focus-visible:ring-offset-room-surface"
                   >
                     <RotateCcw className="size-4" aria-hidden />
-                    Try again
+                    {actions("tryAgain")}
                   </button>
                 </>
               )}
@@ -453,7 +455,7 @@ export function VideoCall({
                 <>
                   <Initials name={otherName || "?"} className="size-24 text-3xl" />
                   <p className="text-sm text-room-muted">
-                    {otherName ? `${firstName(otherName)}'s camera is off` : "Their camera is off"}
+                    {otherName ? t("them.cameraOffNamed", { name: firstName(otherName) }) : t("them.cameraOff")}
                   </p>
                 </>
               )}
@@ -463,12 +465,12 @@ export function VideoCall({
           {/* Their name */}
           {(phase === "connected" || phase === "reconnecting") && otherName && tiled && !call.remoteMedia.mic && (
             <span className="absolute bottom-1.5 left-1.5 flex size-6 items-center justify-center rounded-full bg-room/80">
-              <MicOff className="size-3.5" aria-label={`${firstName(otherName)} is muted`} />
+              <MicOff className="size-3.5" aria-label={t("them.mutedNamed", { name: firstName(otherName) })} />
             </span>
           )}
           {(phase === "connected" || phase === "reconnecting") && otherName && !tiled && (
             <p className="absolute bottom-3 left-3 inline-flex max-w-[60%] items-center gap-1.5 rounded-md bg-room/70 px-2.5 py-1 text-[0.8125rem] font-medium backdrop-blur">
-              {!call.remoteMedia.mic && <MicOff className="size-3.5 shrink-0" aria-label="Muted" />}
+              {!call.remoteMedia.mic && <MicOff className="size-3.5 shrink-0" aria-label={t("them.muted")} />}
               <span className="truncate">{otherName}</span>
             </p>
           )}
@@ -482,7 +484,7 @@ export function VideoCall({
               className="absolute left-1/2 top-3 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-warning px-3.5 py-1.5 text-[0.8125rem] font-medium text-warning-foreground"
             >
               <LoaderCircle className="size-3.5 animate-spin" aria-hidden />
-              {phase === "reconnecting" ? "Connection dropped. Reconnecting…" : "Reaching the server…"}
+              {phase === "reconnecting" ? t("trouble.reconnecting") : t("trouble.server")}
             </p>
           )}
 
@@ -501,7 +503,7 @@ export function VideoCall({
                 {sharing ? (
                   <>
                     <MonitorUp className="size-5 text-room-accent" aria-hidden />
-                    <p className="hidden text-xs text-room-muted sm:block">Sharing your screen</p>
+                    <p className="hidden text-xs text-room-muted sm:block">{t("you.sharing")}</p>
                   </>
                 ) : (
                   <Initials name={userName} className="size-9 text-sm sm:size-12 sm:text-base" />
@@ -510,7 +512,7 @@ export function VideoCall({
             )}
             {!media.micOn && (
               <span className="absolute bottom-1.5 left-1.5 flex size-6 items-center justify-center rounded-full bg-room/80">
-                <MicOff className="size-3.5" aria-label="You are muted" />
+                <MicOff className="size-3.5" aria-label={t("you.muted")} />
               </span>
             )}
           </div>
@@ -519,15 +521,15 @@ export function VideoCall({
         {/* The expert's notes on this session. Closing the panel saves what is not saved yet. */}
         {notesOpen && notesFor && (
           <aside
-            aria-label="Notes"
+            aria-label={t("notes.label")}
             className="flex flex-col overflow-hidden rounded-xl bg-room-surface max-md:absolute max-md:inset-x-3 max-md:inset-y-0 max-md:z-20 md:w-80 md:shrink-0"
           >
             <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/10 pl-4 pr-2">
-              <h2 className="type-h3">Notes for {notesFor.clientName}</h2>
+              <h2 className="type-h3">{t("notes.title", { name: notesFor.clientName })}</h2>
               <button
                 type="button"
                 onClick={() => setNotesOpen(false)}
-                aria-label="Close notes"
+                aria-label={t("notes.close")}
                 className="flex size-9 items-center justify-center rounded-md text-room-muted transition-colors hover:bg-white/10 hover:text-room-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent"
               >
                 <X className="size-4" aria-hidden />
@@ -550,15 +552,15 @@ export function VideoCall({
         {/* Chat */}
         {chatOpen && (
           <aside
-            aria-label="Chat"
+            aria-label={t("chat.title")}
             className="flex flex-col overflow-hidden rounded-xl bg-room-surface max-md:absolute max-md:inset-x-3 max-md:inset-y-0 max-md:z-10 md:w-80 md:shrink-0"
           >
             <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/10 pl-4 pr-2">
-              <h2 className="type-h3">Chat</h2>
+              <h2 className="type-h3">{t("chat.title")}</h2>
               <button
                 type="button"
                 onClick={() => setChatOpen(false)}
-                aria-label="Close chat"
+                aria-label={t("chat.close")}
                 className="flex size-9 items-center justify-center rounded-md text-room-muted transition-colors hover:bg-white/10 hover:text-room-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent"
               >
                 <X className="size-4" aria-hidden />
@@ -566,11 +568,7 @@ export function VideoCall({
             </div>
             <div className="flex-1 space-y-2 overflow-y-auto p-4" aria-live="polite">
               {call.messages.length === 0 && (
-                <p className="text-sm text-room-muted">
-                  {call.chatReady
-                    ? "Messages go straight to the other person and are not saved."
-                    : "Chat opens once you are both connected."}
-                </p>
+                <p className="text-sm text-room-muted">{call.chatReady ? t("chat.empty") : t("chat.notReady")}</p>
               )}
               {call.messages.map((message) => (
                 <p
@@ -590,14 +588,14 @@ export function VideoCall({
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
                 disabled={!call.chatReady}
-                aria-label="Message"
-                placeholder={call.chatReady ? "Write a message" : "Not connected yet"}
+                aria-label={t("chat.message")}
+                placeholder={call.chatReady ? t("chat.placeholder") : t("chat.placeholderNotReady")}
                 className="h-10 min-w-0 flex-1 rounded-md border border-white/20 bg-room px-3 text-base text-room-foreground placeholder:text-room-muted focus-visible:border-room-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-room-accent/25 disabled:opacity-50 md:text-sm"
               />
               <button
                 type="submit"
                 disabled={!call.chatReady || !draft.trim()}
-                aria-label="Send message"
+                aria-label={t("chat.send")}
                 className="flex size-10 shrink-0 items-center justify-center rounded-md bg-room-accent text-room-accent-foreground transition-colors hover:bg-room-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-room-accent focus-visible:ring-offset-2 focus-visible:ring-offset-room-surface disabled:opacity-40"
               >
                 <SendHorizontal className="size-4" aria-hidden />
@@ -610,7 +608,7 @@ export function VideoCall({
       {/* Controls */}
       <footer className="flex shrink-0 items-center justify-center gap-2 px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:gap-3">
         <ControlButton
-          label={media.micOn ? "Mute microphone" : "Unmute microphone"}
+          label={media.micOn ? t("controls.mute") : t("controls.unmute")}
           pressed={!media.micOn}
           tone={media.micOn ? "default" : "off"}
           disabled={!media.hasMic}
@@ -619,7 +617,7 @@ export function VideoCall({
           {media.micOn ? <Mic aria-hidden /> : <MicOff aria-hidden />}
         </ControlButton>
         <ControlButton
-          label={media.cameraOn ? "Turn camera off" : "Turn camera on"}
+          label={media.cameraOn ? t("controls.cameraOff") : t("controls.cameraOn")}
           pressed={!media.cameraOn}
           tone={media.cameraOn ? "default" : "off"}
           disabled={!media.hasCamera}
@@ -629,7 +627,7 @@ export function VideoCall({
         </ControlButton>
         {canShare && (
           <ControlButton
-            label={sharing ? "Stop sharing your screen" : "Share your screen"}
+            label={sharing ? t("controls.stopSharing") : t("controls.share")}
             pressed={sharing}
             tone={sharing ? "active" : "default"}
             onClick={sharing ? stopSharing : startSharing}
@@ -638,7 +636,7 @@ export function VideoCall({
           </ControlButton>
         )}
         <ControlButton
-          label={chatOpen ? "Close chat" : unread > 0 ? `Open chat, ${unread} new` : "Open chat"}
+          label={chatOpen ? t("chat.close") : unread > 0 ? t("chat.openUnread", { count: unread }) : t("chat.open")}
           pressed={chatOpen}
           tone={chatOpen ? "active" : "default"}
           onClick={() => {
@@ -658,7 +656,7 @@ export function VideoCall({
         </ControlButton>
         {notesFor && (
           <ControlButton
-            label={notesOpen ? "Close notes" : "Open notes"}
+            label={notesOpen ? t("notes.close") : t("notes.open")}
             pressed={notesOpen}
             tone={notesOpen ? "active" : "default"}
             onClick={() => {
@@ -676,7 +674,7 @@ export function VideoCall({
           className="ml-1 inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-[oklch(0.58_0.2_27)] px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[oklch(0.53_0.2_27)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-room disabled:opacity-60 sm:ml-3"
         >
           {leaving ? <LoaderCircle className="size-5 animate-spin" aria-hidden /> : <PhoneOff className="size-5" aria-hidden />}
-          Leave
+          {t("controls.leave")}
         </button>
       </footer>
     </div>

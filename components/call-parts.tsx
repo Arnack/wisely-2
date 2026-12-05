@@ -2,6 +2,7 @@
 
 import type React from "react"
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useTranslations } from "next-intl"
 import { Play } from "lucide-react"
 import { initials } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -28,6 +29,7 @@ export function StreamVideo({
   sinkId?: string
   className?: string
 }) {
+  const t = useTranslations("call")
   const ref = useRef<HTMLVideoElement>(null)
   const [blocked, setBlocked] = useState(false)
 
@@ -70,7 +72,7 @@ export function StreamVideo({
           <span className="flex size-14 items-center justify-center rounded-full bg-room-accent text-room-accent-foreground">
             <Play className="size-6 translate-x-0.5" aria-hidden />
           </span>
-          <span className="text-sm font-medium">Tap to start video and sound</span>
+          <span className="text-sm font-medium">{t("tapToStart")}</span>
         </button>
       )}
     </>
