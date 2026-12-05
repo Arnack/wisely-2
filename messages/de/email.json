@@ -1,0 +1,96 @@
+{
+  "openLink": "Oder öffne diesen Link:",
+  "rows": {
+    "what": "Was",
+    "when": "Wann",
+    "price": "Preis",
+    "where": "Wo",
+    "reach": "Kontakt: {name}",
+    "howToPay": "So zahlst du"
+  },
+  "meeting": "{meeting, select, lesson {Unterricht} other {Termin}}",
+  "whatWith": "{what} – {name}",
+  "when": "{date} (Zeitzone {zone}), {minutes} Min.",
+  "price": {
+    "card": "{price} plus {fee} Servicegebühr, per Karte",
+    "direct": "{price}, die Zahlung bekommt {name} direkt",
+    "free": "Gratis"
+  },
+  "where": {
+    "link": "{place}: {url}",
+    "room": "Im Videoraum von {brand}, direkt aus deiner Buchung geöffnet"
+  },
+  "cancelNote": {
+    "paid": "Bis {hours} Stunden vor Beginn kannst du absagen und bekommst den Preis zurück. Die Servicegebühr wird nicht erstattet.",
+    "free": "Wenn du nicht kannst, sag über die Seite deiner Buchung ab, damit die Zeit für jemand anderen frei wird."
+  },
+  "buttons": {
+    "open": "Buchung öffnen",
+    "notes": "Notizen lesen",
+    "exercises": "Übungen öffnen",
+    "another": "Andere Zeit wählen",
+    "again": "Wieder buchen"
+  },
+  "requested": {
+    "subject": "Deine Anfrage ist angekommen – jetzt entscheidet {name}",
+    "heading": "Deine Anfrage ist angekommen – jetzt entscheidet {name}",
+    "held": "{name} bestätigt jede Anfrage selbst. Der Betrag ist auf deiner Karte reserviert und wird erst bei einer Bestätigung abgebucht.",
+    "plain": "{name} bestätigt jede Anfrage selbst. Du bekommst eine E-Mail, sobald die Antwort da ist."
+  },
+  "confirmed": {
+    "subject": "Deine Buchung steht: {name}",
+    "heading": "Deine Buchung steht: {name}",
+    "line": "Heb diese E-Mail auf: Der Button öffnet deine Buchung. Dort trittst du bei, trägst den Termin in deinen Kalender ein oder sagst ab."
+  },
+  "reminder": {
+    "subjectSoon": "{meeting, select, lesson {Dein Unterricht beginnt gleich: {name}} other {Dein Termin beginnt gleich: {name}}}",
+    "subjectDay": "{meeting, select, lesson {Dein Unterricht steht an: {name}} other {Dein Termin steht an: {name}}}",
+    "headingSoon": "{meeting, select, lesson {Dein Unterricht beginnt in weniger als einer Stunde} other {Dein Termin beginnt in weniger als einer Stunde}}",
+    "headingDay": "{meeting, select, lesson {Dein Unterricht steht an} other {Dein Termin steht an}}",
+    "lineSoon": "Der Button öffnet deine Buchung. Dort trittst du bei.",
+    "lineDay": "Der Button öffnet deine Buchung. Dort trittst du bei, trägst den Termin in deinen Kalender ein oder sagst ab, wenn du nicht kannst."
+  },
+  "notes": {
+    "subject": "{meeting, select, lesson {Was {name} zu deinem Unterricht notiert hat} other {Was {name} zu deinem Termin notiert hat}}",
+    "heading": "{name} hat dir Notizen geschickt",
+    "line": "Was ihr besprochen habt und was bis zum nächsten Mal zu tun ist, steht auf der Seite deiner Buchung."
+  },
+  "homework": {
+    "subject": "Übungen, die {name} dir aufgibt",
+    "heading": "{name} hat dir Übungen aufgegeben",
+    "line": "Du öffnest sie über die Seite deiner Buchung. Für jede hast du drei Versuche, und beim Prüfen siehst du sofort, was richtig ist."
+  },
+  "added": {
+    "subject": "{name} hat dich eingetragen",
+    "heading": "{name} hat dich eingetragen",
+    "line": "Der Termin ist schon eingetragen. Der Button öffnet deine Buchung. Dort trittst du bei, trägst den Termin in deinen Kalender ein oder sagst ab.",
+    "series": "Das ist der erste von {count} Terminen, jede Woche zur selben Zeit. Jeder hat einen eigenen Link. Frag danach, wenn du einen brauchst."
+  },
+  "approved": {
+    "subject": "{meeting, select, lesson {{name} hat deinen Unterricht bestätigt} other {{name} hat deinen Termin bestätigt}}",
+    "heading": "{meeting, select, lesson {{name} hat deinen Unterricht bestätigt} other {{name} hat deinen Termin bestätigt}}",
+    "charged": "Der Betrag wurde von deiner Karte abgebucht.",
+    "seeYou": "Bis dann.",
+    "line": "Der Button öffnet deine Buchung. Dort trittst du bei, trägst den Termin in deinen Kalender ein oder sagst ab."
+  },
+  "declined": {
+    "subject": "{meeting, select, lesson {{name} kann diesen Unterricht nicht geben} other {{name} kann diesen Termin nicht annehmen}}",
+    "heading": "{meeting, select, lesson {{name} kann diesen Unterricht nicht geben} other {{name} kann diesen Termin nicht annehmen}}",
+    "released": "Der reservierte Betrag auf deiner Karte wurde freigegeben. Es wurde nichts abgebucht.",
+    "nothing": "Es wurde nichts abgebucht.",
+    "line": "Auf der Buchungsseite kannst du eine andere Zeit wählen."
+  },
+  "cancelled": {
+    "refunded": "Die Erstattung von {amount} ist auf dem Weg zurück auf deine Karte.",
+    "released": "Der reservierte Betrag auf deiner Karte wurde freigegeben. Es wurde nichts abgebucht.",
+    "late": "Die Absage kam weniger als {hours} Stunden vor Beginn, daher bleibt die Zahlung bestehen.",
+    "byYouSubject": "{meeting, select, lesson {Dein Unterricht ist abgesagt: {name}} other {Dein Termin ist abgesagt: {name}}}",
+    "byYouHeading": "{meeting, select, lesson {Dein Unterricht ist abgesagt} other {Dein Termin ist abgesagt}}",
+    "bookAgain": "Wann immer du magst, lässt sich {name} wieder buchen.",
+    "byExpertSubject": "{meeting, select, lesson {{name} hat deinen Unterricht abgesagt} other {{name} hat deinen Termin abgesagt}}",
+    "byExpertHeading": "{meeting, select, lesson {{name} hat deinen Unterricht abgesagt} other {{name} hat deinen Termin abgesagt}}",
+    "ranOutSubject": "Deine Anfrage ist abgelaufen, bevor {name} antworten konnte",
+    "ranOutHeading": "Deine Anfrage ist abgelaufen, bevor {name} antworten konnte",
+    "another": "Auf der Buchungsseite kannst du eine andere Zeit wählen."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "header": {
+    "nav": "网站",
+    "howItWorks": "使用方法",
+    "who": "适合谁",
+    "pricing": "价格",
+    "signIn": "登录",
+    "createPage": "创建页面"
+  },
+  "footer": {
+    "nav": "页脚",
+    "tagline": "预约链接、日程和客户，都在一处。",
+    "howItWorks": "使用方法",
+    "pricing": "价格",
+    "directory": "名录",
+    "createPage": "创建页面",
+    "signIn": "登录",
+    "privacy": "隐私",
+    "terms": "服务条款"
+  }
+}

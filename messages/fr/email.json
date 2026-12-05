@@ -1,0 +1,96 @@
+{
+  "openLink": "Ou ouvrez ce lien :",
+  "rows": {
+    "what": "Quoi",
+    "when": "Quand",
+    "price": "Prix",
+    "where": "Où",
+    "reach": "Contacter {name}",
+    "howToPay": "Comment payer"
+  },
+  "meeting": "{meeting, select, lesson {Cours} other {Séance}}",
+  "whatWith": "{what} avec {name}",
+  "when": "{date} (fuseau horaire {zone}), {minutes} min",
+  "price": {
+    "card": "{price} plus {fee} de frais de service, par carte",
+    "direct": "{price}, à régler directement à {name}",
+    "free": "Gratuit"
+  },
+  "where": {
+    "link": "{place} : {url}",
+    "room": "Dans la salle {brand}, qui s’ouvre depuis la page de votre réservation"
+  },
+  "cancelNote": {
+    "paid": "Annulez jusqu’à {hours} heures avant le début et vous récupérez le prix. Les frais de service ne sont pas remboursés.",
+    "free": "En cas d’empêchement, annulez depuis la page de votre réservation : le créneau se libère pour quelqu’un d’autre."
+  },
+  "buttons": {
+    "open": "Ouvrir ma réservation",
+    "notes": "Lire les notes",
+    "exercises": "Ouvrir les exercices",
+    "another": "Voir d’autres créneaux",
+    "again": "Réserver à nouveau"
+  },
+  "requested": {
+    "subject": "Votre demande a été envoyée à {name}",
+    "heading": "Votre demande a été envoyée à {name}",
+    "held": "{name} confirme chaque demande. Le montant est bloqué sur votre carte, et débité seulement en cas de confirmation.",
+    "plain": "{name} confirme chaque demande. Vous recevrez un e-mail dès la réponse."
+  },
+  "confirmed": {
+    "subject": "C’est réservé avec {name}",
+    "heading": "C’est réservé avec {name}",
+    "line": "Gardez cet e-mail : le bouton ouvre votre réservation, où vous pouvez rejoindre l’appel, ajouter la date à votre agenda ou annuler."
+  },
+  "reminder": {
+    "subjectSoon": "{meeting, select, lesson {Ça commence bientôt : votre cours avec {name}} other {Ça commence bientôt : votre séance avec {name}}}",
+    "subjectDay": "{meeting, select, lesson {À venir : votre cours avec {name}} other {À venir : votre séance avec {name}}}",
+    "headingSoon": "{meeting, select, lesson {Votre cours commence dans moins d’une heure} other {Votre séance commence dans moins d’une heure}}",
+    "headingDay": "{meeting, select, lesson {Votre cours approche} other {Votre séance approche}}",
+    "lineSoon": "Le bouton ouvre votre réservation, d’où vous rejoignez l’appel.",
+    "lineDay": "Le bouton ouvre votre réservation, où vous pouvez rejoindre l’appel, ajouter la date à votre agenda, ou annuler en cas d’empêchement."
+  },
+  "notes": {
+    "subject": "{meeting, select, lesson {Notes de votre cours avec {name}} other {Notes de votre séance avec {name}}}",
+    "heading": "{name} vous a envoyé des notes",
+    "line": "Ce que vous avez vu ensemble, et ce qu’il y a à faire d’ici la prochaine fois, se trouve sur la page de votre réservation."
+  },
+  "homework": {
+    "subject": "Exercices donnés par {name}",
+    "heading": "{name} vous a donné des exercices à faire",
+    "line": "Ils s’ouvrent depuis la page de votre réservation. Vous avez trois essais pour chacun, et vous voyez ce qui est juste dès que vous vérifiez."
+  },
+  "added": {
+    "subject": "{name} vous a réservé un créneau",
+    "heading": "{name} vous a réservé un créneau",
+    "line": "C’est déjà dans le planning. Le bouton ouvre votre réservation, où vous pouvez rejoindre l’appel, ajouter la date à votre agenda ou annuler.",
+    "series": "C’est la première de {count} réservations, chaque semaine à la même heure. Chacune a son propre lien ; demandez-les si vous en avez besoin."
+  },
+  "approved": {
+    "subject": "{meeting, select, lesson {{name} a confirmé votre cours} other {{name} a confirmé votre séance}}",
+    "heading": "{meeting, select, lesson {{name} a confirmé votre cours} other {{name} a confirmé votre séance}}",
+    "charged": "Votre carte a été débitée.",
+    "seeYou": "À bientôt !",
+    "line": "Le bouton ouvre votre réservation, où vous pouvez rejoindre l’appel, ajouter la date à votre agenda ou annuler."
+  },
+  "declined": {
+    "subject": "{meeting, select, lesson {{name} ne peut pas assurer ce cours} other {{name} ne peut pas assurer cette séance}}",
+    "heading": "{meeting, select, lesson {{name} ne peut pas assurer ce cours} other {{name} ne peut pas assurer cette séance}}",
+    "released": "Le blocage sur votre carte a été levé. Rien n’a été débité.",
+    "nothing": "Rien n’a été débité.",
+    "line": "Vous pouvez choisir un autre créneau sur sa page de réservation."
+  },
+  "cancelled": {
+    "refunded": "Le remboursement de {amount} est en route vers votre carte.",
+    "released": "Le blocage sur votre carte a été levé. Rien n’a été débité.",
+    "late": "L’annulation a eu lieu moins de {hours} heures avant le début : le paiement est conservé.",
+    "byYouSubject": "{meeting, select, lesson {Votre cours avec {name} est annulé} other {Votre séance avec {name} est annulée}}",
+    "byYouHeading": "{meeting, select, lesson {Votre cours est annulé} other {Votre séance est annulée}}",
+    "bookAgain": "Réservez à nouveau avec {name} quand vous voulez.",
+    "byExpertSubject": "{meeting, select, lesson {{name} a annulé votre cours} other {{name} a annulé votre séance}}",
+    "byExpertHeading": "{meeting, select, lesson {{name} a annulé votre cours} other {{name} a annulé votre séance}}",
+    "ranOutSubject": "Votre demande à {name} a expiré",
+    "ranOutHeading": "Votre demande à {name} a expiré",
+    "another": "Vous pouvez choisir un autre créneau sur sa page de réservation."
+  }
+}

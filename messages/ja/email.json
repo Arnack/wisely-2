@@ -1,0 +1,96 @@
+{
+  "openLink": "または、こちらのリンクを開いてください：",
+  "rows": {
+    "what": "内容",
+    "when": "日時",
+    "price": "料金",
+    "where": "場所",
+    "reach": "{name}さんの連絡先",
+    "howToPay": "支払い方法"
+  },
+  "meeting": "{meeting, select, lesson {レッスン} other {セッション}}",
+  "whatWith": "{name}さんとの{what}",
+  "when": "{date}（{zone}時間）、{minutes}分",
+  "price": {
+    "card": "{price} + サービス料{fee}（カード払い）",
+    "direct": "{price}（{name}さんに直接支払い）",
+    "free": "無料"
+  },
+  "where": {
+    "link": "{place}：{url}",
+    "room": "{brand}のルーム（予約ページから開けます）"
+  },
+  "cancelNote": {
+    "paid": "開始{hours}時間前までにキャンセルすると、料金が返金されます。サービス料は返金されません。",
+    "free": "都合がつかなくなったら、予約ページからキャンセルしてください。その時間をほかの人が予約できるようになります。"
+  },
+  "buttons": {
+    "open": "予約を開く",
+    "notes": "メモを読む",
+    "exercises": "練習問題を開く",
+    "another": "別の時間を選ぶ",
+    "again": "もう一度予約"
+  },
+  "requested": {
+    "subject": "リクエストを{name}さんに送りました",
+    "heading": "リクエストを{name}さんに送りました",
+    "held": "リクエストは{name}さんが1件ずつ承認します。カードは仮押さえの状態で、承認された場合にのみ請求されます。",
+    "plain": "リクエストは{name}さんが1件ずつ承認します。返事が届きしだい、メールでお知らせします。"
+  },
+  "confirmed": {
+    "subject": "{name}さんとの予約が確定しました",
+    "heading": "{name}さんとの予約が確定しました",
+    "line": "このメールは保存しておいてください。ボタンから予約を開くと、参加、カレンダーへの追加、キャンセルができます。"
+  },
+  "reminder": {
+    "subjectSoon": "{meeting, select, lesson {まもなく開始：{name}さんとのレッスン} other {まもなく開始：{name}さんとのセッション}}",
+    "subjectDay": "{meeting, select, lesson {リマインダー：{name}さんとのレッスン} other {リマインダー：{name}さんとのセッション}}",
+    "headingSoon": "{meeting, select, lesson {レッスンは1時間以内に始まります} other {セッションは1時間以内に始まります}}",
+    "headingDay": "{meeting, select, lesson {レッスンの日が近づいています} other {セッションの日が近づいています}}",
+    "lineSoon": "ボタンから予約を開いて、参加できます。",
+    "lineDay": "ボタンから予約を開くと、参加やカレンダーへの追加ができます。都合がつかなくなった場合は、キャンセルもできます。"
+  },
+  "notes": {
+    "subject": "{meeting, select, lesson {{name}さんとのレッスンのメモ} other {{name}さんとのセッションのメモ}}",
+    "heading": "{name}さんからメモが届きました",
+    "line": "今回の内容と、次回までにやっておくことは、予約ページで確認できます。"
+  },
+  "homework": {
+    "subject": "{name}さんからの練習問題",
+    "heading": "{name}さんから練習問題が出されました",
+    "line": "練習問題は予約ページから開けます。それぞれ3回まで挑戦でき、答え合わせをするとその場で正誤がわかります。"
+  },
+  "added": {
+    "subject": "{name}さんがあなたの予約を入れました",
+    "heading": "{name}さんがあなたの予約を入れました",
+    "line": "すでにスケジュールに入っています。ボタンから予約を開くと、参加、カレンダーへの追加、キャンセルができます。",
+    "series": "これは全{count}回のうちの1回目で、毎週同じ時間に行われます。予約ごとに専用のリンクがあります。必要な場合は、リンクを送ってもらってください。"
+  },
+  "approved": {
+    "subject": "{meeting, select, lesson {{name}さんがレッスンを承認しました} other {{name}さんがセッションを承認しました}}",
+    "heading": "{meeting, select, lesson {{name}さんがレッスンを承認しました} other {{name}さんがセッションを承認しました}}",
+    "charged": "カードに請求されました。",
+    "seeYou": "当日をお楽しみに。",
+    "line": "ボタンから予約を開くと、参加、カレンダーへの追加、キャンセルができます。"
+  },
+  "declined": {
+    "subject": "{meeting, select, lesson {{name}さんはこのレッスンを受けられません} other {{name}さんはこのセッションを受けられません}}",
+    "heading": "{meeting, select, lesson {{name}さんはこのレッスンを受けられません} other {{name}さんはこのセッションを受けられません}}",
+    "released": "カードの仮押さえは解除されました。請求は発生していません。",
+    "nothing": "請求は発生していません。",
+    "line": "予約受付ページから、別の時間を選べます。"
+  },
+  "cancelled": {
+    "refunded": "{amount}をカードに返金中です。",
+    "released": "カードの仮押さえは解除されました。請求は発生していません。",
+    "late": "開始まで{hours}時間を切ってからのキャンセルのため、返金はありません。",
+    "byYouSubject": "{meeting, select, lesson {{name}さんとのレッスンはキャンセルされました} other {{name}さんとのセッションはキャンセルされました}}",
+    "byYouHeading": "{meeting, select, lesson {レッスンはキャンセルされました} other {セッションはキャンセルされました}}",
+    "bookAgain": "いつでもまた{name}さんを予約できます。",
+    "byExpertSubject": "{meeting, select, lesson {{name}さんがレッスンをキャンセルしました} other {{name}さんがセッションをキャンセルしました}}",
+    "byExpertHeading": "{meeting, select, lesson {{name}さんがレッスンをキャンセルしました} other {{name}さんがセッションをキャンセルしました}}",
+    "ranOutSubject": "{name}さんへのリクエストは期限切れになりました",
+    "ranOutHeading": "{name}さんへのリクエストは期限切れになりました",
+    "another": "予約受付ページから、別の時間を選べます。"
+  }
+}

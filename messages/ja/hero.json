@@ -1,0 +1,81 @@
+{
+  "kicker": "講師・コーチ・コンサルタントの方へ",
+  "headline": "{pro, select, tutor {生徒が<pen>どこにいても、</pen>あなたのレッスンを。} other {クライアントが<pen>どこにいても、</pen>あなたのセッションを。}}",
+  "pitch": "{pro, select, tutor {予約も、レッスン用のビデオ通話ルームも、支払いも。すべて、あなた専用のリンクひとつで。} other {予約も、セッション用のビデオ通話ルームも、支払いも。すべて、あなた専用のリンクひとつで。}}",
+  "claim": {
+    "placeholder": "your-name",
+    "submit": "ページを作成",
+    "note": "無料で始められます。カードの登録は不要です。<link>使い方を見る</link>"
+  },
+  "example": {
+    "label": "サンプルページを試す",
+    "caption": "{brand}であなたを予約する画面は、このようになります。",
+    "pickSession": "セッションを選ぶ",
+    "pickDay": "日付を選ぶ",
+    "pickTime": "時間を選ぶ",
+    "meta": "· {duration}",
+    "metaFirst": "· {duration} · 初回予約",
+    "picked": "{name} · {price}",
+    "when": "{day} {time}",
+    "book": "予約する"
+  },
+  "examples": {
+    "tutor": {
+      "tab": "講師",
+      "initials": "AH",
+      "name": "Amelia Hart",
+      "line": "IELTS・面接対策の英語",
+      "sessions": {
+        "first": {
+          "name": "体験レッスン"
+        },
+        "main": {
+          "name": "レッスン",
+          "price": "$20"
+        },
+        "extra": {
+          "name": "フリートーク",
+          "price": "$12"
+        }
+      }
+    },
+    "coach": {
+      "tab": "コーチ",
+      "initials": "DO",
+      "name": "Daniel Okafor",
+      "line": "プロダクト職のためのキャリアコーチング",
+      "sessions": {
+        "first": {
+          "name": "初回面談"
+        },
+        "main": {
+          "name": "コーチングセッション",
+          "price": "$80"
+        },
+        "extra": {
+          "name": "履歴書添削",
+          "price": "$60"
+        }
+      }
+    },
+    "consultant": {
+      "tab": "コンサルタント",
+      "initials": "PN",
+      "name": "Priya Nair",
+      "line": "クラウド設計とコストの見直し",
+      "sessions": {
+        "first": {
+          "name": "初回ヒアリング"
+        },
+        "main": {
+          "name": "コンサルティング",
+          "price": "$150"
+        },
+        "extra": {
+          "name": "アーキテクチャレビュー",
+          "price": "$240"
+        }
+      }
+    }
+  }
+}

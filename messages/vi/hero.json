@@ -1,0 +1,81 @@
+{
+  "kicker": "Dành cho gia sư, huấn luyện viên và chuyên gia tư vấn",
+  "headline": "{pro, select, tutor {Học viên <pen>ở đâu,</pen> buổi học của bạn ở đó.} other {Khách hàng <pen>ở đâu,</pen> buổi hẹn của bạn ở đó.}}",
+  "pitch": "{pro, select, tutor {Đặt lịch, phòng học trực tuyến và thanh toán, tất cả trên một liên kết của riêng bạn.} other {Đặt lịch, phòng video trực tuyến và thanh toán, tất cả trên một liên kết của riêng bạn.}}",
+  "claim": {
+    "placeholder": "ten-cua-ban",
+    "submit": "Tạo trang của bạn",
+    "note": "Bắt đầu miễn phí. Không cần thẻ. <link>Cách hoạt động</link>"
+  },
+  "example": {
+    "label": "Xem thử trang mẫu của",
+    "caption": "Đây là cách mọi người đặt lịch với bạn trên {brand}.",
+    "pickSession": "Chọn buổi hẹn",
+    "pickDay": "Chọn ngày",
+    "pickTime": "Chọn giờ",
+    "meta": "· {duration}",
+    "metaFirst": "· {duration} · lần đặt đầu tiên",
+    "picked": "{name} · {price}",
+    "when": "{day}, {time}",
+    "book": "Đặt lịch"
+  },
+  "examples": {
+    "tutor": {
+      "tab": "Gia sư",
+      "initials": "AH",
+      "name": "Amelia Hart",
+      "line": "Tiếng Anh cho IELTS và phỏng vấn",
+      "sessions": {
+        "first": {
+          "name": "Buổi học thử"
+        },
+        "main": {
+          "name": "Buổi học",
+          "price": "$20"
+        },
+        "extra": {
+          "name": "Luyện giao tiếp",
+          "price": "$12"
+        }
+      }
+    },
+    "coach": {
+      "tab": "Huấn luyện viên",
+      "initials": "DO",
+      "name": "Daniel Okafor",
+      "line": "Huấn luyện sự nghiệp cho người làm sản phẩm",
+      "sessions": {
+        "first": {
+          "name": "Cuộc gọi làm quen"
+        },
+        "main": {
+          "name": "Buổi huấn luyện",
+          "price": "$80"
+        },
+        "extra": {
+          "name": "Nhận xét CV",
+          "price": "$60"
+        }
+      }
+    },
+    "consultant": {
+      "tab": "Nhà tư vấn",
+      "initials": "PN",
+      "name": "Priya Nair",
+      "line": "Kiến trúc đám mây và rà soát chi phí",
+      "sessions": {
+        "first": {
+          "name": "Cuộc gọi tìm hiểu"
+        },
+        "main": {
+          "name": "Buổi tư vấn",
+          "price": "$150"
+        },
+        "extra": {
+          "name": "Rà soát kiến trúc",
+          "price": "$240"
+        }
+      }
+    }
+  }
+}

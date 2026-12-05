@@ -1,0 +1,96 @@
+{
+  "openLink": "Ou abra este link:",
+  "rows": {
+    "what": "O quê",
+    "when": "Quando",
+    "price": "Preço",
+    "where": "Onde",
+    "reach": "Falar com {name}",
+    "howToPay": "Como pagar"
+  },
+  "meeting": "{meeting, select, lesson {Aula} other {Sessão}}",
+  "whatWith": "{what} com {name}",
+  "when": "{date} (horário de {zone}), {minutes} min",
+  "price": {
+    "card": "{price} mais {fee} de taxa de serviço, no cartão",
+    "direct": "{price}, pagamento direto a {name}",
+    "free": "Grátis"
+  },
+  "where": {
+    "link": "{place}: {url}",
+    "room": "Na sala do {brand}, aberta a partir da página da sua reserva"
+  },
+  "cancelNote": {
+    "paid": "Você pode cancelar até {hours} horas antes do início e receber o valor de volta. A taxa de serviço não é reembolsada.",
+    "free": "Se você não puder comparecer, cancele pela página da sua reserva para que o horário fique livre para outra pessoa."
+  },
+  "buttons": {
+    "open": "Abrir sua reserva",
+    "notes": "Ler as anotações",
+    "exercises": "Abrir os exercícios",
+    "another": "Escolher outro horário",
+    "again": "Reservar de novo"
+  },
+  "requested": {
+    "subject": "Sua solicitação está com {name}",
+    "heading": "Sua solicitação está com {name}",
+    "held": "{name} confirma cada solicitação. O valor fica retido no seu cartão e só é cobrado se houver confirmação.",
+    "plain": "{name} confirma cada solicitação. Você recebe um e-mail assim que houver resposta."
+  },
+  "confirmed": {
+    "subject": "Sua reserva com {name} está confirmada",
+    "heading": "Sua reserva com {name} está confirmada",
+    "line": "Guarde este e-mail: o botão abre a sua reserva, onde você pode entrar, adicionar à agenda ou cancelar."
+  },
+  "reminder": {
+    "subjectSoon": "{meeting, select, lesson {Começa em breve: sua aula com {name}} other {Começa em breve: sua sessão com {name}}}",
+    "subjectDay": "{meeting, select, lesson {Sua aula com {name} está chegando} other {Sua sessão com {name} está chegando}}",
+    "headingSoon": "{meeting, select, lesson {Sua aula começa em menos de uma hora} other {Sua sessão começa em menos de uma hora}}",
+    "headingDay": "{meeting, select, lesson {Sua aula está chegando} other {Sua sessão está chegando}}",
+    "lineSoon": "O botão abre a sua reserva, e por lá você entra.",
+    "lineDay": "O botão abre a sua reserva, onde você pode entrar, adicionar à agenda ou cancelar, se não puder comparecer."
+  },
+  "notes": {
+    "subject": "{meeting, select, lesson {Anotações da sua aula com {name}} other {Anotações da sua sessão com {name}}}",
+    "heading": "{name} enviou anotações para você",
+    "line": "O que vocês viram e o que há para fazer até a próxima vez estão na página da sua reserva."
+  },
+  "homework": {
+    "subject": "Exercícios de {name}",
+    "heading": "{name} passou exercícios para você fazer",
+    "line": "Eles abrem pela página da sua reserva. Você tem três tentativas em cada um e vê o que está certo assim que confere."
+  },
+  "added": {
+    "subject": "{name} reservou um horário para você",
+    "heading": "{name} reservou um horário para você",
+    "line": "Já está marcado. O botão abre a sua reserva, onde você pode entrar, adicionar à agenda ou cancelar.",
+    "series": "Esta é a primeira de {count}, no mesmo horário toda semana. Cada uma tem um link próprio; peça os links se precisar de algum."
+  },
+  "approved": {
+    "subject": "{meeting, select, lesson {{name} confirmou sua aula} other {{name} confirmou sua sessão}}",
+    "heading": "{meeting, select, lesson {{name} confirmou sua aula} other {{name} confirmou sua sessão}}",
+    "charged": "O valor foi cobrado no seu cartão.",
+    "seeYou": "Até lá.",
+    "line": "O botão abre a sua reserva, onde você pode entrar, adicionar à agenda ou cancelar."
+  },
+  "declined": {
+    "subject": "{meeting, select, lesson {{name} não pode aceitar esta aula} other {{name} não pode aceitar esta sessão}}",
+    "heading": "{meeting, select, lesson {{name} não pode aceitar esta aula} other {{name} não pode aceitar esta sessão}}",
+    "released": "A retenção no seu cartão foi liberada; nada foi cobrado.",
+    "nothing": "Nada foi cobrado.",
+    "line": "Você pode escolher outro horário na mesma página de reservas."
+  },
+  "cancelled": {
+    "refunded": "{amount} está voltando para o seu cartão.",
+    "released": "A retenção no seu cartão foi liberada; nada foi cobrado.",
+    "late": "O cancelamento foi feito menos de {hours} horas antes do início, então o pagamento não é devolvido.",
+    "byYouSubject": "{meeting, select, lesson {Sua aula com {name} foi cancelada} other {Sua sessão com {name} foi cancelada}}",
+    "byYouHeading": "{meeting, select, lesson {Sua aula foi cancelada} other {Sua sessão foi cancelada}}",
+    "bookAgain": "Você pode reservar de novo com {name} quando quiser.",
+    "byExpertSubject": "{meeting, select, lesson {{name} cancelou sua aula} other {{name} cancelou sua sessão}}",
+    "byExpertHeading": "{meeting, select, lesson {{name} cancelou sua aula} other {{name} cancelou sua sessão}}",
+    "ranOutSubject": "Sua solicitação para {name} expirou",
+    "ranOutHeading": "Sua solicitação para {name} expirou",
+    "another": "Você pode escolher outro horário na mesma página de reservas."
+  }
+}

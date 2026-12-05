@@ -94,6 +94,8 @@ for (const locale of LOCALES.filter((value) => value !== DEFAULT_LOCALE)) {
           continue
         }
         if (message.includes("'")) faults.push(`${namespace}.${key} has a ' (use ’)`)
+        // The underlined word is a box of its own: a comma after it can be left alone at the start of the next line.
+        if (/<\/pen>[,，、。.!！?？:;]/.test(message)) faults.push(`${namespace}.${key}: put the punctuation after </pen> inside the tag`)
         let theirs
         try {
           theirs = shape(message)

@@ -1,0 +1,21 @@
+{
+  "header": {
+    "nav": "Site",
+    "howItWorks": "Comment ça marche",
+    "who": "Pour qui",
+    "pricing": "Tarifs",
+    "signIn": "Connexion",
+    "createPage": "Créer ma page"
+  },
+  "footer": {
+    "nav": "Pied de page",
+    "tagline": "Un lien de réservation, un planning et vos clients, au même endroit.",
+    "howItWorks": "Comment ça marche",
+    "pricing": "Tarifs",
+    "directory": "Annuaire",
+    "createPage": "Créer ma page",
+    "signIn": "Connexion",
+    "privacy": "Confidentialité",
+    "terms": "CGU"
+  }
+}

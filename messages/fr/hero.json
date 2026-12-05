@@ -1,0 +1,81 @@
+{
+  "kicker": "Pour les professeurs, coachs et consultants",
+  "headline": "{pro, select, tutor {Vos cours, <pen>partout</pen> où sont vos élèves.} other {Vos séances, <pen>partout</pen> où sont vos clients.}}",
+  "pitch": "{pro, select, tutor {Réservation, salle de cours en direct, paiements : tout passe par un seul lien, le vôtre.} other {Réservation, salle vidéo en direct, paiements : tout passe par un seul lien, le vôtre.}}",
+  "claim": {
+    "placeholder": "votre-nom",
+    "submit": "Créer ma page",
+    "note": "Gratuit pour commencer. Sans carte bancaire. <link>Comment ça marche</link>"
+  },
+  "example": {
+    "label": "Essayez un exemple :",
+    "caption": "Voilà à quoi ressemble une réservation avec vous sur {brand}.",
+    "pickSession": "Choisir une séance",
+    "pickDay": "Choisir un jour",
+    "pickTime": "Choisir une heure",
+    "meta": "· {duration}",
+    "metaFirst": "· {duration} · première réservation",
+    "picked": "{name} · {price}",
+    "when": "{day} à {time}",
+    "book": "Réserver"
+  },
+  "examples": {
+    "tutor": {
+      "tab": "Professeur",
+      "initials": "AH",
+      "name": "Amelia Hart",
+      "line": "Anglais pour l’IELTS et les entretiens",
+      "sessions": {
+        "first": {
+          "name": "Cours d’essai"
+        },
+        "main": {
+          "name": "Cours",
+          "price": "$20"
+        },
+        "extra": {
+          "name": "Conversation",
+          "price": "$12"
+        }
+      }
+    },
+    "coach": {
+      "tab": "Coach",
+      "initials": "DO",
+      "name": "Daniel Okafor",
+      "line": "Coaching de carrière, métiers du produit",
+      "sessions": {
+        "first": {
+          "name": "Appel découverte"
+        },
+        "main": {
+          "name": "Séance de coaching",
+          "price": "$80"
+        },
+        "extra": {
+          "name": "Relecture de CV",
+          "price": "$60"
+        }
+      }
+    },
+    "consultant": {
+      "tab": "Consultant",
+      "initials": "PN",
+      "name": "Priya Nair",
+      "line": "Architecture cloud et audits de coûts",
+      "sessions": {
+        "first": {
+          "name": "Appel de cadrage"
+        },
+        "main": {
+          "name": "Consultation",
+          "price": "$150"
+        },
+        "extra": {
+          "name": "Revue d’architecture",
+          "price": "$240"
+        }
+      }
+    }
+  }
+}

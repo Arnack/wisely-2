@@ -1,0 +1,81 @@
+{
+  "kicker": "Para profesores, coaches y consultores",
+  "headline": "{pro, select, tutor {Tus clases, <pen>donde</pen> estén tus estudiantes.} other {Tus sesiones, <pen>donde</pen> estén tus clientes.}}",
+  "pitch": "{pro, select, tutor {Reservas, pagos y una sala en vivo para tus clases, todo en tu propio enlace.} other {Reservas, pagos y una sala en vivo para tus sesiones, todo en tu propio enlace.}}",
+  "claim": {
+    "placeholder": "tu-nombre",
+    "submit": "Crear mi página",
+    "note": "Gratis para empezar. Sin tarjeta. <link>Cómo funciona</link>"
+  },
+  "example": {
+    "label": "Prueba un ejemplo:",
+    "caption": "Así se ve reservar contigo en {brand}.",
+    "pickSession": "Elige una sesión",
+    "pickDay": "Elige un día",
+    "pickTime": "Elige un horario",
+    "meta": "· {duration}",
+    "metaFirst": "· {duration} · 1.ª reserva",
+    "picked": "{name} · {price}",
+    "when": "{day}, {time}",
+    "book": "Reservar"
+  },
+  "examples": {
+    "tutor": {
+      "tab": "Clases",
+      "initials": "AH",
+      "name": "Amelia Hart",
+      "line": "Inglés para el IELTS y entrevistas",
+      "sessions": {
+        "first": {
+          "name": "Clase de prueba"
+        },
+        "main": {
+          "name": "Clase",
+          "price": "$20"
+        },
+        "extra": {
+          "name": "Conversación",
+          "price": "$12"
+        }
+      }
+    },
+    "coach": {
+      "tab": "Coaching",
+      "initials": "DO",
+      "name": "Daniel Okafor",
+      "line": "Coaching de carrera en producto",
+      "sessions": {
+        "first": {
+          "name": "Llamada inicial"
+        },
+        "main": {
+          "name": "Sesión de coaching",
+          "price": "$80"
+        },
+        "extra": {
+          "name": "Revisión de CV",
+          "price": "$60"
+        }
+      }
+    },
+    "consultant": {
+      "tab": "Consultoría",
+      "initials": "PN",
+      "name": "Priya Nair",
+      "line": "Arquitectura cloud y revisión de costos",
+      "sessions": {
+        "first": {
+          "name": "Diagnóstico inicial"
+        },
+        "main": {
+          "name": "Sesión de consultoría",
+          "price": "$150"
+        },
+        "extra": {
+          "name": "Revisión de arquitectura",
+          "price": "$240"
+        }
+      }
+    }
+  }
+}

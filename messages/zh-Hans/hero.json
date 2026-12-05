@@ -1,0 +1,81 @@
+{
+  "kicker": "面向老师、教练和顾问",
+  "headline": "{pro, select, tutor {学生<pen>在哪里，</pen>就在哪里上课。} other {客户<pen>在哪里，</pen>就在哪里会面。}}",
+  "pitch": "{pro, select, tutor {预约、上课用的视频房间和收款，都在你自己的一个链接上。} other {预约、会面用的视频房间和收款，都在你自己的一个链接上。}}",
+  "claim": {
+    "placeholder": "your-name",
+    "submit": "创建页面",
+    "note": "免费开始，无需绑定银行卡。<link>了解使用方法</link>"
+  },
+  "example": {
+    "label": "试试示例页面",
+    "caption": "别人在 {brand} 上预约你时，看到的就是这样。",
+    "pickSession": "选择会面",
+    "pickDay": "选择日期",
+    "pickTime": "选择时间",
+    "meta": "· {duration}",
+    "metaFirst": "· {duration} · 首次预约",
+    "picked": "{name} · {price}",
+    "when": "{day} {time}",
+    "book": "预约"
+  },
+  "examples": {
+    "tutor": {
+      "tab": "老师",
+      "initials": "AH",
+      "name": "Amelia Hart",
+      "line": "雅思和面试英语",
+      "sessions": {
+        "first": {
+          "name": "试听课"
+        },
+        "main": {
+          "name": "课程",
+          "price": "$20"
+        },
+        "extra": {
+          "name": "口语练习",
+          "price": "$12"
+        }
+      }
+    },
+    "coach": {
+      "tab": "教练",
+      "initials": "DO",
+      "name": "Daniel Okafor",
+      "line": "面向产品人的职业辅导",
+      "sessions": {
+        "first": {
+          "name": "初次沟通"
+        },
+        "main": {
+          "name": "教练辅导",
+          "price": "$80"
+        },
+        "extra": {
+          "name": "简历点评",
+          "price": "$60"
+        }
+      }
+    },
+    "consultant": {
+      "tab": "顾问",
+      "initials": "PN",
+      "name": "Priya Nair",
+      "line": "云架构与成本评审",
+      "sessions": {
+        "first": {
+          "name": "需求沟通"
+        },
+        "main": {
+          "name": "咨询",
+          "price": "$150"
+        },
+        "extra": {
+          "name": "架构评审",
+          "price": "$240"
+        }
+      }
+    }
+  }
+}

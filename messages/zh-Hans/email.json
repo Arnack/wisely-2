@@ -1,0 +1,96 @@
+{
+  "openLink": "或打开此链接：",
+  "rows": {
+    "what": "内容",
+    "when": "时间",
+    "price": "价格",
+    "where": "地点",
+    "reach": "联系{name}",
+    "howToPay": "付款方式"
+  },
+  "meeting": "{meeting, select, lesson {课程} other {会面}}",
+  "whatWith": "{name}的{what}",
+  "when": "{date}（{zone} 时间），{minutes} 分钟",
+  "price": {
+    "card": "{price}，另加 {fee} 服务费，银行卡支付",
+    "direct": "{price}，直接付给{name}",
+    "free": "免费"
+  },
+  "where": {
+    "link": "{place}：{url}",
+    "room": "{brand} 房间，从你的预约详情页进入"
+  },
+  "cancelNote": {
+    "paid": "在开始前 {hours} 小时之前取消，可以退款。服务费不予退还。",
+    "free": "如果来不了，请在你的预约详情页上取消，把这个时间留给其他人。"
+  },
+  "buttons": {
+    "open": "打开预约",
+    "notes": "查看笔记",
+    "exercises": "打开练习",
+    "another": "另选时间",
+    "again": "再次预约"
+  },
+  "requested": {
+    "subject": "你的请求已发给{name}",
+    "heading": "你的请求已发给{name}",
+    "held": "每个请求都需要{name}确认。你的银行卡目前只是预授权，只有对方确认后才会扣款。",
+    "plain": "每个请求都需要{name}确认。对方一答复，你就会收到邮件。"
+  },
+  "confirmed": {
+    "subject": "你已成功预约{name}",
+    "heading": "你已成功预约{name}",
+    "line": "请保留这封邮件：点击按钮可打开你的预约，在那里可以加入、添加到日历或取消。"
+  },
+  "reminder": {
+    "subjectSoon": "{meeting, select, lesson {即将开始：你与{name}的课程} other {即将开始：你与{name}的会面}}",
+    "subjectDay": "{meeting, select, lesson {提醒：你与{name}的课程} other {提醒：你与{name}的会面}}",
+    "headingSoon": "{meeting, select, lesson {你的课程将在一小时内开始} other {你的会面将在一小时内开始}}",
+    "headingDay": "{meeting, select, lesson {你的课程快到了} other {你的会面快到了}}",
+    "lineSoon": "点击按钮可打开你的预约，从那里加入。",
+    "lineDay": "点击按钮可打开你的预约，在那里可以加入、添加到日历；如果来不了，也可以取消。"
+  },
+  "notes": {
+    "subject": "{meeting, select, lesson {你与{name}的课程笔记} other {你与{name}的会面笔记}}",
+    "heading": "{name}给你发来了笔记",
+    "line": "这次的内容，以及下次之前要做的事，都在你的预约详情页上。"
+  },
+  "homework": {
+    "subject": "{name}布置的练习",
+    "heading": "{name}给你布置了练习",
+    "line": "练习可以从你的预约详情页打开。每个练习可尝试 3 次，一经检查就会立即判定对错。"
+  },
+  "added": {
+    "subject": "{name}为你安排了预约",
+    "heading": "{name}为你安排了预约",
+    "line": "它已经排进日程。点击按钮可打开你的预约，在那里可以加入、添加到日历或取消。",
+    "series": "这是 {count} 次中的第一次，每周同一时间进行。每次都有各自的链接；如有需要，可以向对方索取。"
+  },
+  "approved": {
+    "subject": "{meeting, select, lesson {{name}确认了你的课程} other {{name}确认了你的会面}}",
+    "heading": "{meeting, select, lesson {{name}确认了你的课程} other {{name}确认了你的会面}}",
+    "charged": "你的银行卡已扣款。",
+    "seeYou": "到时见。",
+    "line": "点击按钮可打开你的预约，在那里可以加入、添加到日历或取消。"
+  },
+  "declined": {
+    "subject": "{meeting, select, lesson {{name}无法接受这次课程} other {{name}无法接受这次会面}}",
+    "heading": "{meeting, select, lesson {{name}无法接受这次课程} other {{name}无法接受这次会面}}",
+    "released": "银行卡的预授权已解除，没有产生任何扣款。",
+    "nothing": "没有产生任何扣款。",
+    "line": "你可以在对方的预约页面上另选时间。"
+  },
+  "cancelled": {
+    "refunded": "{amount} 正在退回你的银行卡。",
+    "released": "银行卡的预授权已解除，没有产生任何扣款。",
+    "late": "取消时距离开始已不足 {hours} 小时，因此款项不予退还。",
+    "byYouSubject": "{meeting, select, lesson {你与{name}的课程已取消} other {你与{name}的会面已取消}}",
+    "byYouHeading": "{meeting, select, lesson {你的课程已取消} other {你的会面已取消}}",
+    "bookAgain": "随时可以再次预约{name}。",
+    "byExpertSubject": "{meeting, select, lesson {{name}取消了你的课程} other {{name}取消了你的会面}}",
+    "byExpertHeading": "{meeting, select, lesson {{name}取消了你的课程} other {{name}取消了你的会面}}",
+    "ranOutSubject": "你发给{name}的请求已过期",
+    "ranOutHeading": "你发给{name}的请求已过期",
+    "another": "你可以在对方的预约页面上另选时间。"
+  }
+}

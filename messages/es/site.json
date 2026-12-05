@@ -1,0 +1,21 @@
+{
+  "header": {
+    "nav": "Sitio",
+    "howItWorks": "Cómo funciona",
+    "who": "Para quién es",
+    "pricing": "Precios",
+    "signIn": "Entrar",
+    "createPage": "Crear mi página"
+  },
+  "footer": {
+    "nav": "Pie de página",
+    "tagline": "Un enlace de reservas, tu agenda y tus clientes en un solo lugar.",
+    "howItWorks": "Cómo funciona",
+    "pricing": "Precios",
+    "directory": "Directorio",
+    "createPage": "Crear mi página",
+    "signIn": "Entrar",
+    "privacy": "Privacidad",
+    "terms": "Términos"
+  }
+}

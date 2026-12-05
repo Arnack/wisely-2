@@ -1,0 +1,81 @@
+{
+  "kicker": "Für alle, die unterrichten, coachen oder beraten",
+  "headline": "{pro, select, tutor {Dein Unterricht – <pen>überall</pen> dort, wo deine Lernenden sind.} other {Deine Termine – <pen>überall</pen> dort, wo deine Kundschaft ist.}}",
+  "pitch": "{pro, select, tutor {Buchung, Live-Videoraum für den Unterricht und Zahlung: alles über einen einzigen Link, deinen eigenen.} other {Buchung, Live-Videoraum und Zahlung: alles über einen einzigen Link, deinen eigenen.}}",
+  "claim": {
+    "placeholder": "dein-name",
+    "submit": "Seite erstellen",
+    "note": "Kostenlos starten. Keine Karte nötig. <link>So geht’s</link>"
+  },
+  "example": {
+    "label": "Beispiel ausprobieren:",
+    "caption": "So sieht es aus, wenn man dich auf {brand} bucht.",
+    "pickSession": "Terminart wählen",
+    "pickDay": "Tag wählen",
+    "pickTime": "Uhrzeit wählen",
+    "meta": "· {duration}",
+    "metaFirst": "· {duration} · erste Buchung",
+    "picked": "{name} · {price}",
+    "when": "{day}, {time} Uhr",
+    "book": "Buchen"
+  },
+  "examples": {
+    "tutor": {
+      "tab": "Lehrkraft",
+      "initials": "AH",
+      "name": "Amelia Hart",
+      "line": "Englisch für IELTS und Jobinterviews",
+      "sessions": {
+        "first": {
+          "name": "Probestunde"
+        },
+        "main": {
+          "name": "Unterricht",
+          "price": "$20"
+        },
+        "extra": {
+          "name": "Konversation",
+          "price": "$12"
+        }
+      }
+    },
+    "coach": {
+      "tab": "Coach",
+      "initials": "DO",
+      "name": "Daniel Okafor",
+      "line": "Karrierecoaching für Produktleute",
+      "sessions": {
+        "first": {
+          "name": "Kennenlerngespräch"
+        },
+        "main": {
+          "name": "Coaching-Sitzung",
+          "price": "$80"
+        },
+        "extra": {
+          "name": "Lebenslauf-Check",
+          "price": "$60"
+        }
+      }
+    },
+    "consultant": {
+      "tab": "Beratung",
+      "initials": "PN",
+      "name": "Priya Nair",
+      "line": "Cloud-Architektur und Kostenanalysen",
+      "sessions": {
+        "first": {
+          "name": "Erstgespräch"
+        },
+        "main": {
+          "name": "Beratung",
+          "price": "$150"
+        },
+        "extra": {
+          "name": "Architektur-Review",
+          "price": "$240"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,272 @@
+{
+  "freedom": {
+    "kicker": "Sin ataduras",
+    "title": "Tus clientes son tuyos. No nos metemos en medio.",
+    "text": "Un marketplace se queda con una parte de cada clase, se guarda los contactos y te obliga a usar su propio video. {brand} es una herramienta que usas tú. No te limita en nada de eso.",
+    "pay": {
+      "title": "Cobra como quieras",
+      "textCard": "Con tarjeta a través de {brand}, o directo a ti: transferencia bancaria, PayPal, Wise, efectivo. Por lo que te pagan directamente no cobramos nada ni preguntamos nada.",
+      "textDirect": "Transferencia bancaria, PayPal, Wise, efectivo: tus clientes te pagan como ya lo hacen. No cobramos nada ni preguntamos nada.",
+      "mark": "{percent} en pagos directos"
+    },
+    "meet": {
+      "title": "Reúnete donde quieras",
+      "text": "{brand} tiene su propia sala de video en vivo, por si la quieres. O pon tu enlace de Zoom, Google Meet o Teams, para todas las sesiones o para una sola reserva.",
+      "mark": "Cualquier enlace sirve"
+    },
+    "talk": {
+      "title": "Habla con ellos directamente",
+      "text": "Ves el correo electrónico de cada cliente y el teléfono o la mensajería que dejó. Escribe, llama y organízate a tu manera. Nada se oculta ni se filtra.",
+      "mark": "Contactos siempre visibles"
+    }
+  },
+  "how": {
+    "kicker": "Cómo funciona",
+    "title": "Configúralo una vez. Después, todo funciona con un enlace.",
+    "hours": {
+      "title": "Agrega tus sesiones y tus horas",
+      "text": "Ponle a cada tipo de sesión un nombre, una duración y un precio. Luego pinta sobre una semana las horas en que trabajas, en tu propia zona horaria."
+    },
+    "link": {
+      "title": "Envía tu enlace",
+      "text": "En un mensaje, en tu bio o en la firma de tu correo. La gente ve tus horarios disponibles en su propia zona horaria y reserva en un minuto.",
+      "picture": {
+        "message": "Elige el horario que te quede mejor: <b>{address}</b>",
+        "reply": "Reservé el jueves a las 18:00"
+      }
+    },
+    "bookings": {
+      "title": "Las reservas llegan a tu agenda",
+      "text": "Confirmadas al instante o después de tu aprobación, como tú elijas. Si acordaste un horario por mensaje, agrega la sesión por tu cuenta.",
+      "picture": {
+        "lesson": "Marta K. · Clase",
+        "conversation": "Jun S. · Conversación",
+        "trial": "Ana P. · Clase de prueba",
+        "confirmed": "Confirmada",
+        "toConfirm": "Por confirmar"
+      }
+    }
+  },
+  "room": {
+    "kicker": "La sala en vivo",
+    "title": "Cada reserva viene con su propia sala",
+    "text": "Un clic desde la reserva y ya están cara a cara. No hay que instalar nada, y la otra persona no necesita cuenta.",
+    "items": {
+      "video": "<b>Video y sonido</b> <rest>que empiezan con un clic, desde {minutes, plural, one {# minuto} other {# minutos}} antes de la hora.</rest>",
+      "screen": "<b>Pantalla compartida</b> <rest>para diapositivas, un texto para leer en conjunto o código.</rest>",
+      "chat": "<b>Chat junto a la llamada</b> <rest>para un enlace, una palabra, una corrección.</rest>",
+      "board": "<b>Una pizarra</b> <rest>donde tú y tu cliente dibujan y escriben, junto al video.</rest>",
+      "exercises": "<b>Ejercicios</b> <rest>que escribes tú o preparas con IA: espacios para completar, palabras para arrastrar, parejas para unir. Se responden en vivo, se corrigen al instante y se asignan como tarea. Con Pro.</rest>"
+    },
+    "soonBadge": "Pronto, con Pro",
+    "soonText": "Materiales en pantalla: PDF y diapositivas para anotar en conjunto.",
+    "picture": {
+      "title": "Clase con Marta",
+      "name": "Marta",
+      "initials": "MK",
+      "ownInitials": "AH",
+      "asked": "¿Me envías el material?",
+      "answered": "Aquí está, página 2",
+      "write": "Escribe un mensaje",
+      "leave": "Salir"
+    }
+  },
+  "features": {
+    "kicker": "Lo que incluye",
+    "title": "Reservas, clientes y sesiones, sin el papeleo",
+    "page": {
+      "title": "Tu propia página de reservas",
+      "text": "Tus sesiones y precios, tus horarios disponibles, reseñas y un video de presentación, en una página con tu nombre en la dirección."
+    },
+    "schedule": {
+      "title": "Una agenda que se organiza sola",
+      "text": "Los horarios disponibles salen de tus horas de trabajo y de las reservas que ya tienes. Nadie reserva un horario que no ofreciste, y ninguna reserva se cruza con otra."
+    },
+    "clients": {
+      "title": "Tus clientes en un solo lugar",
+      "text": "Cada persona que reserva tiene su ficha: sus sesiones, cómo contactarla y tus propias notas. Agrega a las personas con las que ya trabajas."
+    },
+    "added": {
+      "title": "Agrega sesiones por tu cuenta",
+      "text": "¿Acordaste un horario por mensaje? Ponlo en tu agenda en un par de toques: una sola vez, o cada semana durante todo un semestre."
+    },
+    "paid": {
+      "title": "Cobra a tu manera",
+      "text": "Con tarjeta al reservar, y tu parte llega a tu banco cada semana; o directo a ti, sin comisión. Tú eliges para cada tipo de sesión."
+    },
+    "protected": {
+      "title": "Tu tiempo está protegido",
+      "text": "Un cliente puede cancelar hasta {hours, plural, one {# hora} other {# horas}} antes y recuperar el precio. Después de eso, una sesión pagada con tarjeta se cobra igual."
+    }
+  },
+  "who": {
+    "kicker": "Para quién es",
+    "title": "Creado con profesores. Funciona para cualquiera que venda su tiempo.",
+    "text": "Tu página habla el idioma de tu área: clases y estudiantes para quien enseña, sesiones y clientes para todos los demás.",
+    "language": {
+      "name": "Profesores de idiomas",
+      "line": "Clases, práctica de conversación y una clase de prueba para estudiantes nuevos.",
+      "sessions": {
+        "trial": "Clase de prueba",
+        "lesson": "Clase",
+        "conversation": "Conversación"
+      }
+    },
+    "exam": {
+      "name": "Profesores de materias y exámenes",
+      "line": "Clases regulares durante el semestre y simulacros antes del examen.",
+      "sessions": {
+        "mock": "Simulacro oral de IELTS",
+        "maths": "Matemáticas, bachillerato",
+        "essay": "Corrección de ensayos"
+      }
+    },
+    "coaches": {
+      "name": "Coaches y mentores",
+      "line": "Una primera llamada gratis; después, sesiones cuando les venga bien a ti y a tu cliente.",
+      "sessions": {
+        "intro": "Llamada inicial",
+        "coaching": "Sesión de coaching",
+        "cv": "Revisión de CV"
+      }
+    },
+    "consultants": {
+      "name": "Consultores",
+      "line": "Cobras por hora, con tarjeta o con tu propia factura.",
+      "sessions": {
+        "discovery": "Diagnóstico inicial",
+        "consultation": "Sesión de consultoría",
+        "code": "Revisión de código"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Precios",
+    "title": "Gestiona tus reservas gratis.",
+    "titlePro": "Gestiona tus reservas gratis. Pro, cuando quieras más.",
+    "text": "Sin mensualidad por recibir reservas, y sin comisión sobre lo que te pagan directamente.",
+    "free": {
+      "name": "Gratis",
+      "text": "Todo lo que necesitas para recibir reservas, por el tiempo que quieras.",
+      "lines": {
+        "page": "Tu página de reservas y tu enlace",
+        "types": "Todos los tipos de sesión y precios que quieras",
+        "hours": "Horario semanal, días libres y horas puntuales",
+        "added": "Sesiones que agregas por tu cuenta, una vez o cada semana",
+        "clients": "Fichas de clientes con tus notas",
+        "emails": "Correos de reserva con el enlace, para ti y tu cliente",
+        "room": "Una sala con video, pantalla compartida y chat",
+        "ownLink": "O tu propio enlace de Zoom, Meet o Teams",
+        "direct": "Pagos directos a ti, sin comisión"
+      },
+      "action": "Crear mi página"
+    },
+    "pro": {
+      "name": "Pro",
+      "badge": "Todo lo de Gratis, y además",
+      "price": "{price}<per> al mes</per>",
+      "text": "Más formas de vender tu tiempo, y una sala hecha para enseñar.",
+      "groups": {
+        "sessions": "Más tipos de sesiones",
+        "room": "Una sala hecha para enseñar",
+        "reminders": "Menos sesiones perdidas",
+        "page": "En tu página"
+      },
+      "lines": {
+        "trial": "<b>Sesión de prueba</b> <rest>para clientes nuevos, gratis o con su propio precio</rest>",
+        "groups": "<b>Sesiones grupales:</b> <rest>varias personas en un mismo horario</rest>",
+        "bundles": "<b>Paquetes</b> <rest>de 5 o 10 sesiones, pagados por adelantado</rest>",
+        "whiteboard": "<b>Pizarra</b> <rest>donde tú y tu cliente dibujan y escriben durante la llamada</rest>",
+        "whiteboardOpen": "<b>Pizarra</b> <rest>donde tú y tu cliente dibujan y escriben durante la llamada. Abierta a todo el mundo mientras es novedad</rest>",
+        "materials": "<b>Materiales en pantalla:</b> <rest>PDF y diapositivas para anotar en conjunto</rest>",
+        "exercises": "<b>Ejercicios</b> <rest>que escribes tú o preparas con IA: completar espacios, arrastrar palabras, unir parejas y clasificar; se responden en vivo en la llamada y se corrigen al instante</rest>",
+        "homework": "<b>Tarea con tus ejercicios:</b> <rest>tres intentos, corrección al instante, y ves cómo salió cada uno</rest>",
+        "notes": "<b>Notas y tarea</b> <rest>que escribes después de una sesión, para que tu cliente las lea en la página de su reserva</rest>",
+        "notesOpen": "<b>Notas y tarea</b> <rest>que escribes después de una sesión, para que tu cliente las lea en la página de su reserva. Abiertas a todo el mundo mientras son novedad</rest>",
+        "reminders": "<b>Recordatorios por correo</b> <rest>para ti y tu cliente, un día y una hora antes</rest>",
+        "badge": "<b>Insignia Pro</b> <rest>junto a tu nombre</rest>",
+        "listedFirst": "<b>Apareces primero</b> <rest>en el directorio, antes que las páginas gratis</rest>"
+      },
+      "soon": "Pronto",
+      "action": "Empezar gratis, Pro después"
+    },
+    "card": {
+      "title": "Recibe pagos de cualquier parte del mundo",
+      "range": "{low}–{high}",
+      "text": "del precio de la sesión, cuando un cliente paga con tarjeta a través de {brand}. Paga desde cualquier país, en un minuto; tu parte llega a tu cuenta bancaria cada semana, en tu propia moneda.",
+      "textCountries": "del precio de la sesión, cuando un cliente paga con tarjeta a través de {brand}. Paga desde cualquier país, en un minuto; tu parte llega a tu cuenta bancaria cada semana, en tu propia moneda. Los depósitos se hacen a bancos de {count, plural, one {# país} other {# países}}: <link>mira cuáles</link>.",
+      "steps": "Empieza en {base}, baja {recordDrop} después de {sessions, plural, one {# sesión pagada} other {# sesiones pagadas}} y {ratingDrop} más con buenas reseñas. Nunca más de {base}, nunca menos de {floor}. Lo que te pagan directamente no tiene ninguna comisión."
+    }
+  },
+  "bookers": {
+    "kicker": "Para quienes reservan contigo",
+    "title": "Fácil también del otro lado",
+    "text": "Reservar toma cerca de un minuto, casi siempre desde el teléfono, y a nadie se le pide registrarse antes.",
+    "action": "Ver páginas del directorio",
+    "price": "<b>El precio va primero.</b> <rest>Lo ven antes de elegir un horario.</rest>",
+    "priceWithFee": "<b>El precio va primero.</b> <rest>Lo ven antes de elegir un horario, con la tarifa de servicio, si la hay, y el total.</rest>",
+    "account": "<b>No hace falta cuenta.</b> <rest>Un nombre y un correo electrónico. La reserva tiene su propio enlace: para entrar, agregarla a un calendario o cancelar.</rest>",
+    "accountEmail": "<b>No hace falta cuenta.</b> <rest>Un nombre y un correo electrónico. El enlace de la reserva llega por correo: para entrar, agregarla a un calendario o cancelar.</rest>",
+    "refund": "<b>Quien cancela a tiempo recupera el precio.</b> <rest>Hasta {hours, plural, one {# hora} other {# horas}} antes del inicio. La pequeña tarifa de servicio no se reembolsa.</rest>",
+    "install": "<b>Nada que instalar.</b> <rest>La sesión se abre directo desde su reserva, o donde ya se reúnen.</rest>"
+  },
+  "faq": {
+    "kicker": "Preguntas",
+    "title": "Lo primero que nos preguntan",
+    "pay": {
+      "q": "¿Mis clientes tienen que pagar a través del sitio?",
+      "a": "No. Tus clientes te pagan directamente, de la forma que ya usas, y nosotros no nos quedamos con nada.",
+      "aCard": "No, y nunca te vamos a presionar para eso. Para cada tipo de sesión eliges tú: con tarjeta al reservar, o directamente a ti, de la forma que ya usas. Una sesión pagada directamente no tiene comisión; tú le dices al cliente cómo pagar y la marcas como pagada."
+    },
+    "ownLink": {
+      "q": "¿Puedo seguir usando Zoom o Google Meet?",
+      "a": "Sí. Agrega tu enlace una vez y todas las reservas lo llevan, o pon un enlace distinto para una reserva. La sala en vivo del sitio está ahí para cuando la quieras, y se abre {minutes, plural, one {# minuto} other {# minutos}} antes del inicio."
+    },
+    "bring": {
+      "q": "¿Puedo traer a los estudiantes que ya tengo?",
+      "a": "Sí, para eso está. Envíales tu enlace y reservan ellos mismos, sin cuenta. O agrega sus sesiones desde tu agenda: todo un semestre de clases semanales de una vez, si quieres."
+    },
+    "notTutor": {
+      "q": "No doy clases. ¿Esto es para mí?",
+      "a": "Si la gente reserva tu tiempo, sí: coaches, mentores, consultores y otros especialistas usan las mismas páginas. En tu página dices a qué te dedicas, y entonces habla de sesiones y clientes en lugar de clases y estudiantes."
+    },
+    "fee": {
+      "q": "¿Cuánto se queda {brand}?",
+      "a": "Nada por las sesiones que te pagan directamente. Por una sesión pagada con tarjeta a través de {brand}, entre {floor} y {base} de su precio: empieza en {base}, baja {recordDrop} después de {sessions, plural, one {# sesión pagada} other {# sesiones pagadas}} sin ningún pago disputado en el último año, y {ratingDrop} con una calificación de al menos {rating}, dada por {reviews, plural, one {# cliente que pagó} other {# clientes que pagaron}}. Los costos de tarjeta los cubre una tarifa de servicio de {serviceFee} que paga el cliente. No hay mensualidad."
+    },
+    "payout": {
+      "q": "¿Cuándo recibo el dinero de los pagos con tarjeta?",
+      "a": "Tu parte llega a tu cuenta bancaria una vez por semana, por las sesiones cuyo pago ya se acreditó (cerca de una semana después de cada una). Los precios están en dólares estadounidenses, y Stripe convierte tu parte a la moneda de tu banco.",
+      "aWithCost": "Tu parte llega a tu cuenta bancaria una vez por semana, por las sesiones cuyo pago ya se acreditó (cerca de una semana después de cada una). El costo de Stripe por ese depósito, de {min} a {max} según el país, se descuenta de él una sola vez. Los precios están en dólares estadounidenses, y Stripe convierte tu parte a la moneda de tu banco."
+    },
+    "where": {
+      "q": "¿Dónde tengo que vivir?",
+      "a": "En cualquier lugar, para recibir reservas y cobrar directamente. Para recibir el dinero de los pagos con tarjeta, tu cuenta bancaria tiene que estar {count, plural, one {en # país} other {en uno de # países}}: {countries}."
+    },
+    "late": {
+      "q": "¿Y si un cliente cancela tarde?",
+      "a": "Un cliente puede cancelar hasta {hours, plural, one {# hora} other {# horas}} antes del inicio y recupera el precio. Después de eso, una sesión pagada con tarjeta se cobra y tú recibes tu pago."
+    },
+    "account": {
+      "q": "¿Quien reserva necesita una cuenta?",
+      "a": "No. Deja un nombre y un correo electrónico y recibe un enlace a su reserva. Una cuenta, si la quiere, reúne sus sesiones en un solo lugar."
+    },
+    "found": {
+      "q": "¿Me van a encontrar clientes nuevos aquí?",
+      "a": "Por ahora, sobre todo a través de ti. Hay un directorio de quienes eligieron aparecer en él, y con un interruptor agregas tu página. Pero {brand} está pensado, antes que nada, para los clientes que ya tienes y los que traes con tu enlace; el directorio pesará más a medida que se sumen más páginas."
+    }
+  },
+  "closing": {
+    "title": "Recibe tu próxima reserva en tu propio enlace",
+    "text": "Agrega una sesión, marca tus horas y envía el enlace. Toma unos minutos.",
+    "action": "Crear mi página de reservas"
+  },
+  "calculator": {
+    "label": "Prueba un precio de sesión",
+    "fee": "Comisión de {brand}, de {floor} a {base}",
+    "range": "{from} – {to}",
+    "receive": "Tú recibes",
+    "note": "Los costos de tarjeta no se descuentan de aquí: los cubre una tarifa de servicio de {fee} que paga el cliente.",
+    "noteWithPayout": "Los costos de tarjeta no se descuentan de aquí: los cubre una tarifa de servicio de {fee} que paga el cliente. Cada depósito semanal tiene un costo bancario, de {min} a {max} según el país, que se descuenta del depósito."
+  }
+}

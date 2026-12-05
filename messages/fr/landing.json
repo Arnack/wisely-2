@@ -1,0 +1,272 @@
+{
+  "freedom": {
+    "kicker": "Vous restez libre",
+    "title": "Vos clients restent vos clients. Nous ne nous mettons pas entre vous.",
+    "text": "Une plateforme prélève sa part sur chaque cours, garde les coordonnées pour elle et vous impose sa propre salle vidéo. {brand} est un outil dont vous vous servez. Il n’impose rien de tout cela.",
+    "pay": {
+      "title": "Faites-vous payer comme vous voulez",
+      "textCard": "Par carte via {brand}, ou directement à vous : virement, PayPal, Wise, espèces. Sur ce qui vous est payé directement, nous ne prélevons rien et ne demandons rien.",
+      "textDirect": "Virement, PayPal, Wise, espèces : vos clients vous paient comme ils le font déjà. Nous ne prélevons rien et ne demandons rien.",
+      "mark": "{percent} sur les paiements directs"
+    },
+    "meet": {
+      "title": "Retrouvez-vous où vous voulez",
+      "text": "{brand} a sa propre salle vidéo en direct, à votre disposition si vous le souhaitez. Ou indiquez votre lien Zoom, Google Meet ou Teams, pour toutes vos séances ou pour une seule réservation.",
+      "mark": "Tout lien d’appel fonctionne"
+    },
+    "talk": {
+      "title": "Parlez-leur directement",
+      "text": "Vous voyez l’e-mail de chaque client, et le téléphone ou la messagerie laissés à la réservation. Écrivez, appelez, organisez-vous à votre façon. Rien n’est caché ni filtré.",
+      "mark": "Coordonnées toujours visibles"
+    }
+  },
+  "how": {
+    "kicker": "Comment ça marche",
+    "title": "Tout se règle une fois. Ensuite, un lien suffit.",
+    "hours": {
+      "title": "Ajoutez vos séances et vos horaires",
+      "text": "Donnez à chaque type de séance un nom, une durée et un prix. Puis tracez vos heures de travail sur une semaine, dans votre propre fuseau horaire."
+    },
+    "link": {
+      "title": "Envoyez votre lien",
+      "text": "Dans un message, votre bio ou la signature de vos e-mails. Tout le monde voit vos créneaux libres dans son propre fuseau horaire et réserve en une minute.",
+      "picture": {
+        "message": "Choisissez le créneau qui vous convient : <b>{address}</b>",
+        "reply": "C’est réservé pour jeudi à 18:00"
+      }
+    },
+    "bookings": {
+      "title": "Les réservations arrivent dans votre planning",
+      "text": "Confirmées aussitôt ou après votre accord, à vous de choisir. Pour un horaire convenu par message, ajoutez la séance vous-même.",
+      "picture": {
+        "lesson": "Marta K. · Cours",
+        "conversation": "Jun S. · Conversation",
+        "trial": "Ana P. · Cours d’essai",
+        "confirmed": "Confirmé",
+        "toConfirm": "À confirmer"
+      }
+    }
+  },
+  "room": {
+    "kicker": "La salle en direct",
+    "title": "Chaque réservation a sa propre salle",
+    "text": "Un clic depuis la réservation, et vous voilà face à face. Rien à installer, et aucun compte à créer pour la personne en face.",
+    "items": {
+      "video": "<b>Vidéo et son</b> <rest>qui démarrent en un clic, {minutes, plural, one {# minute} other {# minutes}} avant l’heure.</rest>",
+      "screen": "<b>Partage d’écran</b> <rest>pour des diapositives, un texte à lire ensemble ou du code.</rest>",
+      "chat": "<b>Un chat à côté de l’appel</b> <rest>pour un lien, un mot, une correction.</rest>",
+      "board": "<b>Un tableau blanc</b> <rest>où vous dessinez et écrivez à deux, à côté de la vidéo.</rest>",
+      "exercises": "<b>Des exercices</b> <rest>que vous rédigez vous-même ou ébauchez avec l’IA : textes à trous, mots à faire glisser, paires à associer. Faits en direct, corrigés aussitôt, et donnés en devoirs. Avec Pro.</rest>"
+    },
+    "soonBadge": "Bientôt, avec Pro",
+    "soonText": "Des supports à l’écran : PDF et diapositives à annoter ensemble.",
+    "picture": {
+      "title": "Cours avec Marta",
+      "name": "Marta",
+      "initials": "MK",
+      "ownInitials": "AH",
+      "asked": "Vous pouvez m’envoyer la fiche ?",
+      "answered": "La voici, page 2",
+      "write": "Écrivez un message",
+      "leave": "Quitter"
+    }
+  },
+  "features": {
+    "kicker": "Ce que vous obtenez",
+    "title": "Réservations, clients et séances, sans la paperasse",
+    "page": {
+      "title": "Une page de réservation à vous",
+      "text": "Vos séances et vos prix, vos créneaux libres, des avis et une vidéo de présentation, sur une seule page avec votre nom dans l’adresse."
+    },
+    "schedule": {
+      "title": "Un planning qui se gère tout seul",
+      "text": "Les créneaux libres suivent vos horaires et les réservations déjà prises. Personne ne réserve un créneau que vous n’avez pas proposé, et deux réservations ne se chevauchent jamais."
+    },
+    "clients": {
+      "title": "Vos clients au même endroit",
+      "text": "Chaque personne qui réserve a sa fiche : ses séances, comment la joindre et vos propres notes. Ajoutez-y les personnes avec qui vous travaillez déjà."
+    },
+    "added": {
+      "title": "Ajoutez des séances vous-même",
+      "text": "Un horaire convenu par message ? Inscrivez-le dans votre planning en quelques gestes : une fois, ou chaque semaine pendant tout un trimestre."
+    },
+    "paid": {
+      "title": "Le paiement, à votre façon",
+      "text": "Par carte à la réservation, avec votre part versée chaque semaine sur votre compte bancaire, ou directement à vous, sans frais. Vous choisissez pour chaque type de séance."
+    },
+    "protected": {
+      "title": "Votre temps est protégé",
+      "text": "Un client peut annuler jusqu’à {hours, plural, one {# heure} other {# heures}} avant et récupérer le prix. Passé ce délai, une séance payée par carte reste due."
+    }
+  },
+  "who": {
+    "kicker": "Pour qui",
+    "title": "Conçu avec des professeurs. Fait pour quiconque vend son temps.",
+    "text": "Votre page parle la langue de votre métier : cours et élèves pour un professeur, séances et clients pour tous les autres.",
+    "language": {
+      "name": "Professeurs de langues",
+      "line": "Des cours, de la conversation et un cours d’essai pour les nouveaux élèves.",
+      "sessions": {
+        "trial": "Cours d’essai",
+        "lesson": "Cours",
+        "conversation": "Conversation"
+      }
+    },
+    "exam": {
+      "name": "Soutien scolaire et examens",
+      "line": "Des cours réguliers tout au long du trimestre, et des examens blancs avant l’épreuve.",
+      "sessions": {
+        "mock": "Oral blanc IELTS",
+        "maths": "Maths, bac",
+        "essay": "Correction de dissertation"
+      }
+    },
+    "coaches": {
+      "name": "Coachs et mentors",
+      "line": "Un premier appel gratuit, puis des séances quand cela convient des deux côtés.",
+      "sessions": {
+        "intro": "Appel découverte",
+        "coaching": "Séance de coaching",
+        "cv": "Relecture de CV"
+      }
+    },
+    "consultants": {
+      "name": "Consultants",
+      "line": "Un tarif à l’heure, réglé par carte ou sur votre propre facture.",
+      "sessions": {
+        "discovery": "Appel de cadrage",
+        "consultation": "Consultation",
+        "code": "Revue de code"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Tarifs",
+    "title": "Gérer vos réservations, c’est gratuit.",
+    "titlePro": "Gérer vos réservations, c’est gratuit. Pro, quand il vous en faut plus.",
+    "text": "Pas d’abonnement mensuel pour prendre des réservations, et pas de frais sur ce qui vous est payé directement.",
+    "free": {
+      "name": "Gratuit",
+      "text": "Tout ce qu’il faut pour prendre des réservations, aussi longtemps que vous voulez.",
+      "lines": {
+        "page": "Votre page de réservation et votre lien",
+        "types": "Autant de types de séances et de prix que vous voulez",
+        "hours": "Horaires de la semaine, jours de repos et horaires ponctuels",
+        "added": "Des séances que vous ajoutez vous-même, une fois ou chaque semaine",
+        "clients": "Des fiches clients avec vos notes",
+        "emails": "Des e-mails de réservation avec le lien, pour vous et votre client",
+        "room": "Une salle avec vidéo, partage d’écran et chat",
+        "ownLink": "Ou votre propre lien Zoom, Meet ou Teams",
+        "direct": "Les paiements faits directement à vous, sans frais"
+      },
+      "action": "Créer ma page"
+    },
+    "pro": {
+      "name": "Pro",
+      "badge": "Toute l’offre Gratuit, plus",
+      "price": "{price}<per> par mois</per>",
+      "text": "Plus de façons de vendre votre temps, et une salle pensée pour enseigner.",
+      "groups": {
+        "sessions": "Plus de types de séances",
+        "room": "Une salle pensée pour enseigner",
+        "reminders": "Moins de séances manquées",
+        "page": "Sur votre page"
+      },
+      "lines": {
+        "trial": "<b>Séance d’essai</b> <rest>pour les nouveaux clients, gratuite ou à son propre prix</rest>",
+        "groups": "<b>Séances de groupe :</b> <rest>plusieurs personnes sur un même créneau</rest>",
+        "bundles": "<b>Forfaits</b> <rest>de 5 ou 10 séances, payés d’avance</rest>",
+        "whiteboard": "<b>Tableau blanc</b> <rest>où vous dessinez et écrivez à deux pendant l’appel</rest>",
+        "whiteboardOpen": "<b>Tableau blanc</b> <rest>où vous dessinez et écrivez à deux pendant l’appel. Ouvert à tout le monde tant qu’il est nouveau</rest>",
+        "materials": "<b>Supports à l’écran :</b> <rest>PDF et diapositives à annoter ensemble</rest>",
+        "exercises": "<b>Exercices</b> <rest>que vous rédigez vous-même ou ébauchez avec l’IA : textes à trous, mots à faire glisser, associations et classements, faits en direct pendant l’appel et corrigés aussitôt</rest>",
+        "homework": "<b>Devoirs tirés de vos exercices :</b> <rest>trois essais, une correction immédiate, et vous voyez le résultat de chacun</rest>",
+        "notes": "<b>Notes et devoirs</b> <rest>que vous rédigez après une séance, et que votre client lit sur la page de sa réservation</rest>",
+        "notesOpen": "<b>Notes et devoirs</b> <rest>que vous rédigez après une séance, et que votre client lit sur la page de sa réservation. Ouvert à tout le monde tant que c’est nouveau</rest>",
+        "reminders": "<b>Rappels par e-mail</b> <rest>pour vous et votre client, la veille et une heure avant</rest>",
+        "badge": "<b>Badge Pro</b> <rest>à côté de votre nom</rest>",
+        "listedFirst": "<b>En tête de l’annuaire</b> <rest>devant les pages gratuites</rest>"
+      },
+      "soon": "Bientôt",
+      "action": "Gratuit d’abord, Pro plus tard"
+    },
+    "card": {
+      "title": "Des paiements venus du monde entier",
+      "range": "{low}–{high}",
+      "text": "du prix de la séance, quand un client paie par carte via {brand}. Le paiement se fait depuis n’importe quel pays, en une minute ; votre part arrive chaque semaine sur votre compte bancaire, dans votre monnaie.",
+      "textCountries": "du prix de la séance, quand un client paie par carte via {brand}. Le paiement se fait depuis n’importe quel pays, en une minute ; votre part arrive chaque semaine sur votre compte bancaire, dans votre monnaie. Les versements vont vers les banques de {count, plural, one {# pays} other {# pays}} : <link>voir lesquels</link>.",
+      "steps": "La commission démarre à {base}, baisse de {recordDrop} après {sessions, plural, one {# séance payée} other {# séances payées}}, puis encore de {ratingDrop} avec de bons avis. Jamais plus de {base}, jamais moins de {floor}. Ce qui vous est payé directement est entièrement sans frais."
+    }
+  },
+  "bookers": {
+    "kicker": "Pour les personnes qui réservent avec vous",
+    "title": "Simple de leur côté aussi",
+    "text": "Réserver prend environ une minute, le plus souvent sur un téléphone, et personne n’a à s’inscrire où que ce soit avant.",
+    "action": "Voir des pages dans l’annuaire",
+    "price": "<b>Le prix d’abord.</b> <rest>Il s’affiche avant le choix du créneau.</rest>",
+    "priceWithFee": "<b>Le prix d’abord.</b> <rest>Il s’affiche avant le choix du créneau, avec les éventuels frais de service et le total.</rest>",
+    "account": "<b>Aucun compte nécessaire.</b> <rest>Un nom et un e-mail. La réservation a son propre lien : pour rejoindre l’appel, l’ajouter à un agenda ou annuler.</rest>",
+    "accountEmail": "<b>Aucun compte nécessaire.</b> <rest>Un nom et un e-mail. Le lien de la réservation arrive par e-mail : pour rejoindre l’appel, l’ajouter à un agenda ou annuler.</rest>",
+    "refund": "<b>Annulation à temps, prix remboursé.</b> <rest>Jusqu’à {hours, plural, one {# heure} other {# heures}} avant le début. Les petits frais de service ne sont pas remboursés.</rest>",
+    "install": "<b>Rien à installer.</b> <rest>La séance s’ouvre directement depuis la réservation, ou là où vous vous retrouvez déjà.</rest>"
+  },
+  "faq": {
+    "kicker": "Questions",
+    "title": "Ce qu’on nous demande en premier",
+    "pay": {
+      "q": "Mes clients doivent-ils payer via le site ?",
+      "a": "Non. Vos clients vous paient directement, comme vous le faites déjà, et nous ne prenons rien.",
+      "aCard": "Non, et nous ne vous y pousserons jamais. Pour chaque type de séance, vous choisissez : par carte à la réservation, ou directement à vous, comme vous le faites déjà. Une séance payée directement est sans frais ; vous indiquez au client comment payer et vous la marquez vous-même comme payée."
+    },
+    "ownLink": {
+      "q": "Puis-je continuer à utiliser Zoom ou Google Meet ?",
+      "a": "Oui. Ajoutez votre lien une fois, et chaque réservation le reprend ; vous pouvez aussi mettre un autre lien pour une seule réservation. La salle en direct du site reste là quand vous en avez besoin, et elle ouvre {minutes, plural, one {# minute} other {# minutes}} avant le début."
+    },
+    "bring": {
+      "q": "Puis-je amener les élèves que j’ai déjà ?",
+      "a": "Oui, c’est fait pour ça. Envoyez-leur votre lien : ils réservent eux-mêmes, sans compte. Ou ajoutez leurs séances vous-même depuis votre planning : tout un trimestre de cours hebdomadaires d’un coup, si vous voulez."
+    },
+    "notTutor": {
+      "q": "Je ne donne pas de cours. Est-ce pour moi ?",
+      "a": "Si l’on réserve votre temps, oui : coachs, mentors, consultants et autres experts utilisent les mêmes pages. Vous indiquez votre activité sur votre page, et elle parle alors de séances et de clients plutôt que de cours et d’élèves."
+    },
+    "fee": {
+      "q": "Combien prend {brand} ?",
+      "a": "Rien sur les séances qui vous sont payées directement. Sur une séance payée par carte via {brand}, de {floor} à {base} de son prix : la commission démarre à {base}, baisse de {recordDrop} après {sessions, plural, one {# séance payée} other {# séances payées}} sans paiement contesté sur les douze derniers mois, et de {ratingDrop} avec une note de {rating} ou plus donnée par {reviews, plural, one {# client payant} other {# clients payants}}. Les frais de carte sont couverts par des frais de service de {serviceFee}, payés par le client. Il n’y a pas d’abonnement mensuel."
+    },
+    "payout": {
+      "q": "Quand est-ce que je reçois l’argent des paiements par carte ?",
+      "a": "Votre part est versée sur votre compte bancaire une fois par semaine, pour les séances dont le paiement est validé (environ une semaine après chacune). Les prix sont en dollars américains, et Stripe convertit votre part dans la monnaie de votre banque.",
+      "aWithCost": "Votre part est versée sur votre compte bancaire une fois par semaine, pour les séances dont le paiement est validé (environ une semaine après chacune). Le coût de ce versement chez Stripe, de {min} à {max} selon le pays, en est déduit une fois. Les prix sont en dollars américains, et Stripe convertit votre part dans la monnaie de votre banque."
+    },
+    "where": {
+      "q": "Où dois-je habiter ?",
+      "a": "N’importe où, pour prendre des réservations et recevoir des paiements directs. Pour toucher les paiements par carte, votre compte bancaire doit se trouver {count, plural, one {dans # pays} other {dans l’un de ces # pays}} : {countries}."
+    },
+    "late": {
+      "q": "Et si un client annule tard ?",
+      "a": "Un client peut annuler jusqu’à {hours, plural, one {# heure} other {# heures}} avant le début et récupère le prix. Passé ce délai, une séance payée par carte reste débitée, et votre part vous est versée."
+    },
+    "account": {
+      "q": "La personne qui réserve a-t-elle besoin d’un compte ?",
+      "a": "Non. Elle laisse un nom et une adresse e-mail, et reçoit un lien vers sa réservation. Un compte, si elle en veut un, regroupe toutes ses séances au même endroit."
+    },
+    "found": {
+      "q": "De nouveaux clients me trouveront-ils ici ?",
+      "a": "Surtout grâce à vous, pour l’instant. Il existe un annuaire, où l’on figure si on le souhaite : un simple réglage y ajoute votre page. Mais {brand} est d’abord conçu pour les clients que vous avez déjà et ceux que vous amenez avec votre lien ; l’annuaire comptera davantage à mesure que les pages s’y ajouteront."
+    }
+  },
+  "closing": {
+    "title": "Prenez votre prochaine réservation sur un lien à vous",
+    "text": "Ajoutez une séance, fixez vos horaires et envoyez le lien. Quelques minutes suffisent.",
+    "action": "Créer ma page de réservation"
+  },
+  "calculator": {
+    "label": "Essayez un prix de séance",
+    "fee": "Commission {brand}, de {floor} à {base}",
+    "range": "{from} – {to}",
+    "receive": "Vous recevez",
+    "note": "Les frais de carte n’en sont pas déduits : des frais de service de {fee}, côté client, les couvrent.",
+    "noteWithPayout": "Les frais de carte n’en sont pas déduits : des frais de service de {fee}, côté client, les couvrent. Chaque versement hebdomadaire a un coût bancaire, de {min} à {max} selon le pays, déduit du versement."
+  }
+}

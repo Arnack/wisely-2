@@ -1,0 +1,21 @@
+{
+  "header": {
+    "nav": "Trang web",
+    "howItWorks": "Cách hoạt động",
+    "who": "Dành cho ai",
+    "pricing": "Bảng giá",
+    "signIn": "Đăng nhập",
+    "createPage": "Tạo trang của bạn"
+  },
+  "footer": {
+    "nav": "Chân trang",
+    "tagline": "Liên kết đặt lịch, lịch làm việc và khách hàng của bạn ở cùng một nơi.",
+    "howItWorks": "Cách hoạt động",
+    "pricing": "Bảng giá",
+    "directory": "Danh bạ",
+    "createPage": "Tạo trang của bạn",
+    "signIn": "Đăng nhập",
+    "privacy": "Quyền riêng tư",
+    "terms": "Điều khoản"
+  }
+}

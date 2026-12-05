@@ -1,0 +1,272 @@
+{
+  "freedom": {
+    "kicker": "Du bleibst unabhängig",
+    "title": "Deine Kundschaft bleibt deine Kundschaft. Wir stellen uns nicht dazwischen.",
+    "text": "Ein Marktplatz nimmt sich von jeder Stunde einen Anteil, behält die Kontaktdaten für sich und schreibt dir seinen eigenen Videoraum vor. {brand} ist ein Werkzeug, das du nutzt. Es schreibt dir nichts davon vor.",
+    "pay": {
+      "title": "Lass dich bezahlen, wie du willst",
+      "textCard": "Per Karte über {brand} oder direkt an dich: Überweisung, PayPal, Wise, bar. Für alles, was direkt an dich gezahlt wird, berechnen wir nichts und wollen nichts wissen.",
+      "textDirect": "Überweisung, PayPal, Wise, bar: Deine Kundschaft zahlt so wie bisher. Wir berechnen nichts und wollen nichts wissen.",
+      "mark": "{percent} auf direkte Zahlungen"
+    },
+    "meet": {
+      "title": "Trefft euch, wo ihr wollt",
+      "text": "{brand} hat einen eigenen Live-Videoraum, falls du ihn möchtest. Oder du trägst deinen eigenen Link zu Zoom, Google Meet oder Teams ein: für alle Termine oder nur für eine einzelne Buchung.",
+      "mark": "Jeder Anruf-Link funktioniert"
+    },
+    "talk": {
+      "title": "Redet direkt miteinander",
+      "text": "Du siehst bei allen die E-Mail-Adresse und die Telefonnummer oder den Messenger, den sie angegeben haben. Schreib, ruf an und regle alles auf deine Art. Nichts wird versteckt oder gefiltert.",
+      "mark": "Kontaktdaten immer sichtbar"
+    }
+  },
+  "how": {
+    "kicker": "So geht’s",
+    "title": "Einmal einrichten. Danach läuft alles über einen Link.",
+    "hours": {
+      "title": "Leg Terminarten und Zeiten an",
+      "text": "Gib jeder Terminart einen Namen, eine Dauer und einen Preis. Dann markierst du in einer Wochenansicht, wann du arbeitest – in deiner eigenen Zeitzone."
+    },
+    "link": {
+      "title": "Schick deinen Link",
+      "text": "In einer Nachricht, in deinem Profil oder in der E-Mail-Signatur. Alle sehen deine freien Zeiten in ihrer eigenen Zeitzone und buchen in einer Minute.",
+      "picture": {
+        "message": "Such dir eine Zeit aus, die dir passt: <b>{address}</b>",
+        "reply": "Gebucht: Donnerstag, 18:00 Uhr"
+      }
+    },
+    "bookings": {
+      "title": "Buchungen landen in deinem Kalender",
+      "text": "Sofort bestätigt oder erst nach deiner Zusage, ganz wie du willst. Habt ihr eine Zeit per Nachricht vereinbart, trägst du den Termin selbst ein.",
+      "picture": {
+        "lesson": "Marta K. · Unterricht",
+        "conversation": "Jun S. · Konversation",
+        "trial": "Ana P. · Probestunde",
+        "confirmed": "Bestätigt",
+        "toConfirm": "Zu bestätigen"
+      }
+    }
+  },
+  "room": {
+    "kicker": "Der Live-Raum",
+    "title": "Jede Buchung hat ihren eigenen Raum",
+    "text": "Ein Klick in der Buchung, und ihr seht euch. Nichts zu installieren, und dein Gegenüber braucht kein Konto.",
+    "items": {
+      "video": "<b>Video und Ton</b> <rest>mit einem Klick, ab {minutes, plural, one {# Minute} other {# Minuten}} vor Beginn.</rest>",
+      "screen": "<b>Bildschirm teilen</b> <rest>für Folien, einen Text, den ihr zusammen lest, oder Code.</rest>",
+      "chat": "<b>Chat neben dem Anruf</b> <rest>für einen Link, ein Wort, eine Korrektur.</rest>",
+      "board": "<b>Ein Whiteboard</b> <rest>neben dem Video, auf dem ihr beide zeichnet und schreibt.</rest>",
+      "exercises": "<b>Übungen</b> <rest>selbst geschrieben oder mit KI entworfen: Lückentexte, Wörter zum Ziehen, Paare zum Zuordnen. Live beantwortet, sofort ausgewertet, auch als Hausaufgabe. Mit Pro.</rest>"
+    },
+    "soonBadge": "Bald, mit Pro",
+    "soonText": "Material auf dem Bildschirm: PDFs und Folien, die ihr gemeinsam markiert.",
+    "picture": {
+      "title": "Unterricht mit Marta",
+      "name": "Marta",
+      "initials": "MK",
+      "ownInitials": "AH",
+      "asked": "Schickst du mir die Aufgabenkarte?",
+      "answered": "Hier ist sie, Seite 2",
+      "write": "Nachricht schreiben",
+      "leave": "Verlassen"
+    }
+  },
+  "features": {
+    "kicker": "Was du bekommst",
+    "title": "Buchungen, Kundschaft und Termine – ohne Papierkram",
+    "page": {
+      "title": "Deine eigene Buchungsseite",
+      "text": "Deine Terminarten und Preise, deine freien Zeiten, Bewertungen und ein Vorstellungsvideo – auf einer Seite mit deinem Namen in der Adresse."
+    },
+    "schedule": {
+      "title": "Ein Kalender, der sich selbst führt",
+      "text": "Freie Zeiten richten sich nach deinen Arbeitszeiten und den Buchungen, die es schon gibt. Niemand bucht eine Zeit, die du nicht anbietest, und keine zwei Buchungen überschneiden sich."
+    },
+    "clients": {
+      "title": "Deine Kundschaft an einem Ort",
+      "text": "Wer bucht, bekommt einen Eintrag: Termine, Kontaktwege und deine eigenen Notizen. Füg auch die Menschen hinzu, mit denen du schon arbeitest."
+    },
+    "added": {
+      "title": "Termine selbst eintragen",
+      "text": "Zeit per Nachricht vereinbart? Trag sie mit ein paar Klicks in deinen Kalender ein: einmalig oder jede Woche, ein ganzes Semester lang."
+    },
+    "paid": {
+      "title": "Bezahlt, wie es dir passt",
+      "text": "Per Karte bei der Buchung, dein Anteil geht jede Woche an deine Bank. Oder direkt an dich, ohne Gebühr. Das entscheidest du für jede Terminart."
+    },
+    "protected": {
+      "title": "Deine Zeit ist geschützt",
+      "text": "Bis {hours, plural, one {# Stunde} other {# Stunden}} vorher kann man absagen und bekommt den Preis zurück. Danach bleibt ein per Karte bezahlter Termin bezahlt."
+    }
+  },
+  "who": {
+    "kicker": "Für wen",
+    "title": "Mit Lehrkräften entwickelt. Für alle, die ihre Zeit verkaufen.",
+    "text": "Deine Seite spricht die Sprache deines Fachs: Unterricht und Lernende, wenn du unterrichtest, Termine und Kundschaft für alle anderen.",
+    "language": {
+      "name": "Sprachunterricht",
+      "line": "Unterricht, Konversation und eine Probestunde für neue Lernende.",
+      "sessions": {
+        "trial": "Probestunde",
+        "lesson": "Unterricht",
+        "conversation": "Konversation"
+      }
+    },
+    "exam": {
+      "name": "Nachhilfe und Prüfungen",
+      "line": "Regelmäßiger Unterricht im Schuljahr, Probeprüfungen vor der Prüfung.",
+      "sessions": {
+        "mock": "Probeprüfung IELTS Speaking",
+        "maths": "Mathe, Abitur",
+        "essay": "Feedback zum Aufsatz"
+      }
+    },
+    "coaches": {
+      "name": "Coaching und Mentoring",
+      "line": "Ein erstes Gespräch gratis, danach Termine, wann es euch beiden passt.",
+      "sessions": {
+        "intro": "Kennenlerngespräch",
+        "coaching": "Coaching-Sitzung",
+        "cv": "Lebenslauf-Check"
+      }
+    },
+    "consultants": {
+      "name": "Beratung",
+      "line": "Abrechnung pro Stunde, per Karte oder über deine eigene Rechnung.",
+      "sessions": {
+        "discovery": "Erstgespräch",
+        "consultation": "Beratung",
+        "code": "Code-Review"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Preise",
+    "title": "Buchungen verwalten kostet nichts.",
+    "titlePro": "Buchungen verwalten kostet nichts. Pro, wenn du mehr willst.",
+    "text": "Keine Monatsgebühr für Buchungen und keine Gebühr auf alles, was direkt an dich gezahlt wird.",
+    "free": {
+      "name": "Gratis",
+      "text": "Alles, was du für Buchungen brauchst – so lange du willst.",
+      "lines": {
+        "page": "Deine Buchungsseite und dein Link",
+        "types": "Beliebig viele Terminarten und Preise",
+        "hours": "Wöchentliche Zeiten, freie Tage und einmalige Zeiten",
+        "added": "Termine, die du selbst einträgst, einmalig oder jede Woche",
+        "clients": "Ein Eintrag pro Person, mit deinen Notizen",
+        "emails": "Buchungs-E-Mails mit dem Link, für dich und dein Gegenüber",
+        "room": "Ein Raum mit Video, Bildschirmteilen und Chat",
+        "ownLink": "Oder dein eigener Link zu Zoom, Meet oder Teams",
+        "direct": "Zahlungen direkt an dich, ohne Gebühr"
+      },
+      "action": "Seite erstellen"
+    },
+    "pro": {
+      "name": "Pro",
+      "badge": "Alles aus Gratis, plus",
+      "price": "{price}<per> pro Monat</per>",
+      "text": "Mehr Wege, deine Zeit zu verkaufen, und ein Raum, der fürs Unterrichten gemacht ist.",
+      "groups": {
+        "sessions": "Mehr Terminarten",
+        "room": "Ein Raum fürs Unterrichten",
+        "reminders": "Weniger verpasste Termine",
+        "page": "Auf deiner Seite"
+      },
+      "lines": {
+        "trial": "<b>Probetermin</b> <rest>für neue Kundschaft, gratis oder zum eigenen Preis</rest>",
+        "groups": "<b>Gruppentermine:</b> <rest>mehrere Personen zur selben Zeit</rest>",
+        "bundles": "<b>Pakete</b> <rest>mit 5 oder 10 Terminen, im Voraus bezahlt</rest>",
+        "whiteboard": "<b>Whiteboard</b> <rest>zum gemeinsamen Zeichnen und Schreiben im Anruf</rest>",
+        "whiteboardOpen": "<b>Whiteboard</b> <rest>zum gemeinsamen Zeichnen und Schreiben im Anruf. Für alle offen, solange es neu ist</rest>",
+        "materials": "<b>Material auf dem Bildschirm:</b> <rest>PDFs und Folien, die ihr gemeinsam markiert</rest>",
+        "exercises": "<b>Übungen</b> <rest>selbst geschrieben oder mit KI entworfen: Lückentexte, Wörter ziehen, Zuordnen und Sortieren, live im Anruf beantwortet und sofort ausgewertet</rest>",
+        "homework": "<b>Hausaufgaben aus deinen Übungen:</b> <rest>drei Versuche, sofort ausgewertet, und du siehst, wie jede lief</rest>",
+        "notes": "<b>Notizen und Hausaufgaben</b> <rest>nach dem Termin aufgeschrieben, zum Nachlesen auf der Seite der Buchung</rest>",
+        "notesOpen": "<b>Notizen und Hausaufgaben</b> <rest>nach dem Termin aufgeschrieben, zum Nachlesen auf der Seite der Buchung. Für alle offen, solange es neu ist</rest>",
+        "reminders": "<b>Erinnerungen per E-Mail</b> <rest>für dich und dein Gegenüber, einen Tag und eine Stunde vorher</rest>",
+        "badge": "<b>Pro-Badge</b> <rest>neben deinem Namen</rest>",
+        "listedFirst": "<b>Ganz oben</b> <rest>im Verzeichnis, vor den Gratis-Seiten</rest>"
+      },
+      "soon": "Bald",
+      "action": "Gratis starten, Pro später"
+    },
+    "card": {
+      "title": "Zahlungen aus aller Welt",
+      "range": "{low}–{high}",
+      "text": "vom Preis des Termins, wenn jemand per Karte über {brand} zahlt. Das geht aus jedem Land, in einer Minute. Dein Anteil kommt jede Woche auf dein Bankkonto, in deiner Währung.",
+      "textCountries": "vom Preis des Termins, wenn jemand per Karte über {brand} zahlt. Das geht aus jedem Land, in einer Minute. Dein Anteil kommt jede Woche auf dein Bankkonto, in deiner Währung. Auszahlungen gehen an Banken in {count, plural, one {# Land} other {# Ländern}}: <link>Liste ansehen</link>.",
+      "steps": "Die Provision beginnt bei {base}, sinkt um {recordDrop} nach {sessions, plural, one {# bezahlten Termin} other {# bezahlten Terminen}} und um weitere {ratingDrop} bei guten Bewertungen. Nie über {base}, nie unter {floor}. Für alles, was direkt an dich gezahlt wird, fällt gar keine Gebühr an."
+    }
+  },
+  "bookers": {
+    "kicker": "Für alle, die dich buchen",
+    "title": "Auch für sie ganz einfach",
+    "text": "Buchen dauert etwa eine Minute, meist am Handy, und niemand muss sich vorher irgendwo registrieren.",
+    "action": "Seiten im Verzeichnis ansehen",
+    "price": "<b>Erst der Preis.</b> <rest>Er steht da, bevor jemand eine Zeit wählt.</rest>",
+    "priceWithFee": "<b>Erst der Preis.</b> <rest>Er steht da, bevor jemand eine Zeit wählt, samt Servicegebühr, falls eine anfällt, und Gesamtbetrag.</rest>",
+    "account": "<b>Kein Konto nötig.</b> <rest>Ein Name und eine E-Mail-Adresse. Die Buchung hat einen eigenen Link: zum Beitreten, für den Kalender oder zum Absagen.</rest>",
+    "accountEmail": "<b>Kein Konto nötig.</b> <rest>Ein Name und eine E-Mail-Adresse. Der Link zur Buchung kommt per E-Mail: zum Beitreten, für den Kalender oder zum Absagen.</rest>",
+    "refund": "<b>Rechtzeitig absagen, Preis zurück.</b> <rest>Bis {hours, plural, one {# Stunde} other {# Stunden}} vor Beginn. Die kleine Servicegebühr wird nicht erstattet.</rest>",
+    "install": "<b>Nichts zu installieren.</b> <rest>Der Termin öffnet sich direkt aus der Buchung, oder dort, wo ihr euch ohnehin trefft.</rest>"
+  },
+  "faq": {
+    "kicker": "Fragen",
+    "title": "Was die meisten zuerst fragen",
+    "pay": {
+      "q": "Muss meine Kundschaft über die Website zahlen?",
+      "a": "Nein. Deine Kundschaft zahlt direkt an dich, so wie bisher, und wir nehmen nichts.",
+      "aCard": "Nein, und wir drängen dich auch nie dazu. Für jede Terminart entscheidest du: per Karte bei der Buchung oder direkt an dich, so wie bisher. Für direkt bezahlte Termine fällt keine Gebühr an. Du sagst, wie gezahlt wird, und markierst den Termin selbst als bezahlt."
+    },
+    "ownLink": {
+      "q": "Kann ich weiter Zoom oder Google Meet nutzen?",
+      "a": "Ja. Trag deinen Link einmal ein, dann steht er in jeder Buchung. Für eine einzelne Buchung kannst du einen anderen setzen. Der eigene Live-Raum der Website ist da, wenn du ihn willst, und öffnet {minutes, plural, one {# Minute} other {# Minuten}} vor Beginn."
+    },
+    "bring": {
+      "q": "Kann ich meine bisherigen Lernenden mitbringen?",
+      "a": "Ja, genau dafür ist es da. Schick ihnen deinen Link, und sie buchen selbst, ohne Konto. Oder trag ihre Termine selbst in deinen Kalender ein: auf Wunsch ein ganzes Semester mit wöchentlichem Unterricht auf einmal."
+    },
+    "notTutor": {
+      "q": "Ich unterrichte nicht. Ist das trotzdem etwas für mich?",
+      "a": "Wenn Menschen deine Zeit buchen, ja: Coaching, Mentoring, Beratung und andere Fachgebiete laufen über dieselben Seiten. Du gibst auf deiner Seite an, was du machst, und sie spricht dann von Terminen und Kundschaft statt von Unterricht und Lernenden."
+    },
+    "fee": {
+      "q": "Wie viel nimmt {brand}?",
+      "a": "Nichts bei Terminen, die direkt an dich bezahlt werden. Bei einem Termin, der per Karte über {brand} bezahlt wird, {floor} bis {base} vom Preis: Die Provision beginnt bei {base}, sinkt um {recordDrop} nach {sessions, plural, one {# bezahlten Termin} other {# bezahlten Terminen}} ohne angefochtene Zahlung im letzten Jahr und um {ratingDrop} bei einer Bewertung von {rating} oder besser {reviews, plural, one {von # Person, die bezahlt hat} other {von # Personen, die bezahlt haben}}. Die Kartenkosten deckt eine Servicegebühr von {serviceFee}, die die Kundschaft zahlt. Eine Monatsgebühr gibt es nicht."
+    },
+    "payout": {
+      "q": "Wann bekomme ich das Geld aus Kartenzahlungen?",
+      "a": "Dein Anteil geht einmal pro Woche auf dein Bankkonto, für die Termine, deren Zahlung freigegeben ist (etwa eine Woche nach dem Termin). Die Preise sind in US-Dollar, und Stripe rechnet deinen Anteil in die Währung deiner Bank um.",
+      "aWithCost": "Dein Anteil geht einmal pro Woche auf dein Bankkonto, für die Termine, deren Zahlung freigegeben ist (etwa eine Woche nach dem Termin). Die Kosten von Stripe für diese Auszahlung, {min} bis {max} je nach Land, werden einmal davon abgezogen. Die Preise sind in US-Dollar, und Stripe rechnet deinen Anteil in die Währung deiner Bank um."
+    },
+    "where": {
+      "q": "Wo muss ich wohnen?",
+      "a": "Egal wo, wenn du Buchungen annimmst und dich direkt bezahlen lässt. Für Auszahlungen aus Kartenzahlungen muss dein Bankkonto {count, plural, one {in # Land} other {in einem dieser # Länder}} liegen: {countries}."
+    },
+    "late": {
+      "q": "Was, wenn jemand spät absagt?",
+      "a": "Bis {hours, plural, one {# Stunde} other {# Stunden}} vor Beginn kann man absagen und bekommt den Preis zurück. Danach wird ein per Karte bezahlter Termin abgebucht, und du bekommst dein Geld."
+    },
+    "account": {
+      "q": "Braucht man zum Buchen ein Konto?",
+      "a": "Nein. Ein Name und eine E-Mail-Adresse genügen, dann gibt es einen Link zur Buchung. Wer möchte, hat mit einem Konto alle Termine an einem Ort."
+    },
+    "found": {
+      "q": "Findet mich hier neue Kundschaft?",
+      "a": "Vorerst vor allem über dich. Es gibt ein Verzeichnis mit allen, die dort stehen wollen, und ein Schalter nimmt deine Seite auf. Aber {brand} ist zuerst für die Kundschaft gebaut, die du schon hast oder mit deinem Link mitbringst. Das Verzeichnis wird wichtiger, je mehr Seiten dazukommen."
+    }
+  },
+  "closing": {
+    "title": "Nimm deine nächste Buchung über deinen eigenen Link an",
+    "text": "Terminart anlegen, Zeiten festlegen, Link verschicken. Das dauert ein paar Minuten.",
+    "action": "Buchungsseite erstellen"
+  },
+  "calculator": {
+    "label": "Probier einen Preis aus",
+    "fee": "Provision von {brand}, {floor} bis {base}",
+    "range": "{from} – {to}",
+    "receive": "Du bekommst",
+    "note": "Kartenkosten gehen davon nicht ab: Eine Servicegebühr von {fee}, die die Kundschaft zahlt, deckt sie.",
+    "noteWithPayout": "Kartenkosten gehen davon nicht ab: Eine Servicegebühr von {fee}, die die Kundschaft zahlt, deckt sie. Jede wöchentliche Auszahlung hat Bankkosten, {min} bis {max} je nach Land, die von der Auszahlung abgehen."
+  }
+}

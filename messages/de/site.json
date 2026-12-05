@@ -1,0 +1,21 @@
+{
+  "header": {
+    "nav": "Website",
+    "howItWorks": "So geht’s",
+    "who": "Für wen",
+    "pricing": "Preise",
+    "signIn": "Anmelden",
+    "createPage": "Seite erstellen"
+  },
+  "footer": {
+    "nav": "Fußzeile",
+    "tagline": "Dein Buchungslink, dein Kalender und deine Kundschaft an einem Ort.",
+    "howItWorks": "So geht’s",
+    "pricing": "Preise",
+    "directory": "Verzeichnis",
+    "createPage": "Seite erstellen",
+    "signIn": "Anmelden",
+    "privacy": "Datenschutz",
+    "terms": "AGB"
+  }
+}

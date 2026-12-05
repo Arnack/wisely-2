@@ -1,0 +1,21 @@
+{
+  "header": {
+    "nav": "Site",
+    "howItWorks": "Como funciona",
+    "who": "Para quem é",
+    "pricing": "Preços",
+    "signIn": "Entrar",
+    "createPage": "Criar minha página"
+  },
+  "footer": {
+    "nav": "Rodapé",
+    "tagline": "Um link de reservas, sua agenda e seus clientes em um só lugar.",
+    "howItWorks": "Como funciona",
+    "pricing": "Preços",
+    "directory": "Diretório",
+    "createPage": "Criar minha página",
+    "signIn": "Entrar",
+    "privacy": "Privacidade",
+    "terms": "Termos"
+  }
+}

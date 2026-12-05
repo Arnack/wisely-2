@@ -1,0 +1,96 @@
+{
+  "openLink": "Hoặc mở liên kết này:",
+  "rows": {
+    "what": "Nội dung",
+    "when": "Thời gian",
+    "price": "Giá",
+    "where": "Địa điểm",
+    "reach": "Liên hệ {name}",
+    "howToPay": "Cách thanh toán"
+  },
+  "meeting": "{meeting, select, lesson {Buổi học} other {Buổi hẹn}}",
+  "whatWith": "{what} với {name}",
+  "when": "{date} (giờ {zone}), {minutes} phút",
+  "price": {
+    "card": "{price} cộng {fee} phí dịch vụ, trả bằng thẻ",
+    "direct": "{price}, trả trực tiếp cho {name}",
+    "free": "Miễn phí"
+  },
+  "where": {
+    "link": "{place}: {url}",
+    "room": "Trong phòng {brand}, mở từ trang lịch hẹn của bạn"
+  },
+  "cancelNote": {
+    "paid": "Bạn có thể hủy chậm nhất {hours} giờ trước giờ bắt đầu và được hoàn lại tiền. Phí dịch vụ không được hoàn.",
+    "free": "Nếu không tham gia được, hãy hủy từ trang lịch hẹn của bạn để giờ này được mở cho người khác."
+  },
+  "buttons": {
+    "open": "Mở lịch hẹn",
+    "notes": "Đọc ghi chú",
+    "exercises": "Mở bài tập",
+    "another": "Chọn giờ khác",
+    "again": "Đặt lịch lại"
+  },
+  "requested": {
+    "subject": "Yêu cầu đã được gửi đến {name}",
+    "heading": "Yêu cầu đã được gửi đến {name}",
+    "held": "{name} xác nhận từng yêu cầu. Tiền trên thẻ của bạn được tạm giữ và chỉ bị trừ khi yêu cầu được xác nhận.",
+    "plain": "{name} xác nhận từng yêu cầu. Bạn sẽ nhận email ngay khi có câu trả lời."
+  },
+  "confirmed": {
+    "subject": "Đặt lịch với {name} thành công",
+    "heading": "Đặt lịch với {name} thành công",
+    "line": "Hãy giữ email này: nút bên dưới mở lịch hẹn của bạn, nơi bạn tham gia, thêm vào lịch hoặc hủy."
+  },
+  "reminder": {
+    "subjectSoon": "{meeting, select, lesson {Sắp bắt đầu: buổi học với {name}} other {Sắp bắt đầu: buổi hẹn với {name}}}",
+    "subjectDay": "{meeting, select, lesson {Sắp diễn ra: buổi học với {name}} other {Sắp diễn ra: buổi hẹn với {name}}}",
+    "headingSoon": "{meeting, select, lesson {Buổi học của bạn bắt đầu trong vòng một giờ nữa} other {Buổi hẹn của bạn bắt đầu trong vòng một giờ nữa}}",
+    "headingDay": "{meeting, select, lesson {Buổi học của bạn sắp diễn ra} other {Buổi hẹn của bạn sắp diễn ra}}",
+    "lineSoon": "Nút bên dưới mở lịch hẹn của bạn, nơi bạn tham gia.",
+    "lineDay": "Nút bên dưới mở lịch hẹn của bạn, nơi bạn tham gia, thêm vào lịch, hoặc hủy nếu không tham gia được."
+  },
+  "notes": {
+    "subject": "{meeting, select, lesson {Ghi chú từ buổi học với {name}} other {Ghi chú từ buổi hẹn với {name}}}",
+    "heading": "{name} đã gửi ghi chú cho bạn",
+    "line": "Nội dung đã trao đổi và những việc cần làm trước buổi sau đều có trên trang lịch hẹn của bạn."
+  },
+  "homework": {
+    "subject": "Bài tập từ {name}",
+    "heading": "{name} đã giao bài tập cho bạn",
+    "line": "Bài tập mở từ trang lịch hẹn của bạn. Mỗi bài bạn có ba lần thử, và thấy ngay chỗ nào đúng khi bấm kiểm tra."
+  },
+  "added": {
+    "subject": "{name} đã đặt lịch cho bạn",
+    "heading": "{name} đã đặt lịch cho bạn",
+    "line": "Lịch đã được xếp sẵn. Nút bên dưới mở lịch hẹn của bạn, nơi bạn tham gia, thêm vào lịch hoặc hủy.",
+    "series": "Đây là buổi đầu tiên trong {count} buổi, cùng giờ mỗi tuần. Mỗi buổi có liên kết riêng; nếu cần liên kết nào, bạn cứ hỏi xin."
+  },
+  "approved": {
+    "subject": "{meeting, select, lesson {{name} đã xác nhận buổi học} other {{name} đã xác nhận buổi hẹn}}",
+    "heading": "{meeting, select, lesson {{name} đã xác nhận buổi học} other {{name} đã xác nhận buổi hẹn}}",
+    "charged": "Thẻ của bạn đã bị trừ tiền.",
+    "seeYou": "Hẹn gặp bạn nhé.",
+    "line": "Nút bên dưới mở lịch hẹn của bạn, nơi bạn tham gia, thêm vào lịch hoặc hủy."
+  },
+  "declined": {
+    "subject": "{meeting, select, lesson {{name} không thể nhận buổi học này} other {{name} không thể nhận buổi hẹn này}}",
+    "heading": "{meeting, select, lesson {{name} không thể nhận buổi học này} other {{name} không thể nhận buổi hẹn này}}",
+    "released": "Khoản tạm giữ trên thẻ của bạn đã được hủy. Bạn không bị trừ tiền.",
+    "nothing": "Bạn không bị trừ tiền.",
+    "line": "Bạn có thể chọn giờ khác trên trang đặt lịch của họ."
+  },
+  "cancelled": {
+    "refunded": "{amount} đang được hoàn về thẻ của bạn.",
+    "released": "Khoản tạm giữ trên thẻ của bạn đã được hủy. Bạn không bị trừ tiền.",
+    "late": "Lịch bị hủy khi còn chưa đầy {hours} giờ trước giờ bắt đầu, nên khoản thanh toán không được hoàn lại.",
+    "byYouSubject": "{meeting, select, lesson {Buổi học với {name} đã được hủy} other {Buổi hẹn với {name} đã được hủy}}",
+    "byYouHeading": "{meeting, select, lesson {Buổi học của bạn đã được hủy} other {Buổi hẹn của bạn đã được hủy}}",
+    "bookAgain": "Bạn có thể đặt lịch lại với {name} bất cứ lúc nào.",
+    "byExpertSubject": "{meeting, select, lesson {{name} đã hủy buổi học} other {{name} đã hủy buổi hẹn}}",
+    "byExpertHeading": "{meeting, select, lesson {{name} đã hủy buổi học} other {{name} đã hủy buổi hẹn}}",
+    "ranOutSubject": "Yêu cầu gửi đến {name} đã hết hạn",
+    "ranOutHeading": "Yêu cầu gửi đến {name} đã hết hạn",
+    "another": "Bạn có thể chọn giờ khác trên trang đặt lịch của họ."
+  }
+}

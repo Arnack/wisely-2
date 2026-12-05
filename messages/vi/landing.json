@@ -1,0 +1,272 @@
+{
+  "freedom": {
+    "kicker": "Không ràng buộc",
+    "title": "Khách hàng là của bạn. Chúng tôi không đứng giữa.",
+    "text": "Sàn trung gian lấy một phần của mỗi buổi học, giữ riêng thông tin liên hệ và buộc bạn gặp học viên trên video của sàn. {brand} là công cụ để bạn dùng. Không có giới hạn nào như thế.",
+    "pay": {
+      "title": "Nhận tiền theo cách bạn muốn",
+      "textCard": "Bằng thẻ qua {brand}, hoặc trả thẳng cho bạn: chuyển khoản, PayPal, Wise, tiền mặt. Với khoản trả trực tiếp cho bạn, chúng tôi không thu phí và không hỏi gì.",
+      "textDirect": "Chuyển khoản, PayPal, Wise, tiền mặt: khách hàng trả cho bạn theo cách họ vẫn làm. Chúng tôi không thu phí và không hỏi gì.",
+      "mark": "Phí {percent} cho thanh toán trực tiếp"
+    },
+    "meet": {
+      "title": "Gặp nhau ở đâu tùy bạn",
+      "text": "{brand} có sẵn phòng video trực tuyến riêng, dùng khi bạn muốn. Hoặc thêm liên kết Zoom, Google Meet hay Teams của bạn, cho mọi buổi hẹn hoặc chỉ cho một lịch hẹn.",
+      "mark": "Liên kết cuộc gọi nào cũng dùng được"
+    },
+    "talk": {
+      "title": "Trao đổi trực tiếp với khách hàng",
+      "text": "Bạn thấy email của từng khách hàng, cùng số điện thoại hoặc ứng dụng nhắn tin họ để lại. Nhắn tin, gọi điện và sắp xếp mọi việc theo cách của bạn. Không có gì bị ẩn hay bị lọc.",
+      "mark": "Thông tin liên hệ luôn hiển thị"
+    }
+  },
+  "how": {
+    "kicker": "Cách hoạt động",
+    "title": "Thiết lập một lần. Sau đó, mọi thứ chạy qua một liên kết.",
+    "hours": {
+      "title": "Thêm buổi hẹn và giờ làm việc",
+      "text": "Đặt tên, thời lượng và giá cho từng loại buổi hẹn. Rồi tô những giờ bạn làm việc lên lịch tuần, theo múi giờ của bạn."
+    },
+    "link": {
+      "title": "Gửi liên kết của bạn",
+      "text": "Trong tin nhắn, phần giới thiệu trên trang cá nhân hay chữ ký email. Mọi người thấy giờ trống của bạn theo múi giờ của họ và đặt lịch trong một phút.",
+      "picture": {
+        "message": "Chọn giờ nào tiện cho bạn nhé: <b>{address}</b>",
+        "reply": "Đã đặt thứ Năm lúc 18:00"
+      }
+    },
+    "bookings": {
+      "title": "Lịch hẹn tự vào lịch làm việc của bạn",
+      "text": "Xác nhận ngay hoặc sau khi bạn duyệt, tùy bạn chọn. Với giờ đã hẹn qua tin nhắn, bạn tự thêm buổi hẹn.",
+      "picture": {
+        "lesson": "Marta K. · Buổi học",
+        "conversation": "Jun S. · Luyện giao tiếp",
+        "trial": "Ana P. · Buổi học thử",
+        "confirmed": "Đã xác nhận",
+        "toConfirm": "Chờ xác nhận"
+      }
+    }
+  },
+  "room": {
+    "kicker": "Phòng trực tuyến",
+    "title": "Mỗi lịch hẹn đều có phòng riêng",
+    "text": "Một cú nhấp từ lịch hẹn là hai bên đã gặp mặt. Không cần cài đặt gì, và người bạn gặp không cần tài khoản.",
+    "items": {
+      "video": "<b>Video và âm thanh</b> <rest>bật chỉ với một cú nhấp, từ {minutes, plural, other {# phút}} trước giờ hẹn.</rest>",
+      "screen": "<b>Chia sẻ màn hình</b> <rest>cho slide, văn bản cùng đọc hoặc code.</rest>",
+      "chat": "<b>Trò chuyện bên cạnh cuộc gọi</b> <rest>để gửi một liên kết, một từ, một chỗ sửa.</rest>",
+      "board": "<b>Bảng trắng</b> <rest>để cả hai cùng vẽ và gõ chữ, ngay cạnh video.</rest>",
+      "exercises": "<b>Bài tập</b> <rest>bạn tự soạn hoặc nhờ AI soạn nháp: điền vào chỗ trống, kéo thả từ, ghép cặp. Làm ngay trong cuộc gọi, chấm tức thì, và giao về nhà. Có trong gói Pro.</rest>"
+    },
+    "soonBadge": "Sắp có, trong gói Pro",
+    "soonText": "Tài liệu trên màn hình: PDF và slide để hai bên cùng đánh dấu.",
+    "picture": {
+      "title": "Buổi học với Marta",
+      "name": "Marta",
+      "initials": "MK",
+      "ownInitials": "AH",
+      "asked": "Gửi giúp mình cue card được không?",
+      "answered": "Đây nhé, trang 2",
+      "write": "Viết tin nhắn",
+      "leave": "Rời đi"
+    }
+  },
+  "features": {
+    "kicker": "Bạn nhận được gì",
+    "title": "Đặt lịch, khách hàng và buổi hẹn, khỏi lo sổ sách",
+    "page": {
+      "title": "Trang đặt lịch của riêng bạn",
+      "text": "Các buổi hẹn và giá, giờ trống, đánh giá và video giới thiệu, trên một trang có tên bạn trong địa chỉ."
+    },
+    "schedule": {
+      "title": "Lịch làm việc tự cập nhật",
+      "text": "Giờ trống đi theo giờ làm việc và các lịch hẹn bạn đã có. Không ai đặt được giờ bạn không mở, và không có hai lịch hẹn nào trùng nhau."
+    },
+    "clients": {
+      "title": "Khách hàng của bạn ở cùng một nơi",
+      "text": "Ai đặt lịch cũng có một hồ sơ: các buổi hẹn, cách liên hệ và ghi chú của riêng bạn. Thêm cả những người bạn đang làm việc cùng."
+    },
+    "added": {
+      "title": "Tự thêm buổi hẹn",
+      "text": "Đã hẹn giờ qua tin nhắn? Đưa vào lịch làm việc chỉ với vài lần chạm: một lần, hoặc hằng tuần suốt cả học kỳ."
+    },
+    "paid": {
+      "title": "Nhận tiền theo cách của bạn",
+      "text": "Bằng thẻ khi đặt lịch, phần của bạn được chuyển về ngân hàng mỗi tuần, hoặc trả trực tiếp cho bạn, không mất phí. Bạn chọn cho từng loại buổi hẹn."
+    },
+    "protected": {
+      "title": "Thời gian của bạn được bảo vệ",
+      "text": "Khách hàng có thể hủy chậm nhất {hours, plural, other {# giờ}} trước giờ hẹn và được hoàn tiền. Muộn hơn thế, buổi hẹn trả bằng thẻ vẫn được thanh toán."
+    }
+  },
+  "who": {
+    "kicker": "Dành cho ai",
+    "title": "Xây dựng cùng các gia sư. Phù hợp với bất kỳ ai làm dịch vụ theo giờ.",
+    "text": "Trang của bạn dùng đúng từ ngữ trong nghề: buổi học và học viên với gia sư, buổi hẹn và khách hàng với những người khác.",
+    "language": {
+      "name": "Gia sư ngoại ngữ",
+      "line": "Buổi học, luyện giao tiếp và buổi học thử cho học viên mới.",
+      "sessions": {
+        "trial": "Buổi học thử",
+        "lesson": "Buổi học",
+        "conversation": "Luyện giao tiếp"
+      }
+    },
+    "exam": {
+      "name": "Gia sư luyện thi và các môn học",
+      "line": "Buổi học đều đặn suốt học kỳ, và thi thử trước kỳ thi.",
+      "sessions": {
+        "mock": "Thi thử IELTS Speaking",
+        "maths": "Toán, GCSE",
+        "essay": "Nhận xét bài luận"
+      }
+    },
+    "coaches": {
+      "name": "Huấn luyện viên và người cố vấn",
+      "line": "Cuộc gọi đầu tiên miễn phí, sau đó là các buổi hẹn vào lúc tiện cho cả hai.",
+      "sessions": {
+        "intro": "Cuộc gọi làm quen",
+        "coaching": "Buổi huấn luyện",
+        "cv": "Nhận xét CV"
+      }
+    },
+    "consultants": {
+      "name": "Chuyên gia tư vấn",
+      "line": "Tính phí theo giờ, trả bằng thẻ hoặc theo hóa đơn của riêng bạn.",
+      "sessions": {
+        "discovery": "Cuộc gọi tìm hiểu",
+        "consultation": "Buổi tư vấn",
+        "code": "Review code"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Bảng giá",
+    "title": "Quản lý lịch hẹn miễn phí.",
+    "titlePro": "Quản lý lịch hẹn miễn phí. Pro khi bạn muốn nhiều hơn.",
+    "text": "Không thu phí hằng tháng để nhận lịch hẹn, và không thu phí trên bất kỳ khoản nào trả trực tiếp cho bạn.",
+    "free": {
+      "name": "Miễn phí",
+      "text": "Mọi thứ bạn cần để nhận lịch hẹn, dùng bao lâu tùy thích.",
+      "lines": {
+        "page": "Trang đặt lịch và liên kết của bạn",
+        "types": "Không giới hạn số loại buổi hẹn và mức giá",
+        "hours": "Giờ làm việc hằng tuần, ngày nghỉ và giờ riêng cho từng ngày",
+        "added": "Buổi hẹn bạn tự thêm, một lần hoặc hằng tuần",
+        "clients": "Hồ sơ khách hàng kèm ghi chú của bạn",
+        "emails": "Email lịch hẹn kèm liên kết, gửi cho bạn và khách hàng",
+        "room": "Phòng có video, chia sẻ màn hình và trò chuyện",
+        "ownLink": "Hoặc liên kết Zoom, Meet hay Teams của riêng bạn",
+        "direct": "Thanh toán trực tiếp cho bạn, không mất phí"
+      },
+      "action": "Tạo trang của bạn"
+    },
+    "pro": {
+      "name": "Pro",
+      "badge": "Gói Miễn phí, cộng thêm",
+      "price": "{price}<per> mỗi tháng</per>",
+      "text": "Thêm nhiều cách kiếm tiền từ thời gian của bạn, và một phòng trực tuyến dành cho việc dạy học.",
+      "groups": {
+        "sessions": "Thêm loại buổi hẹn",
+        "room": "Phòng dành cho việc dạy học",
+        "reminders": "Ít buổi bị lỡ hơn",
+        "page": "Trên trang của bạn"
+      },
+      "lines": {
+        "trial": "<b>Buổi thử</b> <rest>cho khách hàng mới, miễn phí hoặc có giá riêng</rest>",
+        "groups": "<b>Buổi nhóm:</b> <rest>nhiều người trong cùng một giờ</rest>",
+        "bundles": "<b>Gói</b> <rest>5 hoặc 10 buổi, trả trước</rest>",
+        "whiteboard": "<b>Bảng trắng</b> <rest>để cả hai cùng vẽ và gõ chữ trong cuộc gọi</rest>",
+        "whiteboardOpen": "<b>Bảng trắng</b> <rest>để cả hai cùng vẽ và gõ chữ trong cuộc gọi. Mở cho mọi người trong thời gian tính năng còn mới</rest>",
+        "materials": "<b>Tài liệu trên màn hình:</b> <rest>PDF và slide để hai bên cùng đánh dấu</rest>",
+        "exercises": "<b>Bài tập</b> <rest>bạn tự soạn hoặc nhờ AI soạn nháp: điền vào chỗ trống, kéo thả từ, ghép cặp và phân loại, làm ngay trong cuộc gọi và được chấm tức thì</rest>",
+        "homework": "<b>Bài tập về nhà từ bài tập của bạn:</b> <rest>ba lần thử, chấm ngay tại chỗ, và bạn thấy kết quả từng bài</rest>",
+        "notes": "<b>Ghi chú và bài tập về nhà</b> <rest>bạn viết sau buổi hẹn, để khách hàng đọc trên trang lịch hẹn của họ</rest>",
+        "notesOpen": "<b>Ghi chú và bài tập về nhà</b> <rest>bạn viết sau buổi hẹn, để khách hàng đọc trên trang lịch hẹn của họ. Mở cho mọi người trong thời gian tính năng còn mới</rest>",
+        "reminders": "<b>Email nhắc lịch</b> <rest>gửi cho bạn và khách hàng, trước một ngày và trước một giờ</rest>",
+        "badge": "<b>Huy hiệu Pro</b> <rest>bên cạnh tên bạn</rest>",
+        "listedFirst": "<b>Hiển thị trước</b> <rest>trong danh bạ, trên các trang miễn phí</rest>"
+      },
+      "soon": "Sắp có",
+      "action": "Bắt đầu miễn phí, thêm Pro sau"
+    },
+    "card": {
+      "title": "Nhận thanh toán từ khắp nơi trên thế giới",
+      "range": "{low}–{high}",
+      "text": "giá buổi hẹn, khi khách hàng trả bằng thẻ qua {brand}. Họ thanh toán từ bất kỳ quốc gia nào, trong một phút; phần của bạn về tài khoản ngân hàng mỗi tuần, bằng đồng tiền của bạn.",
+      "textCountries": "giá buổi hẹn, khi khách hàng trả bằng thẻ qua {brand}. Họ thanh toán từ bất kỳ quốc gia nào, trong một phút; phần của bạn về tài khoản ngân hàng mỗi tuần, bằng đồng tiền của bạn. Tiền được chuyển về ngân hàng tại {count, plural, other {# quốc gia}}: <link>xem danh sách</link>.",
+      "steps": "Phí bắt đầu từ {base}, giảm {recordDrop} sau {sessions, plural, other {# buổi hẹn đã thanh toán}} và giảm thêm {ratingDrop} khi có đánh giá tốt. Không bao giờ cao hơn {base}, không bao giờ thấp hơn {floor}. Mọi khoản trả trực tiếp cho bạn đều không mất phí."
+    }
+  },
+  "bookers": {
+    "kicker": "Dành cho người đặt lịch với bạn",
+    "title": "Phía họ cũng dễ dàng",
+    "text": "Đặt lịch mất khoảng một phút, phần lớn trên điện thoại, và không ai phải đăng ký gì trước.",
+    "action": "Xem các trang trong danh bạ",
+    "price": "<b>Giá hiện ra trước.</b> <rest>Họ thấy giá trước khi chọn giờ.</rest>",
+    "priceWithFee": "<b>Giá hiện ra trước.</b> <rest>Họ thấy giá trước khi chọn giờ, kèm phí dịch vụ (nếu có) và tổng cộng.</rest>",
+    "account": "<b>Không cần tài khoản.</b> <rest>Chỉ cần tên và email. Lịch hẹn có liên kết riêng: để tham gia, thêm vào lịch hoặc hủy.</rest>",
+    "accountEmail": "<b>Không cần tài khoản.</b> <rest>Chỉ cần tên và email. Liên kết đến lịch hẹn được gửi qua email: để tham gia, thêm vào lịch hoặc hủy.</rest>",
+    "refund": "<b>Hủy đúng hạn, được hoàn tiền.</b> <rest>Chậm nhất {hours, plural, other {# giờ}} trước giờ bắt đầu. Khoản phí dịch vụ nhỏ không được hoàn.</rest>",
+    "install": "<b>Không cần cài đặt gì.</b> <rest>Buổi hẹn mở ngay từ lịch hẹn của họ, hoặc ở nơi hai bên vẫn gặp nhau.</rest>"
+  },
+  "faq": {
+    "kicker": "Hỏi đáp",
+    "title": "Những điều mọi người hỏi đầu tiên",
+    "pay": {
+      "q": "Khách hàng của tôi có phải thanh toán qua trang web không?",
+      "a": "Không. Khách hàng trả trực tiếp cho bạn, theo cách bạn vẫn dùng, và chúng tôi không lấy gì.",
+      "aCard": "Không, và chúng tôi sẽ không bao giờ ép bạn. Với từng loại buổi hẹn, bạn chọn: trả bằng thẻ khi đặt lịch, hoặc trả trực tiếp cho bạn theo cách bạn vẫn dùng. Buổi hẹn trả trực tiếp không mất phí; bạn cho khách hàng biết cách thanh toán và tự đánh dấu là đã thanh toán."
+    },
+    "ownLink": {
+      "q": "Tôi có thể tiếp tục dùng Zoom hoặc Google Meet không?",
+      "a": "Được. Thêm liên kết của bạn một lần là mọi lịch hẹn đều có sẵn, hoặc đặt liên kết khác cho riêng một lịch hẹn. Phòng trực tuyến của trang web luôn sẵn sàng khi bạn cần, và mở {minutes, plural, other {# phút}} trước giờ bắt đầu."
+    },
+    "bring": {
+      "q": "Tôi có thể mang học viên hiện có của mình sang không?",
+      "a": "Được, trang web làm ra chính là để như vậy. Gửi liên kết cho học viên và họ tự đặt lịch, không cần tài khoản. Hoặc tự thêm buổi học cho họ từ lịch làm việc của bạn: cả một học kỳ buổi học hằng tuần trong một lần, nếu bạn muốn."
+    },
+    "notTutor": {
+      "q": "Tôi không phải gia sư. Trang này có dành cho tôi không?",
+      "a": "Nếu mọi người đặt lịch với bạn thì có: huấn luyện viên, người cố vấn, chuyên gia tư vấn và các chuyên gia khác đều dùng những trang như vậy. Bạn cho biết công việc của mình trên trang, và trang sẽ dùng “buổi hẹn” và “khách hàng” thay cho “buổi học” và “học viên”."
+    },
+    "fee": {
+      "q": "{brand} thu bao nhiêu?",
+      "a": "Không thu gì với buổi hẹn trả trực tiếp cho bạn. Với buổi hẹn trả bằng thẻ qua {brand}, phí từ {floor} đến {base} giá buổi hẹn: bắt đầu từ {base}, giảm {recordDrop} sau {sessions, plural, other {# buổi hẹn đã thanh toán}} mà không có khoản thanh toán nào bị khiếu nại trong năm qua, và giảm thêm {ratingDrop} khi có điểm đánh giá từ {rating} trở lên, do {reviews, plural, other {# khách hàng}} đã thanh toán chấm. Chi phí thẻ được trang trải bằng khoản phí dịch vụ {serviceFee} do khách hàng trả. Không có phí hằng tháng."
+    },
+    "payout": {
+      "q": "Khi nào tôi nhận được tiền từ thanh toán bằng thẻ?",
+      "a": "Phần của bạn được chuyển về tài khoản ngân hàng mỗi tuần một lần, cho những buổi hẹn có khoản thanh toán đã xử lý xong (khoảng một tuần sau mỗi buổi). Giá tính bằng đô la Mỹ, và Stripe quy đổi phần của bạn sang đồng tiền của ngân hàng bạn.",
+      "aWithCost": "Phần của bạn được chuyển về tài khoản ngân hàng mỗi tuần một lần, cho những buổi hẹn có khoản thanh toán đã xử lý xong (khoảng một tuần sau mỗi buổi). Chi phí của Stripe cho lần chuyển tiền đó, từ {min} đến {max} tùy quốc gia, được trừ một lần vào khoản này. Giá tính bằng đô la Mỹ, và Stripe quy đổi phần của bạn sang đồng tiền của ngân hàng bạn."
+    },
+    "where": {
+      "q": "Tôi cần sống ở đâu?",
+      "a": "Ở đâu cũng được, nếu chỉ nhận lịch hẹn và nhận tiền trực tiếp. Để nhận tiền từ thanh toán bằng thẻ, tài khoản ngân hàng của bạn phải ở một trong {count, plural, other {# quốc gia}}: {countries}."
+    },
+    "late": {
+      "q": "Nếu khách hàng hủy muộn thì sao?",
+      "a": "Khách hàng có thể hủy chậm nhất {hours, plural, other {# giờ}} trước giờ bắt đầu và được hoàn tiền. Muộn hơn thế, buổi hẹn trả bằng thẻ vẫn bị tính tiền và bạn vẫn nhận được tiền."
+    },
+    "account": {
+      "q": "Người đặt lịch có cần tài khoản không?",
+      "a": "Không. Họ để lại tên và địa chỉ email rồi nhận liên kết đến lịch hẹn của mình. Nếu muốn, họ có thể tạo tài khoản để giữ mọi buổi hẹn ở một nơi."
+    },
+    "found": {
+      "q": "Khách hàng mới có tìm thấy tôi ở đây không?",
+      "a": "Hiện tại, chủ yếu là qua chính bạn. Có một danh bạ gồm những người chọn xuất hiện trong đó, và chỉ cần bật một công tắc là trang của bạn được thêm vào. Nhưng {brand} trước hết được xây dựng cho những khách hàng bạn đã có và những người bạn đưa đến bằng liên kết của mình; danh bạ sẽ có ý nghĩa hơn khi có thêm nhiều trang tham gia."
+    }
+  },
+  "closing": {
+    "title": "Nhận lịch hẹn tiếp theo qua liên kết của riêng bạn",
+    "text": "Thêm một buổi hẹn, đặt giờ làm việc và gửi liên kết. Chỉ mất vài phút.",
+    "action": "Tạo trang đặt lịch của bạn"
+  },
+  "calculator": {
+    "label": "Thử một mức giá buổi hẹn",
+    "fee": "Phí của {brand}, từ {floor} đến {base}",
+    "range": "{from} – {to}",
+    "receive": "Bạn nhận được",
+    "note": "Chi phí thẻ không bị trừ vào khoản này: khoản phí dịch vụ {fee} bên phía khách hàng đã trang trải.",
+    "noteWithPayout": "Chi phí thẻ không bị trừ vào khoản này: khoản phí dịch vụ {fee} bên phía khách hàng đã trang trải. Mỗi lần chuyển tiền hằng tuần có một khoản phí ngân hàng, từ {min} đến {max} tùy quốc gia, trừ vào khoản chuyển."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "header": {
+    "nav": "サイト",
+    "howItWorks": "使い方",
+    "who": "こんな方に",
+    "pricing": "料金",
+    "signIn": "ログイン",
+    "createPage": "ページを作成"
+  },
+  "footer": {
+    "nav": "フッター",
+    "tagline": "予約リンクも、スケジュールも、クライアントも、ひとつの場所に。",
+    "howItWorks": "使い方",
+    "pricing": "料金",
+    "directory": "ディレクトリ",
+    "createPage": "ページを作成",
+    "signIn": "ログイン",
+    "privacy": "プライバシー",
+    "terms": "利用規約"
+  }
+}

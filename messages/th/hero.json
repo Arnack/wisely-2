@@ -1,0 +1,81 @@
+{
+  "kicker": "สำหรับติวเตอร์ โค้ช และที่ปรึกษา",
+  "headline": "{pro, select, tutor {บทเรียนของคุณ ไปถึงนักเรียนได้<pen>ทุกที่</pen>} other {เซสชันของคุณ ไปถึงลูกค้าได้<pen>ทุกที่</pen>}}",
+  "pitch": "{pro, select, tutor {ระบบจอง ห้องเรียนสด และการรับชำระเงิน รวมอยู่ในลิงก์เดียวของคุณเอง} other {ระบบจอง ห้องวิดีโอสด และการรับชำระเงิน รวมอยู่ในลิงก์เดียวของคุณเอง}}",
+  "claim": {
+    "placeholder": "your-name",
+    "submit": "สร้างหน้าของคุณ",
+    "note": "เริ่มใช้ฟรี ไม่ต้องใช้บัตร <link>วิธีใช้งาน</link>"
+  },
+  "example": {
+    "label": "ลองดูหน้าตัวอย่างของ",
+    "caption": "นี่คือหน้าตาของการจองเวลากับคุณบน {brand}",
+    "pickSession": "เลือกเซสชัน",
+    "pickDay": "เลือกวัน",
+    "pickTime": "เลือกเวลา",
+    "meta": "· {duration}",
+    "metaFirst": "· {duration} · จองครั้งแรก",
+    "picked": "{name} · {price}",
+    "when": "{day} {time}",
+    "book": "จอง"
+  },
+  "examples": {
+    "tutor": {
+      "tab": "ติวเตอร์",
+      "initials": "AH",
+      "name": "Amelia Hart",
+      "line": "ภาษาอังกฤษสำหรับ IELTS และการสัมภาษณ์งาน",
+      "sessions": {
+        "first": {
+          "name": "ทดลองเรียน"
+        },
+        "main": {
+          "name": "บทเรียน",
+          "price": "$20"
+        },
+        "extra": {
+          "name": "ฝึกสนทนา",
+          "price": "$12"
+        }
+      }
+    },
+    "coach": {
+      "tab": "โค้ช",
+      "initials": "DO",
+      "name": "Daniel Okafor",
+      "line": "โค้ชชิ่งด้านอาชีพสำหรับคนสายโปรดักต์",
+      "sessions": {
+        "first": {
+          "name": "โทรทำความรู้จัก"
+        },
+        "main": {
+          "name": "เซสชันโค้ชชิ่ง",
+          "price": "$80"
+        },
+        "extra": {
+          "name": "รีวิว CV",
+          "price": "$60"
+        }
+      }
+    },
+    "consultant": {
+      "tab": "ที่ปรึกษา",
+      "initials": "PN",
+      "name": "Priya Nair",
+      "line": "สถาปัตยกรรมคลาวด์และรีวิวค่าใช้จ่าย",
+      "sessions": {
+        "first": {
+          "name": "โทรคุยเบื้องต้น"
+        },
+        "main": {
+          "name": "ให้คำปรึกษา",
+          "price": "$150"
+        },
+        "extra": {
+          "name": "รีวิวสถาปัตยกรรม",
+          "price": "$240"
+        }
+      }
+    }
+  }
+}
