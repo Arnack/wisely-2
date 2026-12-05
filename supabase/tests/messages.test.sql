@@ -305,6 +305,145 @@ begin
   assert public.message_nudge_claim(secret, latest) ->> 'to' = 'expert', 'due again after half an hour';
 end $$;
 
+-- ---- the expert writes first; and someone with no booking at all ----------------------
+set local role anon;
+do $$
+declare
+  secret constant text := 'fixture-test-secret-0123456789abcdef0123';
+  lena constant uuid := '00000000-0000-4000-8000-0000000000d1';
+  added jsonb;
+  nina uuid;
+  m jsonb;
+begin
+  added := public.session_add(secret, lena, null, 'Nina New', 'nina@fixture.invalid', null, null, 'Lesson', 50, array[now() + interval '5 days'], 0, null, null);
+  insert into t_ids values ('n1', (added -> 'added' -> 0 ->> 'id')::uuid, added -> 'added' -> 0 ->> 'token');
+end $$;
+reset role;
+insert into t_ids select 'nina', a.client_id, null from public.appointments a where a.id = (select v from t_ids where k = 'n1');
+insert into public.clients (expert_id, name)
+select e.id, 'Hand Added' from public.expert_profiles e where e.user_id = '00000000-0000-4000-8000-0000000000d1';
+insert into t_ids select 'hand', c.id, null from public.clients c where c.name = 'Hand Added';
+
+set local role anon;
+do $$
+declare
+  secret constant text := 'fixture-test-secret-0123456789abcdef0123';
+  lena constant uuid := '00000000-0000-4000-8000-0000000000d1';
+  r jsonb;
+  m jsonb;
+begin
+  -- No message yet, no booking named: it goes with the client's latest booking, where they will read it.
+  m := public.message_send_expert(secret, lena, (select v from t_ids where k = 'nina'), null, 'Welcome! Bring a notebook.');
+  assert (m ->> 'appointment')::uuid = (select v from t_ids where k = 'n1'), 'the expert''s first message goes with the latest booking';
+  r := public.messages_for_client(secret, (select t from t_ids where k = 'n1'), null, null);
+  assert jsonb_array_length(r -> 'messages') = 1 and (r ->> 'unread')::int = 1, 'and is read from that booking''s link';
+  perform public.message_send_client(secret, (select t from t_ids where k = 'n1'), null, null, 'Will do.');
+
+  -- Someone the expert added by hand, who has never booked: there is nowhere for them to read.
+  r := public.messages_for_expert(secret, lena, (select v from t_ids where k = 'hand'));
+  assert not (r ->> 'can_send')::boolean and jsonb_array_length(r -> 'messages') = 0, 'a client with no booking: told it cannot be written to';
+  begin
+    perform public.message_send_expert(secret, lena, (select v from t_ids where k = 'hand'), null, 'Hello');
+    raise exception 'TEST FAILED: wrote to a client with no booking';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+end $$;
+reset role;
+
+-- ---- a guest booking is added to an account: what was said about it comes along --------
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000c1","role":"authenticated"}', true);
+do $$ begin
+  perform public.booking_claim((select t from t_ids where k = 'n1'));
+end $$;
+reset role;
+
+do $$
+declare
+  cleo_row uuid := (select v from t_ids where k = 'cleo');
+begin
+  assert (select client_id from public.appointments where id = (select v from t_ids where k = 'n1')) = cleo_row,
+    'fixture: the claimed booking is on the account''s own client record';
+  assert (select count(*) from public.messages m where m.appointment_id = (select v from t_ids where k = 'n1')) = 2
+    and not exists (select 1 from public.messages m where m.appointment_id = (select v from t_ids where k = 'n1') and m.client_id <> cleo_row),
+    'both messages about the booking moved with it, none was lost';
+end $$;
+
+set local role anon;
+do $$
+declare
+  secret constant text := 'fixture-test-secret-0123456789abcdef0123';
+  lena constant uuid := '00000000-0000-4000-8000-0000000000d1';
+  cleo constant uuid := '00000000-0000-4000-8000-0000000000c1';
+  cleo_row uuid := (select v from t_ids where k = 'cleo');
+  r jsonb;
+begin
+  r := public.messages_for_client(secret, null, (select v from t_ids where k = 'own1'), cleo);
+  assert jsonb_array_length(r -> 'messages') = 4, 'the account reads its two conversations as one: four messages';
+  r := public.messages_for_expert(secret, lena, cleo_row);
+  assert jsonb_array_length(r -> 'messages') = 4, 'and so does the expert, on one client record';
+
+end $$;
+reset role;
+
+-- Somebody books as a guest and types the account's email address: the booking lands on the
+-- account's client record (it is found by the address), but it is not the account's, and its
+-- link is not the account. Made directly here, as the booking form would leave it.
+with made as (
+  insert into public.appointments (user_id, expert_id, client_id, title, scheduled_at, duration_minutes, status, price_cents, payment_status, booked_email)
+  select null, e.id, (select v from t_ids where k = 'cleo'), 'g3', now() + interval '6 days', 50, 'approved', 0, 'none', 'cleo@fixture.invalid'
+  from public.expert_profiles e where e.user_id = '00000000-0000-4000-8000-0000000000d1'
+  returning id
+)
+insert into t_ids select 'g3', id, repeat('a', 64) from made;
+insert into private.booking_tokens (appointment_id, token) select v, t from t_ids where k = 'g3';
+
+do $$ begin
+  assert (select client_id from public.appointments where id = (select v from t_ids where k = 'g3')) = (select v from t_ids where k = 'cleo'),
+    'fixture: a guest booking under the account''s address shares its client record';
+  assert (select user_id from public.appointments where id = (select v from t_ids where k = 'g3')) is null, 'fixture: and belongs to no account';
+end $$;
+
+set local role anon;
+do $$
+declare
+  secret constant text := 'fixture-test-secret-0123456789abcdef0123';
+  lena constant uuid := '00000000-0000-4000-8000-0000000000d1';
+  cleo constant uuid := '00000000-0000-4000-8000-0000000000c1';
+  cleo_row uuid := (select v from t_ids where k = 'cleo');
+  link_g3 text := (select t from t_ids where k = 'g3');
+  r jsonb;
+  m jsonb;
+begin
+  -- The link reads nothing of the account's conversation.
+  r := public.messages_for_client(secret, link_g3, null, null);
+  assert jsonb_array_length(r -> 'messages') = 0, 'a guest link under the same address reads none of the account''s messages';
+
+  -- The expert writes to the client without naming a booking: it goes with the account's own
+  -- booking, not with the guest one, though that was made last.
+  m := public.message_send_expert(secret, lena, cleo_row, null, 'The room code for Friday is 4417.');
+  assert (m ->> 'appointment')::uuid <> (select v from t_ids where k = 'g3'), 'an unnamed message does not go to a guest booking that shares the record';
+  assert (m ->> 'appointment')::uuid in (select v from t_ids where k in ('own1', 'own2', 'n1')), 'it goes with one of the account''s own';
+  r := public.messages_for_client(secret, link_g3, null, null);
+  assert jsonb_array_length(r -> 'messages') = 0, 'so the guest link still reads nothing';
+
+  -- What is said about the guest booking stays with its link; the account does not read it.
+  perform public.message_send_client(secret, link_g3, null, null, 'Written from the guest link.');
+  m := public.message_send_expert(secret, lena, cleo_row, (select v from t_ids where k = 'g3'), 'An answer about that booking.');
+  r := public.messages_for_client(secret, link_g3, null, null);
+  assert jsonb_array_length(r -> 'messages') = 2, 'the link reads its own two';
+  r := public.messages_for_client(secret, null, (select v from t_ids where k = 'own1'), cleo);
+  assert jsonb_array_length(r -> 'messages') = 5, 'the account reads its own five';
+  assert not exists (select 1 from jsonb_array_elements(r -> 'messages') x where x ->> 'body' like '%guest link%' or x ->> 'body' like '%about that booking%'),
+    'and nothing said about a booking it does not own';
+  -- Unread for the account: the welcome that came with the claimed booking, and the room code. Not the answer about the guest booking.
+  assert (r ->> 'unread')::int = 2, 'its unread count leaves the guest booking out';
+  assert public.messages_seen_by_client(secret, null, (select v from t_ids where k = 'own1'), cleo) = 2, 'and marking as seen touches only its own';
+  r := public.messages_for_client(secret, link_g3, null, null);
+  assert (r ->> 'unread')::int = 1, 'the guest link''s unread message is still unread';
+end $$;
+reset role;
+
 -- ---- the conversation goes with the client, and outlives a booking -------------------
 do $$
 declare
