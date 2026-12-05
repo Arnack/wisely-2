@@ -1,10 +1,11 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { getTranslations } from "next-intl/server"
+import { after } from "next/server"
+import { getLocale, getTranslations } from "next-intl/server"
 import { GuestBooking, type GuestBookingData } from "@/components/guest-booking"
 import { bookingByToken, bookingServer, confirmHold, sentNotesByToken } from "@/lib/bookings-server"
 import { isBookingToken } from "@/lib/bookings-http"
-import { emailConfigured } from "@/lib/email"
+import { emailConfigured, rememberClientLocale } from "@/lib/email"
 import { homeworkProgress } from "@/lib/homework-server"
 import { googleCalendarUrl } from "@/lib/ics"
 import { publicOrigin } from "@/lib/site"
@@ -100,6 +101,13 @@ export default async function BookingLinkPage({ params, searchParams }: Props) {
         : user?.id === view.user_id
           ? "mine"
           : "other",
+  }
+
+  // The language this page is read in is the one emails about the booking are written in. The expert
+  // looking at a client's booking is not its reader; anyone else who has the link is.
+  if (user?.id !== view.expert.user_id) {
+    const locale = await getLocale()
+    after(() => rememberClientLocale(server, { token }, locale))
   }
 
   // What the expert wrote up and sent. A draft never reaches this page.

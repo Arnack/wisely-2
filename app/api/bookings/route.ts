@@ -2,7 +2,8 @@ import { after, NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { bookingServer, requestBooking, sweepBookings, type Person } from "@/lib/bookings-server"
 import { bookingErrorResponse, isUuid } from "@/lib/bookings-http"
-import { notifyBooking } from "@/lib/email"
+import { notifyBooking, rememberClientLocale } from "@/lib/email"
+import { requestLocale } from "@/lib/i18n"
 import { siteOrigin } from "@/lib/site"
 
 export const runtime = "nodejs"
@@ -75,7 +76,10 @@ export async function POST(request: Request) {
       origin,
     )
 
+    // The language the booking was made in, noted first: the emails about it are written in it.
+    const locale = requestLocale(request.headers)
     after(async () => {
+      await rememberClientLocale(server, { id: booking.id }, locale)
       // A booking paid by card is announced once the card is held; the rest are settled now.
       if (!booking.checkoutUrl) {
         await notifyBooking(server, booking.id, booking.status === "approved" ? "confirmed" : "requested")

@@ -1,7 +1,9 @@
+import { createTranslator } from "next-intl"
 import { call, type BookingServer, type BookingView } from "@/lib/booking-db"
 import { BRAND } from "@/lib/brand"
-import { capitalise, fieldWords } from "@/lib/expert-field"
+import { capitalise, fieldArgs, fieldWords } from "@/lib/expert-field"
 import { firstName } from "@/lib/format"
+import { DEFAULT_LOCALE, dateLocale, isLocale, type AppLocale } from "@/lib/i18n"
 import { FREE_CANCEL_HOURS, formatCents } from "@/lib/payouts"
 import { callPlaceName } from "@/lib/scheduling"
 import { publicOrigin } from "@/lib/site"
@@ -13,7 +15,74 @@ import { publicOrigin } from "@/lib/site"
  * Sent through Resend when RESEND_API_KEY is set. Without it nothing is sent
  * and booking still works: the page a person lands on shows the same link.
  * Sending never fails a booking; a failure is logged and left.
+ *
+ * The client's emails are in the language noted for the booking (the language
+ * of the page it was made from, or last opened in); the expert's are in
+ * English, like the rest of what an expert sees for now.
  */
+
+type Catalogue = Record<string, unknown>
+
+async function catalogue(locale: string, namespace: "email" | "common"): Promise<Catalogue> {
+  try {
+    return (await import(`../messages/${locale}/${namespace}.json`)).default as Catalogue
+  } catch {
+    return {}
+  }
+}
+
+/** English underneath, the language on top: a message not translated yet is sent in English, not as its key. */
+function over(base: Catalogue, top: Catalogue): Catalogue {
+  const out: Catalogue = { ...base }
+  for (const [key, value] of Object.entries(top)) {
+    const under = out[key]
+    out[key] = value && typeof value === "object" && under && typeof under === "object" ? over(under as Catalogue, value as Catalogue) : value
+  }
+  return out
+}
+
+/** The words of the client's emails in one language. It needs no request: emails also go out from scheduled work. */
+async function clientWords(locale: AppLocale) {
+  const [english, englishCommon] = await Promise.all([catalogue(DEFAULT_LOCALE, "email"), catalogue(DEFAULT_LOCALE, "common")])
+  const [own, ownCommon] =
+    locale === DEFAULT_LOCALE ? [{}, {}] : await Promise.all([catalogue(locale, "email"), catalogue(locale, "common")])
+  // Message keys are checked against the English files where pages are built. Here the files are
+  // read as they come, so the two translators are typed by hand: a key, and what it is given.
+  type Words = (key: string, values?: Record<string, string | number>) => string
+  const make = createTranslator as unknown as (config: { locale: string; messages: Catalogue; namespace: string }) => Words
+  const messages = { email: over(english, own), common: over(englishCommon, ownCommon) }
+  return {
+    t: make({ locale, messages, namespace: "email" }),
+    common: make({ locale, messages, namespace: "common" }),
+  }
+}
+
+/** The language noted for a booking's client. English when none is, or when it is one the site has since dropped. */
+async function clientLocale(server: BookingServer, bookingId: string): Promise<AppLocale> {
+  try {
+    const noted = await call<string | null>(server, "booking_locale_get", { p_id: bookingId })
+    return isLocale(noted) ? noted : DEFAULT_LOCALE
+  } catch {
+    return DEFAULT_LOCALE
+  }
+}
+
+/**
+ * Notes the language a booking's client reads: by the booking's id when it is
+ * made, by its link when its own page is opened. Never a reason for anything to fail.
+ */
+export async function rememberClientLocale(server: BookingServer, booking: { id: string } | { token: string }, locale: string): Promise<void> {
+  if (!isLocale(locale)) return
+  try {
+    await call(server, "booking_locale_set", {
+      p_id: "id" in booking ? booking.id : null,
+      p_token: "token" in booking ? booking.token : null,
+      p_locale: locale,
+    })
+  } catch (error) {
+    console.error("[email] could not note the language", error)
+  }
+}
 
 export function emailConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY)
@@ -26,7 +95,7 @@ function sender(): string {
   return process.env.EMAIL_FROM || `${BRAND.name} <bookings@mail.${new URL(BRAND.url).hostname.replace(/^www\./, "")}>`
 }
 
-interface Message {
+export interface Message {
   to: string
   subject: string
   /** Paragraphs and rows, written once and rendered as both text and HTML. */
@@ -34,6 +103,8 @@ interface Message {
   lines: string[]
   rows: [label: string, value: string][]
   button?: { label: string; url: string }
+  /** "Or open this link:", in the email's language. */
+  openLink?: string
   footnote?: string
   replyTo?: string | null
   /** The same key is sent at most once in a day, so a webhook and a page arriving together do not write twice. */
@@ -77,7 +148,7 @@ function render(message: Message): { html: string; text: string } {
     (rows ? `<table style="border-collapse:collapse;margin:8px 0 16px;font-size:15px">${rows}</table>` : "") +
     (message.button
       ? `<p style="margin:20px 0"><a href="${escapeHtml(message.button.url)}" style="display:inline-block;padding:11px 18px;border-radius:8px;background:#1c1c1c;color:#ffffff;text-decoration:none;font-weight:600">${escapeHtml(message.button.label)}</a></p>` +
-        `<p style="margin:0 0 12px;font-size:13px;color:#6b6b6b">Or open this link: <a href="${escapeHtml(message.button.url)}" style="color:#6b6b6b">${escapeHtml(message.button.url)}</a></p>`
+        `<p style="margin:0 0 12px;font-size:13px;color:#6b6b6b">${escapeHtml(message.openLink ?? "Or open this link:")} <a href="${escapeHtml(message.button.url)}" style="color:#6b6b6b">${escapeHtml(message.button.url)}</a></p>`
       : "") +
     (message.footnote ? `<p style="margin:16px 0 0;font-size:13px;color:#6b6b6b">${multiline(message.footnote)}</p>` : "") +
     `</div>`
@@ -134,11 +205,11 @@ export type BookingEvent =
   | "declined"
   | "cancelled"
 
-function when(view: BookingView): string {
+function whenDate(view: BookingView, locale: string = DEFAULT_LOCALE): { date: string; zone: string } {
   const zone = view.expert.timezone || "UTC"
   let text: string
   try {
-    text = new Intl.DateTimeFormat("en-GB", {
+    text = new Intl.DateTimeFormat(dateLocale(locale), {
       timeZone: zone,
       weekday: "long",
       day: "numeric",
@@ -149,15 +220,12 @@ function when(view: BookingView): string {
   } catch {
     text = new Date(view.scheduled_at).toUTCString()
   }
-  return `${text} (${zone.replace(/_/g, " ")} time), ${view.duration_minutes} min`
+  return { date: text, zone: zone.replace(/_/g, " ") }
 }
 
-function price(view: BookingView, pro: string): string {
-  if (view.price_cents > 0) {
-    return `${formatCents(view.price_cents)} plus a ${formatCents(view.service_fee_cents)} service fee, by card`
-  }
-  if (view.direct_price_cents) return `${formatCents(view.direct_price_cents)}, paid directly to ${pro}`
-  return "Free"
+function when(view: BookingView): string {
+  const { date, zone } = whenDate(view)
+  return `${date} (${zone} time), ${view.duration_minutes} min`
 }
 
 /** Tell both people about a change to a booking. Safe to call twice for the same change. */
@@ -165,11 +233,10 @@ export async function notifyBooking(
   server: BookingServer,
   bookingId: string,
   event: BookingEvent,
-  /** One more line for the client, for what the email cannot work out itself. */
-  extra?: string,
+  /** For a session the expert added: how many there are in the weekly series it starts, when more than one. */
+  extra?: { series: number },
 ): Promise<void> {
   if (!emailConfigured()) return
-  const origin = publicOrigin()
   let view: BookingView | null
   try {
     view = await call<BookingView | null>(server, "booking_context", { p_id: bookingId })
@@ -179,21 +246,73 @@ export async function notifyBooking(
   }
   if (!view) return
 
-  const words = fieldWords(view.expert.field)
-  const what = view.service?.name ?? capitalise(words.meeting)
-  const tutor = view.expert.name || `your ${words.pro}`
-  const tutorFirst = firstName(view.expert.name) || `your ${words.pro}`
+  const messages = await bookingEmails(view, event, await clientLocale(server, bookingId), publicOrigin(), extra)
+  await Promise.all(messages.map(send))
+}
+
+/**
+ * The emails one change to a booking calls for: to the client in their
+ * language, to the expert in English. Apart from `send`, so that what would
+ * be sent can be looked at without sending it.
+ */
+export async function bookingEmails(view: BookingView, event: BookingEvent, locale: AppLocale, origin: string, extra?: { series: number }): Promise<Message[]> {
+  const { t, common } = await clientWords(locale)
+  const field = fieldArgs(view.expert.field)
+  const meeting = field.meeting
+
+  // For the client, in their language. A name is put in as it is; where there is none, "your tutor" stands in.
+  const tutor = view.expert.name || common("pro.your", { pro: field.pro })
+  const tutorFirst = firstName(view.expert.name) || common("pro.your", { pro: field.pro })
+  /** At the start of a sentence. */
+  const TutorFirst = firstName(view.expert.name) || common("pro.yourCapital", { pro: field.pro })
+  const Tutor = view.expert.name || common("pro.yourCapital", { pro: field.pro })
+  const what = view.service?.name ?? t("meeting", { meeting })
   const clientLink = view.token ? `${origin}/b/${view.token}` : `${origin}/appointments`
+  const whenIs = whenDate(view, locale)
   const base: [string, string][] = [
-    ["What", `${what} with ${tutor}`],
-    ["When", when(view)],
+    [t("rows.what"), t("whatWith", { what, name: tutor })],
+    [t("rows.when"), t("when", { date: whenIs.date, zone: whenIs.zone, minutes: view.duration_minutes })],
   ]
+  const price =
+    view.price_cents > 0
+      ? t("price.card", { price: formatCents(view.price_cents), fee: formatCents(view.service_fee_cents) })
+      : view.direct_price_cents
+        ? t("price.direct", { price: formatCents(view.direct_price_cents), name: tutorFirst })
+        : t("price.free")
+  /** Where the lesson is held and how to reach and pay the expert: for a confirmed booking only. */
+  const confirmedRows: [string, string][] = [
+    ...base,
+    [t("rows.price"), price],
+    [
+      t("rows.where"),
+      view.external_call_url
+        ? t("where.link", { place: callPlaceName(view.external_call_url), url: view.external_call_url })
+        : t("where.room", { brand: BRAND.name }),
+    ],
+    ...(view.expert.contact_note ? ([[t("rows.reach", { name: tutorFirst }), view.expert.contact_note]] as [string, string][]) : []),
+    ...(view.direct_price_cents && view.expert.pay_note ? ([[t("rows.howToPay"), view.expert.pay_note]] as [string, string][]) : []),
+  ]
+  const cancelNote = view.price_cents > 0 ? t("cancelNote.paid", { hours: FREE_CANCEL_HOURS }) : t("cancelNote.free")
+  const open = { label: t("buttons.open"), url: clientLink }
+
+  // For the expert, in English.
+  const words = fieldWords(view.expert.field)
+  const whatPlain = view.service?.name ?? capitalise(words.meeting)
+  const aboutClient: [string, string][] = [
+    [capitalise(words.client), view.client.name],
+    ...(view.client.email ? ([["Email", view.client.email]] as [string, string][]) : []),
+    ...(view.client.contact ? ([["Contact", view.client.contact]] as [string, string][]) : []),
+    ["What", whatPlain],
+    ["When", when(view)],
+    ...(view.note ? ([["Their note", view.note]] as [string, string][]) : []),
+  ]
+  const schedule = { label: "Open your schedule", url: origin }
+
   const key = (who: string) => `booking-${view.id}-${event}-${who}`
   const messages: Message[] = []
-
-  const toClient = (message: Omit<Message, "to" | "replyTo" | "key">) => {
+  const toClient = (message: Omit<Message, "to" | "replyTo" | "key" | "openLink">) => {
     if (view.client.email) {
-      messages.push({ ...message, to: view.client.email, replyTo: view.expert.email || null, key: key("client") })
+      messages.push({ ...message, openLink: t("openLink"), to: view.client.email, replyTo: view.expert.email || null, key: key("client") })
     }
   }
   const toExpert = (message: Omit<Message, "to" | "replyTo" | "key">) => {
@@ -202,59 +321,28 @@ export async function notifyBooking(
     }
   }
 
-  const aboutClient: [string, string][] = [
-    [capitalise(words.client), view.client.name],
-    ...(view.client.email ? ([["Email", view.client.email]] as [string, string][]) : []),
-    ...(view.client.contact ? ([["Contact", view.client.contact]] as [string, string][]) : []),
-    ["What", what],
-    ["When", when(view)],
-    ...(view.note ? ([["Their note", view.note]] as [string, string][]) : []),
-  ]
-
-  /** Where the lesson is held and how to reach and pay the expert: for a confirmed booking only. */
-  const confirmedRows: [string, string][] = [
-    ...base,
-    ["Price", price(view, tutorFirst)],
-    [
-      "Where",
-      view.external_call_url
-        ? `${callPlaceName(view.external_call_url)}: ${view.external_call_url}`
-        : `In the ${BRAND.name} room, opened from your booking page`,
-    ],
-    ...(view.expert.contact_note ? ([[`Reach ${tutorFirst}`, view.expert.contact_note]] as [string, string][]) : []),
-    ...(view.direct_price_cents && view.expert.pay_note ? ([["How to pay", view.expert.pay_note]] as [string, string][]) : []),
-  ]
-  const cancelNote =
-    view.price_cents > 0
-      ? `You can cancel up to ${FREE_CANCEL_HOURS} hours before the start and get the price back. The service fee is not refunded.`
-      : "If you can't make it, cancel from your booking page so the time opens for someone else."
-
   if (event === "requested") {
     toClient({
-      subject: `Your request is with ${tutor}`,
-      heading: `Your request is with ${tutorFirst}`,
-      lines: [
-        view.price_cents > 0
-          ? `${capitalise(tutorFirst)} confirms each request. Your card is held, and charged only if they confirm.`
-          : `${capitalise(tutorFirst)} confirms each request. You will get an email as soon as they answer.`,
-      ],
-      rows: [...base, ["Price", price(view, tutorFirst)]],
-      button: { label: "Open your booking", url: clientLink },
+      subject: t("requested.subject", { name: tutor }),
+      heading: t("requested.heading", { name: tutorFirst }),
+      lines: [view.price_cents > 0 ? t("requested.held", { name: TutorFirst }) : t("requested.plain", { name: TutorFirst })],
+      rows: [...base, [t("rows.price"), price]],
+      button: open,
     })
     toExpert({
       subject: `New request from ${view.client.name}`,
       heading: `${view.client.name} asked for a ${words.meeting}`,
       lines: ["Confirm or decline it from your schedule. The time is held for them until you answer."],
       rows: aboutClient,
-      button: { label: "Open your schedule", url: origin },
+      button: schedule,
     })
   } else if (event === "confirmed") {
     toClient({
-      subject: `You're booked with ${tutor}`,
-      heading: `You're booked with ${tutorFirst}`,
-      lines: ["Keep this email: the button opens your booking, where you join, add it to your calendar or cancel."],
+      subject: t("confirmed.subject", { name: tutor }),
+      heading: t("confirmed.heading", { name: tutorFirst }),
+      lines: [t("confirmed.line")],
       rows: confirmedRows,
-      button: { label: "Open your booking", url: clientLink },
+      button: open,
       footnote: cancelNote,
     })
     toExpert({
@@ -262,121 +350,106 @@ export async function notifyBooking(
       heading: `${view.client.name} booked a ${words.meeting}`,
       lines: ["It is confirmed and in your schedule."],
       rows: aboutClient,
-      button: { label: "Open your schedule", url: origin },
+      button: schedule,
     })
   } else if (event === "reminder-day" || event === "reminder-hour") {
     const soon = event === "reminder-hour"
     toClient({
-      subject: soon ? `Starting soon: your ${words.meeting} with ${tutor}` : `Coming up: your ${words.meeting} with ${tutor}`,
-      heading: soon ? `Your ${words.meeting} starts within the hour` : `Your ${words.meeting} is coming up`,
-      lines: [
-        soon
-          ? "The button opens your booking, where you join."
-          : "The button opens your booking, where you join, add it to your calendar, or cancel if you can't make it.",
-      ],
+      subject: soon ? t("reminder.subjectSoon", { meeting, name: tutor }) : t("reminder.subjectDay", { meeting, name: tutor }),
+      heading: soon ? t("reminder.headingSoon", { meeting }) : t("reminder.headingDay", { meeting }),
+      lines: [soon ? t("reminder.lineSoon") : t("reminder.lineDay")],
       rows: confirmedRows,
-      button: { label: "Open your booking", url: clientLink },
+      button: open,
     })
     toExpert({
       subject: soon ? `Starting soon: ${view.client.name}` : `Coming up: ${view.client.name}`,
       heading: soon ? `${view.client.name} within the hour` : `${view.client.name} is coming up`,
       lines: [soon ? "Your schedule has the room, or the link you set." : "Nothing to do. This is a reminder."],
       rows: aboutClient,
-      button: { label: "Open your schedule", url: origin },
+      button: schedule,
     })
   } else if (event === "notes") {
     toClient({
-      subject: `Notes from your ${words.meeting} with ${tutor}`,
-      heading: `${capitalise(tutorFirst)} sent you notes`,
-      lines: [`What you covered, and anything to do before next time, are on your booking page.`],
+      subject: t("notes.subject", { meeting, name: tutor }),
+      heading: t("notes.heading", { name: TutorFirst }),
+      lines: [t("notes.line")],
       rows: base,
-      button: { label: "Read the notes", url: clientLink },
+      button: { label: t("buttons.notes"), url: clientLink },
     })
   } else if (event === "homework") {
     toClient({
-      subject: `Exercises from ${tutor}`,
-      heading: `${capitalise(tutorFirst)} gave you exercises to do`,
-      lines: ["They open from your booking page. You have three tries at each, and see what is right as soon as you check."],
+      subject: t("homework.subject", { name: tutor }),
+      heading: t("homework.heading", { name: TutorFirst }),
+      lines: [t("homework.line")],
       rows: base,
-      button: { label: "Open the exercises", url: view.token ? `${clientLink}/homework` : clientLink },
+      button: { label: t("buttons.exercises"), url: view.token ? `${clientLink}/homework` : clientLink },
     })
   } else if (event === "added") {
     toClient({
-      subject: `${tutor} booked you in`,
-      heading: `${capitalise(tutorFirst)} booked you in`,
-      lines: [
-        "It is in the schedule already. The button opens your booking, where you join, add it to your calendar or cancel.",
-        ...(extra ? [extra] : []),
-      ],
+      subject: t("added.subject", { name: Tutor }),
+      heading: t("added.heading", { name: TutorFirst }),
+      lines: [t("added.line"), ...(extra && extra.series > 1 ? [t("added.series", { count: extra.series })] : [])],
       rows: confirmedRows,
-      button: { label: "Open your booking", url: clientLink },
+      button: open,
       footnote: cancelNote,
     })
   } else if (event === "approved") {
     toClient({
-      subject: `${tutor} confirmed your ${words.meeting}`,
-      heading: `${capitalise(tutorFirst)} confirmed your ${words.meeting}`,
-      lines: [
-        view.price_cents > 0 ? "Your card has been charged." : "See you then.",
-        "The button opens your booking, where you join, add it to your calendar or cancel.",
-      ],
+      subject: t("approved.subject", { meeting, name: Tutor }),
+      heading: t("approved.heading", { meeting, name: TutorFirst }),
+      lines: [view.price_cents > 0 ? t("approved.charged") : t("approved.seeYou"), t("approved.line")],
       rows: confirmedRows,
-      button: { label: "Open your booking", url: clientLink },
+      button: open,
       footnote: cancelNote,
     })
   } else if (event === "declined") {
     toClient({
-      subject: `${tutor} can't take this ${words.meeting}`,
-      heading: `${capitalise(tutorFirst)} can't take this ${words.meeting}`,
-      lines: [
-        view.payment_status === "released" ? "The hold on your card has been dropped; nothing was charged." : "Nothing was charged.",
-        "You can pick another time on their booking page.",
-      ],
+      subject: t("declined.subject", { meeting, name: Tutor }),
+      heading: t("declined.heading", { meeting, name: TutorFirst }),
+      lines: [view.payment_status === "released" ? t("declined.released") : t("declined.nothing"), t("declined.line")],
       rows: base,
-      button: { label: "Pick another time", url: `${origin}/${view.expert.handle}` },
+      button: { label: t("buttons.another"), url: `${origin}/${view.expert.handle}` },
     })
   } else if (event === "cancelled") {
     const refunded =
       view.payment_status === "refunded" && view.refunded_cents
-        ? `${formatCents(view.refunded_cents)} is on its way back to your card.`
+        ? t("cancelled.refunded", { amount: formatCents(view.refunded_cents) })
         : view.payment_status === "released"
-          ? "The hold on your card has been dropped; nothing was charged."
+          ? t("cancelled.released")
           : view.payment_status === "captured"
-            ? `It was cancelled less than ${FREE_CANCEL_HOURS} hours before the start, so the payment stays.`
+            ? t("cancelled.late", { hours: FREE_CANCEL_HOURS })
             : ""
     if (view.cancelled_by === "client") {
       toExpert({
         subject: `${view.client.name} cancelled`,
         heading: `${view.client.name} cancelled their ${words.meeting}`,
-        lines: [
-          view.payment_status === "captured"
-            ? `It was cancelled late, so you are still paid for it.`
-            : "The time is open again on your booking page.",
-        ],
+        lines: [view.payment_status === "captured" ? `It was cancelled late, so you are still paid for it.` : "The time is open again on your booking page."],
         rows: aboutClient,
-        button: { label: "Open your schedule", url: origin },
+        button: schedule,
       })
       toClient({
-        subject: `Your ${words.meeting} with ${tutor} is cancelled`,
-        heading: `Your ${words.meeting} is cancelled`,
-        lines: [refunded, `You can book ${tutorFirst} again any time.`].filter(Boolean),
+        subject: t("cancelled.byYouSubject", { meeting, name: tutor }),
+        heading: t("cancelled.byYouHeading", { meeting }),
+        lines: [refunded, t("cancelled.bookAgain", { name: tutorFirst })].filter(Boolean),
         rows: base,
-        button: { label: "Book again", url: `${origin}/${view.expert.handle}` },
+        button: { label: t("buttons.again"), url: `${origin}/${view.expert.handle}` },
       })
     } else {
+      const byExpert = view.cancelled_by === "expert"
       toClient({
-        subject:
-          view.cancelled_by === "expert" ? `${tutor} cancelled your ${words.meeting}` : `Your request to ${tutor} ran out`,
-        heading:
-          view.cancelled_by === "expert"
-            ? `${capitalise(tutorFirst)} cancelled your ${words.meeting}`
-            : `Your request to ${tutorFirst} ran out`,
-        lines: [refunded, "You can pick another time on their booking page."].filter(Boolean),
+        subject: byExpert ? t("cancelled.byExpertSubject", { meeting, name: Tutor }) : t("cancelled.ranOutSubject", { name: tutor }),
+        heading: byExpert ? t("cancelled.byExpertHeading", { meeting, name: TutorFirst }) : t("cancelled.ranOutHeading", { name: tutorFirst }),
+        lines: [refunded, t("cancelled.another")].filter(Boolean),
         rows: base,
-        button: { label: "Pick another time", url: `${origin}/${view.expert.handle}` },
+        button: { label: t("buttons.another"), url: `${origin}/${view.expert.handle}` },
       })
     }
   }
 
-  await Promise.all(messages.map(send))
+  return messages
+}
+
+/** One email as it would be sent: for looking at, in tests and previews. */
+export function renderEmail(message: Message): { subject: string; html: string; text: string } {
+  return { subject: message.subject, ...render(message) }
 }

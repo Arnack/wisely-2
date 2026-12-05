@@ -83,7 +83,7 @@ export async function POST(request: Request) {
           server,
           first.id,
           "added",
-          more > 0 ? `This is the first of ${more + 1}, at the same time each week. Each has a link of its own; ask for them if you need one.` : undefined,
+          more > 0 ? { series: more + 1 } : undefined,
         ),
       )
     }
