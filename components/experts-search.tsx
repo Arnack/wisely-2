@@ -4,6 +4,7 @@ import type React from "react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
+import { useLocale, useTranslations } from "next-intl"
 import {
   ChevronDown,
   LoaderCircle,
@@ -28,9 +29,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { EmptyState } from "@/components/empty-state"
-import { formatMoney, initials, plural } from "@/lib/format"
+import { initials } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import { EXPERT_FIELDS, fieldWords, isExpertField, isTutorField, offeredField, type ExpertField } from "@/lib/expert-field"
+import { EXPERT_FIELDS, fieldArgs, isExpertField, isTutorField, offeredField, type ExpertField } from "@/lib/expert-field"
+import { dateLocale } from "@/lib/i18n"
+import { languageName } from "@/lib/i18n-format"
 
 interface ExpertData {
   id: string
@@ -110,17 +113,42 @@ function countActive(filters: SearchFilters) {
   )
 }
 
+/**
+ * A price in dollars: "$90" for whole amounts, "$90.50" otherwise. Written the
+ * same in every language, as on the booking pages (`formatCents`), so that a
+ * price does not change its look between the directory and the page it leads to.
+ */
+function moneyText(amount: number): string {
+  return `$${Number.isInteger(amount) ? amount : amount.toFixed(2)}`
+}
+
+/** A rating to one decimal, rounded as it always was: "4.8", or "4,8" where the language writes a comma. */
+function ratingText(rating: number, locale: string): string {
+  return new Intl.NumberFormat(dateLocale(locale), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
+    Number(rating.toFixed(1)),
+  )
+}
+
+/** A number as it is ("12", "4.5"), with the decimal mark of the visitor's language. */
+function numberText(value: number, locale: string): string {
+  return new Intl.NumberFormat(dateLocale(locale), { maximumFractionDigits: 20, useGrouping: false }).format(value)
+}
+
 function Rating({ expert }: { expert: ExpertData }) {
+  const locale = useLocale()
   return (
     <span className="inline-flex items-center gap-1 text-sm tabular-nums">
       <Star className="size-4 fill-star text-star" aria-hidden />
-      <span className="font-medium">{Number(expert.rating ?? 0).toFixed(1)}</span>
-      <span className="text-muted-foreground">({expert.total_reviews})</span>
+      <span className="font-medium">{ratingText(Number(expert.rating ?? 0), locale)}</span>
+      <span className="text-muted-foreground">({numberText(expert.total_reviews, locale)})</span>
     </span>
   )
 }
 
 function ExpertCard({ expert }: { expert: ExpertData }) {
+  const t = useTranslations("directory")
+  const common = useTranslations("common")
+  const locale = useLocale()
   const areas = expert.expertise_areas || []
   const teaches = isTutorField(expert.field) ? expert.teaches || [] : []
   return (
@@ -141,8 +169,11 @@ function ExpertCard({ expert }: { expert: ExpertData }) {
 
       {teaches.length > 0 && (
         <p className="mt-3 truncate text-sm">
-          <span className="text-muted-foreground">Teaches </span>
-          <span className="font-medium">{teaches.join(", ")}</span>
+          {t.rich("card.teaches", {
+            languages: teaches.map((language) => languageName(language, locale)).join(", "),
+            label: (chunks) => <span className="text-muted-foreground">{chunks}</span>,
+            names: (chunks) => <span className="font-medium">{chunks}</span>,
+          })}
         </p>
       )}
 
@@ -157,7 +188,7 @@ function ExpertCard({ expert }: { expert: ExpertData }) {
               {area}
             </Badge>
           ))}
-          {areas.length > 3 && <Badge variant="outline">+{areas.length - 3}</Badge>}
+          {areas.length > 3 && <Badge variant="outline">+{numberText(areas.length - 3, locale)}</Badge>}
         </div>
       )}
 
@@ -166,12 +197,13 @@ function ExpertCard({ expert }: { expert: ExpertData }) {
         {fromCents(expert) !== null && (
           <p className="text-right">
             {fromCents(expert) === 0 ? (
-              <span className="type-figure text-lg">Free</span>
+              <span className="type-figure text-lg">{common("price.free")}</span>
             ) : (
-              <>
-                <span className="text-sm text-muted-foreground">from </span>
-                <span className="type-figure text-lg">{formatMoney((fromCents(expert) ?? 0) / 100)}</span>
-              </>
+              t.rich("card.from", {
+                price: moneyText((fromCents(expert) ?? 0) / 100),
+                label: (chunks) => <span className="text-sm text-muted-foreground">{chunks}</span>,
+                amount: (chunks) => <span className="type-figure text-lg">{chunks}</span>,
+              })
             )}
           </p>
         )}
@@ -181,6 +213,9 @@ function ExpertCard({ expert }: { expert: ExpertData }) {
 }
 
 export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: ExpertsSearchProps) {
+  const t = useTranslations("directory")
+  const common = useTranslations("common")
+  const locale = useLocale()
   const router = useRouter()
   const searchParams = useSearchParams()
   const supabase = createClient()
@@ -369,16 +404,16 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
   // The field tabs and the language picker are on show, so they are not counted either.
   const narrowing =
     activeCount - (filters.searchTerm ? 1 : 0) - (filters.field !== "all" ? 1 : 0) - (filters.language ? 1 : 0)
-  const words = filters.field === "all" ? null : fieldWords(filters.field)
-  const noun = words ? words.pro : "expert"
+  // Whom the page speaks of: tutors, coaches, consultants, or experts when every field is shown.
+  const pro = filters.field === "all" ? "expert" : fieldArgs(filters.field).pro
 
   // One removable chip per filter in force
   const chips: { key: string; label: string; remove: () => void }[] = [
     ...(filters.language
-      ? [{ key: "language", label: filters.language, remove: () => update({ language: "" }) }]
+      ? [{ key: "language", label: languageName(filters.language, locale), remove: () => update({ language: "" }) }]
       : []),
     ...(filters.searchTerm
-      ? [{ key: "search", label: `“${filters.searchTerm}”`, remove: () => update({ searchTerm: "" }) }]
+      ? [{ key: "search", label: t("chips.search", { term: filters.searchTerm }), remove: () => update({ searchTerm: "" }) }]
       : []),
     ...filters.selectedExpertise.map((skill) => ({
       key: `skill-${skill}`,
@@ -386,13 +421,19 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
       remove: () => toggleExpertise(skill),
     })),
     ...(filters.minRating > 0
-      ? [{ key: "rating", label: `${filters.minRating}+ rating`, remove: () => update({ minRating: 0 }) }]
+      ? [
+          {
+            key: "rating",
+            label: t("chips.rating", { rating: numberText(filters.minRating, locale) }),
+            remove: () => update({ minRating: 0 }),
+          },
+        ]
       : []),
     ...(filters.maxHourlyRate < MAX_RATE
       ? [
           {
             key: "rate",
-            label: `From ${formatMoney(filters.maxHourlyRate)} or less`,
+            label: t("chips.price", { price: moneyText(filters.maxHourlyRate) }),
             remove: () => update({ maxHourlyRate: MAX_RATE }),
           },
         ]
@@ -401,7 +442,7 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
       ? [
           {
             key: "type",
-            label: filters.subscriptionType === "premium" ? `Pro ${noun}s` : `Free ${noun}s`,
+            label: filters.subscriptionType === "premium" ? t("chips.plan.premium", { pro }) : t("chips.plan.free", { pro }),
             remove: () => update({ subscriptionType: "all" }),
           },
         ]
@@ -411,8 +452,13 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
   return (
     <div className="space-y-5">
       {/* What kind of help: language tutors first */}
-      <nav aria-label="Fields" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
-        {[{ value: "all" as const, short: "All" }, ...EXPERT_FIELDS].map((option) => {
+      <nav aria-label={t("fields.label")} className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
+        {(["all", ...EXPERT_FIELDS.map((field) => field.value)] as const).map((value) => {
+          const option = {
+            value,
+            // The older "it" is not offered; its name is consulting's.
+            short: value === "all" ? t("fields.all") : common(`field.${value === "it" ? "consulting" : value}.short`),
+          }
           const active = filters.field === option.value
           return (
             <button
@@ -443,8 +489,8 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
             />
             <Input
               type="search"
-              aria-label={`Search ${noun}s`}
-              placeholder={filters.field === "languages" ? "Name, exam or goal" : "Name, title or skill"}
+              aria-label={t("search.label", { pro })}
+              placeholder={t("search.placeholder", { field: filters.field })}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               className="pl-9"
@@ -452,8 +498,8 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
           </div>
           <Button type="submit" disabled={isLoading} className="shrink-0">
             {isLoading ? <LoaderCircle className="animate-spin" aria-hidden /> : <Search aria-hidden />}
-            <span className="hidden sm:inline">Search</span>
-            <span className="sr-only sm:hidden">Search</span>
+            <span className="hidden sm:inline">{t("search.submit")}</span>
+            <span className="sr-only sm:hidden">{t("search.submit")}</span>
           </Button>
         </form>
 
@@ -463,14 +509,15 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
               value={filters.language || "any"}
               onValueChange={(value) => update({ language: value === "any" ? "" : value })}
             >
-              <SelectTrigger aria-label="Language" className="flex-1 md:w-44 md:flex-none">
+              <SelectTrigger aria-label={t("language.label")} className="flex-1 md:w-44 md:flex-none">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="any">Any language</SelectItem>
+                <SelectItem value="any">{t("language.any")}</SelectItem>
                 {languages.map((language) => (
+                  // The value stays the name as stored; only what is shown is in the visitor's language.
                   <SelectItem key={language} value={language}>
-                    {language}
+                    {languageName(language, locale)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -485,8 +532,8 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
             onClick={() => setShowFilters((open) => !open)}
           >
             <SlidersHorizontal aria-hidden />
-            Filters
-            {narrowing > 0 && <span className="tabular-nums text-brand">{narrowing}</span>}
+            {t("filters.button")}
+            {narrowing > 0 && <span className="tabular-nums text-brand">{numberText(narrowing, locale)}</span>}
           </Button>
           <Select
             value={`${filters.sortBy}-${filters.sortOrder}`}
@@ -495,15 +542,15 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
               update({ sortBy, sortOrder })
             }}
           >
-            <SelectTrigger aria-label="Sort by" className="flex-1 md:w-48 md:flex-none">
+            <SelectTrigger aria-label={t("sort.label")} className="flex-1 md:w-48 md:flex-none">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="rating-desc">Highest rated</SelectItem>
-              <SelectItem value="price-asc">Price: low to high</SelectItem>
-              <SelectItem value="price-desc">Price: high to low</SelectItem>
-              <SelectItem value="reviews-desc">Most reviews</SelectItem>
-              <SelectItem value="newest-desc">Newest</SelectItem>
+              <SelectItem value="rating-desc">{t("sort.ratingDesc")}</SelectItem>
+              <SelectItem value="price-asc">{t("sort.priceAsc")}</SelectItem>
+              <SelectItem value="price-desc">{t("sort.priceDesc")}</SelectItem>
+              <SelectItem value="reviews-desc">{t("sort.reviewsDesc")}</SelectItem>
+              <SelectItem value="newest-desc">{t("sort.newestDesc")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -518,7 +565,7 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
         )}
       >
         <div className="space-y-2">
-          <Label id="filter-expertise">Expertise</Label>
+          <Label id="filter-expertise">{t("filters.expertise.label")}</Label>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -528,15 +575,15 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
               >
                 <span className="truncate">
                   {filters.selectedExpertise.length > 0
-                    ? `${filters.selectedExpertise.length} selected`
-                    : "All areas"}
+                    ? t("filters.expertise.selected", { count: filters.selectedExpertise.length })
+                    : t("filters.expertise.all")}
                 </span>
                 <ChevronDown className="opacity-50" aria-hidden />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="max-h-72 w-64 overflow-y-auto">
               {expertiseAreas.length === 0 && (
-                <p className="px-2 py-1.5 text-sm text-muted-foreground">No areas yet</p>
+                <p className="px-2 py-1.5 text-sm text-muted-foreground">{t("filters.expertise.empty")}</p>
               )}
               {expertiseAreas.map((area) => (
                 <DropdownMenuCheckboxItem
@@ -554,9 +601,9 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
 
         <div className="space-y-2">
           <Label id="filter-rating" className="flex justify-between">
-            Minimum rating
+            {t("filters.rating.label")}
             <span className="font-normal tabular-nums text-muted-foreground">
-              {ratingDraft > 0 ? `${ratingDraft}+` : "Any"}
+              {ratingDraft > 0 ? t("filters.rating.atLeast", { rating: numberText(ratingDraft, locale) }) : t("filters.rating.any")}
             </span>
           </Label>
           <div className="flex h-10 items-center">
@@ -574,9 +621,9 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
 
         <div className="space-y-2">
           <Label id="filter-rate" className="flex justify-between">
-            Price from
+            {t("filters.price.label")}
             <span className="font-normal tabular-nums text-muted-foreground">
-              {rateDraft >= MAX_RATE ? "Any" : `Up to ${formatMoney(rateDraft)}`}
+              {rateDraft >= MAX_RATE ? t("filters.price.any") : t("filters.price.upTo", { price: moneyText(rateDraft) })}
             </span>
           </Label>
           <div className="flex h-10 items-center">
@@ -605,17 +652,17 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
             >
               {chip.label}
               <X className="size-3.5" aria-hidden />
-              <span className="sr-only">Remove filter</span>
+              <span className="sr-only">{t("chips.remove")}</span>
             </button>
           ))}
           <Button variant="link" size="sm" onClick={clearFilters} className="px-1">
-            Clear all
+            {t("chips.clearAll")}
           </Button>
         </div>
       )}
 
       <p className="text-sm text-muted-foreground" aria-live="polite">
-        {isLoading ? "Searching…" : plural(experts.length, noun)}
+        {isLoading ? t("results.searching") : t("results.count", { pro, count: experts.length })}
       </p>
 
       {/* Results */}
@@ -632,22 +679,18 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
       ) : isLoading ? (
         <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
           <LoaderCircle className="size-4 animate-spin" aria-hidden />
-          Searching…
+          {t("results.searching")}
         </div>
       ) : (
         <div className="rounded-xl border bg-card">
           <EmptyState
             icon={UserSearch}
-            title={`No ${noun}s match`}
-            description={
-              activeCount > 0
-                ? "Try a broader search, or remove a filter."
-                : `No ${noun}s are taking bookings right now.`
-            }
+            title={t("empty.title", { pro })}
+            description={activeCount > 0 ? t("empty.filtered") : t("empty.none", { pro })}
           >
             {activeCount > 0 && (
               <Button onClick={clearFilters} variant="outline">
-                Clear all filters
+                {t("empty.clear")}
               </Button>
             )}
           </EmptyState>
@@ -656,17 +699,17 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <nav aria-label="Pages" className="flex items-center justify-center gap-3">
+        <nav aria-label={t("pages.label")} className="flex items-center justify-center gap-3">
           <Button
             variant="outline"
             size="sm"
             onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
             disabled={currentPage === 1}
           >
-            Previous
+            {t("pages.previous")}
           </Button>
           <p className="text-sm tabular-nums text-muted-foreground">
-            Page {currentPage} of {totalPages}
+            {t("pages.position", { page: currentPage, total: totalPages })}
           </p>
           <Button
             variant="outline"
@@ -674,7 +717,7 @@ export function ExpertsSearch({ initialExperts, expertiseAreas, languages }: Exp
             onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
             disabled={currentPage === totalPages}
           >
-            Next
+            {t("pages.next")}
           </Button>
         </nav>
       )}

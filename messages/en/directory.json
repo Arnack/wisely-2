@@ -1,1 +1,108 @@
-{}
+{
+  "meta": {
+    "title": "Find a tutor or an expert"
+  },
+  "header": {
+    "all": {
+      "kicker": "Directory",
+      "title": "Find a tutor or an expert",
+      "description": "Tutors, coaches, consultants and more. Every page shows the prices and the open times."
+    },
+    "languages": {
+      "kicker": "Languages",
+      "title": "Find a language tutor",
+      "description": "Every tutor’s page shows the price, the open times and reviews from students who took a lesson."
+    },
+    "tutoring": {
+      "kicker": "Tutoring",
+      "title": "Find a tutor",
+      "description": "Maths, sciences, music and exam preparation. Every tutor’s page shows the price and the open times."
+    },
+    "coaching": {
+      "kicker": "Coaching",
+      "title": "Find a coach or a mentor",
+      "description": "Careers, skills, habits and sport. Prices are on every page."
+    },
+    "consulting": {
+      "kicker": "Consulting",
+      "title": "Find a consultant",
+      "description": "IT, business, design, law and money. Prices are on every page."
+    },
+    "other": {
+      "kicker": "Other fields",
+      "title": "Find an expert",
+      "description": "Anything people book time for. Prices are on every page."
+    }
+  },
+  "fields": {
+    "label": "Fields",
+    "all": "All"
+  },
+  "search": {
+    "label": "{pro, select, tutor {Search tutors} coach {Search coaches} consultant {Search consultants} other {Search experts}}",
+    "placeholder": "{field, select, languages {Name, exam or goal} other {Name, title or skill}}",
+    "submit": "Search"
+  },
+  "language": {
+    "label": "Language",
+    "any": "Any language"
+  },
+  "sort": {
+    "label": "Sort by",
+    "ratingDesc": "Highest rated",
+    "priceAsc": "Price: low to high",
+    "priceDesc": "Price: high to low",
+    "reviewsDesc": "Most reviews",
+    "newestDesc": "Newest"
+  },
+  "filters": {
+    "button": "Filters",
+    "expertise": {
+      "label": "Expertise",
+      "all": "All areas",
+      "selected": "{count, plural, other {# selected}}",
+      "empty": "No areas yet"
+    },
+    "rating": {
+      "label": "Minimum rating",
+      "any": "Any",
+      "atLeast": "{rating}+"
+    },
+    "price": {
+      "label": "Price from",
+      "any": "Any",
+      "upTo": "Up to {price}"
+    }
+  },
+  "chips": {
+    "search": "“{term}”",
+    "rating": "{rating}+ rating",
+    "price": "From {price} or less",
+    "plan": {
+      "premium": "{pro, select, tutor {Pro tutors} coach {Pro coaches} consultant {Pro consultants} other {Pro experts}}",
+      "free": "{pro, select, tutor {Free tutors} coach {Free coaches} consultant {Free consultants} other {Free experts}}"
+    },
+    "remove": "Remove filter",
+    "clearAll": "Clear all"
+  },
+  "results": {
+    "searching": "Searching…",
+    "count": "{pro, select, tutor {{count, plural, one {# tutor} other {# tutors}}} coach {{count, plural, one {# coach} other {# coaches}}} consultant {{count, plural, one {# consultant} other {# consultants}}} other {{count, plural, one {# expert} other {# experts}}}}"
+  },
+  "empty": {
+    "title": "{pro, select, tutor {No tutors match} coach {No coaches match} consultant {No consultants match} other {No experts match}}",
+    "filtered": "Try a broader search, or remove a filter.",
+    "none": "{pro, select, tutor {No tutors are taking bookings right now.} coach {No coaches are taking bookings right now.} consultant {No consultants are taking bookings right now.} other {No experts are taking bookings right now.}}",
+    "clear": "Clear all filters"
+  },
+  "pages": {
+    "label": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "position": "Page {page} of {total}"
+  },
+  "card": {
+    "teaches": "<label>Teaches</label> <names>{languages}</names>",
+    "from": "<label>from</label> <amount>{price}</amount>"
+  }
+}

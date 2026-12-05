@@ -1,47 +1,15 @@
+import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { createClient } from "@/lib/supabase/server"
 import { ExpertsSearch } from "@/components/experts-search"
+import { LocaleProvider } from "@/components/locale-provider"
 import { PageHeader } from "@/components/page-header"
-import { isExpertField, offeredField, type ExpertField } from "@/lib/expert-field"
+import { isExpertField, offeredField } from "@/lib/expert-field"
+import { PAGE_NAMESPACES } from "@/lib/i18n"
 
-export const metadata = { title: "Find a tutor or an expert" }
-
-const HEADERS: Record<ExpertField | "all", { kicker: string; title: string; description: string }> = {
-  all: {
-    kicker: "Directory",
-    title: "Find a tutor or an expert",
-    description: "Tutors, coaches, consultants and more. Every page shows the prices and the open times.",
-  },
-  languages: {
-    kicker: "Languages",
-    title: "Find a language tutor",
-    description: "Every tutor's page shows the price, the open times and reviews from students who took a lesson.",
-  },
-  tutoring: {
-    kicker: "Tutoring",
-    title: "Find a tutor",
-    description: "Maths, sciences, music and exam preparation. Every tutor's page shows the price and the open times.",
-  },
-  coaching: {
-    kicker: "Coaching",
-    title: "Find a coach or a mentor",
-    description: "Careers, skills, habits and sport. Prices are on every page.",
-  },
-  consulting: {
-    kicker: "Consulting",
-    title: "Find a consultant",
-    description: "IT, business, design, law and money. Prices are on every page.",
-  },
-  // Pages made before consulting had its own name; they are listed under it.
-  it: {
-    kicker: "Consulting",
-    title: "Find a consultant",
-    description: "IT, business, design, law and money. Prices are on every page.",
-  },
-  other: {
-    kicker: "Other fields",
-    title: "Find an expert",
-    description: "Anything people book time for. Prices are on every page.",
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("directory")
+  return { title: t("meta.title") }
 }
 
 interface ExpertsPageProps {
@@ -85,13 +53,22 @@ export default async function ExpertsPage({ searchParams }: ExpertsPageProps) {
     (allExperts ?? []).filter((expert: any) => expert.field === "languages").flatMap((expert: any) => expert.teaches || []),
   )
 
-  const header = HEADERS[field]
+  const t = await getTranslations("directory")
+  // Pages made before consulting had its own name are listed under it, with its header.
+  const header = field === "it" ? "consulting" : field
 
   return (
-    <div className="space-y-6">
-      <PageHeader kicker={header.kicker} title={header.title} description={header.description} />
+    // The layout gives the browser the messages of the pages a student uses; the directory is given its own here.
+    <LocaleProvider namespaces={PAGE_NAMESPACES.directory}>
+      <div className="space-y-6">
+        <PageHeader
+          kicker={t(`header.${header}.kicker`)}
+          title={t(`header.${header}.title`)}
+          description={t(`header.${header}.description`)}
+        />
 
-      <ExpertsSearch initialExperts={experts || []} expertiseAreas={allExpertiseAreas} languages={languages} />
-    </div>
+        <ExpertsSearch initialExperts={experts || []} expertiseAreas={allExpertiseAreas} languages={languages} />
+      </div>
+    </LocaleProvider>
   )
 }
