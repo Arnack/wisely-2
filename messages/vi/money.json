@@ -1,0 +1,181 @@
+{
+  "payouts": {
+    "title": "Nhận tiền",
+    "kicker": "Tài khoản",
+    "description": {
+      "global": "Bạn đang nhận lịch hẹn trả phí. Phần của bạn được chuyển về tài khoản ngân hàng.",
+      "connect": "{meeting, select, lesson {Bạn đang nhận lịch hẹn trả phí. Phần của bạn được chuyển sau mỗi buổi học.} other {Bạn đang nhận lịch hẹn trả phí. Phần của bạn được chuyển sau mỗi buổi hẹn.}}",
+      "off": "{meeting, select, lesson {Hãy thiết lập nhận tiền để thu tiền cho các buổi học của bạn.} other {Hãy thiết lập nhận tiền để thu tiền cho các buổi hẹn của bạn.}} {client, select, student {Cho đến lúc đó, học viên đặt lịch với bạn miễn phí.} other {Cho đến lúc đó, khách hàng đặt lịch với bạn miễn phí.}}"
+    },
+    "alert": {
+      "unreachable": "Chúng tôi vừa không kết nối được với Stripe, nên thông tin này có thể chưa cập nhật. Hãy tải lại sau giây lát.",
+      "noRate": "Chưa có dịch vụ nào của bạn được trả bằng thẻ, nên chưa có khoản nào được thu ở đây. <link>Đặt giá trả bằng thẻ</link>"
+    },
+    "next": {
+      "title": "Lần chuyển tiền tới",
+      "share": "{meeting, select, lesson {Phần của bạn từ {count, plural, other {# buổi học}}.} other {Phần của bạn từ {count, plural, other {# buổi hẹn}}.}}",
+      "shareLessCost": "{meeting, select, lesson {Phần của bạn từ {count, plural, other {# buổi học}}, trừ khoảng {cost} chi phí chuyển khoản ngân hàng.} other {Phần của bạn từ {count, plural, other {# buổi hẹn}}, trừ khoảng {cost} chi phí chuyển khoản ngân hàng.}}",
+      "nothing": "{meeting, select, lesson {Chưa có khoản nào chờ chuyển. Phần của bạn từ buổi học trả bằng thẻ sẽ hiện ở đây khi buổi học kết thúc.} other {Chưa có khoản nào chờ chuyển. Phần của bạn từ buổi hẹn trả bằng thẻ sẽ hiện ở đây khi buổi hẹn kết thúc.}}",
+      "later": "{meeting, select, lesson {{count, plural, other {Thêm {amount} đã được thanh toán cho # buổi học sắp tới, và sẽ được cộng vào khi các buổi đó kết thúc.}}} other {{count, plural, other {Thêm {amount} đã được thanh toán cho # buổi hẹn sắp tới, và sẽ được cộng vào khi các buổi đó kết thúc.}}}}",
+      "sentGlobal": "{meeting, select, lesson {Được chuyển về ngân hàng của bạn khi các khoản thanh toán bằng thẻ đã xử lý xong, khoảng một tuần sau mỗi buổi học, và nhiều nhất {days, plural, other {# ngày}} một lần.} other {Được chuyển về ngân hàng của bạn khi các khoản thanh toán bằng thẻ đã xử lý xong, khoảng một tuần sau mỗi buổi hẹn, và nhiều nhất {days, plural, other {# ngày}} một lần.}}",
+      "sentGlobalCountry": "{meeting, select, lesson {Được chuyển về ngân hàng của bạn tại {country} khi các khoản thanh toán bằng thẻ đã xử lý xong, khoảng một tuần sau mỗi buổi học, và nhiều nhất {days, plural, other {# ngày}} một lần.} other {Được chuyển về ngân hàng của bạn tại {country} khi các khoản thanh toán bằng thẻ đã xử lý xong, khoảng một tuần sau mỗi buổi hẹn, và nhiều nhất {days, plural, other {# ngày}} một lần.}}",
+      "notBefore": "Không sớm hơn {date}.",
+      "sentConnect": "{meeting, select, lesson {Được chuyển trong vòng một ngày sau khi mỗi buổi học kết thúc, rồi Stripe chuyển về ngân hàng của bạn.} other {Được chuyển trong vòng một ngày sau khi mỗi buổi hẹn kết thúc, rồi Stripe chuyển về ngân hàng của bạn.}}"
+    },
+    "getting": {
+      "title": "Nhận thanh toán",
+      "badge": {
+        "on": "Đã bật nhận tiền",
+        "unfinished": "Chưa thiết lập xong"
+      },
+      "fee": {
+        "label": "Phí của {brand}",
+        "of": "{meeting, select, lesson {giá mỗi buổi học} other {giá mỗi buổi hẹn}}"
+      },
+      "paid": {
+        "label": "Chuyển tiền",
+        "weekly": "Mỗi tuần một lần",
+        "weeklyHow": "về tài khoản ngân hàng của bạn",
+        "each": "{meeting, select, lesson {Sau mỗi buổi học} other {Sau mỗi buổi hẹn}}",
+        "eachHow": "qua Stripe"
+      },
+      "country": {
+        "label": "Quốc gia"
+      },
+      "notOn": "{meeting, select, lesson {Buổi học trả phí chưa được bật.} other {Buổi hẹn trả phí chưa được bật.}}",
+      "stripeNeeds": "Stripe vẫn cần thông tin danh tính của bạn và tài khoản ngân hàng để chuyển tiền. Việc kiểm tra có thể mất vài phút.",
+      "testMode": "Chế độ thử nghiệm: không có tiền thật nào được chuyển, và việc nhận tiền thử nghiệm không làm trang công khai của bạn chuyển sang thu phí."
+    },
+    "lower": {
+      "title": "Giảm phí của bạn",
+      "earned": "Đã đạt",
+      "progress": "{done} trên {needed}",
+      "record": {
+        "title": "{points, plural, other {Giảm # điểm phần trăm nhờ lịch sử thanh toán tốt}}",
+        "text": "{count, plural, other {# buổi hẹn đã thanh toán và không có khoản thanh toán nào bị khiếu nại trong năm qua}}",
+        "disputed": "Có một khoản thanh toán bị khiếu nại"
+      },
+      "rating": {
+        "title": "{points, plural, other {Giảm # điểm phần trăm nhờ điểm đánh giá cao}}",
+        "text": "{count, plural, other {Từ {rating} trở lên, do # khách hàng đã thanh toán chấm}}",
+        "progress": "{rating}, từ {done} trên {needed} đánh giá"
+      }
+    },
+    "rules": {
+      "title": "Cách thức nhận tiền",
+      "charged": "{client, select, student {Thẻ của học viên bị trừ tiền khi lịch hẹn của họ được xác nhận: ngay lập tức, hoặc khi bạn duyệt yêu cầu, tùy bạn đặt trong giờ làm việc. Trước đó, tiền chỉ được tạm giữ.} other {Thẻ của khách hàng bị trừ tiền khi lịch hẹn của họ được xác nhận: ngay lập tức, hoặc khi bạn duyệt yêu cầu, tùy bạn đặt trong giờ làm việc. Trước đó, tiền chỉ được tạm giữ.}}",
+      "shareNoAccount": "{meeting, select, lesson {Phần của bạn được chuyển sau buổi học. Cách tiền về ngân hàng tùy theo quốc gia của bạn.} other {Phần của bạn được chuyển sau buổi hẹn. Cách tiền về ngân hàng tùy theo quốc gia của bạn.}}",
+      "shareGlobal": "{meeting, select, lesson {Phần của bạn được chuyển về tài khoản ngân hàng nhiều nhất {days, plural, other {# ngày}} một lần, cho mọi buổi học có khoản thanh toán đã xử lý xong (khoảng một tuần sau mỗi buổi học). Chi phí của Stripe cho lần chuyển tiền được trừ một lần vào khoản đó, và lần chuyển tiền sẽ chờ đến khi chi phí này không quá một phần tư khoản chuyển.} other {Phần của bạn được chuyển về tài khoản ngân hàng nhiều nhất {days, plural, other {# ngày}} một lần, cho mọi buổi hẹn có khoản thanh toán đã xử lý xong (khoảng một tuần sau mỗi buổi hẹn). Chi phí của Stripe cho lần chuyển tiền được trừ một lần vào khoản đó, và lần chuyển tiền sẽ chờ đến khi chi phí này không quá một phần tư khoản chuyển.}}",
+      "shareGlobalCost": "{meeting, select, lesson {Phần của bạn được chuyển về tài khoản ngân hàng nhiều nhất {days, plural, other {# ngày}} một lần, cho mọi buổi học có khoản thanh toán đã xử lý xong (khoảng một tuần sau mỗi buổi học). Chi phí của Stripe cho lần chuyển tiền, khoảng {cost}, được trừ một lần vào khoản đó, và lần chuyển tiền sẽ chờ đến khi chi phí này không quá một phần tư khoản chuyển.} other {Phần của bạn được chuyển về tài khoản ngân hàng nhiều nhất {days, plural, other {# ngày}} một lần, cho mọi buổi hẹn có khoản thanh toán đã xử lý xong (khoảng một tuần sau mỗi buổi hẹn). Chi phí của Stripe cho lần chuyển tiền, khoảng {cost}, được trừ một lần vào khoản đó, và lần chuyển tiền sẽ chờ đến khi chi phí này không quá một phần tư khoản chuyển.}}",
+      "shareConnect": "{meeting, select, lesson {Phần của bạn được chuyển trong vòng một ngày sau khi buổi học kết thúc, rồi Stripe chuyển về ngân hàng của bạn.} other {Phần của bạn được chuyển trong vòng một ngày sau khi buổi hẹn kết thúc, rồi Stripe chuyển về ngân hàng của bạn.}}",
+      "cancel": "{client, select, student {Học viên có thể hủy chậm nhất {hours, plural, other {# giờ}} trước giờ bắt đầu và được hoàn lại giá của buổi đó; phí dịch vụ không được hoàn. Muộn hơn thế, bạn vẫn được trả tiền. Nếu bạn hủy, họ được hoàn lại toàn bộ.} other {Khách hàng có thể hủy chậm nhất {hours, plural, other {# giờ}} trước giờ bắt đầu và được hoàn lại giá của buổi đó; phí dịch vụ không được hoàn. Muộn hơn thế, bạn vẫn được trả tiền. Nếu bạn hủy, họ được hoàn lại toàn bộ.}}",
+      "direct": "{meeting, select, lesson {Buổi học bạn đặt là trả trực tiếp thì không thu tiền ở đây và không mất phí.} other {Buổi hẹn bạn đặt là trả trực tiếp thì không thu tiền ở đây và không mất phí.}}",
+      "feeSet": "{client, select, student {Phí của một lịch hẹn được ấn định khi học viên gửi yêu cầu và không thay đổi sau đó.} other {Phí của một lịch hẹn được ấn định khi khách hàng gửi yêu cầu và không thay đổi sau đó.}}",
+      "minPrice": "{meeting, select, lesson {Buổi học trả phí có giá ít nhất {price}, và chỉ những buổi học từ mức giá đó trở lên mới được tính để giảm phí.} other {Buổi hẹn trả phí có giá ít nhất {price}, và chỉ những buổi hẹn từ mức giá đó trở lên mới được tính để giảm phí.}}",
+      "cardFees": "{client, select, student {Chi phí thẻ không bị trừ vào phần của bạn. Học viên trả thêm {fee} phí dịch vụ ngoài giá của bạn, hiển thị trước khi họ đặt lịch.} other {Chi phí thẻ không bị trừ vào phần của bạn. Khách hàng trả thêm {fee} phí dịch vụ ngoài giá của bạn, hiển thị trước khi họ đặt lịch.}}",
+      "stripeSetup": "Stripe lo phần thiết lập: bạn nhập thông tin danh tính và ngân hàng trên các trang của Stripe, không phải ở đây."
+    },
+    "history": {
+      "title": "Các lần chuyển tiền về ngân hàng",
+      "sessions": "{meeting, select, lesson {{count, plural, other {# buổi học}}} other {{count, plural, other {# buổi hẹn}}}}",
+      "state": {
+        "paid": {
+          "label": "Đã nhận"
+        },
+        "sent": {
+          "label": "Đang chuyển"
+        },
+        "prepared": {
+          "label": "Đang chuẩn bị",
+          "note": "Đang chờ các khoản thanh toán bằng thẻ xử lý xong."
+        },
+        "noBank": {
+          "label": "Cần tài khoản ngân hàng",
+          "note": "Hãy thêm tài khoản ngân hàng trên Stripe, tiền sẽ được chuyển."
+        },
+        "checked": {
+          "label": "Đang kiểm tra",
+          "note": "Chúng tôi đang xem xét lần chuyển tiền này. Bạn không cần làm gì."
+        },
+        "refused": {
+          "label": "Ngân hàng không nhận",
+          "note": "Hãy kiểm tra thông tin ngân hàng của bạn. Tiền sẽ được chuyển lại khi thông tin thay đổi."
+        }
+      },
+      "currency": "Số tiền hiển thị theo đồng tiền {brand} đang giữ; ngân hàng của bạn nhận bằng đồng tiền của bạn."
+    }
+  },
+  "payoutActions": {
+    "toast": {
+      "country": {
+        "title": "Hãy chọn quốc gia trước",
+        "text": "Việc nhận tiền được hỗ trợ ở các quốc gia trong danh sách."
+      },
+      "failed": {
+        "title": "Không mở được Stripe",
+        "text": "Chưa có gì thay đổi. Hãy thử lại sau giây lát."
+      },
+      "connection": {
+        "text": "Hãy kiểm tra kết nối rồi thử lại."
+      }
+    },
+    "checking": "Stripe đang kiểm tra thông tin của bạn. Trang này tự cập nhật, thường trong vòng một phút.",
+    "setup": {
+      "country": {
+        "label": "Quốc gia bạn nhận tiền",
+        "placeholder": "Chọn quốc gia",
+        "hint": "Nơi bạn sống hoặc nơi doanh nghiệp của bạn đăng ký. Sau này không đổi được."
+      },
+      "fee": "{meeting, select, lesson {Phí của {brand} là {percent} giá buổi học.} other {Phí của {brand} là {percent} giá buổi hẹn.}}",
+      "global": "Phần của bạn được chuyển về tài khoản ngân hàng mỗi tuần một lần. Stripe thu khoảng {cost} cho mỗi lần chuyển tiền đến {country}, trừ vào chính lần chuyển đó.",
+      "connect": "{meeting, select, lesson {Phần của bạn được chuyển sau mỗi buổi học.} other {Phần của bạn được chuyển sau mỗi buổi hẹn.}}",
+      "action": "Thiết lập nhận tiền"
+    },
+    "continue": "Tiếp tục trên Stripe",
+    "dashboard": "Mở bảng điều khiển Stripe",
+    "bank": "Đổi thông tin ngân hàng"
+  },
+  "billing": {
+    "title": "Gói và thanh toán",
+    "kicker": "Tài khoản",
+    "description": {
+      "subscribed": "Bạn đang dùng gói {plan}.",
+      "free": "Bạn đang dùng gói Miễn phí. Gói {plan} có giá {price} / tháng.",
+      "notOffered": "Đặt buổi học hay buổi hẹn không tốn gì ngoài giá của buổi đó. Các gói dành cho người nhận đặt lịch."
+    },
+    "pastDue": "Khoản thanh toán gần nhất của bạn không thành công. Hãy cập nhật thẻ trong mục Quản lý gói đăng ký để giữ Pro.",
+    "yourPlan": "Gói của bạn",
+    "active": "Đang hoạt động",
+    "perMonth": "{price} / tháng",
+    "renews": "Gia hạn vào <date></date>",
+    "ends": "Kết thúc vào <date></date>",
+    "getPro": "Đăng ký Pro với giá {price} mỗi tháng",
+    "getPlan": "Đăng ký {plan}",
+    "payOnStripe": "Hủy bất cứ lúc nào. Bạn thanh toán trên trang bảo mật của Stripe.",
+    "notOnSale": "Pro chưa được mở bán.",
+    "whoFor": "Pro dành cho người nhận đặt lịch. Đặt lịch với người khác thì miễn phí.",
+    "testMode": "Chế độ thử nghiệm: không có thẻ thật nào bị trừ tiền, và gói đăng ký thử nghiệm không làm thay đổi trang công khai của bạn.",
+    "card": {
+      "title": "Thanh toán bằng thẻ tách biệt với gói của bạn",
+      "text": "Phí chỉ áp dụng cho buổi hẹn trả bằng thẻ qua trang web, ở gói Miễn phí cũng như gói Pro. Mọi khoản trả trực tiếp cho bạn đều không mất phí.",
+      "action": "Xem mục Nhận tiền và phí của bạn"
+    }
+  },
+  "billingActions": {
+    "toast": {
+      "subscribed": {
+        "title": "Bạn đã có Pro",
+        "text": "Hãy tải lại trang này để xem gói của bạn."
+      },
+      "failed": {
+        "title": "Không mở được trang thanh toán",
+        "text": "Chưa có khoản nào bị trừ. Hãy thử lại sau giây lát."
+      },
+      "connection": {
+        "text": "Hãy kiểm tra kết nối rồi thử lại. Chưa có khoản nào bị trừ."
+      }
+    },
+    "manage": "Quản lý gói đăng ký",
+    "received": "Đã nhận thanh toán. Gói của bạn sẽ được cập nhật ở đây sau giây lát."
+  }
+}

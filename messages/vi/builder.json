@@ -1,0 +1,246 @@
+{
+  "meta": {
+    "title": "Bài tập",
+    "editorTitle": "Bài tập"
+  },
+  "page": {
+    "kicker": "Giảng dạy",
+    "title": "Bài tập",
+    "description": "Bài điền vào chỗ trống, kéo thả từ, ghép cặp và phân loại do bạn tự soạn. {client, select, student {Hiển thị một bài trong cuộc gọi và xem học viên của bạn trả lời.} other {Hiển thị một bài trong cuộc gọi và xem khách hàng của bạn trả lời.}}",
+    "new": "Bài tập mới",
+    "pro": {
+      "title": "Bài tập thuộc gói Pro",
+      "kept": "Thư viện của bạn vẫn được giữ lại. Với Pro, bạn lại có thể sửa, thêm bài và hiển thị trong cuộc gọi.",
+      "offer": "{meeting, select, lesson {{client, select, student {Soạn bài tập chỉ với vài dòng, hiển thị trong buổi học, và thấy từng câu trả lời ngay khi học viên của bạn đưa ra.} other {Soạn bài tập chỉ với vài dòng, hiển thị trong buổi học, và thấy từng câu trả lời ngay khi khách hàng của bạn đưa ra.}}} other {{client, select, student {Soạn bài tập chỉ với vài dòng, hiển thị trong buổi hẹn, và thấy từng câu trả lời ngay khi học viên của bạn đưa ra.} other {Soạn bài tập chỉ với vài dòng, hiển thị trong buổi hẹn, và thấy từng câu trả lời ngay khi khách hàng của bạn đưa ra.}}}}",
+      "see": "Xem Pro"
+    }
+  },
+  "kind": {
+    "choice": {
+      "name": "Chọn",
+      "hint": "Chọn đáp án đúng ngay trong câu.",
+      "how": "Đặt các lựa chọn trong ngoặc vuông, đáp án đúng viết trước: [went/has gone]. Nhiều đáp án đúng thì thêm dấu sao: [*a/*b/c]. Đúng hay sai: Mặt trời mọc ở hướng tây. [Sai/Đúng]",
+      "instruction": "Chọn đáp án đúng.",
+      "example": "She [went/has gone/goes] to Paris last year.\nI [have lived/lived] here since 2019."
+    },
+    "gaps": {
+      "name": "Điền từ",
+      "hint": "Gõ từ còn thiếu.",
+      "how": "Đặt đáp án trong ngoặc vuông: I [have] a cat. Các cách viết khác cũng được tính thì ghi sau dấu gạch đứng: [colour|color].",
+      "instruction": "Điền vào chỗ trống.",
+      "example": "My favourite [colour|color] is blue.\nShe [has] two brothers."
+    },
+    "bank": {
+      "name": "Kéo thả từ",
+      "hint": "Kéo từ trong ô từ vào chỗ trống của đoạn văn.",
+      "how": "Viết đoạn văn rồi đặt ngoặc vuông quanh những từ cần lấy ra. Từ sai để thêm vào ô từ thì ghi sau dấu gạch chéo: [went/goed].",
+      "instruction": "Kéo các từ vào chỗ trống.",
+      "example": "The English [language] is music. The speech of any English speaker is [similar] to a sound of a brook: it is [harmonious/special], quick and soft."
+    },
+    "pairs": {
+      "name": "Ghép cặp",
+      "hint": "Ghép mỗi mục bên trái với một mục bên phải.",
+      "how": "Mỗi dòng một cặp: trái = phải.",
+      "instruction": "Ghép các cặp tương ứng.",
+      "example": "apple = quả táo\nbread = bánh mì\nmilk = sữa"
+    },
+    "order": {
+      "name": "Xếp thứ tự",
+      "hint": "Xếp các từ của một câu, hoặc các dòng của một đoạn văn, theo đúng thứ tự.",
+      "how": "Mỗi dòng một câu. Các từ trong câu được xáo trộn cho học viên.",
+      "instruction": "Xếp các từ theo đúng thứ tự.",
+      "example": "I have lived here since 2019.\nShe went to Rome last year."
+    },
+    "groups": {
+      "name": "Phân loại",
+      "hint": "Xếp các từ vào các nhóm.",
+      "how": "Mỗi dòng một nhóm: Tên: từ, từ, từ.",
+      "instruction": "Xếp các từ vào đúng nhóm.",
+      "example": "Present simple: every day, usually, on Mondays\nPresent continuous: now, at the moment, today"
+    }
+  },
+  "library": {
+    "empty": {
+      "title": "Chưa có bài tập nào",
+      "text": "Hãy soạn bài đầu tiên: chỉ vài dòng là thành chỗ trống để điền, từ để kéo thả hoặc cặp để ghép. Bạn hiển thị bài trong cuộc gọi và thấy từng câu trả lời ngay khi được đưa ra."
+    },
+    "noLesson": "Không thuộc bài học nào",
+    "allExercises": "Tất cả bài tập",
+    "row": {
+      "unreadable": "Không đọc được",
+      "unreadableText": "Nội dung đã lưu bị lỗi. Hãy xóa và soạn lại.",
+      "summary": "{kind} · {size}",
+      "moveUp": "Chuyển {title} lên",
+      "moveDown": "Chuyển {title} xuống",
+      "change": "Sửa {title}",
+      "remove": "Xóa {title}"
+    },
+    "size": {
+      "gaps": "{count, plural, other {# chỗ trống}}",
+      "pairs": "{count, plural, other {# cặp}}",
+      "sentences": "{count, plural, other {# câu}}",
+      "texts": "{count, plural, other {# đoạn văn}}",
+      "words": "{count, plural, other {# từ}}"
+    },
+    "order": {
+      "failedTitle": "Không đổi được thứ tự"
+    },
+    "remove": {
+      "title": "Xóa “{title}”?",
+      "text": "Bài tập sẽ bị xóa hẳn khỏi thư viện của bạn. Bài tập về nhà đã giao từ bài này vẫn ở lại với học viên.",
+      "keep": "Giữ lại",
+      "removing": "Đang xóa…",
+      "failedTitle": "Không xóa được"
+    },
+    "nothingChanged": "Chưa có gì thay đổi. Hãy thử lại sau giây lát."
+  },
+  "editor": {
+    "back": "Bài tập",
+    "heading": {
+      "new": "Bài tập mới",
+      "change": "Sửa bài tập"
+    },
+    "notReady": {
+      "title": "Hãy đặt tiêu đề.",
+      "empty": "Hãy soạn bài tập trước.",
+      "problems": "Hãy sửa những chỗ được đánh dấu bên dưới."
+    },
+    "draftWithAi": "Soạn nháp bằng AI",
+    "drafted": {
+      "title": "Bản nháp đã có trong trình soạn",
+      "text": "Hãy đọc lại và sửa tùy ý. Chưa có gì được lưu cho đến khi bạn bấm lưu."
+    },
+    "title": {
+      "label": "Tiêu đề",
+      "placeholder": "Past simple hay present perfect"
+    },
+    "lesson": {
+      "label": "Bài học <hint>(không bắt buộc)</hint>",
+      "placeholder": "Unit 3"
+    },
+    "kindLabel": "Dạng bài tập",
+    "pane": {
+      "label": "Soạn hoặc xem trước",
+      "write": "Soạn",
+      "preview": "Xem trước"
+    },
+    "source": {
+      "startFromExample": "Bắt đầu từ ví dụ mẫu",
+      "sequence": "Các dòng là một đoạn văn: xáo trộn dòng, không xáo trộn từ",
+      "problemAtLine": "<b>Dòng {line}:</b> {problem}"
+    },
+    "instruction": {
+      "label": "Yêu cầu dành cho học viên"
+    },
+    "more": {
+      "toggle": "Đoạn văn, video hoặc bản ghi âm phía trên bài tập",
+      "passage": "Đoạn văn để đọc",
+      "link": "Liên kết đến video hoặc bản ghi âm",
+      "linkHelp": "Liên kết YouTube phát ngay trên trang. Liên kết mp3 có trình phát riêng. Các liên kết khác mở trong tab mới.",
+      "linkBad": "Liên kết phải bắt đầu bằng https://."
+    },
+    "preview": {
+      "untitled": "Chưa có tiêu đề",
+      "modeLabel": "Nội dung xem trước",
+      "mode": {
+        "student": "Như học viên",
+        "answers": "Kèm đáp án"
+      },
+      "startAgain": "Làm lại từ đầu",
+      "empty": "Bài tập của bạn hiện ở đây khi bạn soạn.",
+      "nothing": "Chưa có gì để hiển thị: hãy xem những chỗ được đánh dấu bên dưới phần nội dung."
+    },
+    "save": {
+      "pro": {
+        "title": "Bài tập thuộc gói Pro",
+        "text": "Gói của bạn đã thay đổi. Chưa có gì được lưu."
+      },
+      "full": {
+        "title": "Thư viện của bạn đã đầy",
+        "text": "Tối đa là hai trăm bài tập. Hãy xóa một bài bạn không còn dùng."
+      },
+      "refused": {
+        "title": "Chưa thể lưu bài tập này ở dạng hiện tại",
+        "text": "Có phần quá dài, hoặc không đọc được theo dạng bài tập này. Hãy kiểm tra rồi thử lại."
+      },
+      "failed": {
+        "title": "Không lưu được bài tập",
+        "text": "Chưa có gì thay đổi. Hãy thử lại sau giây lát."
+      }
+    }
+  },
+  "draft": {
+    "title": "Soạn nháp bằng AI",
+    "description": "Bản nháp đầu tiên cho bài tập dạng “{kind}”, để bạn đọc và sửa trước khi lưu.",
+    "topic": {
+      "label": "Bài tập về chủ đề gì?",
+      "placeholder": "Past simple hay present perfect"
+    },
+    "level": {
+      "label": "Trình độ",
+      "any": "Mọi trình độ"
+    },
+    "language": {
+      "label": "Ngôn ngữ"
+    },
+    "count": {
+      "gaps": "Số chỗ trống",
+      "pairs": "Số cặp",
+      "lines": "Số dòng"
+    },
+    "material": {
+      "label": "Đoạn văn để dựa vào <hint>(không bắt buộc)</hint>"
+    },
+    "privacy": "Những thông tin sau được gửi đến DeepSeek, dịch vụ AI viết bản nháp: chủ đề, trình độ, và đoạn văn nếu bạn dán vào. Không có thông tin nào về bạn hay học viên của bạn. Vì vậy, đừng để tên riêng trong nội dung bạn dán.",
+    "replaces": "Bản nháp sẽ thay thế nội dung bạn đã soạn.",
+    "left": {
+      "unknown": "{total} bản nháp mỗi tháng",
+      "none": "Đã dùng hết bản nháp của tháng này. Sẽ có thêm vào ngày 1.",
+      "some": "Còn {left} trên {total} trong tháng này"
+    },
+    "submit": "Viết bản nháp",
+    "writing": "Đang viết…",
+    "error": {
+      "notConfigured": "Tính năng soạn nháp chưa được thiết lập trên trang web này.",
+      "topic": "Hãy cho biết bài tập về chủ đề gì.",
+      "pro": "Bài tập thuộc gói Pro.",
+      "limitMonth": "Đã dùng hết {total} bản nháp của tháng này. Sẽ có thêm vào ngày 1.",
+      "limitPace": "Mỗi lần chỉ một bản nháp. Hãy thử lại sau vài giây.",
+      "noDraft": "Lần này chưa nhận được bản nháp. Hãy thử lại, hoặc diễn đạt chủ đề theo cách khác.",
+      "failed": "Lần này chưa nhận được bản nháp. Hãy thử lại sau giây lát."
+    }
+  },
+  "problem": {
+    "bracketInside": "Có dấu [ nằm trong một dấu [ khác. Hãy đóng dấu đầu bằng ] hoặc viết \\[ nếu muốn dấu ngoặc thường.",
+    "bracketUnopened": "Có dấu ] mà không có dấu [ phía trước. Hãy viết \\] nếu muốn dấu ngoặc thường.",
+    "bracketUnclosed": "Có dấu [ chưa được đóng.",
+    "answerEmpty": "Có đáp án trống trong [ ].",
+    "answerTooLong": "Có đáp án dài hơn {max} ký tự.",
+    "noWrongOption": "Hãy cho ít nhất một lựa chọn sai: [đúng/sai].",
+    "tooManyOptions": "Tối đa {max} lựa chọn trong một [ ].",
+    "sameOptions": "Có hai lựa chọn giống nhau trong một [ ].",
+    "tooManySpellings": "Tối đa {max} cách viết được chấp nhận trong một [ ].",
+    "noAnswer": "Dòng này chưa có đáp án. Hãy đặt đáp án trong ngoặc vuông: I [have] a cat.",
+    "tooManyBlanks": "Tối đa {max} chỗ trống trên một dòng. Hãy xuống dòng mới.",
+    "pairShape": "Hãy viết một cặp theo dạng: trái = phải.",
+    "pairTooLong": "Mỗi vế của một cặp dài tối đa {max} ký tự.",
+    "pairRepeated": "Vế trái này đã có rồi.",
+    "pairsTooFew": "Bài ghép cặp cần ít nhất hai cặp.",
+    "linesTooFew": "Hãy cho ít nhất hai dòng để xếp thứ tự.",
+    "linesTooMany": "Tối đa {max} dòng để xếp thứ tự.",
+    "lineTooLong": "Có dòng quá dài để di chuyển. Hãy rút ngắn lại.",
+    "wordsTooFew": "Câu để xếp thứ tự cần ít nhất hai từ.",
+    "wordsTooMany": "Tối đa {max} từ trong một câu để xếp thứ tự.",
+    "wordTooLong": "Có từ dài hơn {max} ký tự.",
+    "groupShape": "Hãy viết một nhóm theo dạng: Tên: từ, từ, từ.",
+    "groupTooLong": "Tên nhóm và mỗi từ dài tối đa {max} ký tự.",
+    "groupTooManyWords": "Tối đa {max} từ trong một nhóm.",
+    "wordRepeated": "Có từ nằm trong hai nhóm, hoặc lặp hai lần trong một nhóm. Mỗi từ chỉ thuộc một chỗ.",
+    "groupsTooFew": "Bài phân loại cần ít nhất hai nhóm.",
+    "groupsTooMany": "Tối đa {max} nhóm.",
+    "nothing": "Chưa có gì ở đây.",
+    "tooManyLines": "Tối đa {max} dòng trong một bài tập. Hãy tạo bài thứ hai.",
+    "sourceTooLong": "Nội dung dài hơn {max} ký tự. Hãy tách thành hai bài tập.",
+    "tooLarge": "Bài tập này quá lớn để hiển thị trong cuộc gọi. Hãy rút ngắn hoặc tách làm hai."
+  }
+}

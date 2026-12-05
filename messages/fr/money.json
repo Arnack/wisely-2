@@ -1,0 +1,181 @@
+{
+  "payouts": {
+    "title": "Versements",
+    "kicker": "Compte",
+    "description": {
+      "global": "Vous prenez des réservations payantes. Votre part est versée sur votre compte bancaire.",
+      "connect": "{meeting, select, lesson {Vous prenez des réservations payantes. Votre part est envoyée après chaque cours.} other {Vous prenez des réservations payantes. Votre part est envoyée après chaque séance.}}",
+      "off": "{meeting, select, lesson {Configurez les versements pour faire payer vos cours.} other {Configurez les versements pour faire payer vos séances.}} {client, select, student {D’ici là, vos élèves réservent gratuitement.} other {D’ici là, vos clients réservent gratuitement.}}"
+    },
+    "alert": {
+      "unreachable": "Nous n’avons pas pu joindre Stripe à l’instant : ces informations ne sont peut-être pas à jour. Rechargez la page dans un instant.",
+      "noRate": "Rien de ce que vous proposez n’est encore payé par carte : rien n’est donc débité ici. <link>Fixer un prix par carte</link>"
+    },
+    "next": {
+      "title": "Prochain versement",
+      "share": "{meeting, select, lesson {Votre part sur {count, plural, one {# cours} other {# cours}}.} other {Votre part sur {count, plural, one {# séance} other {# séances}}.}}",
+      "shareLessCost": "{meeting, select, lesson {Votre part sur {count, plural, one {# cours} other {# cours}}, moins environ {cost} de frais de virement bancaire.} other {Votre part sur {count, plural, one {# séance} other {# séances}}, moins environ {cost} de frais de virement bancaire.}}",
+      "nothing": "{meeting, select, lesson {Rien n’attend d’être envoyé. Votre part d’un cours payé par carte apparaît ici une fois le cours terminé.} other {Rien n’attend d’être envoyé. Votre part d’une séance payée par carte apparaît ici une fois la séance terminée.}}",
+      "later": "{meeting, select, lesson {{count, plural, one {S’y ajoutera un montant de {amount}, déjà payé pour # cours à venir, une fois ce cours terminé.} other {S’y ajoutera un montant de {amount}, déjà payé pour # cours à venir, une fois ces cours terminés.}}} other {{count, plural, one {S’y ajoutera un montant de {amount}, déjà payé pour # séance à venir, une fois cette séance terminée.} other {S’y ajoutera un montant de {amount}, déjà payé pour # séances à venir, une fois ces séances terminées.}}}}",
+      "sentGlobal": "{meeting, select, lesson {Envoyé à votre banque une fois les paiements par carte validés, environ une semaine après chaque cours, et {days, plural, one {au plus une fois par jour} other {au plus une fois tous les # jours}}.} other {Envoyé à votre banque une fois les paiements par carte validés, environ une semaine après chaque séance, et {days, plural, one {au plus une fois par jour} other {au plus une fois tous les # jours}}.}}",
+      "sentGlobalCountry": "{meeting, select, lesson {Envoyé à votre banque ({country}) une fois les paiements par carte validés, environ une semaine après chaque cours, et {days, plural, one {au plus une fois par jour} other {au plus une fois tous les # jours}}.} other {Envoyé à votre banque ({country}) une fois les paiements par carte validés, environ une semaine après chaque séance, et {days, plural, one {au plus une fois par jour} other {au plus une fois tous les # jours}}.}}",
+      "notBefore": "Pas avant le {date}.",
+      "sentConnect": "{meeting, select, lesson {Envoyé dans la journée qui suit la fin de chaque cours, puis versé sur votre compte bancaire par Stripe.} other {Envoyé dans la journée qui suit la fin de chaque séance, puis versé sur votre compte bancaire par Stripe.}}"
+    },
+    "getting": {
+      "title": "Recevoir vos paiements",
+      "badge": {
+        "on": "Versements activés",
+        "unfinished": "Configuration inachevée"
+      },
+      "fee": {
+        "label": "Commission {brand}",
+        "of": "{meeting, select, lesson {de chaque cours} other {de chaque séance}}"
+      },
+      "paid": {
+        "label": "Versement",
+        "weekly": "Une fois par semaine",
+        "weeklyHow": "sur votre compte bancaire",
+        "each": "{meeting, select, lesson {Après chaque cours} other {Après chaque séance}}",
+        "eachHow": "via Stripe"
+      },
+      "country": {
+        "label": "Pays"
+      },
+      "notOn": "{meeting, select, lesson {Les cours payants ne sont pas encore activés.} other {Les séances payantes ne sont pas encore activées.}}",
+      "stripeNeeds": "Stripe a encore besoin de savoir qui vous êtes et sur quel compte bancaire verser. La vérification peut prendre quelques minutes.",
+      "testMode": "Mode test : aucun argent réel ne circule, et les versements de test ne rendent pas votre profil public payant."
+    },
+    "lower": {
+      "title": "Réduire votre commission",
+      "earned": "Acquis",
+      "progress": "{done} sur {needed}",
+      "record": {
+        "title": "{points, plural, one {# point de moins pour un historique sans incident} other {# points de moins pour un historique sans incident}}",
+        "text": "{count, plural, one {# séance payée et aucun paiement contesté sur les douze derniers mois} other {# séances payées et aucun paiement contesté sur les douze derniers mois}}",
+        "disputed": "Un paiement a été contesté"
+      },
+      "rating": {
+        "title": "{points, plural, one {# point de moins pour une bonne note} other {# points de moins pour une bonne note}}",
+        "text": "{count, plural, one {Une note de {rating} ou plus donnée par # client payant} other {Une note de {rating} ou plus donnée par # clients payants}}",
+        "progress": "{rating} avec {done} avis sur {needed}"
+      }
+    },
+    "rules": {
+      "title": "Fonctionnement des versements",
+      "charged": "{client, select, student {La carte d’un élève est débitée quand sa réservation est confirmée : aussitôt, ou quand vous confirmez la demande, selon le réglage de vos disponibilités. D’ici là, le montant est seulement bloqué.} other {La carte d’un client est débitée quand sa réservation est confirmée : aussitôt, ou quand vous confirmez la demande, selon le réglage de vos disponibilités. D’ici là, le montant est seulement bloqué.}}",
+      "shareNoAccount": "{meeting, select, lesson {Votre part est envoyée après le cours. La façon dont elle arrive à votre banque dépend de votre pays.} other {Votre part est envoyée après la séance. La façon dont elle arrive à votre banque dépend de votre pays.}}",
+      "shareGlobal": "{meeting, select, lesson {Votre part est versée sur votre compte bancaire {days, plural, one {au plus une fois par jour} other {au plus une fois tous les # jours}}, pour tous les cours dont le paiement est validé (environ une semaine après chaque cours). Le coût du versement chez Stripe en est déduit une fois, et un versement attend que ce coût n’en dépasse pas le quart.} other {Votre part est versée sur votre compte bancaire {days, plural, one {au plus une fois par jour} other {au plus une fois tous les # jours}}, pour toutes les séances dont le paiement est validé (environ une semaine après chaque séance). Le coût du versement chez Stripe en est déduit une fois, et un versement attend que ce coût n’en dépasse pas le quart.}}",
+      "shareGlobalCost": "{meeting, select, lesson {Votre part est versée sur votre compte bancaire {days, plural, one {au plus une fois par jour} other {au plus une fois tous les # jours}}, pour tous les cours dont le paiement est validé (environ une semaine après chaque cours). Le coût du versement chez Stripe, environ {cost}, en est déduit une fois, et un versement attend que ce coût n’en dépasse pas le quart.} other {Votre part est versée sur votre compte bancaire {days, plural, one {au plus une fois par jour} other {au plus une fois tous les # jours}}, pour toutes les séances dont le paiement est validé (environ une semaine après chaque séance). Le coût du versement chez Stripe, environ {cost}, en est déduit une fois, et un versement attend que ce coût n’en dépasse pas le quart.}}",
+      "shareConnect": "{meeting, select, lesson {Votre part est envoyée dans la journée qui suit la fin du cours, puis versée sur votre compte bancaire par Stripe.} other {Votre part est envoyée dans la journée qui suit la fin de la séance, puis versée sur votre compte bancaire par Stripe.}}",
+      "cancel": "{client, select, student {Un élève peut annuler jusqu’à {hours, plural, one {# heure} other {# heures}} avant le début et récupère le prix ; les frais de service ne sont pas remboursés. Passé ce délai, votre part vous est quand même versée. Si c’est vous qui annulez, tout lui est remboursé.} other {Un client peut annuler jusqu’à {hours, plural, one {# heure} other {# heures}} avant le début et récupère le prix ; les frais de service ne sont pas remboursés. Passé ce délai, votre part vous est quand même versée. Si c’est vous qui annulez, tout lui est remboursé.}}",
+      "direct": "{meeting, select, lesson {Un cours que vous faites payer directement n’est pas débité ici et reste sans frais.} other {Une séance que vous faites payer directement n’est pas débitée ici et reste sans frais.}}",
+      "feeSet": "{client, select, student {La commission d’une réservation est fixée au moment où l’élève envoie la demande et ne change plus ensuite.} other {La commission d’une réservation est fixée au moment où le client envoie la demande et ne change plus ensuite.}}",
+      "minPrice": "{meeting, select, lesson {Un cours payant coûte au moins {price}, et seuls les cours à ce prix ou plus comptent pour réduire la commission.} other {Une séance payante coûte au moins {price}, et seules les séances à ce prix ou plus comptent pour réduire la commission.}}",
+      "cardFees": "{client, select, student {Les frais de carte ne sont pas pris sur votre part. L’élève paie des frais de service de {fee} en plus de votre prix, affichés avant la réservation.} other {Les frais de carte ne sont pas pris sur votre part. Le client paie des frais de service de {fee} en plus de votre prix, affichés avant la réservation.}}",
+      "stripeSetup": "Stripe s’occupe de la configuration : vous saisissez votre identité et vos coordonnées bancaires sur ses pages, pas ici."
+    },
+    "history": {
+      "title": "Versements vers votre banque",
+      "sessions": "{meeting, select, lesson {{count, plural, one {# cours} other {# cours}}} other {{count, plural, one {# séance} other {# séances}}}}",
+      "state": {
+        "paid": {
+          "label": "Versé"
+        },
+        "sent": {
+          "label": "En route"
+        },
+        "prepared": {
+          "label": "En préparation",
+          "note": "En attente de la validation des paiements par carte."
+        },
+        "noBank": {
+          "label": "Compte bancaire requis",
+          "note": "Ajoutez un compte bancaire sur Stripe et le versement partira."
+        },
+        "checked": {
+          "label": "En vérification",
+          "note": "Nous examinons ce versement. Vous n’avez rien à faire."
+        },
+        "refused": {
+          "label": "Refusé par votre banque",
+          "note": "Vérifiez vos coordonnées bancaires. Le versement repart dès qu’elles changent."
+        }
+      },
+      "currency": "Les montants sont dans la monnaie où {brand} les détient ; votre banque les reçoit dans la vôtre."
+    }
+  },
+  "payoutActions": {
+    "toast": {
+      "country": {
+        "title": "Choisissez d’abord votre pays",
+        "text": "Les versements sont disponibles dans les pays de la liste."
+      },
+      "failed": {
+        "title": "Impossible d’ouvrir Stripe",
+        "text": "Rien n’a changé. Réessayez dans un instant."
+      },
+      "connection": {
+        "text": "Vérifiez votre connexion et réessayez."
+      }
+    },
+    "checking": "Stripe vérifie vos informations. Cette page se met à jour toute seule, en général en moins d’une minute.",
+    "setup": {
+      "country": {
+        "label": "Pays de vos versements",
+        "placeholder": "Choisir un pays",
+        "hint": "Là où vous habitez, ou là où votre entreprise est enregistrée. Ce choix ne peut pas être modifié ensuite."
+      },
+      "fee": "{meeting, select, lesson {La commission {brand} est de {percent} du prix du cours.} other {La commission {brand} est de {percent} du prix de la séance.}}",
+      "global": "Votre part est versée sur votre compte bancaire une fois par semaine. Pour chaque versement vers votre pays ({country}), Stripe facture environ {cost}, un coût déduit de ce versement.",
+      "connect": "{meeting, select, lesson {Votre part est envoyée après chaque cours.} other {Votre part est envoyée après chaque séance.}}",
+      "action": "Configurer les versements"
+    },
+    "continue": "Continuer sur Stripe",
+    "dashboard": "Tableau de bord Stripe",
+    "bank": "Modifier le compte bancaire"
+  },
+  "billing": {
+    "title": "Formule et facturation",
+    "kicker": "Compte",
+    "description": {
+      "subscribed": "Vous avez la formule {plan}.",
+      "free": "Vous avez la formule gratuite. {plan} coûte {price} par mois.",
+      "notOffered": "Réserver un cours ou une séance ne coûte rien de plus que son prix. Les formules s’adressent aux personnes qui prennent des réservations."
+    },
+    "pastDue": "Votre dernier paiement n’est pas passé. Mettez votre carte à jour dans Gérer l’abonnement pour garder Pro.",
+    "yourPlan": "Votre formule",
+    "active": "Active",
+    "perMonth": "{price} / mois",
+    "renews": "Renouvellement le <date></date>",
+    "ends": "Se termine le <date></date>",
+    "getPro": "Passer à Pro pour {price} par mois",
+    "getPlan": "Passer à {plan}",
+    "payOnStripe": "Résiliable à tout moment. Vous payez sur la page sécurisée de Stripe.",
+    "notOnSale": "Pro n’est pas encore en vente.",
+    "whoFor": "Pro s’adresse aux personnes qui prennent des réservations. Réserver avec d’autres est gratuit.",
+    "testMode": "Mode test : aucune vraie carte n’est débitée, et un abonnement de test ne change pas votre profil public.",
+    "card": {
+      "title": "Les paiements par carte sont indépendants de votre formule",
+      "text": "Une commission ne s’applique qu’aux séances payées par carte via le site, avec Gratuit comme avec Pro. Ce qui vous est payé directement est sans frais.",
+      "action": "Voir les versements et votre commission"
+    }
+  },
+  "billingActions": {
+    "toast": {
+      "subscribed": {
+        "title": "Vous avez déjà Pro",
+        "text": "Rechargez cette page pour voir votre formule."
+      },
+      "failed": {
+        "title": "Impossible d’ouvrir la facturation",
+        "text": "Rien n’a été débité. Réessayez dans un instant."
+      },
+      "connection": {
+        "text": "Vérifiez votre connexion et réessayez. Rien n’a été débité."
+      }
+    },
+    "manage": "Gérer l’abonnement",
+    "received": "Paiement reçu. Votre formule sera mise à jour ici dans un instant."
+  }
+}

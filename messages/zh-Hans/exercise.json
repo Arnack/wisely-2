@@ -76,5 +76,13 @@
       "allExercises": "全部练习",
       "startLesson": "开始课程"
     }
+  },
+  "kind": {
+    "choice": "选择",
+    "gaps": "填空",
+    "bank": "拖放单词",
+    "pairs": "配对",
+    "order": "排序",
+    "groups": "分类"
   }
 }

@@ -1,4 +1,12 @@
 {
+  "kind": {
+    "choice": "Chọn",
+    "gaps": "Điền từ",
+    "bank": "Kéo thả từ",
+    "pairs": "Ghép cặp",
+    "order": "Xếp thứ tự",
+    "groups": "Phân loại"
+  },
   "mark": {
     "right": "đúng",
     "wrong": "sai"

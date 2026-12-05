@@ -1,0 +1,269 @@
+{
+  "editor": {
+    "meta": {
+      "title": "你的页面"
+    },
+    "header": {
+      "kicker": "预约页面",
+      "title": "你的页面",
+      "description": "{client, select, student {你的链接，以及学生预约你之前会读到的内容。} other {你的链接，以及客户预约你之前会读到的内容。}}"
+    },
+    "chip": {
+      "remove": "移除“{label}”"
+    },
+    "link": {
+      "title": "你的链接",
+      "text": "{client, select, student {把它发给你的学生。对方选个时间就能预约，有没有账号都可以。} other {把它发给你的客户。对方选个时间就能预约，有没有账号都可以。}}",
+      "label": "链接",
+      "help": {
+        "invalid": "请使用 3 到 30 个小写英文字母、数字或连字符。",
+        "changed": "保存后，旧链接将失效。",
+        "rule": "仅限小写英文字母、数字和连字符。"
+      }
+    },
+    "bookings": {
+      "label": "接受新预约",
+      "on": "{client, select, student {你的页面会显示可约时间，学生可以预约。} other {你的页面会显示可约时间，客户可以预约。}}",
+      "off": "你的页面不显示任何时间，没有人能预约你。"
+    },
+    "directory": {
+      "label": "在名录中展示我",
+      "on": "{pro, select, tutor {在 {brand} 上找老师的人可以找到你。} coach {在 {brand} 上找教练的人可以找到你。} consultant {在 {brand} 上找顾问的人可以找到你。} other {在 {brand} 上找专家的人可以找到你。}}",
+      "off": "只有拿到你链接的人才能打开你的页面。"
+    },
+    "offer": {
+      "title": "你提供的服务",
+      "text": "这决定你页面的用词：老师的页面写“课程”和“学生”，其他人的页面写“会面”和“客户”。"
+    },
+    "about": {
+      "title": "关于你",
+      "text": "你的姓名、一句话介绍和简介，会显示在你的预约页面上。",
+      "name": "姓名",
+      "headline": {
+        "label": "一句话介绍",
+        "example": "{field, select, languages {例如：雅思和面试英语} tutoring {例如：GCSE 和 A-level 数学} coaching {例如：面向产品人的职业教练} consulting {例如：云架构与成本评审} it {例如：资深后端工程师，10 年金融科技经验} other {例如：产品设计负责人}}"
+      },
+      "bio": {
+        "label": "简介",
+        "placeholder": "{pro, select, tutor {你怎么教、最擅长教哪类学生，以及和你上的第一节课是什么样的。} other {你做过什么，以及你能帮别人解决什么问题。}}"
+      }
+    },
+    "languages": {
+      "title": "{field, select, languages {语言} other {你教什么}}",
+      "text": "{field, select, languages {学生会按想学的语言来搜索。} other {你教的科目，以及你可以用哪些语言授课。}}",
+      "teaches": {
+        "title": "你教授",
+        "empty": "请至少添加一项，方便学生找到你。",
+        "add": "添加你教授的语言",
+        "example": "例如：英语"
+      },
+      "speaks": {
+        "title": "你会说",
+        "chip": "{language} · {level}",
+        "language": "语言",
+        "level": "水平"
+      }
+    },
+    "tags": {
+      "title": "{pro, select, tutor {辅导方向} other {专业领域}}",
+      "text": "{pro, select, tutor {考试、目标和课程类型。学生会按这些来筛选。} other {客户搜索时会按这些来筛选。}}",
+      "empty": "还没有添加。",
+      "add": "添加标签",
+      "example": "{field, select, languages {例如：口语练习} tutoring {例如：备考} coaching {例如：转行} consulting {例如：代码评审} it {例如：代码评审} other {例如：商业}}",
+      "suggested": {
+        "languages": {
+          "conversationPractice": "口语练习",
+          "businessEnglish": "商务英语",
+          "ielts": "雅思",
+          "toefl": "TOEFL",
+          "cambridgeExams": "剑桥英语考试",
+          "grammar": "语法",
+          "pronunciation": "发音",
+          "forBeginners": "零基础",
+          "forChildren": "少儿",
+          "jobInterviews": "求职面试",
+          "writing": "写作",
+          "travel": "旅游"
+        },
+        "tutoring": {
+          "examPreparation": "备考",
+          "homeworkHelp": "作业辅导",
+          "forChildren": "少儿",
+          "forAdults": "成人",
+          "forBeginners": "零基础",
+          "schoolProgramme": "校内同步",
+          "universityLevel": "大学课程",
+          "maths": "数学",
+          "physics": "物理",
+          "chemistry": "化学",
+          "programming": "编程",
+          "music": "音乐"
+        },
+        "coaching": {
+          "careerChange": "转行",
+          "interviewPreparation": "面试准备",
+          "leadership": "领导力",
+          "publicSpeaking": "公众演讲",
+          "productivity": "效率提升",
+          "mentoring": "导师辅导",
+          "cvReview": "简历点评",
+          "portfolioReview": "作品集点评",
+          "wellbeing": "身心健康",
+          "sport": "运动"
+        },
+        "consulting": {
+          "codeReview": "代码评审",
+          "systemDesign": "系统设计",
+          "architecture": "架构",
+          "cloud": "云计算",
+          "data": "数据",
+          "security": "安全",
+          "startups": "创业",
+          "business": "商业",
+          "marketing": "市场营销",
+          "finance": "财务",
+          "legal": "法律",
+          "design": "设计"
+        },
+        "it": {
+          "codeReview": "代码评审",
+          "systemDesign": "系统设计",
+          "architecture": "架构",
+          "interviewPreparation": "面试准备",
+          "careerAdvice": "职业建议",
+          "frontend": "前端",
+          "backend": "后端",
+          "devOps": "DevOps",
+          "cloud": "云计算",
+          "data": "数据",
+          "machineLearning": "机器学习",
+          "security": "安全",
+          "mobile": "移动开发",
+          "startups": "创业"
+        },
+        "other": {
+          "business": "商业",
+          "design": "设计",
+          "marketing": "市场营销",
+          "finance": "财务",
+          "legal": "法律",
+          "careerCoaching": "职业辅导",
+          "productManagement": "产品管理",
+          "writing": "写作"
+        }
+      }
+    },
+    "video": {
+      "title": "介绍视频",
+      "text": "选填。放在 YouTube 或 Vimeo 上的一两分钟视频，显示在你页面的顶部。",
+      "label": "视频链接",
+      "help": {
+        "invalid": "这不是 YouTube 或 Vimeo 的视频链接。",
+        "rule": "视频必须设为公开或不公开列出，才能在你的页面上播放。"
+      }
+    },
+    "account": {
+      "title": "账号",
+      "plan": "套餐",
+      "free": "免费版",
+      "since": "注册时间"
+    },
+    "save": {
+      "hint": "只有点了“保存”，更改才会保存。"
+    },
+    "toast": {
+      "checkLink": "请检查你的链接",
+      "checkVideo": {
+        "title": "请检查视频链接",
+        "text": "请粘贴 YouTube 或 Vimeo 视频的链接，或留空。"
+      },
+      "linkTaken": "这个链接已被占用",
+      "linkKept": "这个链接不能使用",
+      "linkNotSaved": "请换一个。没有保存任何内容。",
+      "saved": {
+        "title": "页面资料已保存",
+        "text": "{client, select, student {学生马上就能看到新版本。} other {客户马上就能看到新版本。}}"
+      },
+      "failed": {
+        "title": "无法保存你的页面资料",
+        "text": "没有任何更改。请稍后再试。"
+      }
+    }
+  },
+  "settings": {
+    "meta": {
+      "title": "设置"
+    },
+    "header": {
+      "kicker": "账号",
+      "title": "设置",
+      "description": "登录方式、你收到的邮件，以及账号本身。",
+      "descriptionNoEmails": "登录方式，以及账号本身。"
+    },
+    "nothingChanged": "没有任何更改。请稍后再试。",
+    "email": {
+      "label": "邮箱",
+      "change": "更改邮箱",
+      "dialog": {
+        "title": "更改邮箱",
+        "text": "我们会向新邮箱发送一个链接。打开链接后，更改才会生效。",
+        "field": "新邮箱",
+        "submit": "发送确认链接"
+      },
+      "sent": {
+        "title": "请查看你的邮箱",
+        "text": "请通过我们发到 {email} 的邮件确认更改。在此之前，仍按原来的方式登录。"
+      },
+      "failed": "无法更改你的邮箱"
+    },
+    "password": {
+      "label": "密码",
+      "text": "请选一个没在别处用过的密码。",
+      "change": "更改密码",
+      "dialog": {
+        "title": "更改密码",
+        "text": "至少 6 个字符。",
+        "field": "新密码",
+        "again": "再次输入新密码",
+        "submit": "更改密码"
+      },
+      "mismatch": {
+        "title": "两次输入的密码不一致",
+        "text": "请在两个输入框中输入相同的密码。"
+      },
+      "short": {
+        "title": "密码太短",
+        "text": "请至少使用 6 个字符。"
+      },
+      "changed": {
+        "title": "密码已更改",
+        "text": "下次登录时请使用新密码。"
+      },
+      "failed": "无法更改你的密码"
+    },
+    "provider": {
+      "text": "你可以使用 {provider} 登录。",
+      "connected": "已关联"
+    },
+    "bookingEmails": {
+      "label": "预约相关邮件",
+      "text": "新的预约或请求、取消、变更。预约的人也会收到同样的邮件，并附有自己预约的链接。",
+      "always": "始终开启"
+    },
+    "plan": {
+      "label": "套餐",
+      "free": "免费版",
+      "billing": "套餐与账单"
+    },
+    "signOut": {
+      "label": "退出登录",
+      "text": "仅在这台设备上退出。",
+      "button": "退出登录"
+    },
+    "delete": {
+      "label": "删除账号",
+      "text": "账号由我们人工删除，以免误删任何内容。请写信到 <link>{email}</link>。",
+      "subject": "删除我的账号"
+    }
+  }
+}

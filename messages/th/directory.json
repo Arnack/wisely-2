@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "title": "หาติวเตอร์หรือผู้เชี่ยวชาญ"
+  },
+  "header": {
+    "all": {
+      "kicker": "ไดเรกทอรี",
+      "title": "หาติวเตอร์หรือผู้เชี่ยวชาญ",
+      "description": "ติวเตอร์ โค้ช ที่ปรึกษา และอื่นๆ ทุกหน้าแสดงราคาและเวลาว่าง"
+    },
+    "languages": {
+      "kicker": "ภาษา",
+      "title": "หาติวเตอร์สอนภาษา",
+      "description": "หน้าของติวเตอร์ทุกคนแสดงราคา เวลาว่าง และรีวิวจากนักเรียนที่เคยเรียนจริง"
+    },
+    "tutoring": {
+      "kicker": "ติวรายวิชา",
+      "title": "หาติวเตอร์",
+      "description": "คณิตศาสตร์ วิทยาศาสตร์ ดนตรี และติวสอบ หน้าของติวเตอร์ทุกคนแสดงราคาและเวลาว่าง"
+    },
+    "coaching": {
+      "kicker": "โค้ชชิ่ง",
+      "title": "หาโค้ชหรือเมนเทอร์",
+      "description": "อาชีพ ทักษะ นิสัย และกีฬา ทุกหน้ามีราคาแสดงไว้"
+    },
+    "consulting": {
+      "kicker": "ที่ปรึกษา",
+      "title": "หาที่ปรึกษา",
+      "description": "ไอที ธุรกิจ การออกแบบ กฎหมาย และการเงิน ทุกหน้ามีราคาแสดงไว้"
+    },
+    "other": {
+      "kicker": "สาขาอื่น",
+      "title": "หาผู้เชี่ยวชาญ",
+      "description": "ทุกเรื่องที่จองเวลากันได้ ทุกหน้ามีราคาแสดงไว้"
+    }
+  },
+  "fields": {
+    "label": "สาขา",
+    "all": "ทั้งหมด"
+  },
+  "search": {
+    "label": "{pro, select, tutor {ค้นหาติวเตอร์} coach {ค้นหาโค้ช} consultant {ค้นหาที่ปรึกษา} other {ค้นหาผู้เชี่ยวชาญ}}",
+    "placeholder": "{field, select, languages {ชื่อ การสอบ หรือเป้าหมาย} other {ชื่อ ตำแหน่ง หรือทักษะ}}",
+    "submit": "ค้นหา"
+  },
+  "language": {
+    "label": "ภาษา",
+    "any": "ทุกภาษา"
+  },
+  "sort": {
+    "label": "เรียงตาม",
+    "ratingDesc": "คะแนนสูงสุด",
+    "priceAsc": "ราคา: ต่ำไปสูง",
+    "priceDesc": "ราคา: สูงไปต่ำ",
+    "reviewsDesc": "รีวิวมากที่สุด",
+    "newestDesc": "ใหม่ล่าสุด"
+  },
+  "filters": {
+    "button": "ตัวกรอง",
+    "expertise": {
+      "label": "ความเชี่ยวชาญ",
+      "all": "ทุกด้าน",
+      "selected": "{count, plural, other {เลือกแล้ว # รายการ}}",
+      "empty": "ยังไม่มีด้านให้เลือก"
+    },
+    "rating": {
+      "label": "คะแนนขั้นต่ำ",
+      "any": "ทั้งหมด",
+      "atLeast": "{rating}+"
+    },
+    "price": {
+      "label": "ราคาเริ่มต้น",
+      "any": "ทั้งหมด",
+      "upTo": "ไม่เกิน {price}"
+    }
+  },
+  "chips": {
+    "search": "“{term}”",
+    "rating": "คะแนน {rating}+",
+    "price": "เริ่มต้นไม่เกิน {price}",
+    "plan": {
+      "premium": "{pro, select, tutor {ติวเตอร์ Pro} coach {โค้ช Pro} consultant {ที่ปรึกษา Pro} other {ผู้เชี่ยวชาญ Pro}}",
+      "free": "{pro, select, tutor {ติวเตอร์แพ็กเกจฟรี} coach {โค้ชแพ็กเกจฟรี} consultant {ที่ปรึกษาแพ็กเกจฟรี} other {ผู้เชี่ยวชาญแพ็กเกจฟรี}}"
+    },
+    "remove": "ลบตัวกรอง",
+    "clearAll": "ล้างทั้งหมด"
+  },
+  "results": {
+    "searching": "กำลังค้นหา…",
+    "count": "{pro, select, tutor {{count, plural, other {ติวเตอร์ # คน}}} coach {{count, plural, other {โค้ช # คน}}} consultant {{count, plural, other {ที่ปรึกษา # คน}}} other {{count, plural, other {ผู้เชี่ยวชาญ # คน}}}}"
+  },
+  "empty": {
+    "title": "{pro, select, tutor {ไม่พบติวเตอร์ที่ตรงกัน} coach {ไม่พบโค้ชที่ตรงกัน} consultant {ไม่พบที่ปรึกษาที่ตรงกัน} other {ไม่พบผู้เชี่ยวชาญที่ตรงกัน}}",
+    "filtered": "ลองค้นหาให้กว้างขึ้น หรือลบตัวกรองออก",
+    "none": "{pro, select, tutor {ตอนนี้ยังไม่มีติวเตอร์ที่เปิดรับการจอง} coach {ตอนนี้ยังไม่มีโค้ชที่เปิดรับการจอง} consultant {ตอนนี้ยังไม่มีที่ปรึกษาที่เปิดรับการจอง} other {ตอนนี้ยังไม่มีผู้เชี่ยวชาญที่เปิดรับการจอง}}",
+    "clear": "ล้างตัวกรองทั้งหมด"
+  },
+  "pages": {
+    "label": "หน้า",
+    "previous": "ก่อนหน้า",
+    "next": "ถัดไป",
+    "position": "หน้า {page} จาก {total}"
+  },
+  "card": {
+    "teaches": "<label>สอน</label> <names>{languages}</names>",
+    "from": "<label>เริ่มต้น</label> <amount>{price}</amount>"
+  }
+}

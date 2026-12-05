@@ -1,0 +1,212 @@
+{
+  "types": {
+    "title": "Dịch vụ của bạn",
+    "new": "{meeting, select, lesson {Buổi học mới} other {Buổi hẹn mới}}",
+    "empty": {
+      "title": "{meeting, select, lesson {Chưa có buổi học nào} other {Chưa có buổi hẹn nào}}",
+      "text": "Hãy thêm loại đầu tiên: tên, thời lượng và giá. {client, select, student {Học viên chọn một loại trước khi chọn giờ.} other {Khách hàng chọn một loại trước khi chọn giờ.}}",
+      "add": "{meeting, select, lesson {Thêm buổi học} other {Thêm buổi hẹn}}"
+    },
+    "row": {
+      "forNew": "{client, select, student {Cho học viên mới} other {Cho khách hàng mới}}",
+      "off": "Tắt",
+      "needsPro": "Cần Pro",
+      "byCard": "{price}, trả bằng thẻ",
+      "paidDirectly": "{price}, trả trực tiếp",
+      "change": "Sửa {name}",
+      "offer": "Mở {name} cho đặt lịch"
+    },
+    "dialog": {
+      "titleNew": "{meeting, select, lesson {Buổi học mới} other {Buổi hẹn mới}}",
+      "titleChange": "{meeting, select, lesson {Sửa buổi học này} other {Sửa buổi hẹn này}}",
+      "text": "{client, select, student {Học viên thấy tên, thời lượng và giá trước khi chọn giờ.} other {Khách hàng thấy tên, thời lượng và giá trước khi chọn giờ.}}",
+      "name": "Tên",
+      "nameExample": "{field, select, languages {Luyện giao tiếp} tutoring {Luyện giao tiếp} other {Buổi tư vấn chiến lược}}",
+      "length": "Thời lượng",
+      "price": "Giá (USD)",
+      "priceByCardLimits": "Trả bằng thẻ: miễn phí (0) hoặc ít nhất {min}, và không quá {max}.",
+      "priceLimits": "Giá từ 0 đến {max}.",
+      "priceFree": "Miễn phí: không ai bị hỏi thẻ.",
+      "priceWhole": "Giá cho cả lịch hẹn.",
+      "pay": {
+        "legend": "Cách thanh toán",
+        "card": "Bằng thẻ, khi đặt lịch",
+        "cardHint": "Qua {brand}. Phần của bạn được chuyển về ngân hàng.",
+        "cardHintLater": "Bắt đầu khi bạn đã thiết lập nhận tiền.",
+        "direct": "Trực tiếp cho tôi",
+        "directHint": "{client, select, student {Bạn và học viên tự thanh toán với nhau. Không mất phí.} other {Bạn và khách hàng tự thanh toán với nhau. Không mất phí.}}",
+        "untilPayouts": "Cho đến lúc đó, giá vẫn hiển thị và được trả trực tiếp. <link>Thiết lập nhận tiền</link>"
+      },
+      "description": "Mô tả <optional>(không bắt buộc)</optional>",
+      "trial": {
+        "label": "{client, select, student {Buổi thử, chỉ dành cho học viên mới} other {Buổi thử, chỉ dành cho khách hàng mới}}",
+        "text": "Mỗi người chỉ đặt được một lần: cho lần đặt đầu tiên với bạn.",
+        "needsPro": "Thuộc gói Pro. <link>Xem Pro</link>"
+      }
+    },
+    "remove": {
+      "title": "Xóa “{name}”?",
+      "text": "Liên kết của nó sẽ ngừng hoạt động. Các lịch hẹn đã đặt vẫn nằm trong lịch làm việc của bạn. Nếu chỉ muốn tạm dừng một thời gian, hãy tắt nó đi.",
+      "keep": "Giữ lại",
+      "removing": "Đang xóa…"
+    },
+    "failed": {
+      "text": "Chưa có gì thay đổi. Hãy thử lại sau giây lát.",
+      "copy": "Không sao chép được liên kết",
+      "save": "{meeting, select, lesson {Không lưu được buổi học này} other {Không lưu được buổi hẹn này}}",
+      "toggle": "Không thay đổi được",
+      "remove": "Không xóa được"
+    }
+  },
+  "place": {
+    "title": "Nơi gặp nhau và cách liên hệ với bạn",
+    "text": "{client, select, student {Học viên chỉ thấy thông tin này khi lịch hẹn của họ đã được xác nhận, không bao giờ sớm hơn.} other {Khách hàng chỉ thấy thông tin này khi lịch hẹn của họ đã được xác nhận, không bao giờ sớm hơn.}}",
+    "held": "{meeting, select, lesson {Buổi học diễn ra ở} other {Buổi hẹn diễn ra ở}}",
+    "options": {
+      "room": {
+        "label": "Phòng {brand}",
+        "hint": "Phòng video trực tuyến có sẵn trên trang web. Không cần cài đặt gì, không cần tài khoản để tham gia."
+      },
+      "link": {
+        "label": "Liên kết của tôi",
+        "hint": "Zoom, Google Meet, Teams hoặc bất kỳ dịch vụ nào bạn đang dùng."
+      }
+    },
+    "link": {
+      "label": "Liên kết của bạn",
+      "invalid": "Hãy dán một liên kết bắt đầu bằng https://",
+      "help": "Mọi lịch hẹn đều dùng chung liên kết này. Bạn có thể đặt liên kết khác cho riêng một lịch hẹn từ lịch làm việc."
+    },
+    "contact": {
+      "label": "Cách liên hệ với bạn <optional>(không bắt buộc)</optional>",
+      "placeholder": "Telegram @ten, WhatsApp +…, hoặc email bạn trả lời nhanh nhất"
+    },
+    "pay": {
+      "label": "Cách trả trực tiếp cho bạn <optional>(không bắt buộc)</optional>",
+      "placeholder": "Cho buổi học trả trực tiếp: chuyển khoản, PayPal, khi nào trả"
+    },
+    "checkLink": {
+      "title": "Hãy kiểm tra liên kết",
+      "text": "Liên kết phải bắt đầu bằng https://"
+    },
+    "saved": {
+      "link": "Lịch hẹn mới sẽ diễn ra trên {place}.",
+      "room": "Lịch hẹn mới sẽ diễn ra trong phòng {brand}."
+    },
+    "failed": {
+      "title": "Không lưu được",
+      "text": "Chưa có gì thay đổi. Hãy thử lại sau giây lát."
+    }
+  },
+  "availability": {
+    "meta": {
+      "title": "Giờ làm việc"
+    },
+    "kicker": "Trang đặt lịch",
+    "title": "Giờ làm việc",
+    "text": "{client, select, student {Khi nào học viên có thể đặt lịch với bạn, và điều gì diễn ra khi họ đặt.} other {Khi nào khách hàng có thể đặt lịch với bạn, và điều gì diễn ra khi họ đặt.}}"
+  },
+  "hours": {
+    "weekly": {
+      "title": "Giờ làm việc hằng tuần",
+      "text": "{client, select, student {Khi nào học viên có thể đặt lịch với bạn, lặp lại mỗi tuần.} other {Khi nào khách hàng có thể đặt lịch với bạn, lặp lại mỗi tuần.}} <total>{hours} giờ mỗi tuần.</total>",
+      "textNothing": "{client, select, student {Khi nào học viên có thể đặt lịch với bạn, lặp lại mỗi tuần.} other {Khi nào khách hàng có thể đặt lịch với bạn, lặp lại mỗi tuần.}} <total>Chưa mở giờ nào.</total>",
+      "unsaved": "Có thay đổi chưa lưu",
+      "save": "Lưu giờ",
+      "start": "Đây là gợi ý để bắt đầu. Hãy chỉnh cho hợp với bạn rồi lưu: chưa có giờ nào mở cho đến khi bạn lưu.",
+      "zone": "Múi giờ của bạn",
+      "zoneText": "Giờ làm việc của bạn tính theo múi giờ này. Người đặt lịch thấy giờ theo múi giờ của họ.",
+      "copyMonday": "Sao chép {monday} sang {tuesday}–{friday}",
+      "view": {
+        "label": "Chế độ xem",
+        "grid": "Lưới",
+        "list": "Danh sách"
+      },
+      "tooMany": "{max, plural, other {Một tuần chứa tối đa # khoảng giờ riêng biệt.}} Hãy gộp bớt vài khoảng trước khi thêm."
+    },
+    "paint": {
+      "hint": "<lead>Kéo trên lịch tuần</lead> <rest>để tô những giờ bạn làm việc. Bắt đầu kéo từ giờ đã tô thì giờ đó được xóa.</rest>",
+      "open": "Mở cho đặt lịch",
+      "showPart": "Hiện từ {from} đến {to}",
+      "showWhole": "Hiện cả ngày",
+      "steps": "Mỗi bước nửa giờ. Muốn chính xác đến từng phút, hãy dùng danh sách."
+    },
+    "list": {
+      "closed": "Nghỉ",
+      "from": "{day}, từ",
+      "until": "{day}, đến",
+      "remove": "Xóa khoảng giờ này của {day}",
+      "add": "Thêm giờ cho {day}"
+    },
+    "problem": {
+      "fiveMinutes": "Hãy dùng giờ theo bội số của 5 phút: {first}, {second}, {third}.",
+      "endFirst": "Giờ kết thúc phải sau giờ bắt đầu.",
+      "overlap": "Các khoảng giờ này trùng nhau.",
+      "missing": "Hãy điền cả hai giờ."
+    },
+    "days": {
+      "title": "Ngày nghỉ và giờ riêng cho từng ngày",
+      "text": "Một ngày khác với giờ làm việc hằng tuần: ngày nghỉ, hoặc ngày có giờ làm việc khác.",
+      "closed": "Nghỉ",
+      "range": "{from} đến {to}",
+      "day": "Ngày",
+      "kind": {
+        "label": "Hôm đó tôi",
+        "closed": "Nghỉ",
+        "hours": "Làm việc giờ khác"
+      },
+      "from": "Từ",
+      "until": "Đến"
+    },
+    "rules": {
+      "title": "Cách đặt lịch hoạt động",
+      "text": "Điều gì diễn ra khi có người chọn giờ, và họ được chọn những giờ nào.",
+      "mode": {
+        "legend": "Lịch hẹn mới",
+        "instant": {
+          "label": "Được xác nhận ngay",
+          "hint": "{meeting, select, lesson {Giờ đó thuộc về họ ngay lập tức. Buổi học trả bằng thẻ bị trừ tiền ngay khi đặt.} other {Giờ đó thuộc về họ ngay lập tức. Buổi hẹn trả bằng thẻ bị trừ tiền ngay khi đặt.}}"
+        },
+        "approval": {
+          "label": "Là yêu cầu chờ tôi duyệt",
+          "hint": "Bạn xác nhận hoặc từ chối từng yêu cầu. Tiền trên thẻ chỉ được tạm giữ cho đến khi bạn xác nhận."
+        }
+      },
+      "notice": {
+        "label": "Đặt trước ít nhất",
+        "none": "Không cần đặt trước",
+        "minutes": "{count, plural, other {# phút}}",
+        "hours": "{count, plural, other {# giờ}}",
+        "days": "{count, plural, other {# ngày}}",
+        "weeks": "{count, plural, other {# tuần}}"
+      },
+      "horizon": {
+        "label": "Đặt trước nhiều nhất",
+        "days": "{count, plural, other {# ngày}}",
+        "weeks": "{count, plural, other {# tuần}}",
+        "months": "{count, plural, other {# tháng}}"
+      },
+      "buffer": {
+        "label": "Nghỉ giữa các buổi",
+        "none": "Không nghỉ",
+        "minutes": "{count, plural, other {# phút}}"
+      },
+      "halfHour": "{meeting, select, lesson {Buổi học bắt đầu vào giờ chẵn hoặc giờ rưỡi, trong giờ làm việc của bạn.} other {Buổi hẹn bắt đầu vào giờ chẵn hoặc giờ rưỡi, trong giờ làm việc của bạn.}}"
+    },
+    "toast": {
+      "check": "Hãy kiểm tra giờ làm việc",
+      "hoursFailed": "Không lưu được giờ làm việc",
+      "hoursSaved": "Đã lưu giờ làm việc",
+      "hoursSavedText": "Trang đặt lịch của bạn hiển thị giờ trống dựa trên đó, theo múi giờ {zone}.",
+      "dayFailed": "Không lưu được ngày đó",
+      "rulesFailed": "Không lưu được",
+      "nothingChanged": "Chưa có gì thay đổi. Hãy thử lại sau giây lát."
+    }
+  },
+  "grid": {
+    "off": "Nghỉ",
+    "hours": "{hours} giờ",
+    "range": "{from} – {to}",
+    "cell": "{state, select, open {{day} {time}, mở} other {{day} {time}, đóng}}"
+  }
+}

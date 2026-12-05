@@ -57,7 +57,12 @@
   },
   "calendar": {
     "add": "Adicionar à agenda",
-    "google": "Google Calendar"
+    "google": "Google Calendar",
+    "event": {
+      "summary": "{what} com {name}",
+      "meeting": "{meeting, select, lesson {Aula} other {Sessão}}",
+      "details": "Entrar, alterar ou cancelar: {url}"
+    }
   },
   "account": {
     "claimText": "Guarde esta reserva junto com o resto da sua conta.",

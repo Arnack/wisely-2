@@ -1,0 +1,204 @@
+{
+  "page": {
+    "kicker": "Lịch làm việc",
+    "title": "{meeting, select, lesson {Buổi học của bạn} other {Buổi hẹn của bạn}}",
+    "setupTitle": "Thiết lập trang đặt lịch của bạn",
+    "status": {
+      "notOpen": "Chưa mở",
+      "open": "Đang nhận đặt lịch",
+      "closed": "Không nhận đặt lịch"
+    },
+    "place": {
+      "room": "Phòng {brand}"
+    },
+    "setup": {
+      "label": "Bắt đầu",
+      "offer": {
+        "title": "{meeting, select, lesson {Thêm buổi học} other {Thêm buổi hẹn}}",
+        "text": "Tên, thời lượng và giá. Bạn có thể thêm các loại khác sau.",
+        "action": "{meeting, select, lesson {Thêm buổi học} other {Thêm buổi hẹn}}"
+      },
+      "hours": {
+        "title": "Đặt giờ làm việc",
+        "text": "{client, select, student {Những ngày và giờ học viên có thể đặt lịch với bạn.} other {Những ngày và giờ khách hàng có thể đặt lịch với bạn.}}",
+        "action": "Đặt giờ"
+      },
+      "link": {
+        "title": "Gửi liên kết của bạn",
+        "text": "{client, select, student {Học viên chọn giờ và đặt lịch. Họ không cần tài khoản.} other {Khách hàng chọn giờ và đặt lịch. Họ không cần tài khoản.}}"
+      }
+    },
+    "stats": {
+      "earned": {
+        "label": "Thu nhập",
+        "hint": "{meeting, select, lesson {{count, plural, other {Phần của bạn từ # buổi học đã thanh toán}}} other {{count, plural, other {Phần của bạn từ # buổi hẹn đã thanh toán}}}} · <link>Nhận tiền</link>"
+      },
+      "held": {
+        "label": "{meeting, select, lesson {Buổi học} other {Buổi hẹn}}",
+        "hint": "Đã diễn ra"
+      },
+      "rating": {
+        "label": "Đánh giá",
+        "hint": "{count, plural, other {# đánh giá}}"
+      }
+    }
+  },
+  "list": {
+    "view": {
+      "label": "Chế độ xem",
+      "week": "Tuần",
+      "list": "Danh sách"
+    },
+    "toConfirm": "Chờ xác nhận · {count}",
+    "dialog": {
+      "title": "Lịch hẹn",
+      "description": "Lịch hẹn và những việc bạn có thể làm với nó."
+    },
+    "tabs": {
+      "upcoming": "Sắp tới",
+      "past": "Đã qua",
+      "cancelled": "Đã hủy"
+    },
+    "day": "{day, select, today {Hôm nay · {date}} tomorrow {Ngày mai · {date}} other {{date}}}",
+    "empty": {
+      "upcoming": {
+        "title": "{meeting, select, lesson {Chưa có buổi học nào sắp tới} other {Chưa có buổi hẹn nào sắp tới}}",
+        "text": "{client, select, student {Khi học viên đặt giờ qua liên kết của bạn, lịch hẹn sẽ hiện ở đây.} other {Khi khách hàng đặt giờ qua liên kết của bạn, lịch hẹn sẽ hiện ở đây.}}"
+      },
+      "past": {
+        "title": "{meeting, select, lesson {Chưa có buổi học nào diễn ra} other {Chưa có buổi hẹn nào diễn ra}}"
+      },
+      "cancelled": {
+        "title": "Không có lịch nào bị từ chối, bị hủy hay chưa được trả lời",
+        "text": "{meeting, select, lesson {Những buổi học không thành được lưu ở đây.} other {Những buổi hẹn không thành được lưu ở đây.}}"
+      }
+    }
+  },
+  "week": {
+    "label": "Tuần",
+    "range": "{from} đến {to}",
+    "thisWeek": "Tuần này",
+    "before": "Tuần trước",
+    "after": "Tuần sau",
+    "slot": "Thêm buổi hẹn vào {day} lúc {time}",
+    "block": {
+      "noName": "Khách hàng",
+      "label": "{name}, {title}, {time}",
+      "labelRequest": "{name}, {title}, {time}, đang chờ bạn trả lời"
+    },
+    "legend": {
+      "hours": "Giờ làm việc",
+      "confirmed": "Đã xác nhận",
+      "toConfirm": "Chờ xác nhận",
+      "owed": "Trả trực tiếp, chưa đánh dấu",
+      "hint": "Chọn một giờ trống để tự thêm buổi hẹn. Giờ hiển thị theo múi giờ {zone}."
+    }
+  },
+  "add": {
+    "open": "Thêm buổi hẹn",
+    "title": "{meeting, select, lesson {Thêm buổi học} other {Thêm buổi hẹn}}",
+    "description": "Dành cho giờ bạn đã hẹn qua tin nhắn. Giờ đó được rút khỏi giờ trống của bạn ngay.",
+    "who": {
+      "legend": "Với ai",
+      "switch": "Dành cho ai",
+      "client": "{client, select, student {Học viên} other {Khách hàng}}",
+      "new": "Người mới",
+      "select": "{client, select, student {Học viên của bạn} other {Khách hàng của bạn}}",
+      "name": "Tên",
+      "email": "Email <optional>(không bắt buộc)</optional>",
+      "added": "{client, select, student {Người này sẽ được thêm vào danh sách học viên của bạn.} other {Người này sẽ được thêm vào danh sách khách hàng của bạn.}}"
+    },
+    "what": {
+      "legend": "Nội dung",
+      "group": "{meeting, select, lesson {Buổi học nào} other {Buổi hẹn nào}}",
+      "other": "Loại khác",
+      "otherHint": "Tên và thời lượng riêng",
+      "name": "Tên gọi",
+      "namePlaceholder": "Phỏng vấn thử",
+      "minutes": "Thời lượng, phút",
+      "minutesError": "Từ 10 phút đến 8 giờ, theo bội số của 5 phút."
+    },
+    "when": {
+      "legend": "Thời gian",
+      "day": "Ngày",
+      "starts": "Bắt đầu",
+      "ends": "kết thúc lúc {time}",
+      "zone": "Theo múi giờ của bạn, {zone}.",
+      "repeat": {
+        "label": "Tần suất",
+        "once": "Một lần",
+        "weekly": "Hằng tuần"
+      },
+      "weeks": "<word>trong</word><stepper></stepper><word>{count, plural, other {tuần}}</word>",
+      "fewer": "Bớt một tuần",
+      "more": "Thêm một tuần",
+      "series": "{weekday} hằng tuần lúc {time}, đến hết ngày {date}.",
+      "checking": "Đang kiểm tra lịch làm việc của bạn…",
+      "free": "Lúc đó chưa có lịch hẹn nào khác. Giờ này có thể nằm ngoài giờ làm việc: bạn đang tự thêm.",
+      "freeWeekly": "Những giờ này đều chưa có lịch hẹn nào khác. Chúng có thể nằm ngoài giờ làm việc: bạn đang tự thêm."
+    },
+    "times": {
+      "none": "Không dùng được giờ đó: {times}.",
+      "noneWeekly": "Không dùng được giờ nào trong số này: {times}.",
+      "leftOut": "Bỏ qua: {times}.",
+      "reason": {
+        "past": "{date} (giờ đó đã qua)",
+        "far": "{date} (xa hơn một năm)",
+        "taken": "{date} (bạn đã có lịch hẹn lúc đó)",
+        "dayOff": "{date} (một ngày nghỉ của bạn)"
+      }
+    },
+    "where": {
+      "legend": "Địa điểm",
+      "group": "Nơi gặp nhau",
+      "usual": "Như thường lệ",
+      "link": "Liên kết khác",
+      "linkHint": "Zoom, Meet, gì cũng được",
+      "linkLabel": "Liên kết cuộc gọi",
+      "linkError": "Liên kết phải bắt đầu bằng https://"
+    },
+    "pay": {
+      "legend": "Thanh toán",
+      "direct": "Trả trực tiếp cho tôi",
+      "free": "Miễn phí",
+      "afterPrice": "{meeting, select, lesson {mỗi buổi học. Không mất phí: {name} trả trực tiếp cho bạn, và bạn tự đánh dấu từng buổi là đã trả.} other {mỗi buổi hẹn. Không mất phí: {name} trả trực tiếp cho bạn, và bạn tự đánh dấu từng buổi là đã trả.}}",
+      "afterPriceNoName": "{meeting, select, lesson {{client, select, student {mỗi buổi học. Không mất phí: học viên trả trực tiếp cho bạn, và bạn tự đánh dấu từng buổi là đã trả.} other {mỗi buổi học. Không mất phí: khách hàng trả trực tiếp cho bạn, và bạn tự đánh dấu từng buổi là đã trả.}}} other {{client, select, student {mỗi buổi hẹn. Không mất phí: học viên trả trực tiếp cho bạn, và bạn tự đánh dấu từng buổi là đã trả.} other {mỗi buổi hẹn. Không mất phí: khách hàng trả trực tiếp cho bạn, và bạn tự đánh dấu từng buổi là đã trả.}}}}",
+      "freeText": "Không có khoản nào hiện là còn nợ, với bạn cũng như với {name}.",
+      "freeTextNoName": "{client, select, student {Không có khoản nào hiện là còn nợ, với bạn cũng như với học viên.} other {Không có khoản nào hiện là còn nợ, với bạn cũng như với khách hàng.}}"
+    },
+    "link": {
+      "email": "Gửi email liên kết lịch hẹn cho {name}",
+      "emailNoName": "{client, select, student {Gửi email liên kết lịch hẹn cho học viên} other {Gửi email liên kết lịch hẹn cho khách hàng}}",
+      "emailHint": "Từ liên kết đó, họ tham gia, thêm vào lịch hoặc hủy.",
+      "later": "Sau khi thêm, bạn nhận được liên kết lịch hẹn riêng của {name} để gửi qua tin nhắn: từ đó họ tham gia, thêm vào lịch hoặc hủy.",
+      "laterNoName": "{client, select, student {Sau khi thêm, bạn nhận được liên kết lịch hẹn riêng của học viên để gửi qua tin nhắn: từ đó họ tham gia, thêm vào lịch hoặc hủy.} other {Sau khi thêm, bạn nhận được liên kết lịch hẹn riêng của khách hàng để gửi qua tin nhắn: từ đó họ tham gia, thêm vào lịch hoặc hủy.}}"
+    },
+    "submit": {
+      "adding": "Đang thêm…",
+      "add": "{meeting, select, lesson {{count, plural, =0 {Thêm buổi học} =1 {Thêm buổi học} other {Thêm # buổi học}}} other {{count, plural, =0 {Thêm buổi hẹn} =1 {Thêm buổi hẹn} other {Thêm # buổi hẹn}}}}"
+    },
+    "done": {
+      "title": "{count, plural, =1 {Đã có trong lịch làm việc của bạn} other {Các buổi đã có trong lịch làm việc của bạn}}",
+      "text": "{name} có thể tham gia, thêm vào lịch hoặc hủy từ liên kết bên dưới.",
+      "textNoName": "{client, select, student {Học viên có thể tham gia, thêm vào lịch hoặc hủy từ liên kết bên dưới.} other {Khách hàng có thể tham gia, thêm vào lịch hoặc hủy từ liên kết bên dưới.}}",
+      "when": "{date}, {start} – {end}",
+      "emailed": "{name} đã nhận email có liên kết. Bạn cũng có thể tự gửi.",
+      "emailedNoName": "{client, select, student {Học viên đã nhận email có liên kết. Bạn cũng có thể tự gửi.} other {Khách hàng đã nhận email có liên kết. Bạn cũng có thể tự gửi.}}",
+      "notEmailed": "{count, plural, =1 {Chưa có email nào được gửi. Hãy tự gửi liên kết cho {name} qua tin nhắn.} other {Chưa có email nào được gửi. Hãy tự gửi các liên kết cho {name} qua tin nhắn.}}",
+      "notEmailedNoName": "{client, select, student {{count, plural, =1 {Chưa có email nào được gửi. Hãy tự gửi liên kết cho học viên qua tin nhắn.} other {Chưa có email nào được gửi. Hãy tự gửi các liên kết cho học viên qua tin nhắn.}}} other {{count, plural, =1 {Chưa có email nào được gửi. Hãy tự gửi liên kết cho khách hàng qua tin nhắn.} other {Chưa có email nào được gửi. Hãy tự gửi các liên kết cho khách hàng qua tin nhắn.}}}}",
+      "copy": "{count, plural, =1 {Sao chép liên kết của {name}} other {Sao chép ngày giờ và liên kết}}",
+      "copyNoName": "{client, select, student {{count, plural, =1 {Sao chép liên kết của học viên} other {Sao chép ngày giờ và liên kết}}} other {{count, plural, =1 {Sao chép liên kết của khách hàng} other {Sao chép ngày giờ và liên kết}}}}",
+      "copyLine": "{date}, {time}: {link}"
+    },
+    "error": {
+      "title": "Không thêm được",
+      "failed": "Chưa có gì được thêm. Hãy thử lại sau giây lát.",
+      "connection": "Hãy kiểm tra kết nối rồi thử lại.",
+      "missing": "Hãy cho biết dành cho ai, nội dung gì và khi nào.",
+      "price": "Giá nằm trong khoảng từ 0 đến {max}.",
+      "link": "Liên kết cuộc gọi bắt đầu bằng https://",
+      "copyTitle": "Không sao chép được",
+      "copyText": "Hãy chọn các liên kết và sao chép thủ công."
+    }
+  }
+}

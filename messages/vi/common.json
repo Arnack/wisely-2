@@ -28,6 +28,50 @@
     "copyLink": "Sao chép liên kết",
     "copied": "Đã sao chép",
     "copyFailed": "Không sao chép được liên kết",
-    "copyByHand": "Hãy chọn liên kết và sao chép thủ công."
+    "copyByHand": "Hãy chọn liên kết và sao chép thủ công.",
+    "delete": "Xóa",
+    "edit": "Sửa",
+    "add": "Thêm",
+    "done": "Xong",
+    "saving": "Đang lưu…",
+    "saved": "Đã lưu",
+    "remove": "Xóa",
+    "open": "Mở"
+  },
+  "field": {
+    "languages": {
+      "label": "Dạy ngoại ngữ",
+      "short": "Ngoại ngữ",
+      "hint": "Bạn dạy một ngôn ngữ."
+    },
+    "tutoring": {
+      "label": "Dạy kèm môn học khác",
+      "short": "Dạy kèm",
+      "hint": "Toán, khoa học, âm nhạc, luyện thi."
+    },
+    "coaching": {
+      "label": "Huấn luyện hoặc cố vấn",
+      "short": "Huấn luyện",
+      "hint": "Sự nghiệp, kỹ năng, thói quen, thể thao."
+    },
+    "consulting": {
+      "label": "Tư vấn",
+      "short": "Tư vấn",
+      "hint": "IT, kinh doanh, thiết kế, pháp lý, tài chính."
+    },
+    "other": {
+      "label": "Lĩnh vực khác",
+      "short": "Khác",
+      "hint": "Bất kỳ việc gì mọi người đặt lịch với bạn."
+    }
+  },
+  "level": {
+    "native": "Bản ngữ",
+    "c2": "C2, thành thạo",
+    "c1": "C1, cao cấp",
+    "b2": "B2, trung cao cấp",
+    "b1": "B1, trung cấp",
+    "a2": "A2, sơ cấp",
+    "a1": "A1, mới bắt đầu"
   }
 }

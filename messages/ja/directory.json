@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "title": "講師や専門家を探す"
+  },
+  "header": {
+    "all": {
+      "kicker": "ディレクトリ",
+      "title": "講師や専門家を探す",
+      "description": "講師、コーチ、コンサルタントなど。どのページでも、料金と空き時間を確認できます。"
+    },
+    "languages": {
+      "kicker": "語学",
+      "title": "語学講師を探す",
+      "description": "各講師のページで、料金、空き時間、レッスンを受けた生徒のレビューを確認できます。"
+    },
+    "tutoring": {
+      "kicker": "教科",
+      "title": "講師を探す",
+      "description": "数学、理科、音楽、試験対策。各講師のページで、料金と空き時間を確認できます。"
+    },
+    "coaching": {
+      "kicker": "コーチング",
+      "title": "コーチやメンターを探す",
+      "description": "キャリア、スキル、習慣、スポーツ。料金は、どのページにも表示されています。"
+    },
+    "consulting": {
+      "kicker": "コンサルティング",
+      "title": "コンサルタントを探す",
+      "description": "IT、ビジネス、デザイン、法律、お金。料金は、どのページにも表示されています。"
+    },
+    "other": {
+      "kicker": "その他の分野",
+      "title": "専門家を探す",
+      "description": "時間を予約して頼めることなら何でも。料金は、どのページにも表示されています。"
+    }
+  },
+  "fields": {
+    "label": "分野",
+    "all": "すべて"
+  },
+  "search": {
+    "label": "{pro, select, tutor {講師を検索} coach {コーチを検索} consultant {コンサルタントを検索} other {専門家を検索}}",
+    "placeholder": "{field, select, languages {名前、試験、目標} other {名前、肩書き、スキル}}",
+    "submit": "検索"
+  },
+  "language": {
+    "label": "言語",
+    "any": "すべての言語"
+  },
+  "sort": {
+    "label": "並び順",
+    "ratingDesc": "評価が高い順",
+    "priceAsc": "料金が安い順",
+    "priceDesc": "料金が高い順",
+    "reviewsDesc": "レビューが多い順",
+    "newestDesc": "新着順"
+  },
+  "filters": {
+    "button": "絞り込み",
+    "expertise": {
+      "label": "専門分野",
+      "all": "すべての分野",
+      "selected": "{count, plural, other {#件選択中}}",
+      "empty": "分野はまだありません"
+    },
+    "rating": {
+      "label": "評価の下限",
+      "any": "指定なし",
+      "atLeast": "{rating}以上"
+    },
+    "price": {
+      "label": "最低料金",
+      "any": "指定なし",
+      "upTo": "{price}まで"
+    }
+  },
+  "chips": {
+    "search": "「{term}」",
+    "rating": "評価{rating}以上",
+    "price": "最低料金{price}以下",
+    "plan": {
+      "premium": "{pro, select, tutor {Proの講師} coach {Proのコーチ} consultant {Proのコンサルタント} other {Proの専門家}}",
+      "free": "{pro, select, tutor {無料プランの講師} coach {無料プランのコーチ} consultant {無料プランのコンサルタント} other {無料プランの専門家}}"
+    },
+    "remove": "絞り込みを解除",
+    "clearAll": "すべて解除"
+  },
+  "results": {
+    "searching": "検索中…",
+    "count": "{pro, select, tutor {{count, plural, other {講師#人}}} coach {{count, plural, other {コーチ#人}}} consultant {{count, plural, other {コンサルタント#人}}} other {{count, plural, other {専門家#人}}}}"
+  },
+  "empty": {
+    "title": "{pro, select, tutor {条件に合う講師が見つかりません} coach {条件に合うコーチが見つかりません} consultant {条件に合うコンサルタントが見つかりません} other {条件に合う専門家が見つかりません}}",
+    "filtered": "検索の条件を広げるか、絞り込みを減らしてみてください。",
+    "none": "{pro, select, tutor {現在、予約を受け付けている講師はいません。} coach {現在、予約を受け付けているコーチはいません。} consultant {現在、予約を受け付けているコンサルタントはいません。} other {現在、予約を受け付けている専門家はいません。}}",
+    "clear": "絞り込みをすべて解除"
+  },
+  "pages": {
+    "label": "ページ",
+    "previous": "前へ",
+    "next": "次へ",
+    "position": "{page} / {total}ページ"
+  },
+  "card": {
+    "teaches": "<label>指導言語</label> <names>{languages}</names>",
+    "from": "<amount>{price}</amount><label>〜</label>"
+  }
+}

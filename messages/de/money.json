@@ -1,0 +1,181 @@
+{
+  "payouts": {
+    "title": "Auszahlungen",
+    "kicker": "Konto",
+    "description": {
+      "global": "Du nimmst bezahlte Buchungen an. Dein Anteil wird auf dein Bankkonto ausgezahlt.",
+      "connect": "{meeting, select, lesson {Du nimmst bezahlte Buchungen an. Dein Anteil wird nach jedem Unterricht gesendet.} other {Du nimmst bezahlte Buchungen an. Dein Anteil wird nach jedem Termin gesendet.}}",
+      "off": "{meeting, select, lesson {Richte Auszahlungen ein, um deinen Unterricht per Karte bezahlen zu lassen.} other {Richte Auszahlungen ein, um deine Termine per Karte bezahlen zu lassen.}} {client, select, student {Bis dahin buchen deine Lernenden dich gratis.} other {Bis dahin bucht deine Kundschaft dich gratis.}}"
+    },
+    "alert": {
+      "unreachable": "Wir konnten Stripe gerade nicht erreichen, daher ist das hier vielleicht nicht aktuell. Lade die Seite gleich neu.",
+      "noRate": "Nichts aus deinem Angebot wird bisher per Karte bezahlt, daher wird hier nichts abgebucht. <link>Preis per Karte festlegen</link>"
+    },
+    "next": {
+      "title": "Nächste Auszahlung",
+      "share": "{meeting, select, lesson {Dein Anteil an {count, plural, one {# Unterrichtsstunde} other {# Unterrichtsstunden}}.} other {Dein Anteil an {count, plural, one {# Termin} other {# Terminen}}.}}",
+      "shareLessCost": "{meeting, select, lesson {Dein Anteil an {count, plural, one {# Unterrichtsstunde} other {# Unterrichtsstunden}}, abzüglich rund {cost} für die Banküberweisung.} other {Dein Anteil an {count, plural, one {# Termin} other {# Terminen}}, abzüglich rund {cost} für die Banküberweisung.}}",
+      "nothing": "{meeting, select, lesson {Nichts wartet auf die Auszahlung. Dein Anteil an per Karte bezahltem Unterricht erscheint hier, sobald der Unterricht vorbei ist.} other {Nichts wartet auf die Auszahlung. Dein Anteil an einem per Karte bezahlten Termin erscheint hier, sobald er vorbei ist.}}",
+      "later": "{meeting, select, lesson {{count, plural, one {Weitere {amount} sind für # Unterrichtsstunde bezahlt, die noch bevorsteht, und kommen dazu, sobald sie vorbei ist.} other {Weitere {amount} sind für # Unterrichtsstunden bezahlt, die noch bevorstehen, und kommen dazu, sobald sie vorbei sind.}}} other {{count, plural, one {Weitere {amount} sind für # Termin bezahlt, der noch bevorsteht, und kommen dazu, sobald er vorbei ist.} other {Weitere {amount} sind für # Termine bezahlt, die noch bevorstehen, und kommen dazu, sobald sie vorbei sind.}}}}",
+      "sentGlobal": "{meeting, select, lesson {Geht an deine Bank, sobald die Kartenzahlungen freigegeben sind, etwa eine Woche nach dem jeweiligen Unterricht, und {days, plural, one {höchstens einmal am Tag} other {höchstens einmal alle # Tage}}.} other {Geht an deine Bank, sobald die Kartenzahlungen freigegeben sind, etwa eine Woche nach dem jeweiligen Termin, und {days, plural, one {höchstens einmal am Tag} other {höchstens einmal alle # Tage}}.}}",
+      "sentGlobalCountry": "{meeting, select, lesson {Geht an deine Bank ({country}), sobald die Kartenzahlungen freigegeben sind, etwa eine Woche nach dem jeweiligen Unterricht, und {days, plural, one {höchstens einmal am Tag} other {höchstens einmal alle # Tage}}.} other {Geht an deine Bank ({country}), sobald die Kartenzahlungen freigegeben sind, etwa eine Woche nach dem jeweiligen Termin, und {days, plural, one {höchstens einmal am Tag} other {höchstens einmal alle # Tage}}.}}",
+      "notBefore": "Frühestens: {date}.",
+      "sentConnect": "{meeting, select, lesson {Wird innerhalb eines Tages nach Ende des Unterrichts gesendet und dann von Stripe an deine Bank ausgezahlt.} other {Wird innerhalb eines Tages nach Ende des Termins gesendet und dann von Stripe an deine Bank ausgezahlt.}}"
+    },
+    "getting": {
+      "title": "So wirst du bezahlt",
+      "badge": {
+        "on": "Auszahlungen an",
+        "unfinished": "Einrichtung offen"
+      },
+      "fee": {
+        "label": "Provision von {brand}",
+        "of": "{meeting, select, lesson {vom Preis des Unterrichts} other {vom Preis des Termins}}"
+      },
+      "paid": {
+        "label": "Ausgezahlt",
+        "weekly": "Einmal pro Woche",
+        "weeklyHow": "auf dein Bankkonto",
+        "each": "{meeting, select, lesson {Nach jedem Unterricht} other {Nach jedem Termin}}",
+        "eachHow": "über Stripe"
+      },
+      "country": {
+        "label": "Land"
+      },
+      "notOn": "{meeting, select, lesson {Bezahlter Unterricht ist noch nicht eingeschaltet.} other {Bezahlte Termine sind noch nicht eingeschaltet.}}",
+      "stripeNeeds": "Stripe braucht noch Angaben dazu, wer du bist, und das Bankkonto für die Auszahlung. Die Prüfung kann ein paar Minuten dauern.",
+      "testMode": "Testmodus: Es fließt kein echtes Geld, und Testauszahlungen stellen dein öffentliches Profil nicht auf bezahlte Buchungen um."
+    },
+    "lower": {
+      "title": "Senke deine Provision",
+      "earned": "Erreicht",
+      "progress": "{done} von {needed}",
+      "record": {
+        "title": "{points, plural, one {# Punkt weniger für eine saubere Bilanz} other {# Punkte weniger für eine saubere Bilanz}}",
+        "text": "{count, plural, one {# bezahlter Termin und keine angefochtene Zahlung im letzten Jahr} other {# bezahlte Termine und keine angefochtene Zahlung im letzten Jahr}}",
+        "disputed": "Eine Zahlung wurde angefochten"
+      },
+      "rating": {
+        "title": "{points, plural, one {# Punkt weniger für eine gute Bewertung} other {# Punkte weniger für eine gute Bewertung}}",
+        "text": "{count, plural, one {{rating} oder besser von # Person, die bezahlt hat} other {{rating} oder besser von # Personen, die bezahlt haben}}",
+        "progress": "{rating} bei {done} von {needed}"
+      }
+    },
+    "rules": {
+      "title": "So laufen Auszahlungen",
+      "charged": "{client, select, student {Bei deinen Lernenden wird der Betrag von der Karte abgebucht, sobald die Buchung bestätigt ist: sofort oder wenn du die Anfrage bestätigst, je nachdem, was du unter Verfügbarkeit eingestellt hast. Bis dahin ist er nur reserviert.} other {Bei deiner Kundschaft wird der Betrag von der Karte abgebucht, sobald die Buchung bestätigt ist: sofort oder wenn du die Anfrage bestätigst, je nachdem, was du unter Verfügbarkeit eingestellt hast. Bis dahin ist er nur reserviert.}}",
+      "shareNoAccount": "{meeting, select, lesson {Dein Anteil wird nach dem Unterricht gesendet. Wie er zu deiner Bank kommt, hängt von deinem Land ab.} other {Dein Anteil wird nach dem Termin gesendet. Wie er zu deiner Bank kommt, hängt von deinem Land ab.}}",
+      "shareGlobal": "{meeting, select, lesson {Dein Anteil wird {days, plural, one {höchstens einmal am Tag} other {höchstens einmal alle # Tage}} auf dein Bankkonto ausgezahlt, für allen Unterricht, dessen Zahlung freigegeben ist (etwa eine Woche nach dem jeweiligen Unterricht). Die Kosten von Stripe für die Auszahlung werden einmal davon abgezogen, und eine Auszahlung wartet, bis diese Kosten höchstens ein Viertel von ihr ausmachen.} other {Dein Anteil wird {days, plural, one {höchstens einmal am Tag} other {höchstens einmal alle # Tage}} auf dein Bankkonto ausgezahlt, für alle Termine, deren Zahlung freigegeben ist (etwa eine Woche nach dem jeweiligen Termin). Die Kosten von Stripe für die Auszahlung werden einmal davon abgezogen, und eine Auszahlung wartet, bis diese Kosten höchstens ein Viertel von ihr ausmachen.}}",
+      "shareGlobalCost": "{meeting, select, lesson {Dein Anteil wird {days, plural, one {höchstens einmal am Tag} other {höchstens einmal alle # Tage}} auf dein Bankkonto ausgezahlt, für allen Unterricht, dessen Zahlung freigegeben ist (etwa eine Woche nach dem jeweiligen Unterricht). Die Kosten von Stripe für die Auszahlung, rund {cost}, werden einmal davon abgezogen, und eine Auszahlung wartet, bis diese Kosten höchstens ein Viertel von ihr ausmachen.} other {Dein Anteil wird {days, plural, one {höchstens einmal am Tag} other {höchstens einmal alle # Tage}} auf dein Bankkonto ausgezahlt, für alle Termine, deren Zahlung freigegeben ist (etwa eine Woche nach dem jeweiligen Termin). Die Kosten von Stripe für die Auszahlung, rund {cost}, werden einmal davon abgezogen, und eine Auszahlung wartet, bis diese Kosten höchstens ein Viertel von ihr ausmachen.}}",
+      "shareConnect": "{meeting, select, lesson {Dein Anteil wird innerhalb eines Tages nach Ende des Unterrichts gesendet und dann von Stripe an deine Bank ausgezahlt.} other {Dein Anteil wird innerhalb eines Tages nach Ende des Termins gesendet und dann von Stripe an deine Bank ausgezahlt.}}",
+      "cancel": "{client, select, student {Deine Lernenden können bis {hours, plural, one {# Stunde} other {# Stunden}} vor Beginn absagen und bekommen den Preis zurück; die Servicegebühr bleibt. Danach wirst du trotzdem bezahlt. Sagst du ab, bekommen sie alles zurück.} other {Deine Kundschaft kann bis {hours, plural, one {# Stunde} other {# Stunden}} vor Beginn absagen und bekommt den Preis zurück; die Servicegebühr bleibt. Danach wirst du trotzdem bezahlt. Sagst du ab, bekommt sie alles zurück.}}",
+      "direct": "{meeting, select, lesson {Unterricht, für den du direkte Zahlung eingestellt hast, wird hier nicht abgebucht und kostet keine Gebühr.} other {Ein Termin, für den du direkte Zahlung eingestellt hast, wird hier nicht abgebucht und kostet keine Gebühr.}}",
+      "feeSet": "{client, select, student {Die Provision für eine Buchung steht fest, sobald die Anfrage gesendet ist, und ändert sich danach nicht mehr.} other {Die Provision für eine Buchung steht fest, sobald die Anfrage gesendet ist, und ändert sich danach nicht mehr.}}",
+      "minPrice": "{meeting, select, lesson {Bezahlter Unterricht kostet mindestens {price}, und nur Unterricht ab diesem Preis zählt für eine niedrigere Provision.} other {Ein bezahlter Termin kostet mindestens {price}, und nur Termine ab diesem Preis zählen für eine niedrigere Provision.}}",
+      "cardFees": "{client, select, student {Kartenkosten gehen nicht von deinem Anteil ab. Deine Lernenden zahlen zusätzlich zu deinem Preis eine Servicegebühr von {fee}, die sie vor dem Buchen sehen.} other {Kartenkosten gehen nicht von deinem Anteil ab. Deine Kundschaft zahlt zusätzlich zu deinem Preis eine Servicegebühr von {fee}, die sie vor dem Buchen sieht.}}",
+      "stripeSetup": "Die Einrichtung läuft über Stripe: Angaben zu deiner Identität und deiner Bank machst du auf den Seiten von Stripe, nicht hier."
+    },
+    "history": {
+      "title": "Auszahlungen an deine Bank",
+      "sessions": "{meeting, select, lesson {{count, plural, one {# Unterrichtsstunde} other {# Unterrichtsstunden}}} other {{count, plural, one {# Termin} other {# Termine}}}}",
+      "state": {
+        "paid": {
+          "label": "Ausgezahlt"
+        },
+        "sent": {
+          "label": "Unterwegs"
+        },
+        "prepared": {
+          "label": "In Vorbereitung",
+          "note": "Wartet, bis die Kartenzahlungen freigegeben sind."
+        },
+        "noBank": {
+          "label": "Bankkonto fehlt",
+          "note": "Hinterlege ein Bankkonto bei Stripe, dann wird sie gesendet."
+        },
+        "checked": {
+          "label": "Wird geprüft",
+          "note": "Wir sehen uns diese Auszahlung an. Du musst nichts tun."
+        },
+        "refused": {
+          "label": "Von deiner Bank abgelehnt",
+          "note": "Prüfe deine Bankdaten. Sobald sie geändert sind, wird sie erneut gesendet."
+        }
+      },
+      "currency": "Die Beträge stehen in der Währung, in der {brand} sie hält; deine Bank bekommt sie in deiner eigenen."
+    }
+  },
+  "payoutActions": {
+    "toast": {
+      "country": {
+        "title": "Wähle zuerst dein Land",
+        "text": "Auszahlungen gibt es in den Ländern auf der Liste."
+      },
+      "failed": {
+        "title": "Stripe konnte nicht geöffnet werden",
+        "text": "Nichts hat sich geändert. Versuch es gleich noch einmal."
+      },
+      "connection": {
+        "text": "Prüfe deine Verbindung und versuch es noch einmal."
+      }
+    },
+    "checking": "Stripe prüft deine Angaben. Diese Seite aktualisiert sich von selbst, meist innerhalb einer Minute.",
+    "setup": {
+      "country": {
+        "label": "Land, in dem du bezahlt wirst",
+        "placeholder": "Land wählen",
+        "hint": "Wo du wohnst oder wo dein Unternehmen gemeldet ist. Das lässt sich später nicht ändern."
+      },
+      "fee": "{meeting, select, lesson {Die Provision von {brand} beträgt {percent} vom Preis des Unterrichts.} other {Die Provision von {brand} beträgt {percent} vom Preis des Termins.}}",
+      "global": "Dein Anteil wird einmal pro Woche auf dein Bankkonto ausgezahlt. Stripe berechnet für jede Auszahlung rund {cost} (Land: {country}); sie gehen von dieser Auszahlung ab.",
+      "connect": "{meeting, select, lesson {Dein Anteil wird nach jedem Unterricht gesendet.} other {Dein Anteil wird nach jedem Termin gesendet.}}",
+      "action": "Auszahlungen einrichten"
+    },
+    "continue": "Weiter bei Stripe",
+    "dashboard": "Stripe-Dashboard öffnen",
+    "bank": "Bankdaten ändern"
+  },
+  "billing": {
+    "title": "Tarif und Abrechnung",
+    "kicker": "Konto",
+    "description": {
+      "subscribed": "Du hast {plan}.",
+      "free": "Du nutzt den Gratis-Tarif. {plan} kostet {price} pro Monat.",
+      "notOffered": "Unterricht oder einen Termin zu buchen kostet nichts außer dem Preis. Tarife sind für alle, die Buchungen annehmen."
+    },
+    "pastDue": "Deine letzte Zahlung ist nicht durchgegangen. Aktualisiere deine Karte unter „Abo verwalten“, um Pro zu behalten.",
+    "yourPlan": "Dein Tarif",
+    "active": "Aktiv",
+    "perMonth": "{price} pro Monat",
+    "renews": "Verlängert sich am <date></date>",
+    "ends": "Endet am <date></date>",
+    "getPro": "Pro für {price} im Monat holen",
+    "getPlan": "{plan} holen",
+    "payOnStripe": "Jederzeit kündbar. Du zahlst auf der sicheren Seite von Stripe.",
+    "notOnSale": "Pro gibt es noch nicht zu kaufen.",
+    "whoFor": "Pro ist für alle, die Buchungen annehmen. Andere zu buchen ist gratis.",
+    "testMode": "Testmodus: Es wird keine echte Karte belastet, und ein Test-Abo ändert dein öffentliches Profil nicht.",
+    "card": {
+      "title": "Kartenzahlungen hängen nicht an deinem Tarif",
+      "text": "Eine Provision fällt nur für Termine an, die per Karte über die Website bezahlt werden, mit Gratis genauso wie mit Pro. Für alles, was direkt an dich gezahlt wird, fällt keine Gebühr an.",
+      "action": "Auszahlungen und deine Provision ansehen"
+    }
+  },
+  "billingActions": {
+    "toast": {
+      "subscribed": {
+        "title": "Du hast Pro schon",
+        "text": "Lade diese Seite neu, um deinen Tarif zu sehen."
+      },
+      "failed": {
+        "title": "Die Abrechnung konnte nicht geöffnet werden",
+        "text": "Es wurde nichts abgebucht. Versuch es gleich noch einmal."
+      },
+      "connection": {
+        "text": "Prüfe deine Verbindung und versuch es noch einmal. Es wurde nichts abgebucht."
+      }
+    },
+    "manage": "Abo verwalten",
+    "received": "Zahlung eingegangen. Dein Tarif wird hier gleich aktualisiert."
+  }
+}

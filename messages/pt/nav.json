@@ -1,0 +1,72 @@
+{
+  "main": {
+    "label": "Principal",
+    "schedule": "Agenda",
+    "clients": "Clientes",
+    "exercises": "Exercícios",
+    "availability": "Disponibilidade",
+    "home": "Início",
+    "find": "Buscar um professor",
+    "findShort": "Buscar",
+    "bookings": "Minhas reservas",
+    "bookingsShort": "Reservas"
+  },
+  "account": {
+    "menu": "Menu da conta",
+    "tabs": "Conta",
+    "page": "Sua página e seu link",
+    "pageTab": "Sua página",
+    "bookingsMade": "Reservas que eu fiz",
+    "exercises": "Exercícios",
+    "payouts": "Repasses",
+    "billing": "Plano e cobrança",
+    "settings": "Configurações",
+    "createPage": "Criar página de reservas",
+    "testCall": "Testar chamada",
+    "signOut": "Sair",
+    "createFailed": {
+      "title": "Não foi possível criar sua página de reservas",
+      "text": "Tente de novo em instantes."
+    },
+    "signOutFailed": {
+      "title": "Não foi possível sair da conta",
+      "text": "Verifique sua conexão e tente de novo."
+    }
+  },
+  "schedule": {
+    "label": "Agenda",
+    "bookings": "Reservas",
+    "offer": "O que você oferece",
+    "offerCount": "O que você oferece · {count}"
+  },
+  "status": {
+    "pending": "Aguardando resposta",
+    "unpaid": "Pagamento não concluído",
+    "lapsed": "Sem resposta a tempo",
+    "approved": "Confirmada",
+    "declined": "Recusada",
+    "completed": "Concluída",
+    "cancelled": "Cancelada"
+  },
+  "testCall": {
+    "kicker": "Chamadas",
+    "title": "Testar uma chamada",
+    "description": "Confira sua câmera, seu microfone e sua conexão antes de uma sessão. As chamadas acontecem aqui mesmo no site, direto entre as duas pessoas que participam.",
+    "steps": {
+      "start": {
+        "title": "Inicie uma chamada de teste",
+        "text": "Primeiro você vê a sua própria imagem, com os botões da câmera e do microfone."
+      },
+      "open": {
+        "title": "Abra o link em outro lugar",
+        "text": "Copie o link da chamada e abra em outro navegador ou no celular, depois de entrar na sua conta."
+      },
+      "check": {
+        "title": "Confira os dois lados",
+        "text": "Sua imagem e seu som devem chegar ao outro aparelho. Teste também o chat e o compartilhamento de tela."
+      }
+    },
+    "start": "Iniciar uma chamada de teste",
+    "note": "Nada é gravado. Em algumas redes mais restritas, uma chamada direta não consegue conectar; os dados móveis costumam funcionar."
+  }
+}

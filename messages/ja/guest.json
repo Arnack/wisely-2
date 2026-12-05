@@ -57,7 +57,12 @@
   },
   "calendar": {
     "add": "カレンダーに追加",
-    "google": "Google Calendar"
+    "google": "Google Calendar",
+    "event": {
+      "summary": "{name}さんとの{what}",
+      "meeting": "{meeting, select, lesson {レッスン} other {セッション}}",
+      "details": "参加、変更、キャンセルはこちら：{url}"
+    }
   },
   "account": {
     "claimText": "この予約を、アカウントのほかの予約とまとめて管理できます。",

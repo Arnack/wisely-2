@@ -1,0 +1,316 @@
+{
+  "loading": "読み込み中",
+  "booking": {
+    "yourClient": "{client, select, student {生徒} other {クライアント}}",
+    "trial": "{meeting, select, lesson {体験レッスン} other {体験セッション}}",
+    "startsIn": {
+      "minutes": "{minutes}分後に開始",
+      "hoursMinutes": "{hours}時間{minutes}分後に開始"
+    },
+    "money": {
+      "awaiting": "{price} · 支払い未完了",
+      "forClient": {
+        "lateCancel": "{hours, plural, other {{price}支払い済み · 開始まで#時間を切ってからのキャンセルのため返金なし}}",
+        "held": "{price}をカードで仮押さえ中 · 請求は確定した場合のみ",
+        "paid": "{price}支払い済み",
+        "released": "{price} · 仮押さえは解除、請求なし",
+        "refunded": "{amount}返金済み",
+        "refundedFeeKept": "{amount}返金済み · サービス料は返金されません"
+      },
+      "forExpert": {
+        "lateCancel": {
+          "sent": "{client, select, student {{price}支払い済み · 生徒が期限後にキャンセル、あなたの取り分{share}は送金済み} other {{price}支払い済み · クライアントが期限後にキャンセル、あなたの取り分{share}は送金済み}}",
+          "batched": "{client, select, student {{price}支払い済み · 生徒が期限後にキャンセル、あなたの取り分{share}は銀行口座への振込に含まれています} other {{price}支払い済み · クライアントが期限後にキャンセル、あなたの取り分{share}は銀行口座への振込に含まれています}}",
+          "due": "{client, select, student {{price}支払い済み · 生徒が期限後にキャンセル、あなたの取り分{share}は予定どおり送金されます} other {{price}支払い済み · クライアントが期限後にキャンセル、あなたの取り分{share}は予定どおり送金されます}}"
+        },
+        "lateCancelShareUnknown": {
+          "sent": "{client, select, student {{price}支払い済み · 生徒が期限後にキャンセル、あなたの取り分は送金済み} other {{price}支払い済み · クライアントが期限後にキャンセル、あなたの取り分は送金済み}}",
+          "batched": "{client, select, student {{price}支払い済み · 生徒が期限後にキャンセル、あなたの取り分は銀行口座への振込に含まれています} other {{price}支払い済み · クライアントが期限後にキャンセル、あなたの取り分は銀行口座への振込に含まれています}}",
+          "due": "{client, select, student {{price}支払い済み · 生徒が期限後にキャンセル、あなたの取り分は予定どおり送金されます} other {{price}支払い済み · クライアントが期限後にキャンセル、あなたの取り分は予定どおり送金されます}}"
+        },
+        "held": "{meeting, select, lesson {{price}を生徒のカードで仮押さえ中 · レッスン後に{share}を受け取れます} other {{price}をクライアントのカードで仮押さえ中 · セッション後に{share}を受け取れます}}",
+        "heldShareUnknown": "{meeting, select, lesson {{price}を生徒のカードで仮押さえ中 · レッスン後にあなたの取り分を受け取れます} other {{price}をクライアントのカードで仮押さえ中 · セッション後にあなたの取り分を受け取れます}}",
+        "paid": {
+          "sent": "{price}支払い済み · あなたの取り分{share}は送金済み",
+          "batched": "{price}支払い済み · あなたの取り分{share}は銀行口座への振込に含まれています",
+          "due": "{meeting, select, lesson {{price}支払い済み · あなたの取り分{share}はレッスン後に送金されます} other {{price}支払い済み · あなたの取り分{share}はセッション後に送金されます}}"
+        },
+        "paidShareUnknown": {
+          "sent": "{price}支払い済み · あなたの取り分は送金済み",
+          "batched": "{price}支払い済み · あなたの取り分は銀行口座への振込に含まれています",
+          "due": "{meeting, select, lesson {{price}支払い済み · あなたの取り分はレッスン後に送金されます} other {{price}支払い済み · あなたの取り分はセッション後に送金されます}}"
+        },
+        "released": "{price} · 仮押さえは解除、請求なし",
+        "refunded": "{client, select, student {{amount}を生徒に返金済み} other {{amount}をクライアントに返金済み}}"
+      }
+    },
+    "direct": {
+      "paid": "{price}（直接支払い）",
+      "marked": "{price}（直接支払い） · 支払い済みと記録",
+      "notMarked": "{price}（直接支払い） · 支払い済みの記録なし",
+      "mark": "支払い済みにする",
+      "undo": "元に戻す",
+      "markedToast": "支払い済みにしました",
+      "unmarkedToast": "未払いに戻しました"
+    },
+    "failure": {
+      "holdLost": {
+        "title": "カードの仮押さえの期限が切れました",
+        "description": "リクエストは終了し、請求は発生していません。この時間は、また予約できるようになりました。"
+      },
+      "notNow": {
+        "title": "この操作はもうできません",
+        "description": "予約の状態が先に進んでいます。何も変更されていません。"
+      },
+      "changed": {
+        "title": "この予約は、たった今変更されました",
+        "description": "何も実行されていません。内容を確認して、もう一度お試しください。"
+      },
+      "paymentUnavailable": {
+        "title": "現在、支払いは利用できません"
+      },
+      "other": {
+        "title": "予約を更新できませんでした"
+      },
+      "notSaved": {
+        "title": "保存できませんでした"
+      },
+      "nothingChanged": "何も変更されていません。少し待ってからもう一度お試しください。"
+    },
+    "answer": {
+      "approve": "承認",
+      "approveCharge": "承認して{price}を請求",
+      "decline": "断る",
+      "confirmed": {
+        "title": "予約が確定しました",
+        "charged": "{client, select, student {生徒のカードに請求されました。通話リンクは予約に表示されています。} other {クライアントのカードに請求されました。通話リンクは予約に表示されています。}}",
+        "free": "通話リンクは予約に表示されています。"
+      },
+      "declined": {
+        "title": "リクエストを断りました",
+        "holdReleased": "{client, select, student {生徒のカードの仮押さえは解除されました。} other {クライアントのカードの仮押さえは解除されました。}}",
+        "seen": "{client, select, student {生徒には「お断り」と表示されます。} other {クライアントには「お断り」と表示されます。}}"
+      }
+    },
+    "cancel": {
+      "request": "リクエストをキャンセル",
+      "booking": "予約をキャンセル",
+      "meeting": "{meeting, select, lesson {レッスンをキャンセル} other {セッションをキャンセル}}",
+      "titleRequest": "このリクエストをキャンセルしますか？",
+      "titleMeeting": "{meeting, select, lesson {このレッスンをキャンセルしますか？} other {このセッションをキャンセルしますか？}}",
+      "keep": "キャンセルしない",
+      "note": {
+        "timeOpens": "この時間は、ほかの人が予約できるようになります。",
+        "nothingHeld": "カードの仮押さえは行われていません。この時間は、ほかの人が予約できるようになります。",
+        "holdReleased": "カードの仮押さえは解除され、請求は発生しません。",
+        "refundByExpert": "{meeting, select, lesson {生徒には、サービス料も含めて全額が返金されます。このレッスンの分は、あなたに支払われません。} other {クライアントには、サービス料も含めて全額が返金されます。このセッションの分は、あなたに支払われません。}}",
+        "refund": "{amount}がカードに返金されます。サービス料{fee}は返金されません。",
+        "noRefund": "{hours, plural, other {開始まで#時間を切っているため、{price}は返金されません。}}"
+      },
+      "doneByExpert": "{meeting, select, lesson {レッスンをキャンセルしました} other {セッションをキャンセルしました}}",
+      "doneByClient": "予約をキャンセルしました"
+    },
+    "pay": {
+      "finish": "支払いを完了する",
+      "note": "{pro, select, tutor {カードの仮押さえが済むと、リクエストが講師に届きます。} coach {カードの仮押さえが済むと、リクエストがコーチに届きます。} consultant {カードの仮押さえが済むと、リクエストがコンサルタントに届きます。} other {カードの仮押さえが済むと、リクエストが専門家に届きます。}}支払いが完了しないままだと、30分後に取り消されます。"
+    },
+    "notes": {
+      "button": "メモ",
+      "buttonSent": "メモ · 送信済み",
+      "buttonNotSent": "メモ · 未送信",
+      "from": "{name}さんからのメモ",
+      "fromText": "{meeting, select, lesson {このレッスンのメモです。} other {このセッションのメモです。}}",
+      "for": "{name}さんへのメモ",
+      "forText": "{meeting, select, lesson {このレッスンで扱った内容、新しい単語、宿題。} other {このセッションで扱った内容、新しい単語、宿題。}}"
+    },
+    "exercises": {
+      "button": "練習問題",
+      "buttonCount": "練習問題 · {count}",
+      "buttonDone": "練習問題 · 完了",
+      "buttonProgress": "練習問題 · {total}件中{done}件完了",
+      "for": "{name}さんへの練習問題",
+      "forText": "{meeting, select, lesson {このレッスンのあとに、ひとりで取り組んでもらう練習問題です。相手が答え合わせをすると、その場で採点されます。} other {このセッションのあとに、ひとりで取り組んでもらう練習問題です。相手が答え合わせをすると、その場で採点されます。}}"
+    },
+    "place": {
+      "room": "{brand}のルーム",
+      "title": "{meeting, select, lesson {このレッスンの場所} other {このセッションの場所}}",
+      "text": "空欄のままなら、{brand}のルームを使います。Zoom、Google Meetなど、自分のリンクを貼り付けることもできます。{client, select, student {生徒には、本人の予約ページに表示されます。} other {クライアントには、本人の予約ページに表示されます。}}",
+      "link": "リンク",
+      "checkLink": {
+        "title": "リンクを確認してください",
+        "description": "https:// で始まる必要があります"
+      },
+      "heldOn": "{place}で実施",
+      "heldInRoom": "{brand}のルームで実施"
+    },
+    "rated": "{meeting, select, lesson {生徒によるこのレッスンの評価は、5段階で{rating}です} other {クライアントによるこのセッションの評価は、5段階で{rating}です}}"
+  },
+  "review": {
+    "rated": "{meeting, select, lesson {このレッスンを5段階で{rating}と評価しました} other {このセッションを5段階で{rating}と評価しました}}",
+    "change": "変更",
+    "question": "{meeting, select, lesson {{name}さんとのレッスンはいかがでしたか？} other {{name}さんとのセッションはいかがでしたか？}}",
+    "star": "5段階評価で{rating}：{word}",
+    "word": {
+      "poor": "よくない",
+      "fair": "いまひとつ",
+      "good": "よい",
+      "veryGood": "とてもよい",
+      "excellent": "すばらしい"
+    },
+    "comment": {
+      "label": "よければ、ひとこと",
+      "placeholder": "役に立ったこと、もっとよくなりそうなこと",
+      "shown": "{name}さんのプロフィールに、あなたの名前を出さずに表示されます。"
+    },
+    "send": "レビューを送信",
+    "save": "変更を保存",
+    "saved": {
+      "title": "レビューを保存しました",
+      "text": "ありがとうございます。{name}さんを検討しているほかの人の参考になります。"
+    },
+    "failed": {
+      "title": "レビューを保存できませんでした",
+      "tooEarly": "{meeting, select, lesson {レッスンのレビューは、実施後に書けるようになります。} other {セッションのレビューは、実施後に書けるようになります。}}",
+      "notSaved": "何も保存されていません。少し待ってからもう一度お試しください。",
+      "connection": "インターネット接続を確認して、もう一度お試しください。"
+    }
+  },
+  "notesEditor": {
+    "failed": "メモを開けませんでした。",
+    "opening": "開いています…",
+    "notes": {
+      "label": "メモ",
+      "placeholder": "扱った内容、うまくいったこと、これから取り組むこと。"
+    },
+    "words": {
+      "label": "新しい単語 <hint>· 1行に1つ</hint>",
+      "placeholder": "off the beaten track: 観光客があまり行かない場所"
+    },
+    "homework": {
+      "label": "宿題 <hint>· 1行に1つ</hint>",
+      "placeholder": "since と for を使った文を5つ"
+    },
+    "notSaved": "保存できていません。入力を続けると、もう一度保存を試みます。",
+    "refused": {
+      "tooLong": "メモに入る長さを超えています。",
+      "empty": "送信する前に、何か書いてください。",
+      "notConfirmed": "メモを書けるのは、確定した予約だけです。"
+    },
+    "send": "{name}さんに送信",
+    "draft": "{meeting, select, lesson {送信するまで、{name}さんには何も表示されません。送信すると、このレッスンの予約ページに表示されます。} other {送信するまで、{name}さんには何も表示されません。送信すると、このセッションの予約ページに表示されます。}}",
+    "sent": "送信しました。{meeting, select, lesson {{name}さんは、このレッスンの予約ページで読めます。ここで変更した内容も、すぐに表示されます。} other {{name}さんは、このセッションの予約ページで読めます。ここで変更した内容も、すぐに表示されます。}}",
+    "sentEmailed": "送信し、メールでもお知らせしました。{meeting, select, lesson {{name}さんは、このレッスンの予約ページで読めます。ここで変更した内容も、すぐに表示されます。} other {{name}さんは、このセッションの予約ページで読めます。ここで変更した内容も、すぐに表示されます。}}"
+  },
+  "homework": {
+    "failed": "練習問題を開けませんでした。",
+    "opening": "開いています…",
+    "kind": {
+      "choice": "選択",
+      "gaps": "入力",
+      "bank": "単語ドラッグ",
+      "pairs": "ペア合わせ",
+      "order": "並べ替え",
+      "groups": "分類"
+    },
+    "result": {
+      "none": "未着手",
+      "first": "1回目：{total}問中{score}問正解",
+      "best": "1回目：{total}問中{score}問正解 · 最高：{bestTotal}問中{bestScore}問正解 · {tries, plural, other {#回挑戦}}"
+    },
+    "given": {
+      "title": "出題済み",
+      "answers": "解答",
+      "whichTry": "何回目の挑戦か",
+      "try": "{number}回目 · {score}/{total}"
+    },
+    "takeBack": {
+      "label": "「{title}」を取り下げる",
+      "confirm": "取り下げる",
+      "confirmWithAnswers": "解答ごと取り下げる",
+      "failedTitle": "取り下げられませんでした"
+    },
+    "pro": "練習問題を宿題に出す機能は、Proに含まれます。<link>Proを見る</link>",
+    "empty": "練習問題はまだありません。<link>最初の1件を作る</link>",
+    "full": "1件の予約に出せる練習問題は、10件までです。",
+    "allGiven": "ライブラリの練習問題は、この予約ですべて出題済みです。",
+    "library": {
+      "title": "ライブラリから",
+      "more": "さらに出す",
+      "noLesson": "レッスン未設定",
+      "tries": "それぞれ3回まで挑戦できます。あなたには、1回目と最高の結果が表示されます。"
+    },
+    "give": {
+      "button": "{count, plural, =0 {練習問題を出す} =1 {練習問題を出す} other {練習問題を#件出す}}",
+      "doneTitle": "{count, plural, other {練習問題を#件出しました}}",
+      "emailed": "{name}さんに、リンク付きのメールが届きます。",
+      "onPage": "{name}さんは、この予約のページで確認できます。",
+      "failedTitle": "練習問題を出せませんでした",
+      "refused": {
+        "count": "練習問題を1〜10件選んでください。",
+        "pro": "練習問題を宿題に出す機能は、Proに含まれます。",
+        "invalid": "これらの練習問題は、この予約には出せません。"
+      }
+    },
+    "nothingChanged": "何も変更されていません。少し待ってからもう一度お試しください。"
+  },
+  "home": {
+    "kicker": "ホーム",
+    "hello": "{name}さん、こんにちは",
+    "helloNoName": "こんにちは",
+    "description": "あなたの予約と、注目の講師・専門家。",
+    "find": "講師を探す",
+    "next": {
+      "kicker": "次の予定",
+      "waiting": "{name}さんの承認を待っています。今は何もする必要はありません。",
+      "waitingNoName": "相手の承認を待っています。今は何もする必要はありません。"
+    },
+    "empty": {
+      "title": "予約はまだありません",
+      "text": "講師や専門家を選び、時間を決めて、取り組みたい内容を伝えましょう。"
+    },
+    "upcoming": {
+      "title": "そのあとの予定",
+      "all": "すべての予約"
+    },
+    "top": {
+      "title": "高評価の講師・専門家",
+      "all": "すべて見る",
+      "none": "現在、予約を受け付けている人はいません。"
+    },
+    "ownPage": {
+      "title": "教える側、相談を受ける側の方ですか？",
+      "text": "あなた専用の予約受付ページを作れます。時間を選んで予約してもらうためのリンクです。"
+    },
+    "recent": {
+      "title": "最近の予約",
+      "review": "評価・レビュー"
+    }
+  },
+  "bookings": {
+    "kicker": "予約",
+    "title": "自分の予約",
+    "description": "あなたが申し込んだ予約です。リクエスト、確定した予約、これまでの履歴。",
+    "find": "講師を探す",
+    "callError": {
+      "appointmentNotFound": "その予約は見つかりませんでした。",
+      "accessDenied": "その通話は、別の予約のものです。",
+      "notApproved": "その予約はまだ確定していないため、通話は開いていません。",
+      "timeInvalid": "{minutes, plural, other {その通話は、今は開いていません。開始#分前に開きます。}}",
+      "roomInvalid": "その通話リンクは無効です。"
+    },
+    "sent": {
+      "held": "リクエストを送信しました。カードは仮押さえの状態で、まだ請求されていません。支払いが発生するのは、承認された場合だけです。",
+      "processing": "ありがとうございます。まもなく、リクエストがここに送信済みとして表示されます。表示されない場合は、ページを再読み込みしてください。"
+    },
+    "empty": {
+      "title": "予約はまだありません",
+      "text": "講師や専門家を探し、時間を選んで、取り組みたい内容を伝えましょう。",
+      "find": "専門家を探す"
+    },
+    "upcoming": {
+      "title": "今後",
+      "none": "今後の予定はありません。"
+    },
+    "earlier": "これまで"
+  }
+}

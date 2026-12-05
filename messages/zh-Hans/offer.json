@@ -1,0 +1,212 @@
+{
+  "types": {
+    "title": "你提供的服务",
+    "new": "{meeting, select, lesson {新建课程} other {新建会面}}",
+    "empty": {
+      "title": "{meeting, select, lesson {还没有课程} other {还没有会面}}",
+      "text": "添加第一个：名称、时长和价格。{client, select, student {学生会先选其中一项，再选时间。} other {客户会先选其中一项，再选时间。}}",
+      "add": "{meeting, select, lesson {添加课程} other {添加会面}}"
+    },
+    "row": {
+      "forNew": "{client, select, student {面向新学生} other {面向新客户}}",
+      "off": "停用",
+      "needsPro": "需要 Pro",
+      "byCard": "{price}，银行卡支付",
+      "paidDirectly": "{price}，直接支付",
+      "change": "修改“{name}”",
+      "offer": "启用“{name}”"
+    },
+    "dialog": {
+      "titleNew": "{meeting, select, lesson {新建课程} other {新建会面}}",
+      "titleChange": "{meeting, select, lesson {修改这个课程} other {修改这个会面}}",
+      "text": "{client, select, student {学生在选时间之前，会先看到名称、时长和价格。} other {客户在选时间之前，会先看到名称、时长和价格。}}",
+      "name": "名称",
+      "nameExample": "{field, select, languages {口语练习} tutoring {口语练习} other {策略咨询}}",
+      "length": "时长",
+      "price": "价格（美元）",
+      "priceByCardLimits": "银行卡支付：免费（0），或不低于 {min} 且不超过 {max}。",
+      "priceLimits": "价格在 0 到 {max} 之间。",
+      "priceFree": "免费：不会要求任何人提供银行卡。",
+      "priceWhole": "整次预约的价格。",
+      "pay": {
+        "legend": "付款方式",
+        "card": "预约时用银行卡支付",
+        "cardHint": "通过 {brand} 支付。你的那份会打到你的银行账户。",
+        "cardHintLater": "设置好打款后开始生效。",
+        "direct": "直接付给我",
+        "directHint": "{client, select, student {你和学生自行结算。不收手续费。} other {你和客户自行结算。不收手续费。}}",
+        "untilPayouts": "在此之前，价格会照常显示，并由你们直接结算。<link>设置打款</link>"
+      },
+      "description": "内容说明<optional>（选填）</optional>",
+      "trial": {
+        "label": "{client, select, student {试听课，仅面向新学生} other {体验会面，仅面向新客户}}",
+        "text": "每个人只能约一次：用于对方第一次预约你。",
+        "needsPro": "属于 Pro 套餐。<link>了解 Pro</link>"
+      }
+    },
+    "remove": {
+      "title": "要移除“{name}”吗？",
+      "text": "它的链接将失效。已有的预约仍会保留在你的日程中。如果只是想暂停一段时间，把它停用就可以了。",
+      "keep": "保留",
+      "removing": "正在移除…"
+    },
+    "failed": {
+      "text": "没有任何更改。请稍后再试。",
+      "copy": "无法复制链接",
+      "save": "{meeting, select, lesson {无法保存这个课程} other {无法保存这个会面}}",
+      "toggle": "无法更改",
+      "remove": "无法移除"
+    }
+  },
+  "place": {
+    "title": "会面地点和联系方式",
+    "text": "{client, select, student {学生只有在预约确认后才能看到这些信息，之前看不到。} other {客户只有在预约确认后才能看到这些信息，之前看不到。}}",
+    "held": "{meeting, select, lesson {上课地点} other {会面地点}}",
+    "options": {
+      "room": {
+        "label": "{brand} 房间",
+        "hint": "网站自带的视频通话房间。无需安装任何软件，加入也不需要账号。"
+      },
+      "link": {
+        "label": "我自己的链接",
+        "hint": "Zoom、Google Meet、Teams，或其他你已经在用的工具。"
+      }
+    },
+    "link": {
+      "label": "你的链接",
+      "invalid": "请粘贴以 https:// 开头的链接",
+      "help": "所有预约都使用同一个链接。你可以在日程中为某一次预约单独换一个链接。"
+    },
+    "contact": {
+      "label": "联系方式<optional>（选填）</optional>",
+      "placeholder": "Telegram @name、WhatsApp +…，或你回复最快的邮箱"
+    },
+    "pay": {
+      "label": "直接付款的方式<optional>（选填）</optional>",
+      "placeholder": "用于直接付款的课程：银行转账、PayPal、何时付款"
+    },
+    "checkLink": {
+      "title": "请检查链接",
+      "text": "必须以 https:// 开头"
+    },
+    "saved": {
+      "link": "新预约的地点：{place}。",
+      "room": "新预约将在 {brand} 房间进行。"
+    },
+    "failed": {
+      "title": "无法保存",
+      "text": "没有任何更改。请稍后再试。"
+    }
+  },
+  "availability": {
+    "meta": {
+      "title": "可约时间"
+    },
+    "kicker": "预约页面",
+    "title": "可约时间",
+    "text": "{client, select, student {学生什么时候可以预约你，以及预约后会怎样。} other {客户什么时候可以预约你，以及预约后会怎样。}}"
+  },
+  "hours": {
+    "weekly": {
+      "title": "每周工作时间",
+      "text": "{client, select, student {学生可以预约你的时间，每周相同。} other {客户可以预约你的时间，每周相同。}}<total>每周 {hours} 小时。</total>",
+      "textNothing": "{client, select, student {学生可以预约你的时间，每周相同。} other {客户可以预约你的时间，每周相同。}}<total>目前还没有开放任何时间。</total>",
+      "unsaved": "有未保存的更改",
+      "save": "保存工作时间",
+      "start": "这些只是一个起点。按你的情况调整后再保存：保存之前，不会开放任何时间。",
+      "zone": "你的时区",
+      "zoneText": "你的工作时间按这个时区计算。预约的人看到的，是换算成各自时区后的时间。",
+      "copyMonday": "把{monday}复制到{tuesday}–{friday}",
+      "view": {
+        "label": "视图",
+        "grid": "表格",
+        "list": "列表"
+      },
+      "tooMany": "{max, plural, other {一周最多可以有 # 个独立时段。}}请先合并其中一些，再继续添加。"
+    },
+    "paint": {
+      "hint": "<lead>在一周的表格上拖动，</lead><rest>标出你的工作时间。从已标出的时间开始拖动，则会清除它们。</rest>",
+      "open": "开放预约",
+      "showPart": "显示 {from} 至 {to}",
+      "showWhole": "显示全天",
+      "steps": "以半小时为单位。需要精确到分钟时，请使用列表。"
+    },
+    "list": {
+      "closed": "休息",
+      "from": "{day}，开始时间",
+      "until": "{day}，结束时间",
+      "remove": "移除{day}的这个时段",
+      "add": "为{day}再添加一个时段"
+    },
+    "problem": {
+      "fiveMinutes": "时间须为 5 分钟的倍数，例如 {first}、{second}、{third}。",
+      "endFirst": "结束时间必须晚于开始时间。",
+      "overlap": "这些时段有重叠。",
+      "missing": "请把两个时间都填上。"
+    },
+    "days": {
+      "title": "休息日和临时时段",
+      "text": "与每周工作时间不同的某一天：比如假期，或工作时间有变的一天。",
+      "closed": "休息",
+      "range": "{from} 至 {to}",
+      "day": "日期",
+      "kind": {
+        "label": "这一天",
+        "closed": "休息",
+        "hours": "按其他时间开放"
+      },
+      "from": "开始",
+      "until": "结束"
+    },
+    "rules": {
+      "title": "预约规则",
+      "text": "有人选了时间之后会怎样，以及对方能选到哪些时间。",
+      "mode": {
+        "legend": "新预约的确认方式",
+        "instant": {
+          "label": "立即确认",
+          "hint": "{meeting, select, lesson {对方选定后，这个时间立即归对方。用银行卡支付的课程在预约时扣款。} other {对方选定后，这个时间立即归对方。用银行卡支付的会面在预约时扣款。}}"
+        },
+        "approval": {
+          "label": "需要我确认",
+          "hint": "每个请求由你确认或拒绝。在你确认之前，银行卡只做预授权。"
+        }
+      },
+      "notice": {
+        "label": "最少提前多久预约",
+        "none": "无需提前",
+        "minutes": "{count, plural, other {提前 # 分钟}}",
+        "hours": "{count, plural, other {提前 # 小时}}",
+        "days": "{count, plural, other {提前 # 天}}",
+        "weeks": "{count, plural, other {提前 # 周}}"
+      },
+      "horizon": {
+        "label": "最远可以约到",
+        "days": "{count, plural, other {# 天后}}",
+        "weeks": "{count, plural, other {# 周后}}",
+        "months": "{count, plural, other {# 个月后}}"
+      },
+      "buffer": {
+        "label": "两次预约的间隔",
+        "none": "不留间隔",
+        "minutes": "{count, plural, other {# 分钟}}"
+      },
+      "halfHour": "{meeting, select, lesson {课程在你的工作时间内，于整点或半点开始。} other {会面在你的工作时间内，于整点或半点开始。}}"
+    },
+    "toast": {
+      "check": "请检查你的工作时间",
+      "hoursFailed": "无法保存你的工作时间",
+      "hoursSaved": "工作时间已保存",
+      "hoursSavedText": "你的预约页面会据此显示可约时间，按 {zone} 时间计算。",
+      "dayFailed": "无法保存这一天",
+      "rulesFailed": "无法保存",
+      "nothingChanged": "没有任何更改。请稍后再试。"
+    }
+  },
+  "grid": {
+    "off": "休息",
+    "hours": "{hours} 小时",
+    "range": "{from} – {to}",
+    "cell": "{state, select, open {{day} {time}，开放} other {{day} {time}，未开放}}"
+  }
+}

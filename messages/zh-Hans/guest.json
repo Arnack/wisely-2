@@ -57,7 +57,12 @@
   },
   "calendar": {
     "add": "添加到日历",
-    "google": "Google Calendar"
+    "google": "Google Calendar",
+    "event": {
+      "summary": "与{name}的{what}",
+      "meeting": "{meeting, select, lesson {课程} other {会面}}",
+      "details": "加入、更改或取消：{url}"
+    }
   },
   "account": {
     "claimText": "把这次预约保存到你的账号中，方便统一查看。",

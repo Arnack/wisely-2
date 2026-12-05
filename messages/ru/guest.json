@@ -57,7 +57,12 @@
   },
   "calendar": {
     "add": "Добавить в календарь",
-    "google": "Google Calendar"
+    "google": "Google Calendar",
+    "event": {
+      "summary": "{what}, проводит {name}",
+      "meeting": "{meeting, select, lesson {Урок} other {Встреча}}",
+      "details": "Подключиться, изменить или отменить: {url}"
+    }
   },
   "account": {
     "claimText": "Сохраните эту запись в своём аккаунте, вместе с остальными.",

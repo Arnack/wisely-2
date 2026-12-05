@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "title": "Tìm gia sư hoặc chuyên gia"
+  },
+  "header": {
+    "all": {
+      "kicker": "Danh bạ",
+      "title": "Tìm gia sư hoặc chuyên gia",
+      "description": "Gia sư, huấn luyện viên, chuyên gia tư vấn và nhiều người khác. Trang nào cũng có giá và giờ trống."
+    },
+    "languages": {
+      "kicker": "Ngoại ngữ",
+      "title": "Tìm gia sư ngoại ngữ",
+      "description": "Trang của mỗi gia sư có giá, giờ trống và đánh giá từ những học viên đã học."
+    },
+    "tutoring": {
+      "kicker": "Dạy kèm",
+      "title": "Tìm gia sư",
+      "description": "Toán, khoa học, âm nhạc và luyện thi. Trang của mỗi gia sư có giá và giờ trống."
+    },
+    "coaching": {
+      "kicker": "Huấn luyện",
+      "title": "Tìm huấn luyện viên hoặc người cố vấn",
+      "description": "Sự nghiệp, kỹ năng, thói quen và thể thao. Giá có trên mọi trang."
+    },
+    "consulting": {
+      "kicker": "Tư vấn",
+      "title": "Tìm chuyên gia tư vấn",
+      "description": "IT, kinh doanh, thiết kế, pháp lý và tài chính. Giá có trên mọi trang."
+    },
+    "other": {
+      "kicker": "Lĩnh vực khác",
+      "title": "Tìm chuyên gia",
+      "description": "Bất kỳ việc gì cần đặt lịch. Giá có trên mọi trang."
+    }
+  },
+  "fields": {
+    "label": "Lĩnh vực",
+    "all": "Tất cả"
+  },
+  "search": {
+    "label": "{pro, select, tutor {Tìm gia sư} coach {Tìm huấn luyện viên} consultant {Tìm chuyên gia tư vấn} other {Tìm chuyên gia}}",
+    "placeholder": "{field, select, languages {Tên, kỳ thi hoặc mục tiêu} other {Tên, chức danh hoặc kỹ năng}}",
+    "submit": "Tìm"
+  },
+  "language": {
+    "label": "Ngôn ngữ",
+    "any": "Mọi ngôn ngữ"
+  },
+  "sort": {
+    "label": "Sắp xếp theo",
+    "ratingDesc": "Đánh giá cao nhất",
+    "priceAsc": "Giá: thấp đến cao",
+    "priceDesc": "Giá: cao đến thấp",
+    "reviewsDesc": "Nhiều đánh giá nhất",
+    "newestDesc": "Mới nhất"
+  },
+  "filters": {
+    "button": "Bộ lọc",
+    "expertise": {
+      "label": "Chuyên môn",
+      "all": "Mọi chuyên môn",
+      "selected": "{count, plural, other {Đã chọn #}}",
+      "empty": "Chưa có chuyên môn nào"
+    },
+    "rating": {
+      "label": "Đánh giá tối thiểu",
+      "any": "Bất kỳ",
+      "atLeast": "{rating}+"
+    },
+    "price": {
+      "label": "Giá khởi điểm",
+      "any": "Bất kỳ",
+      "upTo": "Tối đa {price}"
+    }
+  },
+  "chips": {
+    "search": "“{term}”",
+    "rating": "Đánh giá {rating}+",
+    "price": "Giá từ {price} trở xuống",
+    "plan": {
+      "premium": "{pro, select, tutor {Gia sư Pro} coach {Huấn luyện viên Pro} consultant {Chuyên gia tư vấn Pro} other {Chuyên gia Pro}}",
+      "free": "{pro, select, tutor {Gia sư gói Miễn phí} coach {Huấn luyện viên gói Miễn phí} consultant {Chuyên gia tư vấn gói Miễn phí} other {Chuyên gia gói Miễn phí}}"
+    },
+    "remove": "Bỏ bộ lọc",
+    "clearAll": "Xóa tất cả"
+  },
+  "results": {
+    "searching": "Đang tìm…",
+    "count": "{pro, select, tutor {{count, plural, other {# gia sư}}} coach {{count, plural, other {# huấn luyện viên}}} consultant {{count, plural, other {# chuyên gia tư vấn}}} other {{count, plural, other {# chuyên gia}}}}"
+  },
+  "empty": {
+    "title": "{pro, select, tutor {Không có gia sư nào phù hợp} coach {Không có huấn luyện viên nào phù hợp} consultant {Không có chuyên gia tư vấn nào phù hợp} other {Không có chuyên gia nào phù hợp}}",
+    "filtered": "Hãy thử tìm rộng hơn, hoặc bỏ bớt một bộ lọc.",
+    "none": "{pro, select, tutor {Hiện chưa có gia sư nào nhận đặt lịch.} coach {Hiện chưa có huấn luyện viên nào nhận đặt lịch.} consultant {Hiện chưa có chuyên gia tư vấn nào nhận đặt lịch.} other {Hiện chưa có chuyên gia nào nhận đặt lịch.}}",
+    "clear": "Xóa mọi bộ lọc"
+  },
+  "pages": {
+    "label": "Trang",
+    "previous": "Trước",
+    "next": "Sau",
+    "position": "Trang {page} trên {total}"
+  },
+  "card": {
+    "teaches": "<label>Dạy</label> <names>{languages}</names>",
+    "from": "<label>từ</label> <amount>{price}</amount>"
+  }
+}

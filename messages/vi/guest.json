@@ -57,7 +57,12 @@
   },
   "calendar": {
     "add": "Thêm vào lịch",
-    "google": "Google Calendar"
+    "google": "Google Calendar",
+    "event": {
+      "summary": "{what} với {name}",
+      "meeting": "{meeting, select, lesson {Buổi học} other {Buổi hẹn}}",
+      "details": "Tham gia, đổi hoặc hủy: {url}"
+    }
   },
   "account": {
     "claimText": "Lưu lịch hẹn này cùng những lịch khác trong tài khoản của bạn.",

@@ -1,0 +1,158 @@
+{
+  "meta": {
+    "title": "Richte deine Seite ein"
+  },
+  "steps": {
+    "label": "Richte deine Seite ein",
+    "what": "Was du machst",
+    "session": "{meeting, select, lesson {Erster Unterricht} other {Erste Terminart}}",
+    "hours": "Deine Zeiten",
+    "link": "Dein Link"
+  },
+  "what": {
+    "title": "Was machst du?",
+    "text": "Davon hängen die Wörter auf deiner Seite ab. Du kannst es jederzeit ändern.",
+    "choice": {
+      "languages": {
+        "name": "Sprachunterricht",
+        "hint": "Englisch, Spanisch, Prüfungsvorbereitung."
+      },
+      "tutoring": {
+        "name": "Fachunterricht",
+        "hint": "Mathe, Naturwissenschaften, Musik."
+      },
+      "coaching": {
+        "name": "Coaching oder Mentoring",
+        "hint": "Karriere, Fähigkeiten, Sport."
+      },
+      "consulting": {
+        "name": "Beratung",
+        "hint": "IT, Business, Recht, Finanzen."
+      },
+      "other": {
+        "name": "Etwas anderes",
+        "hint": "Alles, wofür man Zeit bucht."
+      }
+    },
+    "headline": {
+      "label": "Eine Zeile darüber, was du machst",
+      "example": "{field, select, languages {Englisch für IELTS und Jobinterviews} tutoring {Mathe fürs Abitur} coaching {Karrierecoaching für Produktleute} consulting {Cloud-Architektur und Kostenanalysen} other {Portfolio-Checks für Illustration}}",
+      "help": "{meeting, select, lesson {Steht unter deinem Namen. Deine Seite spricht dann von <b>Unterricht und Lernenden</b>.} other {Steht unter deinem Namen. Deine Seite spricht dann von <b>Terminen und Kundschaft</b>.}}"
+    },
+    "link": {
+      "label": "Dein Link",
+      "state": {
+        "empty": "3 bis 30 Kleinbuchstaben, Ziffern oder Bindestriche.",
+        "shape": "3 bis 30 Kleinbuchstaben, Ziffern oder Bindestriche.",
+        "own": "Die Adresse, die du verschickst.",
+        "checking": "Prüfe…",
+        "free": "Dieser Link ist frei.",
+        "taken": "Dieser Link ist vergeben. Probier einen anderen.",
+        "kept": "Dieses Wort braucht die Website für eigene Seiten. Probier ein anderes.",
+        "unknown": "Die Adresse, die du verschickst."
+      },
+      "check": "Prüfe deinen Link",
+      "taken": {
+        "title": "Dieser Link ist vergeben",
+        "text": "Probier einen anderen."
+      },
+      "kept": {
+        "title": "Dieser Link kann nicht verwendet werden",
+        "text": "Dieses Wort braucht die Website für sich. Probier ein anderes."
+      }
+    },
+    "failed": "Speichern hat nicht geklappt"
+  },
+  "session": {
+    "title": "{meeting, select, lesson {Dein erster Unterricht} other {Deine erste Terminart}}",
+    "text": "Für den Anfang reicht ein Angebot. Weitere Arten mit eigenen Preisen legst du später an.",
+    "name": {
+      "label": "Name",
+      "first": "{field, select, languages {Unterricht} tutoring {Unterricht} coaching {Coaching-Sitzung} consulting {Beratung} other {Termin}}"
+    },
+    "length": "Dauer",
+    "price": {
+      "label": "Preis",
+      "check": "Prüfe den Preis",
+      "cardMinimum": "Ein Preis, der per Karte bezahlt wird, beträgt mindestens {price}.",
+      "missing": "Gib einen Preis an oder mach es gratis."
+    },
+    "pay": {
+      "label": "So wird bezahlt",
+      "card": {
+        "name": "Per Karte, bei der Buchung",
+        "hint": "{low} bis {high} Provision. Jede Woche an deine Bank.",
+        "note": "Vor der ersten Kartenzahlung hinterlegst du unter Auszahlungen ein Bankkonto bei Stripe. Bis dahin wird direkt an dich gezahlt."
+      },
+      "direct": {
+        "name": "Direkt an dich",
+        "hint": "Keine Gebühr. Überweisung, PayPal, bar: wie du willst.",
+        "note": "Der Preis steht auf deiner Seite. Davon geht nichts ab."
+      },
+      "free": {
+        "hint": "Nichts zu zahlen.",
+        "note": "Nichts zu zahlen, weder für dein Gegenüber noch für dich."
+      }
+    },
+    "failed": "{meeting, select, lesson {Dieser Unterricht konnte nicht gespeichert werden} other {Diese Terminart konnte nicht gespeichert werden}}"
+  },
+  "hours": {
+    "title": "Wann kann man dich buchen?",
+    "text": "Wähle, was am ehesten passt. Die freien Zeiten auf deiner Seite richten sich danach.",
+    "keep": {
+      "name": "Meine Zeiten behalten",
+      "hint": "Ändern kannst du sie unter Verfügbarkeit"
+    },
+    "preset": {
+      "daytime": "Wochentags, tagsüber",
+      "evenings": "Wochentags, abends",
+      "weekends": "Am Wochenende",
+      "hint": {
+        "range": "{firstDay} bis {lastDay}, {start} – {end}",
+        "pair": "{firstDay} und {lastDay}, {start} – {end}"
+      }
+    },
+    "own": {
+      "name": "Ich markiere sie selbst",
+      "hint": "Leer anfangen und die Zeiten selbst einzeichnen"
+    },
+    "note": "Ein Anfang, kein Versprechen: Danach zeichnest du die genauen Zeiten in eine Woche ein und fügst freie Tage hinzu.",
+    "zone": "<label>In deiner Zeitzone:</label> <b>{zone}</b>",
+    "failed": "Deine Zeiten konnten nicht gespeichert werden"
+  },
+  "done": {
+    "live": {
+      "title": "Deine Seite ist online",
+      "text": "{client, select, student {Schick den Link an deine Lernenden. Sie wählen eine Zeit und buchen, ganz ohne Konto.} other {Schick den Link an deine Kundschaft. Sie wählt eine Zeit und bucht, ganz ohne Konto.}}"
+    },
+    "noHours": {
+      "title": "Dein Link ist bereit",
+      "text": "{client, select, student {Noch ist darauf keine Zeit frei. Markiere deine Zeiten und schick ihn dann an deine Lernenden.} other {Noch ist darauf keine Zeit frei. Markiere deine Zeiten und schick ihn dann an deine Kundschaft.}}"
+    },
+    "seePage": "Seite ansehen",
+    "message": {
+      "label": "Eine Nachricht, die du so verschicken kannst",
+      "copy": "Kopieren",
+      "text": "{meeting, select, lesson {Hallo! Ab jetzt kannst du Unterricht bei mir hier buchen: {link}. Such dir eine Zeit aus, die dir passt.} other {Hallo! Ab jetzt kannst du Termine bei mir hier buchen: {link}. Such dir eine Zeit aus, die dir passt.}}"
+    },
+    "afterwards": {
+      "title": "Wenn du eine Minute hast",
+      "profile": "Über dich und ein Video",
+      "hours": "Zeiten und freie Tage",
+      "payouts": "Auszahlungen, für Kartenzahlungen",
+      "clients": "{client, select, student {Die Lernenden, die du schon hast} other {Die Kundschaft, die du schon hast}}"
+    },
+    "copyFailed": {
+      "title": "Kopieren hat nicht geklappt",
+      "text": "Markiere den Text und kopiere ihn von Hand."
+    }
+  },
+  "actions": {
+    "finishLater": "Später abschließen",
+    "continue": "Weiter",
+    "later": "Später",
+    "markHours": "Zeiten markieren",
+    "schedule": "Zu meinem Kalender"
+  },
+  "nothingChanged": "Nichts hat sich geändert. Versuch es gleich noch einmal."
+}

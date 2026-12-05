@@ -1,0 +1,181 @@
+{
+  "payouts": {
+    "title": "打款",
+    "kicker": "账号",
+    "description": {
+      "global": "你已可以接受付费预约。你的那份会打到你的银行账户。",
+      "connect": "{meeting, select, lesson {你已可以接受付费预约。你的那份在每节课后发出。} other {你已可以接受付费预约。你的那份在每次会面后发出。}}",
+      "off": "{meeting, select, lesson {设置打款后，才能为你的课程收费。} other {设置打款后，才能为你的会面收费。}}{client, select, student {在此之前，学生预约你是免费的。} other {在此之前，客户预约你是免费的。}}"
+    },
+    "alert": {
+      "unreachable": "刚才无法连接 Stripe，这里的信息可能不是最新的。请稍后刷新。",
+      "noRate": "你提供的服务中还没有用银行卡支付的，所以这里不会产生任何收费。<link>设置银行卡支付的价格</link>"
+    },
+    "next": {
+      "title": "下次打款",
+      "share": "{meeting, select, lesson {{count, plural, other {# 节课}}中你的那份。} other {{count, plural, other {# 次会面}}中你的那份。}}",
+      "shareLessCost": "{meeting, select, lesson {{count, plural, other {# 节课}}中你的那份，扣除约 {cost} 的银行转账费用。} other {{count, plural, other {# 次会面}}中你的那份，扣除约 {cost} 的银行转账费用。}}",
+      "nothing": "{meeting, select, lesson {目前没有待发出的款项。用银行卡支付的课程结束后，你的那份会显示在这里。} other {目前没有待发出的款项。用银行卡支付的会面结束后，你的那份会显示在这里。}}",
+      "later": "{meeting, select, lesson {{count, plural, other {另有 {amount} 来自尚未进行的 # 节课，课程结束后会计入。}}} other {{count, plural, other {另有 {amount} 来自尚未进行的 # 次会面，会面结束后会计入。}}}}",
+      "sentGlobal": "{meeting, select, lesson {银行卡付款结清后（每节课后约一周）打到你的银行账户，{days, plural, other {最多每 # 天一次}}。} other {银行卡付款结清后（每次会面后约一周）打到你的银行账户，{days, plural, other {最多每 # 天一次}}。}}",
+      "sentGlobalCountry": "{meeting, select, lesson {银行卡付款结清后（每节课后约一周）打到你在 {country} 的银行账户，{days, plural, other {最多每 # 天一次}}。} other {银行卡付款结清后（每次会面后约一周）打到你在 {country} 的银行账户，{days, plural, other {最多每 # 天一次}}。}}",
+      "notBefore": "不早于 {date}。",
+      "sentConnect": "{meeting, select, lesson {每节课结束后一天内发出，再由 Stripe 打到你的银行账户。} other {每次会面结束后一天内发出，再由 Stripe 打到你的银行账户。}}"
+    },
+    "getting": {
+      "title": "收款",
+      "badge": {
+        "on": "打款已开通",
+        "unfinished": "设置未完成"
+      },
+      "fee": {
+        "label": "{brand} 手续费",
+        "of": "{meeting, select, lesson {按每节课的价格计} other {按每次会面的价格计}}"
+      },
+      "paid": {
+        "label": "打款",
+        "weekly": "每周一次",
+        "weeklyHow": "打到你的银行账户",
+        "each": "{meeting, select, lesson {每节课后} other {每次会面后}}",
+        "eachHow": "通过 Stripe"
+      },
+      "country": {
+        "label": "国家"
+      },
+      "notOn": "{meeting, select, lesson {付费课程尚未开通。} other {付费会面尚未开通。}}",
+      "stripeNeeds": "Stripe 还需要你的身份信息和收款用的银行账户。审核可能需要几分钟。",
+      "testMode": "测试模式：不会有真实资金流动，测试打款也不会让你的公开页面变成付费。"
+    },
+    "lower": {
+      "title": "降低你的手续费",
+      "earned": "已获得",
+      "progress": "{done}/{needed}",
+      "record": {
+        "title": "{points, plural, other {记录良好，降低 # 个百分点}}",
+        "text": "{count, plural, other {完成 # 次付费会面，且过去一年内没有争议付款}}",
+        "disputed": "有一笔付款发生了争议"
+      },
+      "rating": {
+        "title": "{points, plural, other {评分高，降低 # 个百分点}}",
+        "text": "{count, plural, other {有 # 位付费客户给出评价，且评分达到 {rating} 或以上}}",
+        "progress": "{rating} 分，{done}/{needed}"
+      }
+    },
+    "rules": {
+      "title": "打款规则",
+      "charged": "{client, select, student {学生的银行卡在预约确认时扣款：立即确认，或在你确认请求时，取决于你在“可约时间”中的设置。在此之前只做预授权。} other {客户的银行卡在预约确认时扣款：立即确认，或在你确认请求时，取决于你在“可约时间”中的设置。在此之前只做预授权。}}",
+      "shareNoAccount": "{meeting, select, lesson {你的那份在课后发出。它以什么方式到达你的银行账户，取决于你所在的国家。} other {你的那份在会面后发出。它以什么方式到达你的银行账户，取决于你所在的国家。}}",
+      "shareGlobal": "{meeting, select, lesson {你的那份{days, plural, other {最多每 # 天}}向你的银行账户打款一次，涵盖所有款项已结清的课程（每节课后约一周结清）。Stripe 对这笔打款收取的费用会从中扣除一次；只有当这笔费用不超过打款金额的四分之一时，才会打款。} other {你的那份{days, plural, other {最多每 # 天}}向你的银行账户打款一次，涵盖所有款项已结清的会面（每次会面后约一周结清）。Stripe 对这笔打款收取的费用会从中扣除一次；只有当这笔费用不超过打款金额的四分之一时，才会打款。}}",
+      "shareGlobalCost": "{meeting, select, lesson {你的那份{days, plural, other {最多每 # 天}}向你的银行账户打款一次，涵盖所有款项已结清的课程（每节课后约一周结清）。Stripe 对这笔打款收取的费用（约 {cost}）会从中扣除一次；只有当这笔费用不超过打款金额的四分之一时，才会打款。} other {你的那份{days, plural, other {最多每 # 天}}向你的银行账户打款一次，涵盖所有款项已结清的会面（每次会面后约一周结清）。Stripe 对这笔打款收取的费用（约 {cost}）会从中扣除一次；只有当这笔费用不超过打款金额的四分之一时，才会打款。}}",
+      "shareConnect": "{meeting, select, lesson {你的那份在课程结束后一天内发出，再由 Stripe 打到你的银行账户。} other {你的那份在会面结束后一天内发出，再由 Stripe 打到你的银行账户。}}",
+      "cancel": "{client, select, student {学生在{hours, plural, other {开始前 # 小时}}之前取消，可以退回价格，服务费不予退还。此后再取消，你照常收款。如果是你取消，对方会拿回全部款项。} other {客户在{hours, plural, other {开始前 # 小时}}之前取消，可以退回价格，服务费不予退还。此后再取消，你照常收款。如果是你取消，对方会拿回全部款项。}}",
+      "direct": "{meeting, select, lesson {你设为直接付款的课程不在这里收费，也没有手续费。} other {你设为直接付款的会面不在这里收费，也没有手续费。}}",
+      "feeSet": "{client, select, student {每次预约的手续费在学生发送请求时确定，之后不再变化。} other {每次预约的手续费在客户发送请求时确定，之后不再变化。}}",
+      "minPrice": "{meeting, select, lesson {付费课程的价格不低于 {price}，只有达到或高于这个价格的课程，才计入降低手续费的条件。} other {付费会面的价格不低于 {price}，只有达到或高于这个价格的会面，才计入降低手续费的条件。}}",
+      "cardFees": "{client, select, student {银行卡支付的成本不从你的那份里扣。学生会在你的价格之外支付 {fee} 的服务费，预约前就能看到。} other {银行卡支付的成本不从你的那份里扣。客户会在你的价格之外支付 {fee} 的服务费，预约前就能看到。}}",
+      "stripeSetup": "设置由 Stripe 负责：你的身份和银行信息是在 Stripe 的页面上填写的，不在这里。"
+    },
+    "history": {
+      "title": "银行打款记录",
+      "sessions": "{meeting, select, lesson {{count, plural, other {# 节课}}} other {{count, plural, other {# 次会面}}}}",
+      "state": {
+        "paid": {
+          "label": "已到账"
+        },
+        "sent": {
+          "label": "在途"
+        },
+        "prepared": {
+          "label": "准备中",
+          "note": "正在等待银行卡付款结清。"
+        },
+        "noBank": {
+          "label": "需要银行账户",
+          "note": "在 Stripe 上添加银行账户后，就会发出。"
+        },
+        "checked": {
+          "label": "核查中",
+          "note": "我们正在核查这笔打款。你不需要做任何事。"
+        },
+        "refused": {
+          "label": "被你的银行退回",
+          "note": "请检查你的银行信息。信息更改后会重新发出。"
+        }
+      },
+      "currency": "金额以 {brand} 持有款项的币种显示；到你的银行时，会换成你的本币。"
+    }
+  },
+  "payoutActions": {
+    "toast": {
+      "country": {
+        "title": "请先选择你的国家",
+        "text": "打款仅支持列表中的国家。"
+      },
+      "failed": {
+        "title": "无法打开 Stripe",
+        "text": "没有任何更改。请稍后再试。"
+      },
+      "connection": {
+        "text": "请检查网络连接后重试。"
+      }
+    },
+    "checking": "Stripe 正在审核你的信息。本页会自动更新，通常不超过一分钟。",
+    "setup": {
+      "country": {
+        "label": "收款国家",
+        "placeholder": "选择国家",
+        "hint": "你居住的国家，或你公司注册的国家。之后无法更改。"
+      },
+      "fee": "{meeting, select, lesson {{brand} 手续费为课程价格的 {percent}。} other {{brand} 手续费为会面价格的 {percent}。}}",
+      "global": "你的那份每周向你的银行账户打款一次。向 {country} 打款，Stripe 每笔收取约 {cost}，从该笔打款中扣除。",
+      "connect": "{meeting, select, lesson {你的那份在每节课后发出。} other {你的那份在每次会面后发出。}}",
+      "action": "设置打款"
+    },
+    "continue": "在 Stripe 上继续",
+    "dashboard": "打开 Stripe 后台",
+    "bank": "更改银行信息"
+  },
+  "billing": {
+    "title": "套餐与账单",
+    "kicker": "账号",
+    "description": {
+      "subscribed": "你当前的套餐是 {plan}。",
+      "free": "你当前使用的是免费版。{plan} 为 {price} / 月。",
+      "notOffered": "预约课程或会面，除了价格本身不收任何费用。套餐是为接受预约的人准备的。"
+    },
+    "pastDue": "你最近一次付款没有成功。请在“管理订阅”中更新银行卡，以继续使用 Pro。",
+    "yourPlan": "你的套餐",
+    "active": "生效中",
+    "perMonth": "{price} / 月",
+    "renews": "将于 <date></date> 续订",
+    "ends": "将于 <date></date> 到期",
+    "getPro": "开通 Pro，每月 {price}",
+    "getPlan": "开通 {plan}",
+    "payOnStripe": "随时可以取消。付款在 Stripe 的安全页面上完成。",
+    "notOnSale": "Pro 尚未开售。",
+    "whoFor": "Pro 是为接受预约的人准备的。预约别人是免费的。",
+    "testMode": "测试模式：不会从真实的银行卡扣款，测试订阅也不会改变你的公开页面。",
+    "card": {
+      "title": "银行卡收款与套餐无关",
+      "text": "只有通过本网站用银行卡支付的会面才收手续费，免费版和 Pro 都一样。直接付给你的款项不收手续费。",
+      "action": "查看打款和你的手续费"
+    }
+  },
+  "billingActions": {
+    "toast": {
+      "subscribed": {
+        "title": "你已经开通了 Pro",
+        "text": "刷新本页即可查看你的套餐。"
+      },
+      "failed": {
+        "title": "无法打开账单页面",
+        "text": "没有产生任何扣款。请稍后再试。"
+      },
+      "connection": {
+        "text": "请检查网络连接后重试。没有产生任何扣款。"
+      }
+    },
+    "manage": "管理订阅",
+    "received": "已收到付款。你的套餐稍后会在这里更新。"
+  }
+}

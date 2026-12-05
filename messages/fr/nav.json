@@ -1,0 +1,72 @@
+{
+  "main": {
+    "label": "Principal",
+    "schedule": "Planning",
+    "clients": "Clients",
+    "exercises": "Exercices",
+    "availability": "Disponibilités",
+    "home": "Accueil",
+    "find": "Trouver un professeur",
+    "findShort": "Trouver",
+    "bookings": "Mes réservations",
+    "bookingsShort": "Réservations"
+  },
+  "account": {
+    "menu": "Menu du compte",
+    "tabs": "Compte",
+    "page": "Votre page et votre lien",
+    "pageTab": "Votre page",
+    "bookingsMade": "Ce que j’ai réservé",
+    "exercises": "Exercices",
+    "payouts": "Versements",
+    "billing": "Formule et facturation",
+    "settings": "Paramètres",
+    "createPage": "Créer une page de réservation",
+    "testCall": "Tester un appel",
+    "signOut": "Se déconnecter",
+    "createFailed": {
+      "title": "Impossible de créer votre page de réservation",
+      "text": "Réessayez dans un instant."
+    },
+    "signOutFailed": {
+      "title": "Déconnexion impossible",
+      "text": "Vérifiez votre connexion et réessayez."
+    }
+  },
+  "schedule": {
+    "label": "Planning",
+    "bookings": "Réservations",
+    "offer": "Ce que vous proposez",
+    "offerCount": "Ce que vous proposez · {count}"
+  },
+  "status": {
+    "pending": "En attente",
+    "unpaid": "Paiement non terminé",
+    "lapsed": "Sans réponse",
+    "approved": "Confirmé",
+    "declined": "Refusé",
+    "completed": "Terminé",
+    "cancelled": "Annulé"
+  },
+  "testCall": {
+    "kicker": "Appels",
+    "title": "Tester un appel",
+    "description": "Vérifiez votre caméra, votre micro et votre connexion avant une séance. Les appels se déroulent ici même, sur le site, directement entre les deux personnes.",
+    "steps": {
+      "start": {
+        "title": "Lancez un appel test",
+        "text": "Vous vous verrez d’abord, avec les boutons de la caméra et du micro."
+      },
+      "open": {
+        "title": "Ouvrez le lien ailleurs",
+        "text": "Copiez le lien depuis l’appel et ouvrez-le dans un autre navigateur ou sur votre téléphone, en vous connectant à votre compte."
+      },
+      "check": {
+        "title": "Vérifiez les deux côtés",
+        "text": "Vous devez vous voir et vous entendre sur l’autre appareil. Essayez aussi le chat et le partage d’écran."
+      }
+    },
+    "start": "Lancer un appel test",
+    "note": "Rien n’est enregistré. Sur quelques réseaux très stricts, un appel direct ne peut pas s’établir ; les données mobiles fonctionnent en général."
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "meta": {
+    "title": "練習問題",
+    "editorTitle": "練習問題"
+  },
+  "page": {
+    "kicker": "指導",
+    "title": "練習問題",
+    "description": "穴埋め、単語のドラッグ、ペア合わせ、分類の練習問題を、自分で作れます。{client, select, student {通話中に表示すれば、生徒が解答する様子をその場で確認できます。} other {通話中に表示すれば、クライアントが解答する様子をその場で確認できます。}}",
+    "new": "新しい練習問題",
+    "pro": {
+      "title": "練習問題はProの機能です",
+      "kept": "ライブラリは保存されています。Proにすると、変更や追加ができ、通話でもまた表示できます。",
+      "offer": "{meeting, select, lesson {{client, select, student {数行で練習問題を作り、レッスン中に表示して、生徒の解答をその都度確認できます。} other {数行で練習問題を作り、レッスン中に表示して、クライアントの解答をその都度確認できます。}}} other {{client, select, student {数行で練習問題を作り、セッション中に表示して、生徒の解答をその都度確認できます。} other {数行で練習問題を作り、セッション中に表示して、クライアントの解答をその都度確認できます。}}}}",
+      "see": "Proを見る"
+    }
+  },
+  "kind": {
+    "choice": {
+      "name": "選択",
+      "hint": "文の中で、正しい選択肢を選びます。",
+      "how": "選択肢を角かっこに入れ、正解を最初に書きます（例：[went/has gone]）。正解が複数あるときは、星印を付けます（例：[*a/*b/c]）。正誤問題の例：The sun rises in the west. [False/True]",
+      "instruction": "正しい選択肢を選んでください。",
+      "example": "She [went/has gone/goes] to Paris last year.\nI [have lived/lived] here since 2019."
+    },
+    "gaps": {
+      "name": "入力",
+      "hint": "抜けている単語を入力します。",
+      "how": "答えを角かっこに入れます（例：I [have] a cat.）。正解として認める別のつづりは、縦棒で区切って続けます（例：[colour|color]）。",
+      "instruction": "空欄を埋めてください。",
+      "example": "My favourite [colour|color] is blue.\nShe [has] two brothers."
+    },
+    "bank": {
+      "name": "単語ドラッグ",
+      "hint": "語群の単語を、文章の空欄に移動します。",
+      "how": "文章を書き、抜き出す単語を角かっこで囲みます。語群に混ぜる不正解の単語は、スラッシュの後に書きます（例：[went/goed]）。",
+      "instruction": "単語を空欄に移動してください。",
+      "example": "The English [language] is music. The speech of any English speaker is [similar] to a sound of a brook: it is [harmonious/special], quick and soft."
+    },
+    "pairs": {
+      "name": "ペア合わせ",
+      "hint": "左の項目それぞれに、右から合うものを選びます。",
+      "how": "1行に1ペア。「左 = 右」の形で書きます。",
+      "instruction": "合うもの同士を組み合わせてください。",
+      "example": "apple = りんご\nbread = パン\nmilk = 牛乳"
+    },
+    "order": {
+      "name": "並べ替え",
+      "hint": "文の単語や、文章の行を、正しい順に並べます。",
+      "how": "1行に1文。単語は、生徒にはばらばらの順で表示されます。",
+      "instruction": "単語を正しい順に並べてください。",
+      "example": "I have lived here since 2019.\nShe went to Rome last year."
+    },
+    "groups": {
+      "name": "分類",
+      "hint": "単語をグループに分けます。",
+      "how": "1行に1グループ。「名前: 単語, 単語, 単語」の形で書きます。",
+      "instruction": "単語をグループに分けてください。",
+      "example": "Present simple: every day, usually, on Mondays\nPresent continuous: now, at the moment, today"
+    }
+  },
+  "library": {
+    "empty": {
+      "title": "練習問題はまだありません",
+      "text": "最初の1件を作りましょう。数行書くだけで、穴埋め、単語のドラッグ、ペア合わせの問題になります。通話中に表示すれば、解答をその都度確認できます。"
+    },
+    "noLesson": "レッスン未設定",
+    "allExercises": "すべての練習問題",
+    "row": {
+      "unreadable": "読み込めません",
+      "unreadableText": "保存された内容に問題があります。削除して、作り直してください。",
+      "summary": "{kind} · {size}",
+      "moveUp": "「{title}」を上へ移動",
+      "moveDown": "「{title}」を下へ移動",
+      "change": "「{title}」を変更",
+      "remove": "「{title}」を削除"
+    },
+    "size": {
+      "gaps": "{count, plural, other {空欄#個}}",
+      "pairs": "{count, plural, other {#ペア}}",
+      "sentences": "{count, plural, other {#文}}",
+      "texts": "{count, plural, other {文章#件}}",
+      "words": "{count, plural, other {#語}}"
+    },
+    "order": {
+      "failedTitle": "順番を変更できませんでした"
+    },
+    "remove": {
+      "title": "「{title}」を削除しますか？",
+      "text": "ライブラリから完全に削除されます。すでに宿題として出した分は、生徒の手元に残ります。",
+      "keep": "削除しない",
+      "removing": "削除しています…",
+      "failedTitle": "削除できませんでした"
+    },
+    "nothingChanged": "何も変更されていません。少し待ってからもう一度お試しください。"
+  },
+  "editor": {
+    "back": "練習問題",
+    "heading": {
+      "new": "新しい練習問題",
+      "change": "練習問題を変更"
+    },
+    "notReady": {
+      "title": "タイトルを付けてください。",
+      "empty": "先に練習問題を書いてください。",
+      "problems": "下に表示された箇所を修正してください。"
+    },
+    "draftWithAi": "AIで下書き",
+    "drafted": {
+      "title": "下書きを入れました",
+      "text": "目を通して、自由に変更してください。保存するまで、何も保存されません。"
+    },
+    "title": {
+      "label": "タイトル",
+      "placeholder": "過去形と現在完了形"
+    },
+    "lesson": {
+      "label": "レッスン<hint>（任意）</hint>",
+      "placeholder": "Unit 3"
+    },
+    "kindLabel": "練習問題の種類",
+    "pane": {
+      "label": "作成またはプレビュー",
+      "write": "作成",
+      "preview": "プレビュー"
+    },
+    "source": {
+      "startFromExample": "例から始める",
+      "sequence": "全体をひとつの文章として扱う（単語ではなく、行を並べ替える）",
+      "problemAtLine": "<b>{line}行目：</b>{problem}"
+    },
+    "instruction": {
+      "label": "生徒への指示文"
+    },
+    "more": {
+      "toggle": "練習問題の上に、文章、動画、音声を付ける",
+      "passage": "読む文章",
+      "link": "動画または音声へのリンク",
+      "linkHelp": "YouTubeのリンクは、ページ上で再生されます。mp3のリンクには、プレーヤーが付きます。それ以外は、新しいタブで開きます。",
+      "linkBad": "リンクは https:// で始まる必要があります。"
+    },
+    "preview": {
+      "untitled": "無題",
+      "modeLabel": "プレビューの表示内容",
+      "mode": {
+        "student": "生徒の画面",
+        "answers": "解答付き"
+      },
+      "startAgain": "やり直す",
+      "empty": "書いた練習問題が、ここに表示されます。",
+      "nothing": "まだ表示できるものがありません。本文の下に表示された箇所を確認してください。"
+    },
+    "save": {
+      "pro": {
+        "title": "練習問題はProの機能です",
+        "text": "プランが変更されました。何も保存されていません。"
+      },
+      "full": {
+        "title": "ライブラリがいっぱいです",
+        "text": "練習問題は200件までです。使わなくなったものを削除してください。"
+      },
+      "refused": {
+        "title": "この練習問題は、このままでは保存できません",
+        "text": "長すぎる部分があるか、この種類の練習問題として読み取れない部分があります。確認して、もう一度お試しください。"
+      },
+      "failed": {
+        "title": "練習問題を保存できませんでした",
+        "text": "何も変更されていません。少し待ってからもう一度お試しください。"
+      }
+    }
+  },
+  "draft": {
+    "title": "AIで下書き",
+    "description": "「{kind}」の練習問題の下書きを作ります。保存する前に、目を通して自由に変更できます。",
+    "topic": {
+      "label": "何についての問題ですか？",
+      "placeholder": "過去形と現在完了形"
+    },
+    "level": {
+      "label": "レベル",
+      "any": "指定なし"
+    },
+    "language": {
+      "label": "言語"
+    },
+    "count": {
+      "gaps": "空欄の数",
+      "pairs": "ペアの数",
+      "lines": "行数"
+    },
+    "material": {
+      "label": "もとにする文章<hint>（任意）</hint>"
+    },
+    "privacy": "下書きを書くAIサービスのDeepSeekに、テーマ、レベル、貼り付けた文章（ある場合）が送信されます。あなたや生徒に関する情報は送信されません。そのため、貼り付ける文章には名前を入れないでください。",
+    "replaces": "下書きは、今書いてある内容と置き換わります。",
+    "left": {
+      "unknown": "下書きは月{total}回まで",
+      "none": "今月分の下書きは使い切りました。来月1日にまた使えるようになります。",
+      "some": "今月はあと{left}回（月{total}回まで）"
+    },
+    "submit": "下書きを作成",
+    "writing": "作成しています…",
+    "error": {
+      "notConfigured": "下書きの機能は、このサイトではまだ設定されていません。",
+      "topic": "何についての練習問題かを入力してください。",
+      "pro": "練習問題はProの機能です。",
+      "limitMonth": "今月分の下書き{total}回は、すべて使い切りました。来月1日にまた使えるようになります。",
+      "limitPace": "下書きは1件ずつです。数秒待ってからもう一度お試しください。",
+      "noDraft": "今回は下書きを作成できませんでした。もう一度試すか、テーマの書き方を変えてみてください。",
+      "failed": "今回は下書きを作成できませんでした。少し待ってからもう一度お試しください。"
+    }
+  },
+  "problem": {
+    "bracketInside": "[ の中に、もうひとつ [ があります。最初の [ を ] で閉じてください。文字としてかっこを書くときは \\[ とします。",
+    "bracketUnopened": "] の前に [ がありません。文字としてかっこを書くときは \\] とします。",
+    "bracketUnclosed": "[ が閉じられていません。",
+    "answerEmpty": "[ ] の中の答えが空です。",
+    "answerTooLong": "答えが{max}文字を超えています。",
+    "noWrongOption": "不正解の選択肢を1つ以上入れてください（例：[正解/不正解]）。",
+    "tooManyOptions": "1つの [ ] に入れられる選択肢は、{max}個までです。",
+    "sameOptions": "1つの [ ] の中に、同じ選択肢が2つあります。",
+    "tooManySpellings": "1つの [ ] に入れられるつづりは、{max}個までです。",
+    "noAnswer": "この行には答えがありません。答えを角かっこに入れてください（例：I [have] a cat.）。",
+    "tooManyBlanks": "1行に入れられる空欄は、{max}個までです。行を分けてください。",
+    "pairShape": "ペアは「左 = 右」の形で書いてください。",
+    "pairTooLong": "ペアの左右は、それぞれ{max}文字までです。",
+    "pairRepeated": "この左側の項目は、すでにあります。",
+    "pairsTooFew": "ペア合わせには、2つ以上のペアが必要です。",
+    "linesTooFew": "並べ替える行を、2行以上書いてください。",
+    "linesTooMany": "並べ替える行は、{max}行までです。",
+    "lineTooLong": "行が長すぎて、動かせません。短くしてください。",
+    "wordsTooFew": "並べ替える文には、2語以上が必要です。",
+    "wordsTooMany": "並べ替える文は、{max}語までです。",
+    "wordTooLong": "{max}文字を超える単語があります。",
+    "groupShape": "グループは「名前: 単語, 単語, 単語」の形で書いてください。",
+    "groupTooLong": "グループの名前と各単語は、それぞれ{max}文字までです。",
+    "groupTooManyWords": "1つのグループに入れられる単語は、{max}語までです。",
+    "wordRepeated": "同じ単語が、2つのグループに入っているか、1つのグループに2回入っています。単語は、それぞれ1か所だけに入れてください。",
+    "groupsTooFew": "分類には、2つ以上のグループが必要です。",
+    "groupsTooMany": "グループは{max}個までです。",
+    "nothing": "まだ何もありません。",
+    "tooManyLines": "1つの練習問題は{max}行までです。2つ目の練習問題を作ってください。",
+    "sourceTooLong": "本文が{max}文字を超えています。2つの練習問題に分けてください。",
+    "tooLarge": "この練習問題は、通話で表示するには大きすぎます。短くするか、2つに分けてください。"
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "listPage": {
+    "meta": {
+      "title": "クライアント"
+    },
+    "kicker": "クライアント",
+    "title": "{client, select, student {あなたの生徒} other {あなたのクライアント}}",
+    "text": "あなたを予約した人と、あなたが自分で追加した人の一覧です。メモを見られるのは、あなただけです。"
+  },
+  "list": {
+    "search": {
+      "label": "{client, select, student {生徒を検索} other {クライアントを検索}}",
+      "placeholder": "名前、メールアドレス、メモの内容"
+    },
+    "add": "{client, select, student {生徒を追加} other {クライアントを追加}}",
+    "empty": {
+      "title": "{client, select, student {生徒はまだいません} other {クライアントはまだいません}}",
+      "text": "{client, select, student {あなたのリンクから予約した人は、全員ここに表示されます。すでに担当している生徒を追加することもできます。} other {あなたのリンクから予約した人は、全員ここに表示されます。すでに担当しているクライアントを追加することもできます。}}"
+    },
+    "noMatch": "「{query}」に一致する人はいません。",
+    "row": {
+      "noContact": "連絡先なし",
+      "held": "{meeting, select, lesson {{count, plural, other {レッスン実施#回}}} other {{count, plural, other {セッション実施#回}}}}",
+      "next": "次回 <date></date>",
+      "last": "前回 <date></date>",
+      "nothingBooked": "予約なし"
+    },
+    "dialog": {
+      "title": "{client, select, student {生徒を追加} other {クライアントを追加}}",
+      "text": "すでに担当している人を登録できます。同じメールアドレスであなたのリンクから予約が入ると、その予約はこの記録にまとめられます。",
+      "name": "名前",
+      "email": "メールアドレス<optional>（任意）</optional>",
+      "contact": "電話番号またはメッセージアプリ<optional>（任意）</optional>",
+      "submit": "{client, select, student {生徒を追加} other {クライアントを追加}}"
+    },
+    "toast": {
+      "failed": {
+        "title": "追加できませんでした",
+        "duplicate": "{client, select, student {そのメールアドレスの生徒は、すでに登録されています。} other {そのメールアドレスのクライアントは、すでに登録されています。}}",
+        "email": "メールアドレスを確認してください。",
+        "other": "何も変更されていません。少し待ってからもう一度お試しください。"
+      }
+    }
+  },
+  "clientPage": {
+    "meta": {
+      "title": "クライアント"
+    },
+    "back": "{client, select, student {すべての生徒} other {すべてのクライアント}}",
+    "kicker": "{client, select, student {生徒} other {クライアント}}",
+    "kickerAccount": "{client, select, student {生徒・アカウントあり} other {クライアント・アカウントあり}}",
+    "since": "{meeting, select, lesson {{count, plural, other {{date}から、レッスン#回}}} other {{count, plural, other {{date}から、セッション#回}}}}",
+    "copyLink": "予約リンクをコピー",
+    "room": "{brand}のルーム",
+    "ahead": {
+      "title": "今後の予定",
+      "empty": "{meeting, select, lesson {予約はありません。リンクを送って時間を選んでもらうか、自分でレッスンを追加してください。} other {予約はありません。リンクを送って時間を選んでもらうか、自分でセッションを追加してください。}}"
+    },
+    "earlier": {
+      "title": "これまで"
+    }
+  },
+  "record": {
+    "label": "記録",
+    "name": "名前",
+    "email": "メールアドレス",
+    "contact": "電話番号またはメッセージアプリ",
+    "notes": {
+      "label": "あなたのメモ",
+      "placeholder": "レベル、目標、扱った内容、次回やること…",
+      "hint": "あなたにだけ表示されます。"
+    },
+    "toast": {
+      "saveFailed": {
+        "title": "保存できませんでした",
+        "duplicate": "{client, select, student {そのメールアドレスは、別の生徒がすでに使っています。} other {そのメールアドレスは、別のクライアントがすでに使っています。}}",
+        "email": "メールアドレスを確認してください。",
+        "other": "何も変更されていません。少し待ってからもう一度お試しください。"
+      },
+      "removeFailed": {
+        "title": "削除できませんでした",
+        "text": "何も変更されていません。"
+      }
+    }
+  },
+  "kept": {
+    "title": "{meeting, select, lesson {レッスンの記録から} other {セッションの記録から}}",
+    "text": "あなたが書いたメモからまとめています。{name}さんに表示されるのは、送信済みのものだけです。",
+    "textNoName": "{client, select, student {あなたが書いたメモからまとめています。生徒に表示されるのは、送信済みのものだけです。} other {あなたが書いたメモからまとめています。クライアントに表示されるのは、送信済みのものだけです。}}",
+    "words": {
+      "title": "新しい単語 <soft>· これまでに{count}語</soft>",
+      "more": "ほか{count}語"
+    },
+    "homework": {
+      "title": "宿題 <soft>· {date}に出題</soft>"
+    },
+    "notes": {
+      "title": "メモ",
+      "sent": "送信済み",
+      "notSent": "未送信",
+      "earlier": "{meeting, select, lesson {ほかに、以前のメモが{count}件あります。読んだり変更したりするには、各レッスンの「メモ」を開いてください。} other {ほかに、以前のメモが{count}件あります。読んだり変更したりするには、各セッションの「メモ」を開いてください。}}"
+    }
+  },
+  "homework": {
+    "title": "出題した練習問題",
+    "text": "{name}さんは、{total}件中{started}件に取り組み始めています。解答は、各予約の「練習問題」で確認できます。",
+    "textNoName": "{client, select, student {生徒は、{total}件中{started}件に取り組み始めています。解答は、各予約の「練習問題」で確認できます。} other {クライアントは、{total}件中{started}件に取り組み始めています。解答は、各予約の「練習問題」で確認できます。}}",
+    "result": {
+      "notStarted": "未着手",
+      "one": "1回目：{total}問中{score}問正解",
+      "many": "1回目：{total}問中{score}問正解 · 最高：{bestTotal}問中{bestScore}問正解 · {tries, plural, other {#回挑戦}}"
+    },
+    "earlier": "ほかに、以前のものが{count}件あります。"
+  }
+}

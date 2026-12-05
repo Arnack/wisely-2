@@ -1,0 +1,269 @@
+{
+  "editor": {
+    "meta": {
+      "title": "Trang của bạn"
+    },
+    "header": {
+      "kicker": "Trang đặt lịch",
+      "title": "Trang của bạn",
+      "description": "{client, select, student {Liên kết của bạn, và những gì học viên đọc trước khi đặt lịch với bạn.} other {Liên kết của bạn, và những gì khách hàng đọc trước khi đặt lịch với bạn.}}"
+    },
+    "chip": {
+      "remove": "Xóa {label}"
+    },
+    "link": {
+      "title": "Liên kết của bạn",
+      "text": "{client, select, student {Hãy gửi cho học viên của bạn. Họ chọn giờ và đặt lịch, có tài khoản hay không đều được.} other {Hãy gửi cho khách hàng của bạn. Họ chọn giờ và đặt lịch, có tài khoản hay không đều được.}}",
+      "label": "Liên kết",
+      "help": {
+        "invalid": "Từ 3 đến 30 ký tự: chữ thường không dấu (a–z), chữ số hoặc dấu gạch nối.",
+        "changed": "Liên kết cũ của bạn sẽ ngừng hoạt động khi bạn lưu.",
+        "rule": "Chữ thường không dấu (a–z), chữ số và dấu gạch nối."
+      }
+    },
+    "bookings": {
+      "label": "Nhận lịch hẹn mới",
+      "on": "{client, select, student {Trang của bạn hiển thị giờ trống và học viên có thể đặt lịch.} other {Trang của bạn hiển thị giờ trống và khách hàng có thể đặt lịch.}}",
+      "off": "Trang của bạn không hiển thị giờ nào và không ai đặt lịch được với bạn."
+    },
+    "directory": {
+      "label": "Hiển thị tôi trong danh bạ",
+      "on": "{pro, select, tutor {Người đang tìm gia sư trên {brand} có thể tìm thấy bạn.} coach {Người đang tìm huấn luyện viên trên {brand} có thể tìm thấy bạn.} consultant {Người đang tìm chuyên gia tư vấn trên {brand} có thể tìm thấy bạn.} other {Người đang tìm chuyên gia trên {brand} có thể tìm thấy bạn.}}",
+      "off": "Chỉ những người có liên kết của bạn mới vào được trang của bạn."
+    },
+    "offer": {
+      "title": "Công việc của bạn",
+      "text": "Lựa chọn này quyết định từ ngữ trên trang của bạn: buổi học và học viên với gia sư, buổi hẹn và khách hàng với những người khác."
+    },
+    "about": {
+      "title": "Về bạn",
+      "text": "Tên, dòng giới thiệu và phần giới thiệu, như hiển thị trên trang đặt lịch của bạn.",
+      "name": "Họ và tên",
+      "headline": {
+        "label": "Dòng giới thiệu",
+        "example": "{field, select, languages {Ví dụ: Tiếng Anh cho IELTS và phỏng vấn xin việc} tutoring {Ví dụ: Toán cho GCSE và A-level} coaching {Ví dụ: Huấn luyện sự nghiệp cho người làm sản phẩm} consulting {Ví dụ: Kiến trúc đám mây và rà soát chi phí} it {Ví dụ: Kỹ sư backend cấp cao, 10 năm trong ngành fintech} other {Ví dụ: Trưởng nhóm thiết kế sản phẩm}}"
+      },
+      "bio": {
+        "label": "Giới thiệu",
+        "placeholder": "{pro, select, tutor {Bạn dạy thế nào, dạy tốt nhất cho ai, và buổi học đầu tiên với bạn diễn ra thế nào.} other {Bạn đã làm những gì, và có thể giúp người khác việc gì.}}"
+      }
+    },
+    "languages": {
+      "title": "{field, select, languages {Ngôn ngữ} other {Bạn dạy gì}}",
+      "text": "{field, select, languages {Học viên tìm theo ngôn ngữ họ muốn học.} other {Các môn bạn dạy, và những ngôn ngữ bạn có thể dùng để dạy.}}",
+      "teaches": {
+        "title": "Bạn dạy",
+        "empty": "Hãy thêm ít nhất một mục để học viên tìm thấy bạn.",
+        "add": "Thêm ngôn ngữ bạn dạy",
+        "example": "Ví dụ: tiếng Anh"
+      },
+      "speaks": {
+        "title": "Bạn nói",
+        "chip": "{language} · {level}",
+        "language": "Ngôn ngữ",
+        "level": "Trình độ"
+      }
+    },
+    "tags": {
+      "title": "{pro, select, tutor {Bạn hỗ trợ về} other {Chuyên môn}}",
+      "text": "{pro, select, tutor {Kỳ thi, mục tiêu và các dạng buổi học. Học viên lọc theo những thẻ này.} other {Khách hàng lọc theo những thẻ này khi tìm kiếm.}}",
+      "empty": "Chưa thêm gì.",
+      "add": "Thêm thẻ",
+      "example": "{field, select, languages {Ví dụ: Luyện giao tiếp} tutoring {Ví dụ: Luyện thi} coaching {Ví dụ: Chuyển nghề} consulting {Ví dụ: Review code} it {Ví dụ: Review code} other {Ví dụ: Kinh doanh}}",
+      "suggested": {
+        "languages": {
+          "conversationPractice": "Luyện giao tiếp",
+          "businessEnglish": "Tiếng Anh thương mại",
+          "ielts": "IELTS",
+          "toefl": "TOEFL",
+          "cambridgeExams": "Luyện thi Cambridge",
+          "grammar": "Ngữ pháp",
+          "pronunciation": "Phát âm",
+          "forBeginners": "Cho người mới bắt đầu",
+          "forChildren": "Cho trẻ em",
+          "jobInterviews": "Phỏng vấn xin việc",
+          "writing": "Kỹ năng viết",
+          "travel": "Du lịch"
+        },
+        "tutoring": {
+          "examPreparation": "Luyện thi",
+          "homeworkHelp": "Kèm bài tập về nhà",
+          "forChildren": "Cho trẻ em",
+          "forAdults": "Cho người lớn",
+          "forBeginners": "Cho người mới bắt đầu",
+          "schoolProgramme": "Chương trình phổ thông",
+          "universityLevel": "Bậc đại học",
+          "maths": "Toán",
+          "physics": "Vật lý",
+          "chemistry": "Hóa học",
+          "programming": "Lập trình",
+          "music": "Âm nhạc"
+        },
+        "coaching": {
+          "careerChange": "Chuyển nghề",
+          "interviewPreparation": "Luyện phỏng vấn",
+          "leadership": "Lãnh đạo",
+          "publicSpeaking": "Nói trước công chúng",
+          "productivity": "Năng suất",
+          "mentoring": "Cố vấn",
+          "cvReview": "Nhận xét CV",
+          "portfolioReview": "Nhận xét portfolio",
+          "wellbeing": "Sức khỏe tinh thần",
+          "sport": "Thể thao"
+        },
+        "consulting": {
+          "codeReview": "Review code",
+          "systemDesign": "Thiết kế hệ thống",
+          "architecture": "Kiến trúc",
+          "cloud": "Cloud",
+          "data": "Dữ liệu",
+          "security": "Bảo mật",
+          "startups": "Khởi nghiệp",
+          "business": "Kinh doanh",
+          "marketing": "Marketing",
+          "finance": "Tài chính",
+          "legal": "Pháp lý",
+          "design": "Thiết kế"
+        },
+        "it": {
+          "codeReview": "Review code",
+          "systemDesign": "Thiết kế hệ thống",
+          "architecture": "Kiến trúc",
+          "interviewPreparation": "Luyện phỏng vấn",
+          "careerAdvice": "Tư vấn nghề nghiệp",
+          "frontend": "Frontend",
+          "backend": "Backend",
+          "devOps": "DevOps",
+          "cloud": "Cloud",
+          "data": "Dữ liệu",
+          "machineLearning": "Học máy",
+          "security": "Bảo mật",
+          "mobile": "Mobile",
+          "startups": "Khởi nghiệp"
+        },
+        "other": {
+          "business": "Kinh doanh",
+          "design": "Thiết kế",
+          "marketing": "Marketing",
+          "finance": "Tài chính",
+          "legal": "Pháp lý",
+          "careerCoaching": "Huấn luyện sự nghiệp",
+          "productManagement": "Quản lý sản phẩm",
+          "writing": "Viết lách"
+        }
+      }
+    },
+    "video": {
+      "title": "Video giới thiệu",
+      "text": "Không bắt buộc. Một hai phút trên YouTube hoặc Vimeo, hiển thị ở đầu trang của bạn.",
+      "label": "Liên kết đến video",
+      "help": {
+        "invalid": "Đó không phải là liên kết video YouTube hay Vimeo.",
+        "rule": "Video phải ở chế độ công khai hoặc không công khai thì mới phát được trên trang của bạn."
+      }
+    },
+    "account": {
+      "title": "Tài khoản",
+      "plan": "Gói",
+      "free": "Miễn phí",
+      "since": "Tham gia từ"
+    },
+    "save": {
+      "hint": "Thay đổi chỉ được lưu khi bạn bấm Lưu."
+    },
+    "toast": {
+      "checkLink": "Hãy kiểm tra liên kết của bạn",
+      "checkVideo": {
+        "title": "Hãy kiểm tra liên kết video",
+        "text": "Hãy dán liên kết đến một video YouTube hoặc Vimeo, hoặc để trống."
+      },
+      "linkTaken": "Liên kết đó đã có người dùng",
+      "linkKept": "Không dùng được liên kết đó",
+      "linkNotSaved": "Hãy chọn liên kết khác. Chưa có gì được lưu.",
+      "saved": {
+        "title": "Đã lưu trang của bạn",
+        "text": "{client, select, student {Học viên thấy phiên bản mới ngay lập tức.} other {Khách hàng thấy phiên bản mới ngay lập tức.}}"
+      },
+      "failed": {
+        "title": "Không lưu được trang của bạn",
+        "text": "Chưa có gì thay đổi. Hãy thử lại sau giây lát."
+      }
+    }
+  },
+  "settings": {
+    "meta": {
+      "title": "Cài đặt"
+    },
+    "header": {
+      "kicker": "Tài khoản",
+      "title": "Cài đặt",
+      "description": "Cách bạn đăng nhập, những email bạn nhận, và chính tài khoản.",
+      "descriptionNoEmails": "Cách bạn đăng nhập, và chính tài khoản."
+    },
+    "nothingChanged": "Chưa có gì thay đổi. Hãy thử lại sau giây lát.",
+    "email": {
+      "label": "Email",
+      "change": "Đổi email",
+      "dialog": {
+        "title": "Đổi email",
+        "text": "Chúng tôi gửi một liên kết đến địa chỉ mới. Email được đổi khi bạn mở liên kết đó.",
+        "field": "Email mới",
+        "submit": "Gửi liên kết xác nhận"
+      },
+      "sent": {
+        "title": "Hãy kiểm tra hộp thư",
+        "text": "Hãy xác nhận thay đổi từ email chúng tôi đã gửi đến {email}. Cho đến lúc đó, bạn vẫn đăng nhập như trước."
+      },
+      "failed": "Không đổi được email của bạn"
+    },
+    "password": {
+      "label": "Mật khẩu",
+      "text": "Hãy chọn mật khẩu bạn không dùng ở nơi nào khác.",
+      "change": "Đổi mật khẩu",
+      "dialog": {
+        "title": "Đổi mật khẩu",
+        "text": "Ít nhất 6 ký tự.",
+        "field": "Mật khẩu mới",
+        "again": "Nhập lại mật khẩu mới",
+        "submit": "Đổi mật khẩu"
+      },
+      "mismatch": {
+        "title": "Hai mật khẩu không khớp",
+        "text": "Hãy nhập cùng một mật khẩu vào cả hai ô."
+      },
+      "short": {
+        "title": "Mật khẩu đó quá ngắn",
+        "text": "Hãy dùng ít nhất 6 ký tự."
+      },
+      "changed": {
+        "title": "Đã đổi mật khẩu",
+        "text": "Hãy dùng mật khẩu mới ở lần đăng nhập tới."
+      },
+      "failed": "Không đổi được mật khẩu của bạn"
+    },
+    "provider": {
+      "text": "Bạn có thể đăng nhập bằng {provider}.",
+      "connected": "Đã kết nối"
+    },
+    "bookingEmails": {
+      "label": "Email về lịch hẹn",
+      "text": "Lịch hẹn hoặc yêu cầu mới, lịch bị hủy, một thay đổi. Người đặt lịch cũng nhận email như vậy, kèm liên kết đến lịch hẹn của họ.",
+      "always": "Luôn bật"
+    },
+    "plan": {
+      "label": "Gói",
+      "free": "Miễn phí",
+      "billing": "Gói và thanh toán"
+    },
+    "signOut": {
+      "label": "Đăng xuất",
+      "text": "Chỉ trên thiết bị này.",
+      "button": "Đăng xuất"
+    },
+    "delete": {
+      "label": "Xóa tài khoản",
+      "text": "Chúng tôi xóa tài khoản thủ công, để không có gì bị mất do nhầm lẫn. Hãy viết thư đến <link>{email}</link>.",
+      "subject": "Xóa tài khoản của tôi"
+    }
+  }
+}

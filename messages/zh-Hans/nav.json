@@ -1,0 +1,72 @@
+{
+  "main": {
+    "label": "主导航",
+    "schedule": "日程",
+    "clients": "客户",
+    "exercises": "练习",
+    "availability": "可约时间",
+    "home": "首页",
+    "find": "找老师",
+    "findShort": "查找",
+    "bookings": "我的预约",
+    "bookingsShort": "预约"
+  },
+  "account": {
+    "menu": "账号菜单",
+    "tabs": "账号",
+    "page": "你的页面和链接",
+    "pageTab": "你的页面",
+    "bookingsMade": "我发起的预约",
+    "exercises": "练习",
+    "payouts": "打款",
+    "billing": "套餐与账单",
+    "settings": "设置",
+    "createPage": "创建预约页面",
+    "testCall": "测试通话",
+    "signOut": "退出登录",
+    "createFailed": {
+      "title": "无法创建你的预约页面",
+      "text": "请稍后再试。"
+    },
+    "signOutFailed": {
+      "title": "无法退出登录",
+      "text": "请检查网络连接后重试。"
+    }
+  },
+  "schedule": {
+    "label": "日程",
+    "bookings": "预约",
+    "offer": "你提供的服务",
+    "offerCount": "你提供的服务 · {count}"
+  },
+  "status": {
+    "pending": "等待答复",
+    "unpaid": "付款未完成",
+    "lapsed": "超时未答复",
+    "approved": "已确认",
+    "declined": "已拒绝",
+    "completed": "已完成",
+    "cancelled": "已取消"
+  },
+  "testCall": {
+    "kicker": "通话",
+    "title": "测试通话",
+    "description": "会面之前，先检查摄像头、麦克风和网络连接。通话就在本网站上进行，在通话双方之间直接连接。",
+    "steps": {
+      "start": {
+        "title": "开始测试通话",
+        "text": "你会先看到自己的画面，以及摄像头和麦克风的开关。"
+      },
+      "open": {
+        "title": "在别处打开链接",
+        "text": "从通话中复制链接，登录后在另一个浏览器或手机上打开。"
+      },
+      "check": {
+        "title": "检查两端",
+        "text": "你应该能在另一台设备上看到并听到自己。也试试聊天和屏幕共享。"
+      }
+    },
+    "start": "开始测试通话",
+    "note": "不会录制任何内容。在少数限制严格的网络上，直连通话可能无法接通；换用移动数据通常就可以。"
+  }
+}

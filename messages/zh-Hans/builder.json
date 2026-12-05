@@ -1,0 +1,246 @@
+{
+  "meta": {
+    "title": "练习",
+    "editorTitle": "练习"
+  },
+  "page": {
+    "kicker": "教学",
+    "title": "练习",
+    "description": "自己编写的填空、拖放单词、配对和分类练习。{client, select, student {在通话中展示出来，看着你的学生当场作答。} other {在通话中展示出来，看着你的客户当场作答。}}",
+    "new": "新建练习",
+    "pro": {
+      "title": "练习是 Pro 的功能",
+      "kept": "你的练习库会保留。开通 Pro 后，就能再次修改、添加，并在通话中展示。",
+      "offer": "{meeting, select, lesson {{client, select, student {几行字就能写出一个练习，上课时展示出来，学生每答一处你都能看到。} other {几行字就能写出一个练习，上课时展示出来，客户每答一处你都能看到。}}} other {{client, select, student {几行字就能写出一个练习，会面时展示出来，学生每答一处你都能看到。} other {几行字就能写出一个练习，会面时展示出来，客户每答一处你都能看到。}}}}",
+      "see": "了解 Pro"
+    }
+  },
+  "kind": {
+    "choice": {
+      "name": "选择",
+      "hint": "在句子中选出正确的选项。",
+      "how": "把选项放在英文方括号里，正确的写在最前面：[went/has gone]。有多个正确选项时，各加一个星号：[*a/*b/c]。判断对错：The sun rises in the west. [False/True]",
+      "instruction": "选择正确的选项。",
+      "example": "She [went/has gone/goes] to Paris last year.\nI [have lived/lived] here since 2019."
+    },
+    "gaps": {
+      "name": "填空",
+      "hint": "输入缺少的单词。",
+      "how": "把答案放在英文方括号里：I [have] a cat. 其他也算对的拼写写在竖线后面：[colour|color]。",
+      "instruction": "完成填空。",
+      "example": "My favourite [colour|color] is blue.\nShe [has] two brothers."
+    },
+    "bank": {
+      "name": "拖放单词",
+      "hint": "把词库里的单词拖到文中的空格里。",
+      "how": "写下文本，把要挖空的单词用英文方括号括起来。要放进词库的干扰词写在斜线后面：[went/goed]。",
+      "instruction": "把单词拖到空格里。",
+      "example": "The English [language] is music. The speech of any English speaker is [similar] to a sound of a brook: it is [harmonious/special], quick and soft."
+    },
+    "pairs": {
+      "name": "配对",
+      "hint": "把左边的每一项与右边的一项配对。",
+      "how": "每行一对：左边 = 右边。",
+      "instruction": "完成配对。",
+      "example": "apple = 苹果\nbread = 面包\nmilk = 牛奶"
+    },
+    "order": {
+      "name": "排序",
+      "hint": "把句子里的单词或文本里的各行排成正确的顺序。",
+      "how": "每行一个句子，单词之间用空格分开。学生看到的单词顺序是打乱的。",
+      "instruction": "把单词排成正确的顺序。",
+      "example": "I have lived here since 2019.\nShe went to Rome last year."
+    },
+    "groups": {
+      "name": "分类",
+      "hint": "把单词分到各组。",
+      "how": "每行一组，用英文冒号和逗号：组名: 单词, 单词, 单词。",
+      "instruction": "把单词分到对应的组里。",
+      "example": "一般现在时: every day, usually, on Mondays\n现在进行时: now, at the moment, today"
+    }
+  },
+  "library": {
+    "empty": {
+      "title": "还没有练习",
+      "text": "编写第一个吧：只需几行字，就能变成填空、拖放单词或配对。在通话中展示出来，对方每答一处你都能看到。"
+    },
+    "noLesson": "未归入课程",
+    "allExercises": "全部练习",
+    "row": {
+      "unreadable": "无法读取",
+      "unreadableText": "保存的内容有问题。请移除后重新编写。",
+      "summary": "{kind} · {size}",
+      "moveUp": "上移“{title}”",
+      "moveDown": "下移“{title}”",
+      "change": "修改“{title}”",
+      "remove": "移除“{title}”"
+    },
+    "size": {
+      "gaps": "{count, plural, other {# 个空}}",
+      "pairs": "{count, plural, other {# 对}}",
+      "sentences": "{count, plural, other {# 个句子}}",
+      "texts": "{count, plural, other {# 段文本}}",
+      "words": "{count, plural, other {# 个单词}}"
+    },
+    "order": {
+      "failedTitle": "无法调整顺序"
+    },
+    "remove": {
+      "title": "要移除“{title}”吗？",
+      "text": "它会从你的练习库中永久移除。已用它布置的作业仍会保留在学生那里。",
+      "keep": "保留",
+      "removing": "正在移除…",
+      "failedTitle": "无法移除"
+    },
+    "nothingChanged": "没有任何更改。请稍后再试。"
+  },
+  "editor": {
+    "back": "练习",
+    "heading": {
+      "new": "新建练习",
+      "change": "修改练习"
+    },
+    "notReady": {
+      "title": "请先起个标题。",
+      "empty": "请先编写练习内容。",
+      "problems": "请先改正下面标出的问题。"
+    },
+    "draftWithAi": "让 AI 起草",
+    "drafted": {
+      "title": "草稿已放入编辑器",
+      "text": "通读一遍，按需修改。在你保存之前，不会保存任何内容。"
+    },
+    "title": {
+      "label": "标题",
+      "placeholder": "一般过去时还是现在完成时"
+    },
+    "lesson": {
+      "label": "课程<hint>（选填）</hint>",
+      "placeholder": "第 3 单元"
+    },
+    "kindLabel": "练习类型",
+    "pane": {
+      "label": "编写或预览",
+      "write": "编写",
+      "preview": "预览"
+    },
+    "source": {
+      "startFromExample": "从示例开始",
+      "sequence": "这些行是一整段文本：打乱的是各行，而不是单词",
+      "problemAtLine": "<b>第 {line} 行：</b>{problem}"
+    },
+    "instruction": {
+      "label": "要求学生做什么"
+    },
+    "more": {
+      "toggle": "在练习上方加一段文本、一个视频或一段录音",
+      "passage": "阅读文本",
+      "link": "视频或录音的链接",
+      "linkHelp": "YouTube 链接会直接在页面上播放。mp3 链接会显示播放器。其他链接在新标签页中打开。",
+      "linkBad": "链接必须以 https:// 开头。"
+    },
+    "preview": {
+      "untitled": "未命名",
+      "modeLabel": "预览显示的内容",
+      "mode": {
+        "student": "学生视角",
+        "answers": "显示答案"
+      },
+      "startAgain": "重新开始",
+      "empty": "你一边编写，练习一边显示在这里。",
+      "nothing": "暂时没有可显示的内容：请查看文本下方标出的问题。"
+    },
+    "save": {
+      "pro": {
+        "title": "练习是 Pro 的功能",
+        "text": "你的套餐已变更。没有保存任何内容。"
+      },
+      "full": {
+        "title": "你的练习库已满",
+        "text": "最多可保存 200 个练习。请移除一个不再使用的。"
+      },
+      "refused": {
+        "title": "这个练习目前无法保存",
+        "text": "其中有内容过长，或无法按这种练习类型识别。请检查后重试。"
+      },
+      "failed": {
+        "title": "无法保存练习",
+        "text": "没有任何更改。请稍后再试。"
+      }
+    }
+  },
+  "draft": {
+    "title": "让 AI 起草",
+    "description": "生成一份“{kind}”练习的初稿，供你在保存前阅读和修改。",
+    "topic": {
+      "label": "练习的主题是什么？",
+      "placeholder": "一般过去时还是现在完成时"
+    },
+    "level": {
+      "label": "水平",
+      "any": "任意水平"
+    },
+    "language": {
+      "label": "语言"
+    },
+    "count": {
+      "gaps": "空格数",
+      "pairs": "配对数",
+      "lines": "行数"
+    },
+    "material": {
+      "label": "作为基础的文本<hint>（选填）</hint>"
+    },
+    "privacy": "以下内容会发送给负责起草的 AI 服务 DeepSeek：主题、水平，以及你粘贴的文本（如果有）。不会发送任何关于你或你学生的信息。所以，粘贴的内容里请不要带姓名。",
+    "replaces": "草稿会替换你已经写好的文本。",
+    "left": {
+      "unknown": "每月 {total} 份草稿",
+      "none": "本月的草稿额度已用完。下月 1 日恢复。",
+      "some": "本月还剩 {left}/{total} 份"
+    },
+    "submit": "生成草稿",
+    "writing": "正在生成…",
+    "error": {
+      "notConfigured": "本网站尚未开通起草功能。",
+      "topic": "请说明练习的主题。",
+      "pro": "练习是 Pro 的功能。",
+      "limitMonth": "本月的 {total} 份草稿已全部用完。下月 1 日恢复。",
+      "limitPace": "一次只能生成一份草稿。请过几秒再试。",
+      "noDraft": "这次没有生成草稿。请重试，或换一种方式描述主题。",
+      "failed": "这次没有生成草稿。请稍后再试。"
+    }
+  },
+  "problem": {
+    "bracketInside": "一个 [ 出现在另一个 [ 里面。请先用 ] 结束前一个；如果要输入普通的方括号，请写 \\[。",
+    "bracketUnopened": "这个 ] 前面没有对应的 [。如果要输入普通的方括号，请写 \\]。",
+    "bracketUnclosed": "有一个 [ 一直没有闭合。",
+    "answerEmpty": "[ ] 里的答案是空的。",
+    "answerTooLong": "有一个答案超过了 {max} 个字符。",
+    "noWrongOption": "请至少给出一个错误选项：[正确选项/错误选项]。",
+    "tooManyOptions": "一个 [ ] 里最多 {max} 个选项。",
+    "sameOptions": "一个 [ ] 里有两个相同的选项。",
+    "tooManySpellings": "一个 [ ] 里最多 {max} 种可接受的拼写。",
+    "noAnswer": "这一行没有答案。请把答案放在英文方括号里：I [have] a cat.",
+    "tooManyBlanks": "一行最多 {max} 个空。请另起一行。",
+    "pairShape": "一对的写法：左边 = 右边。",
+    "pairTooLong": "一对的每一边最多 {max} 个字符。",
+    "pairRepeated": "这个左边的内容已经出现过了。",
+    "pairsTooFew": "配对练习至少需要两对。",
+    "linesTooFew": "排序至少需要两行。",
+    "linesTooMany": "排序最多 {max} 行。",
+    "lineTooLong": "有一行太长，无法拖动。请缩短它。",
+    "wordsTooFew": "要排序的句子至少需要两个单词，单词之间用空格分开。",
+    "wordsTooMany": "要排序的句子最多 {max} 个单词。",
+    "wordTooLong": "有一个单词超过了 {max} 个字符。",
+    "groupShape": "一组的写法（用英文冒号和逗号）：组名: 单词, 单词, 单词。",
+    "groupTooLong": "组名和每个单词最多 {max} 个字符。",
+    "groupTooManyWords": "一组最多 {max} 个单词。",
+    "wordRepeated": "有一个单词出现在两个组里，或在同一组里出现了两次。每个单词只能放在一处。",
+    "groupsTooFew": "分类至少需要两个组。",
+    "groupsTooMany": "最多 {max} 个组。",
+    "nothing": "这里还没有内容。",
+    "tooManyLines": "一个练习最多 {max} 行。请另建一个练习。",
+    "sourceTooLong": "文本超过了 {max} 个字符。请拆成两个练习。",
+    "tooLarge": "这个练习太大，无法在通话中显示。请缩短它，或拆成两个。"
+  }
+}

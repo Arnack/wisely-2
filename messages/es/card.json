@@ -1,0 +1,316 @@
+{
+  "loading": "Cargando",
+  "booking": {
+    "yourClient": "{client, select, student {tu estudiante} other {tu cliente}}",
+    "trial": "{meeting, select, lesson {Clase de prueba} other {Sesión de prueba}}",
+    "startsIn": {
+      "minutes": "Empieza en {minutes} min",
+      "hoursMinutes": "Empieza en {hours} h {minutes} min"
+    },
+    "money": {
+      "awaiting": "{price} · pago sin terminar",
+      "forClient": {
+        "lateCancel": "{hours, plural, one {Pagaste {price} · sin reembolso: se canceló menos de # hora antes del inicio} other {Pagaste {price} · sin reembolso: se canceló menos de # horas antes del inicio}}",
+        "held": "Retención de {price} en tu tarjeta · solo se cobra si se confirma",
+        "paid": "Pagaste {price}",
+        "released": "{price} · retención liberada, no se te cobró nada",
+        "refunded": "Reembolso de {amount}",
+        "refundedFeeKept": "Reembolso de {amount} · la tarifa de servicio no se reembolsa"
+      },
+      "forExpert": {
+        "lateCancel": {
+          "sent": "{client, select, student {Pago de {price} · tu estudiante canceló tarde, tu parte de {share} ya se envió} other {Pago de {price} · tu cliente canceló tarde, tu parte de {share} ya se envió}}",
+          "batched": "{client, select, student {Pago de {price} · tu estudiante canceló tarde, tu parte de {share} va en un depósito a tu banco} other {Pago de {price} · tu cliente canceló tarde, tu parte de {share} va en un depósito a tu banco}}",
+          "due": "{client, select, student {Pago de {price} · tu estudiante canceló tarde, tu parte de {share} se envía igual} other {Pago de {price} · tu cliente canceló tarde, tu parte de {share} se envía igual}}"
+        },
+        "lateCancelShareUnknown": {
+          "sent": "{client, select, student {Pago de {price} · tu estudiante canceló tarde, tu parte ya se envió} other {Pago de {price} · tu cliente canceló tarde, tu parte ya se envió}}",
+          "batched": "{client, select, student {Pago de {price} · tu estudiante canceló tarde, tu parte va en un depósito a tu banco} other {Pago de {price} · tu cliente canceló tarde, tu parte va en un depósito a tu banco}}",
+          "due": "{client, select, student {Pago de {price} · tu estudiante canceló tarde, tu parte se envía igual} other {Pago de {price} · tu cliente canceló tarde, tu parte se envía igual}}"
+        },
+        "held": "{meeting, select, lesson {Retención de {price} en la tarjeta de tu estudiante · recibes {share} después de la clase} other {Retención de {price} en la tarjeta de tu cliente · recibes {share} después de la sesión}}",
+        "heldShareUnknown": "{meeting, select, lesson {Retención de {price} en la tarjeta de tu estudiante · recibes tu parte después de la clase} other {Retención de {price} en la tarjeta de tu cliente · recibes tu parte después de la sesión}}",
+        "paid": {
+          "sent": "Pago de {price} · tu parte de {share} ya se envió",
+          "batched": "Pago de {price} · tu parte de {share} va en un depósito a tu banco",
+          "due": "{meeting, select, lesson {Pago de {price} · tu parte de {share} se envía después de la clase} other {Pago de {price} · tu parte de {share} se envía después de la sesión}}"
+        },
+        "paidShareUnknown": {
+          "sent": "Pago de {price} · tu parte ya se envió",
+          "batched": "Pago de {price} · tu parte va en un depósito a tu banco",
+          "due": "{meeting, select, lesson {Pago de {price} · tu parte se envía después de la clase} other {Pago de {price} · tu parte se envía después de la sesión}}"
+        },
+        "released": "{price} · retención liberada, no se cobró nada",
+        "refunded": "{client, select, student {Reembolso de {amount} a tu estudiante} other {Reembolso de {amount} a tu cliente}}"
+      }
+    },
+    "direct": {
+      "paid": "{price}, pago directo",
+      "marked": "{price}, pago directo · marcada como pagada",
+      "notMarked": "{price}, pago directo · aún sin marcar como pagada",
+      "mark": "Marcar como pagada",
+      "undo": "Deshacer",
+      "markedToast": "Marcada como pagada",
+      "unmarkedToast": "Marcada como no pagada"
+    },
+    "failure": {
+      "holdLost": {
+        "title": "La retención en la tarjeta venció",
+        "description": "La solicitud se cerró y no se cobró nada. El horario volvió a quedar libre."
+      },
+      "notNow": {
+        "title": "Eso ya no se puede hacer",
+        "description": "La reserva ya está en otra etapa. No cambió nada."
+      },
+      "changed": {
+        "title": "Esta reserva acaba de cambiar",
+        "description": "No se hizo nada. Mírala otra vez e inténtalo de nuevo."
+      },
+      "paymentUnavailable": {
+        "title": "Los pagos no están disponibles en este momento"
+      },
+      "other": {
+        "title": "No se pudo actualizar la reserva"
+      },
+      "notSaved": {
+        "title": "No se pudo guardar"
+      },
+      "nothingChanged": "No cambió nada. Inténtalo de nuevo en un momento."
+    },
+    "answer": {
+      "approve": "Aprobar",
+      "approveCharge": "Aprobar y cobrar {price}",
+      "decline": "Rechazar",
+      "confirmed": {
+        "title": "Reserva confirmada",
+        "charged": "{client, select, student {Se hizo el cobro en la tarjeta de tu estudiante. El enlace de la llamada está en la reserva.} other {Se hizo el cobro en la tarjeta de tu cliente. El enlace de la llamada está en la reserva.}}",
+        "free": "El enlace de la llamada está en la reserva."
+      },
+      "declined": {
+        "title": "Solicitud rechazada",
+        "holdReleased": "{client, select, student {Se liberó la retención en la tarjeta de tu estudiante.} other {Se liberó la retención en la tarjeta de tu cliente.}}",
+        "seen": "{client, select, student {Tu estudiante la verá como rechazada.} other {Tu cliente la verá como rechazada.}}"
+      }
+    },
+    "cancel": {
+      "request": "Cancelar solicitud",
+      "booking": "Cancelar reserva",
+      "meeting": "{meeting, select, lesson {Cancelar clase} other {Cancelar sesión}}",
+      "titleRequest": "¿Cancelar esta solicitud?",
+      "titleMeeting": "{meeting, select, lesson {¿Cancelar esta clase?} other {¿Cancelar esta sesión?}}",
+      "keep": "Mantener",
+      "note": {
+        "timeOpens": "El horario queda libre para otra persona.",
+        "nothingHeld": "No se retuvo nada en tu tarjeta. El horario queda libre para otra persona.",
+        "holdReleased": "Se libera la retención en tu tarjeta y no se te cobra nada.",
+        "refundByExpert": "{meeting, select, lesson {Tu estudiante recibe el reembolso completo, con la tarifa de servicio incluida, y tú no cobras esta clase.} other {Tu cliente recibe el reembolso completo, con la tarifa de servicio incluida, y tú no cobras esta sesión.}}",
+        "refund": "{amount} vuelve a tu tarjeta. La tarifa de servicio de {fee} no se reembolsa.",
+        "noRefund": "{hours, plural, one {Empieza en menos de # hora, así que el pago de {price} no se reembolsa.} other {Empieza en menos de # horas, así que el pago de {price} no se reembolsa.}}"
+      },
+      "doneByExpert": "{meeting, select, lesson {Clase cancelada} other {Sesión cancelada}}",
+      "doneByClient": "Reserva cancelada"
+    },
+    "pay": {
+      "finish": "Terminar el pago",
+      "note": "{pro, select, tutor {El profesor ve tu solicitud cuando el monto queda retenido en tu tarjeta.} coach {El coach ve tu solicitud cuando el monto queda retenido en tu tarjeta.} consultant {El consultor ve tu solicitud cuando el monto queda retenido en tu tarjeta.} other {El especialista ve tu solicitud cuando el monto queda retenido en tu tarjeta.}} Un pago sin terminar se descarta después de media hora."
+    },
+    "notes": {
+      "button": "Notas",
+      "buttonSent": "Notas · enviadas",
+      "buttonNotSent": "Notas · sin enviar",
+      "from": "Notas de {name}",
+      "fromText": "{meeting, select, lesson {De esta clase.} other {De esta sesión.}}",
+      "for": "Notas para {name}",
+      "forText": "{meeting, select, lesson {Lo que vieron, palabras nuevas y tarea de esta clase.} other {Lo que vieron, palabras nuevas y tarea de esta sesión.}}"
+    },
+    "exercises": {
+      "button": "Ejercicios",
+      "buttonCount": "Ejercicios · {count}",
+      "buttonDone": "Ejercicios · hechos",
+      "buttonProgress": "Ejercicios · {done} de {total} hechos",
+      "for": "Ejercicios para {name}",
+      "forText": "{meeting, select, lesson {Para hacer por su cuenta después de esta clase. Cada uno se corrige en cuanto lo comprueba.} other {Para hacer por su cuenta después de esta sesión. Cada uno se corrige en cuanto lo comprueba.}}"
+    },
+    "place": {
+      "room": "Sala de {brand}",
+      "title": "{meeting, select, lesson {Dónde se hace esta clase} other {Dónde se hace esta sesión}}",
+      "text": "Déjalo vacío para usar la sala de {brand}, o pega un enlace tuyo: Zoom, Google Meet, el que sea. {client, select, student {Tu estudiante lo ve en la página de su reserva.} other {Tu cliente lo ve en la página de su reserva.}}",
+      "link": "Enlace",
+      "checkLink": {
+        "title": "Revisa el enlace",
+        "description": "Tiene que empezar con https://"
+      },
+      "heldOn": "Se hace en {place}",
+      "heldInRoom": "Se hace en la sala de {brand}"
+    },
+    "rated": "{meeting, select, lesson {Tu estudiante calificó esta clase con {rating} de 5} other {Tu cliente calificó esta sesión con {rating} de 5}}"
+  },
+  "review": {
+    "rated": "{meeting, select, lesson {Calificaste esta clase con {rating} de 5} other {Calificaste esta sesión con {rating} de 5}}",
+    "change": "Cambiar",
+    "question": "{meeting, select, lesson {¿Cómo estuvo tu clase con {name}?} other {¿Cómo estuvo tu sesión con {name}?}}",
+    "star": "{rating} de 5: {word}",
+    "word": {
+      "poor": "Mala",
+      "fair": "Regular",
+      "good": "Buena",
+      "veryGood": "Muy buena",
+      "excellent": "Excelente"
+    },
+    "comment": {
+      "label": "Unas palabras, si quieres",
+      "placeholder": "Qué te sirvió y qué podría mejorar",
+      "shown": "Se muestra en el perfil de {name} sin tu nombre."
+    },
+    "send": "Enviar reseña",
+    "save": "Guardar cambios",
+    "saved": {
+      "title": "Reseña guardada",
+      "text": "Gracias. Ayuda a otras personas a elegir a {name}."
+    },
+    "failed": {
+      "title": "No se pudo guardar tu reseña",
+      "tooEarly": "{meeting, select, lesson {Una clase se puede reseñar cuando ya tuvo lugar.} other {Una sesión se puede reseñar cuando ya tuvo lugar.}}",
+      "notSaved": "No se guardó nada. Inténtalo de nuevo en un momento.",
+      "connection": "Revisa tu conexión e inténtalo de nuevo."
+    }
+  },
+  "notesEditor": {
+    "failed": "No se pudieron abrir las notas.",
+    "opening": "Abriendo…",
+    "notes": {
+      "label": "Notas",
+      "placeholder": "Lo que vieron, lo que salió bien, en qué hay que trabajar."
+    },
+    "words": {
+      "label": "Palabras nuevas <hint>· una por línea</hint>",
+      "placeholder": "off the beaten track: lejos de las rutas turísticas"
+    },
+    "homework": {
+      "label": "Tarea <hint>· una tarea por línea</hint>",
+      "placeholder": "Cinco oraciones con since y for"
+    },
+    "notSaved": "No se guardó. Se intentará de nuevo mientras escribes.",
+    "refused": {
+      "tooLong": "Es más largo de lo que cabe en las notas.",
+      "empty": "Escribe algo antes de enviar.",
+      "notConfirmed": "Las notas son para una sesión confirmada."
+    },
+    "send": "Enviar a {name}",
+    "draft": "{meeting, select, lesson {{name} no ve nada hasta que lo envíes. Después estará en la página de la reserva de esta clase.} other {{name} no ve nada hasta que lo envíes. Después estará en la página de la reserva de esta sesión.}}",
+    "sent": "Enviado. {meeting, select, lesson {{name} lo lee en la página de la reserva de esta clase, y ve al instante lo que cambies aquí.} other {{name} lo lee en la página de la reserva de esta sesión, y ve al instante lo que cambies aquí.}}",
+    "sentEmailed": "Enviado, con un correo de aviso. {meeting, select, lesson {{name} lo lee en la página de la reserva de esta clase, y ve al instante lo que cambies aquí.} other {{name} lo lee en la página de la reserva de esta sesión, y ve al instante lo que cambies aquí.}}"
+  },
+  "homework": {
+    "failed": "No se pudieron abrir los ejercicios.",
+    "opening": "Abriendo…",
+    "kind": {
+      "choice": "Elegir",
+      "gaps": "Escribir",
+      "bank": "Arrastrar palabras",
+      "pairs": "Unir",
+      "order": "Ordenar",
+      "groups": "Clasificar"
+    },
+    "result": {
+      "none": "Sin empezar",
+      "first": "Primer intento: {score} de {total}",
+      "best": "Primer intento: {score} de {total} · mejor: {bestScore} de {bestTotal} · {tries, plural, one {# intento} other {# intentos}}"
+    },
+    "given": {
+      "title": "Asignados",
+      "answers": "Respuestas",
+      "whichTry": "Qué intento",
+      "try": "Intento {number} · {score}/{total}"
+    },
+    "takeBack": {
+      "label": "Retirar {title}",
+      "confirm": "Retirar",
+      "confirmWithAnswers": "Retirar, con las respuestas",
+      "failedTitle": "No se pudo retirar"
+    },
+    "pro": "Asignar ejercicios como tarea es parte de Pro. <link>Ver Pro</link>",
+    "empty": "Aún no tienes ejercicios. <link>Escribe el primero</link>",
+    "full": "Diez ejercicios es el máximo para una reserva.",
+    "allGiven": "Ya asignaste todo lo de tu biblioteca para esta reserva.",
+    "library": {
+      "title": "De tu biblioteca",
+      "more": "Asignar más",
+      "noLesson": "Sin clase",
+      "tries": "Tres intentos en cada uno. Ves el primer intento y el mejor."
+    },
+    "give": {
+      "button": "{count, plural, =0 {Asignar el ejercicio} one {Asignar el ejercicio} other {Asignar # ejercicios}}",
+      "doneTitle": "{count, plural, one {# ejercicio asignado} other {# ejercicios asignados}}",
+      "emailed": "{name} recibe un correo con el enlace.",
+      "onPage": "{name} los encuentra en la página de esta reserva.",
+      "failedTitle": "No se pudieron asignar los ejercicios",
+      "refused": {
+        "count": "Elige de uno a diez ejercicios.",
+        "pro": "Asignar ejercicios como tarea es parte de Pro.",
+        "invalid": "Estos ejercicios no se pueden asignar para esta reserva."
+      }
+    },
+    "nothingChanged": "No cambió nada. Inténtalo de nuevo en un momento."
+  },
+  "home": {
+    "kicker": "Inicio",
+    "hello": "Hola, {name}",
+    "helloNoName": "Hola",
+    "description": "Tus reservas, y algunos profesores y especialistas que vale la pena conocer.",
+    "find": "Buscar profesor",
+    "next": {
+      "kicker": "Lo que viene",
+      "waiting": "Esperando la confirmación de {name}. Por ahora no hay nada que hacer.",
+      "waitingNoName": "Esperando la confirmación. Por ahora no hay nada que hacer."
+    },
+    "empty": {
+      "title": "Aún no hay nada reservado",
+      "text": "Elige un profesor o un especialista, escoge un horario y di qué quieres ver."
+    },
+    "upcoming": {
+      "title": "Más adelante",
+      "all": "Todas las reservas"
+    },
+    "top": {
+      "title": "Mejor calificados",
+      "all": "Ver todos",
+      "none": "Nadie acepta reservas en este momento."
+    },
+    "ownPage": {
+      "title": "¿Tú también enseñas o asesoras?",
+      "text": "Crea tu propia página de reservas: un enlace desde el que la gente elige un horario y reserva contigo."
+    },
+    "recent": {
+      "title": "Reservas recientes",
+      "review": "Calificar y reseñar"
+    }
+  },
+  "bookings": {
+    "kicker": "Reservas",
+    "title": "Mis reservas",
+    "description": "Lo que reservaste con otras personas: solicitudes, reservas confirmadas e historial.",
+    "find": "Buscar profesor",
+    "callError": {
+      "appointmentNotFound": "No encontramos esa reserva.",
+      "accessDenied": "Esa llamada pertenece a otra reserva.",
+      "notApproved": "Esa reserva aún no está confirmada, así que su llamada no está abierta.",
+      "timeInvalid": "{minutes, plural, one {Esa llamada no está abierta en este momento. Se abre # minuto antes del inicio.} other {Esa llamada no está abierta en este momento. Se abre # minutos antes del inicio.}}",
+      "roomInvalid": "Ese enlace de llamada no es válido."
+    },
+    "sent": {
+      "held": "Solicitud enviada. El monto está retenido en tu tarjeta, no cobrado: solo pagas si la confirman.",
+      "processing": "Gracias. En un momento tu solicitud aparecerá aquí como enviada; si no, recarga la página."
+    },
+    "empty": {
+      "title": "Aún no hay nada reservado",
+      "text": "Busca un profesor o un especialista, elige un horario y di qué quieres ver.",
+      "find": "Buscar especialista"
+    },
+    "upcoming": {
+      "title": "Próximas",
+      "none": "No hay nada próximo."
+    },
+    "earlier": "Anteriores"
+  }
+}

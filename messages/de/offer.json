@@ -1,0 +1,212 @@
+{
+  "types": {
+    "title": "Dein Angebot",
+    "new": "{meeting, select, lesson {Neuer Unterricht} other {Neue Terminart}}",
+    "empty": {
+      "title": "{meeting, select, lesson {Noch kein Unterricht angelegt} other {Noch keine Terminarten}}",
+      "text": "Leg los: ein Name, eine Dauer und ein Preis. {client, select, student {Deine Lernenden wählen erst aus, was sie buchen, und dann eine Zeit.} other {Deine Kundschaft wählt erst aus, was sie bucht, und dann eine Zeit.}}",
+      "add": "{meeting, select, lesson {Unterricht anlegen} other {Terminart anlegen}}"
+    },
+    "row": {
+      "forNew": "{client, select, student {Für neue Lernende} other {Für neue Kundschaft}}",
+      "off": "Aus",
+      "needsPro": "Braucht Pro",
+      "byCard": "{price} per Karte",
+      "paidDirectly": "{price}, direkt zu zahlen",
+      "change": "{name} ändern",
+      "offer": "{name} anbieten"
+    },
+    "dialog": {
+      "titleNew": "{meeting, select, lesson {Neuer Unterricht} other {Neue Terminart}}",
+      "titleChange": "{meeting, select, lesson {Diesen Unterricht ändern} other {Diese Terminart ändern}}",
+      "text": "{client, select, student {Deine Lernenden sehen Namen, Dauer und Preis, bevor sie eine Zeit wählen.} other {Deine Kundschaft sieht Namen, Dauer und Preis, bevor sie eine Zeit wählt.}}",
+      "name": "Name",
+      "nameExample": "{field, select, languages {Konversation} tutoring {Konversation} other {Strategiegespräch}}",
+      "length": "Dauer",
+      "price": "Preis (USD)",
+      "priceByCardLimits": "Per Karte: gratis (0) oder mindestens {min} und höchstens {max}.",
+      "priceLimits": "Ein Preis von 0 bis {max}.",
+      "priceFree": "Gratis: Niemand wird nach einer Karte gefragt.",
+      "priceWhole": "Der Preis für die ganze Buchung.",
+      "pay": {
+        "legend": "So wird bezahlt",
+        "card": "Per Karte, bei der Buchung",
+        "cardHint": "Über {brand}. Dein Anteil geht an deine Bank.",
+        "cardHintLater": "Geht los, sobald deine Auszahlungen eingerichtet sind.",
+        "direct": "Direkt an mich",
+        "directHint": "{client, select, student {Du und dein Gegenüber regelt das unter euch. Keine Gebühr.} other {Du und dein Gegenüber regelt das unter euch. Keine Gebühr.}}",
+        "untilPayouts": "Bis dahin wird der Preis angezeigt und direkt bezahlt. <link>Auszahlungen einrichten</link>"
+      },
+      "description": "Worum es geht <optional>(optional)</optional>",
+      "trial": {
+        "label": "{client, select, student {Probestunde, nur für neue Lernende} other {Probetermin, nur für neue Kundschaft}}",
+        "text": "Wird jeder Person einmal angeboten: für ihre erste Buchung bei dir.",
+        "needsPro": "Gehört zum Pro-Tarif. <link>Pro ansehen</link>"
+      }
+    },
+    "remove": {
+      "title": "„{name}“ entfernen?",
+      "text": "Der Link dazu funktioniert dann nicht mehr. Bestehende Buchungen bleiben in deinem Kalender. Für eine Pause schalte das Angebot lieber nur aus.",
+      "keep": "Behalten",
+      "removing": "Wird entfernt…"
+    },
+    "failed": {
+      "text": "Nichts hat sich geändert. Versuch es gleich noch einmal.",
+      "copy": "Link konnte nicht kopiert werden",
+      "save": "{meeting, select, lesson {Dieser Unterricht konnte nicht gespeichert werden} other {Diese Terminart konnte nicht gespeichert werden}}",
+      "toggle": "Ändern hat nicht geklappt",
+      "remove": "Entfernen hat nicht geklappt"
+    }
+  },
+  "place": {
+    "title": "Wo ihr euch trefft und wie man dich erreicht",
+    "text": "{client, select, student {Deine Lernenden sehen das erst, wenn ihre Buchung bestätigt ist, nie vorher.} other {Deine Kundschaft sieht das erst, wenn die Buchung bestätigt ist, nie vorher.}}",
+    "held": "{meeting, select, lesson {Wo der Unterricht stattfindet} other {Wo die Termine stattfinden}}",
+    "options": {
+      "room": {
+        "label": "Videoraum von {brand}",
+        "hint": "Ein Live-Videoraum, direkt in der Website. Nichts zu installieren, kein Konto nötig zum Beitreten."
+      },
+      "link": {
+        "label": "Mein eigener Link",
+        "hint": "Zoom, Google Meet, Teams oder was du sonst schon nutzt."
+      }
+    },
+    "link": {
+      "label": "Dein Link",
+      "invalid": "Füg einen Link ein, der mit https:// beginnt",
+      "help": "Derselbe Link gilt für jede Buchung. Einer einzelnen Buchung kannst du im Kalender einen anderen geben."
+    },
+    "contact": {
+      "label": "Wie man dich erreicht <optional>(optional)</optional>",
+      "placeholder": "Telegram @name, WhatsApp +… oder die E-Mail-Adresse, unter der du am schnellsten antwortest"
+    },
+    "pay": {
+      "label": "Wie man dich direkt bezahlt <optional>(optional)</optional>",
+      "placeholder": "Für direkt bezahlte Termine: Überweisung, PayPal, wann zu zahlen ist"
+    },
+    "checkLink": {
+      "title": "Prüfe den Link",
+      "text": "Er muss mit https:// beginnen"
+    },
+    "saved": {
+      "link": "Neue Buchungen finden hier statt: {place}.",
+      "room": "Neue Buchungen finden im Videoraum von {brand} statt."
+    },
+    "failed": {
+      "title": "Speichern hat nicht geklappt",
+      "text": "Nichts hat sich geändert. Versuch es gleich noch einmal."
+    }
+  },
+  "availability": {
+    "meta": {
+      "title": "Verfügbarkeit"
+    },
+    "kicker": "Buchungsseite",
+    "title": "Verfügbarkeit",
+    "text": "{client, select, student {Wann deine Lernenden dich buchen können und was dann passiert.} other {Wann deine Kundschaft dich buchen kann und was dann passiert.}}"
+  },
+  "hours": {
+    "weekly": {
+      "title": "Wöchentliche Zeiten",
+      "text": "{client, select, student {Wann deine Lernenden dich buchen können, jede Woche gleich.} other {Wann deine Kundschaft dich buchen kann, jede Woche gleich.}} <total>{hours} Std. pro Woche.</total>",
+      "textNothing": "{client, select, student {Wann deine Lernenden dich buchen können, jede Woche gleich.} other {Wann deine Kundschaft dich buchen kann, jede Woche gleich.}} <total>Noch nichts offen.</total>",
+      "unsaved": "Ungespeicherte Änderungen",
+      "save": "Zeiten speichern",
+      "start": "Das ist ein Vorschlag für den Anfang. Pass die Zeiten an und speichere dann: Vorher ist nichts offen.",
+      "zone": "Deine Zeitzone",
+      "zoneText": "Deine Zeiten gelten in dieser Zeitzone. Wer bucht, sieht sie in der eigenen.",
+      "copyMonday": "{monday} auf {tuesday}–{friday} übertragen",
+      "view": {
+        "label": "Ansicht",
+        "grid": "Raster",
+        "list": "Liste"
+      },
+      "tooMany": "{max, plural, one {Eine Woche fasst höchstens # einzelnen Zeitblock.} other {Eine Woche fasst höchstens # einzelne Zeitblöcke.}} Fass einige zusammen, bevor du weitere hinzufügst."
+    },
+    "paint": {
+      "hint": "<lead>Zieh über die Woche,</lead> <rest>um die Zeiten zu markieren, in denen du arbeitest. Beginnst du auf markierten Zeiten, löscht das Ziehen sie.</rest>",
+      "open": "Buchbar",
+      "showPart": "{from} bis {to} zeigen",
+      "showWhole": "Ganzen Tag zeigen",
+      "steps": "In Halbstundenschritten. Für genaue Minuten nimm die Liste."
+    },
+    "list": {
+      "closed": "Geschlossen",
+      "from": "{day}, von",
+      "until": "{day}, bis",
+      "remove": "Diese Zeiten entfernen: {day}",
+      "add": "Weitere Zeiten hinzufügen: {day}"
+    },
+    "problem": {
+      "fiveMinutes": "Nimm Zeiten im Fünf-Minuten-Takt: {first}, {second}, {third}.",
+      "endFirst": "Das Ende muss nach dem Beginn liegen.",
+      "overlap": "Diese Zeiten überschneiden sich.",
+      "missing": "Füll beide Zeiten aus."
+    },
+    "days": {
+      "title": "Freie Tage und einmalige Zeiten",
+      "text": "Ein einzelner Tag, der von deinen wöchentlichen Zeiten abweicht: ein Feiertag oder ein Tag mit anderen Zeiten.",
+      "closed": "Geschlossen",
+      "range": "{from} bis {to}",
+      "day": "Tag",
+      "kind": {
+        "label": "An diesem Tag",
+        "closed": "Geschlossen",
+        "hours": "Zu anderen Zeiten offen"
+      },
+      "from": "Von",
+      "until": "Bis"
+    },
+    "rules": {
+      "title": "So läuft das Buchen",
+      "text": "Was passiert, wenn jemand eine Zeit wählt, und welche Zeiten angeboten werden.",
+      "mode": {
+        "legend": "Eine neue Buchung ist",
+        "instant": {
+          "label": "Sofort bestätigt",
+          "hint": "{meeting, select, lesson {Die Zeit ist sofort vergeben. Per Karte bezahlter Unterricht wird bei der Buchung abgebucht.} other {Die Zeit ist sofort vergeben. Ein per Karte bezahlter Termin wird bei der Buchung abgebucht.}}"
+        },
+        "approval": {
+          "label": "Erst eine Anfrage",
+          "hint": "Du bestätigst jede einzeln oder lehnst sie ab. Auf der Karte wird der Betrag nur reserviert, bis du bestätigst."
+        }
+      },
+      "notice": {
+        "label": "Buchung spätestens",
+        "none": "Ohne Vorlauf",
+        "minutes": "{count, plural, one {# Minute vorher} other {# Minuten vorher}}",
+        "hours": "{count, plural, one {# Stunde vorher} other {# Stunden vorher}}",
+        "days": "{count, plural, one {# Tag vorher} other {# Tage vorher}}",
+        "weeks": "{count, plural, one {# Woche vorher} other {# Wochen vorher}}"
+      },
+      "horizon": {
+        "label": "Und frühestens",
+        "days": "{count, plural, one {# Tag vorher} other {# Tage vorher}}",
+        "weeks": "{count, plural, one {# Woche vorher} other {# Wochen vorher}}",
+        "months": "{count, plural, one {# Monat vorher} other {# Monate vorher}}"
+      },
+      "buffer": {
+        "label": "Zwischen Terminen",
+        "none": "Keine Pause",
+        "minutes": "{count, plural, one {# Minute} other {# Minuten}}"
+      },
+      "halfHour": "{meeting, select, lesson {Unterricht beginnt zur vollen oder halben Stunde, innerhalb deiner Zeiten.} other {Termine beginnen zur vollen oder halben Stunde, innerhalb deiner Zeiten.}}"
+    },
+    "toast": {
+      "check": "Prüfe deine Zeiten",
+      "hoursFailed": "Deine Zeiten konnten nicht gespeichert werden",
+      "hoursSaved": "Zeiten gespeichert",
+      "hoursSavedText": "Deine Buchungsseite zeigt daraus freie Zeiten, in der Zeitzone {zone}.",
+      "dayFailed": "Dieser Tag konnte nicht gespeichert werden",
+      "rulesFailed": "Speichern hat nicht geklappt",
+      "nothingChanged": "Nichts hat sich geändert. Versuch es gleich noch einmal."
+    }
+  },
+  "grid": {
+    "off": "Aus",
+    "hours": "{hours} Std.",
+    "range": "{from} – {to}",
+    "cell": "{state, select, open {{day} {time}, buchbar} other {{day} {time}, geschlossen}}"
+  }
+}

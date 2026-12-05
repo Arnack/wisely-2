@@ -1,0 +1,204 @@
+{
+  "page": {
+    "kicker": "スケジュール",
+    "title": "{meeting, select, lesson {あなたのレッスン} other {あなたのセッション}}",
+    "setupTitle": "予約受付ページを設定しましょう",
+    "status": {
+      "notOpen": "準備中",
+      "open": "予約受付中",
+      "closed": "予約受付停止中"
+    },
+    "place": {
+      "room": "{brand}のルーム"
+    },
+    "setup": {
+      "label": "はじめに",
+      "offer": {
+        "title": "{meeting, select, lesson {レッスンを追加} other {セッションを追加}}",
+        "text": "名前、長さ、料金を決めます。あとから増やせます。",
+        "action": "{meeting, select, lesson {レッスンを追加} other {セッションを追加}}"
+      },
+      "hours": {
+        "title": "受付時間を設定",
+        "text": "{client, select, student {生徒があなたを予約できる曜日と時間です。} other {クライアントがあなたを予約できる曜日と時間です。}}",
+        "action": "時間を設定"
+      },
+      "link": {
+        "title": "リンクを送る",
+        "text": "{client, select, student {生徒が時間を選んで予約します。生徒側にアカウントは必要ありません。} other {クライアントが時間を選んで予約します。クライアント側にアカウントは必要ありません。}}"
+      }
+    },
+    "stats": {
+      "earned": {
+        "label": "収入",
+        "hint": "{meeting, select, lesson {{count, plural, other {有料レッスン#回分のあなたの取り分}}} other {{count, plural, other {有料セッション#回分のあなたの取り分}}}} · <link>振込</link>"
+      },
+      "held": {
+        "label": "{meeting, select, lesson {レッスン} other {セッション}}",
+        "hint": "実施済み"
+      },
+      "rating": {
+        "label": "評価",
+        "hint": "{count, plural, other {#件のレビュー}}"
+      }
+    }
+  },
+  "list": {
+    "view": {
+      "label": "表示",
+      "week": "週",
+      "list": "リスト"
+    },
+    "toConfirm": "承認待ち · {count}",
+    "dialog": {
+      "title": "予約",
+      "description": "予約の内容と、この予約に対してできること。"
+    },
+    "tabs": {
+      "upcoming": "今後",
+      "past": "過去",
+      "cancelled": "キャンセル"
+    },
+    "day": "{day, select, today {今日 · {date}} tomorrow {明日 · {date}} other {{date}}}",
+    "empty": {
+      "upcoming": {
+        "title": "{meeting, select, lesson {今後のレッスンはありません} other {今後のセッションはありません}}",
+        "text": "{client, select, student {生徒があなたのリンクから時間を予約すると、ここに表示されます。} other {クライアントがあなたのリンクから時間を予約すると、ここに表示されます。}}"
+      },
+      "past": {
+        "title": "{meeting, select, lesson {実施済みのレッスンはまだありません} other {実施済みのセッションはまだありません}}"
+      },
+      "cancelled": {
+        "title": "お断り、キャンセル、期限切れになった予約はありません",
+        "text": "{meeting, select, lesson {成立しなかったレッスンは、ここに残ります。} other {成立しなかったセッションは、ここに残ります。}}"
+      }
+    }
+  },
+  "week": {
+    "label": "週の予定",
+    "range": "{from}〜{to}",
+    "thisWeek": "今週",
+    "before": "前の週",
+    "after": "次の週",
+    "slot": "{day} {time}にセッションを追加",
+    "block": {
+      "noName": "クライアント",
+      "label": "{name}、{title}、{time}",
+      "labelRequest": "{name}、{title}、{time}、あなたの承認待ち"
+    },
+    "legend": {
+      "hours": "受付時間",
+      "confirmed": "確定",
+      "toConfirm": "承認待ち",
+      "owed": "直接払い（支払い未記録）",
+      "hint": "空いている時間を選ぶと、自分でセッションを追加できます。時刻は{zone}時間です。"
+    }
+  },
+  "add": {
+    "open": "セッションを追加",
+    "title": "{meeting, select, lesson {レッスンを追加} other {セッションを追加}}",
+    "description": "メッセージなどで決めた時間を入れられます。その時間は、すぐに空き時間から外れます。",
+    "who": {
+      "legend": "相手",
+      "switch": "誰の予約か",
+      "client": "{client, select, student {生徒} other {クライアント}}",
+      "new": "新しい人",
+      "select": "{client, select, student {あなたの生徒} other {あなたのクライアント}}",
+      "name": "名前",
+      "email": "メールアドレス<optional>（任意）</optional>",
+      "added": "{client, select, student {生徒の一覧に追加されます。} other {クライアントの一覧に追加されます。}}"
+    },
+    "what": {
+      "legend": "内容",
+      "group": "{meeting, select, lesson {レッスンの種類} other {セッションの種類}}",
+      "other": "その他",
+      "otherHint": "名前と長さを自由に決める",
+      "name": "名前",
+      "namePlaceholder": "模擬面接",
+      "minutes": "長さ（分）",
+      "minutesError": "10分〜8時間の範囲で、5分単位で指定してください。"
+    },
+    "when": {
+      "legend": "日時",
+      "day": "日付",
+      "starts": "開始",
+      "ends": "{time}に終了",
+      "zone": "あなたのタイムゾーン（{zone}）での時刻です。",
+      "repeat": {
+        "label": "頻度",
+        "once": "1回だけ",
+        "weekly": "毎週"
+      },
+      "weeks": "<stepper></stepper><word>{count, plural, other {週間}}</word>",
+      "fewer": "1週間減らす",
+      "more": "1週間増やす",
+      "series": "毎週{weekday}の{time}、{date}まで。",
+      "checking": "スケジュールを確認しています…",
+      "free": "この時間に、ほかの予約はありません。自分で追加する場合は、受付時間の外でもかまいません。",
+      "freeWeekly": "どの時間にも、ほかの予約はありません。自分で追加する場合は、受付時間の外でもかまいません。"
+    },
+    "times": {
+      "none": "この時間には入れられません：{times}。",
+      "noneWeekly": "どの時間にも入れられません：{times}。",
+      "leftOut": "除外した日時：{times}。",
+      "reason": {
+        "past": "{date}（すでに過ぎています）",
+        "far": "{date}（1年以上先です）",
+        "taken": "{date}（予約が入っています）",
+        "dayOff": "{date}（休みの日です）"
+      }
+    },
+    "where": {
+      "legend": "場所",
+      "group": "通話の場所",
+      "usual": "いつもどおり",
+      "link": "別のリンク",
+      "linkHint": "Zoom、Meetなど",
+      "linkLabel": "通話リンク",
+      "linkError": "https:// で始まる必要があります"
+    },
+    "pay": {
+      "legend": "支払い",
+      "direct": "直接受け取る",
+      "free": "無料",
+      "afterPrice": "{meeting, select, lesson {レッスン1回あたりの料金です。手数料はかかりません。{name}さんがあなたに直接支払い、支払い済みの記録は1回ごとにあなたがつけます。} other {セッション1回あたりの料金です。手数料はかかりません。{name}さんがあなたに直接支払い、支払い済みの記録は1回ごとにあなたがつけます。}}",
+      "afterPriceNoName": "{meeting, select, lesson {{client, select, student {レッスン1回あたりの料金です。手数料はかかりません。生徒があなたに直接支払い、支払い済みの記録は1回ごとにあなたがつけます。} other {レッスン1回あたりの料金です。手数料はかかりません。クライアントがあなたに直接支払い、支払い済みの記録は1回ごとにあなたがつけます。}}} other {{client, select, student {セッション1回あたりの料金です。手数料はかかりません。生徒があなたに直接支払い、支払い済みの記録は1回ごとにあなたがつけます。} other {セッション1回あたりの料金です。手数料はかかりません。クライアントがあなたに直接支払い、支払い済みの記録は1回ごとにあなたがつけます。}}}}",
+      "freeText": "あなたにも{name}さんにも、未払いとして表示されるものはありません。",
+      "freeTextNoName": "{client, select, student {あなたにも生徒にも、未払いとして表示されるものはありません。} other {あなたにもクライアントにも、未払いとして表示されるものはありません。}}"
+    },
+    "link": {
+      "email": "予約のリンクを{name}さんにメールで送る",
+      "emailNoName": "{client, select, student {予約のリンクを生徒にメールで送る} other {予約のリンクをクライアントにメールで送る}}",
+      "emailHint": "相手はリンクから、参加、カレンダーへの追加、キャンセルができます。",
+      "later": "追加すると、{name}さん専用の予約リンクが表示されます。メッセージで送ってください。相手はリンクから、参加、カレンダーへの追加、キャンセルができます。",
+      "laterNoName": "{client, select, student {追加すると、生徒専用の予約リンクが表示されます。メッセージで送ってください。相手はリンクから、参加、カレンダーへの追加、キャンセルができます。} other {追加すると、クライアント専用の予約リンクが表示されます。メッセージで送ってください。相手はリンクから、参加、カレンダーへの追加、キャンセルができます。}}"
+    },
+    "submit": {
+      "adding": "追加しています…",
+      "add": "{meeting, select, lesson {{count, plural, =0 {レッスンを追加} =1 {レッスンを追加} other {レッスンを#件追加}}} other {{count, plural, =0 {セッションを追加} =1 {セッションを追加} other {セッションを#件追加}}}}"
+    },
+    "done": {
+      "title": "{count, plural, =1 {スケジュールに追加しました} other {すべてスケジュールに追加しました}}",
+      "text": "{name}さんは、下のリンクから参加、カレンダーへの追加、キャンセルができます。",
+      "textNoName": "{client, select, student {生徒は、下のリンクから参加、カレンダーへの追加、キャンセルができます。} other {クライアントは、下のリンクから参加、カレンダーへの追加、キャンセルができます。}}",
+      "when": "{date} {start}〜{end}",
+      "emailed": "{name}さんに、リンクをメールで送りました。あなたから送ることもできます。",
+      "emailedNoName": "{client, select, student {生徒に、リンクをメールで送りました。あなたから送ることもできます。} other {クライアントに、リンクをメールで送りました。あなたから送ることもできます。}}",
+      "notEmailed": "{count, plural, =1 {メールは送信されていません。リンクは、あなたから{name}さんにメッセージで送ってください。} other {メールは送信されていません。それぞれのリンクを、あなたから{name}さんにメッセージで送ってください。}}",
+      "notEmailedNoName": "{client, select, student {{count, plural, =1 {メールは送信されていません。リンクは、あなたから生徒にメッセージで送ってください。} other {メールは送信されていません。それぞれのリンクを、あなたから生徒にメッセージで送ってください。}}} other {{count, plural, =1 {メールは送信されていません。リンクは、あなたからクライアントにメッセージで送ってください。} other {メールは送信されていません。それぞれのリンクを、あなたからクライアントにメッセージで送ってください。}}}}",
+      "copy": "{count, plural, =1 {{name}さんのリンクをコピー} other {日時とリンクをコピー}}",
+      "copyNoName": "{client, select, student {{count, plural, =1 {生徒のリンクをコピー} other {日時とリンクをコピー}}} other {{count, plural, =1 {クライアントのリンクをコピー} other {日時とリンクをコピー}}}}",
+      "copyLine": "{date} {time}：{link}"
+    },
+    "error": {
+      "title": "追加できませんでした",
+      "failed": "何も追加されていません。少し待ってからもう一度お試しください。",
+      "connection": "インターネット接続を確認して、もう一度お試しください。",
+      "missing": "相手、内容、日時を入力してください。",
+      "price": "料金は0〜{max}の範囲で入力してください。",
+      "link": "通話リンクは https:// で始まります",
+      "copyTitle": "コピーできませんでした",
+      "copyText": "リンクを選択して、手動でコピーしてください。"
+    }
+  }
+}

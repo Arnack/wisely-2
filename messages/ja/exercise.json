@@ -76,5 +76,13 @@
       "allExercises": "すべての練習問題",
       "startLesson": "レッスンを開始"
     }
+  },
+  "kind": {
+    "choice": "選択",
+    "gaps": "入力",
+    "bank": "単語ドラッグ",
+    "pairs": "ペア合わせ",
+    "order": "並べ替え",
+    "groups": "分類"
   }
 }

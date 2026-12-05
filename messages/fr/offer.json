@@ -1,0 +1,212 @@
+{
+  "types": {
+    "title": "Ce que vous proposez",
+    "new": "{meeting, select, lesson {Nouveau cours} other {Nouvelle séance}}",
+    "empty": {
+      "title": "{meeting, select, lesson {Pas encore de cours} other {Pas encore de séances}}",
+      "text": "Pour commencer, il suffit d’un nom, d’une durée et d’un prix. {client, select, student {Vos élèves choisissent d’abord quoi réserver, puis un créneau.} other {Vos clients choisissent d’abord quoi réserver, puis un créneau.}}",
+      "add": "{meeting, select, lesson {Ajouter un cours} other {Ajouter une séance}}"
+    },
+    "row": {
+      "forNew": "{client, select, student {Pour les nouveaux élèves} other {Pour les nouveaux clients}}",
+      "off": "En pause",
+      "needsPro": "Pro requis",
+      "byCard": "{price} par carte",
+      "paidDirectly": "{price}, en paiement direct",
+      "change": "Modifier {name}",
+      "offer": "Proposer {name}"
+    },
+    "dialog": {
+      "titleNew": "{meeting, select, lesson {Nouveau cours} other {Nouvelle séance}}",
+      "titleChange": "{meeting, select, lesson {Modifier ce cours} other {Modifier cette séance}}",
+      "text": "{client, select, student {Vos élèves voient le nom, la durée et le prix avant de choisir un créneau.} other {Vos clients voient le nom, la durée et le prix avant de choisir un créneau.}}",
+      "name": "Nom",
+      "nameExample": "{field, select, languages {Conversation} tutoring {Conversation} other {Séance de stratégie}}",
+      "length": "Durée",
+      "price": "Prix (USD)",
+      "priceByCardLimits": "Par carte : gratuit (0) ou au moins {min}, et au plus {max}.",
+      "priceLimits": "Un prix de 0 à {max}.",
+      "priceFree": "Gratuit : aucune carte n’est demandée.",
+      "priceWhole": "Le prix de la réservation entière.",
+      "pay": {
+        "legend": "Mode de paiement",
+        "card": "Par carte, à la réservation",
+        "cardHint": "Via {brand}. Votre part arrive sur votre compte bancaire.",
+        "cardHintLater": "Démarre une fois vos versements configurés.",
+        "direct": "Directement à moi",
+        "directHint": "{client, select, student {Vous vous arrangez directement avec votre élève. Sans frais.} other {Vous vous arrangez directement avec votre client. Sans frais.}}",
+        "untilPayouts": "D’ici là, le prix est affiché et réglé directement. <link>Configurer les versements</link>"
+      },
+      "description": "Description <optional>(facultatif)</optional>",
+      "trial": {
+        "label": "{client, select, student {Un essai, réservé aux nouveaux élèves} other {Un essai, réservé aux nouveaux clients}}",
+        "text": "Proposé une seule fois à chaque personne : pour sa première réservation avec vous.",
+        "needsPro": "Fait partie de la formule Pro. <link>Voir Pro</link>"
+      }
+    },
+    "remove": {
+      "title": "Supprimer « {name} » ?",
+      "text": "Son lien cesse de fonctionner. Les réservations déjà prises restent dans votre planning. Pour une simple pause, mieux vaut désactiver que supprimer.",
+      "keep": "Garder",
+      "removing": "Suppression…"
+    },
+    "failed": {
+      "text": "Rien n’a changé. Réessayez dans un instant.",
+      "copy": "Impossible de copier le lien",
+      "save": "{meeting, select, lesson {Impossible d’enregistrer ce cours} other {Impossible d’enregistrer cette séance}}",
+      "toggle": "Modification impossible",
+      "remove": "Suppression impossible"
+    }
+  },
+  "place": {
+    "title": "Où vous vous retrouvez, et comment vous joindre",
+    "text": "{client, select, student {Vos élèves voient ceci une fois leur réservation confirmée, jamais avant.} other {Vos clients voient ceci une fois leur réservation confirmée, jamais avant.}}",
+    "held": "{meeting, select, lesson {Les cours ont lieu} other {Les séances ont lieu}}",
+    "options": {
+      "room": {
+        "label": "Dans la salle {brand}",
+        "hint": "Une salle vidéo en direct, intégrée au site. Rien à installer, aucun compte nécessaire pour rejoindre."
+      },
+      "link": {
+        "label": "Avec mon propre lien",
+        "hint": "Zoom, Google Meet, Teams ou tout autre outil que vous utilisez déjà."
+      }
+    },
+    "link": {
+      "label": "Votre lien",
+      "invalid": "Collez un lien qui commence par https://",
+      "help": "Le même lien sert pour toutes les réservations. Depuis votre planning, vous pouvez en donner un autre à une réservation précise."
+    },
+    "contact": {
+      "label": "Comment vous joindre <optional>(facultatif)</optional>",
+      "placeholder": "Telegram @nom, WhatsApp +…, ou l’e-mail auquel vous répondez le plus vite"
+    },
+    "pay": {
+      "label": "Comment vous payer directement <optional>(facultatif)</optional>",
+      "placeholder": "Pour les paiements directs : virement, PayPal, quand payer"
+    },
+    "checkLink": {
+      "title": "Vérifiez le lien",
+      "text": "Il doit commencer par https://"
+    },
+    "saved": {
+      "link": "Les nouvelles réservations ont lieu sur {place}.",
+      "room": "Les nouvelles réservations ont lieu dans la salle {brand}."
+    },
+    "failed": {
+      "title": "Enregistrement impossible",
+      "text": "Rien n’a changé. Réessayez dans un instant."
+    }
+  },
+  "availability": {
+    "meta": {
+      "title": "Disponibilités"
+    },
+    "kicker": "Page de réservation",
+    "title": "Disponibilités",
+    "text": "{client, select, student {Quand vos élèves peuvent réserver avec vous, et ce qui se passe ensuite.} other {Quand vos clients peuvent réserver avec vous, et ce qui se passe ensuite.}}"
+  },
+  "hours": {
+    "weekly": {
+      "title": "Horaires de la semaine",
+      "text": "{client, select, student {Quand vos élèves peuvent réserver avec vous, à l’identique chaque semaine.} other {Quand vos clients peuvent réserver avec vous, à l’identique chaque semaine.}} <total>{hours} h par semaine.</total>",
+      "textNothing": "{client, select, student {Quand vos élèves peuvent réserver avec vous, à l’identique chaque semaine.} other {Quand vos clients peuvent réserver avec vous, à l’identique chaque semaine.}} <total>Rien d’ouvert pour l’instant.</total>",
+      "unsaved": "Non enregistré",
+      "save": "Enregistrer les horaires",
+      "start": "Ces horaires sont un point de départ. Adaptez-les, puis enregistrez : rien n’est ouvert tant que ce n’est pas fait.",
+      "zone": "Votre fuseau horaire",
+      "zoneText": "Vos horaires sont dans ce fuseau. Chaque personne qui réserve les voit dans le sien.",
+      "copyMonday": "Copier {monday} sur {tuesday}–{friday}",
+      "view": {
+        "label": "Affichage",
+        "grid": "Grille",
+        "list": "Liste"
+      },
+      "tooMany": "{max, plural, one {Une semaine contient au plus # plage distincte.} other {Une semaine contient au plus # plages distinctes.}} Regroupez-en quelques-unes avant d’en ajouter."
+    },
+    "paint": {
+      "hint": "<lead>Faites glisser sur la semaine</lead> <rest>pour marquer vos heures de travail. Partez d’heures déjà marquées et le geste les efface.</rest>",
+      "open": "Ouvert à la réservation",
+      "showPart": "Afficher de {from} à {to}",
+      "showWhole": "Afficher toute la journée",
+      "steps": "Par pas d’une demi-heure. Pour des minutes précises, passez par la liste."
+    },
+    "list": {
+      "closed": "Fermé",
+      "from": "{day}, début",
+      "until": "{day}, fin",
+      "remove": "Supprimer ces horaires le {day}",
+      "add": "Ajouter des horaires le {day}"
+    },
+    "problem": {
+      "fiveMinutes": "Utilisez des minutes multiples de cinq : {first}, {second}, {third}.",
+      "endFirst": "La fin doit venir après le début.",
+      "overlap": "Ces horaires se chevauchent.",
+      "missing": "Renseignez les deux heures."
+    },
+    "days": {
+      "title": "Jours de repos et horaires ponctuels",
+      "text": "Un jour précis qui diffère de vos horaires de la semaine : un congé, ou un jour avec d’autres horaires.",
+      "closed": "Fermé",
+      "range": "{from} – {to}",
+      "day": "Jour",
+      "kind": {
+        "label": "Ce jour-là, c’est",
+        "closed": "Fermé",
+        "hours": "Ouvert à d’autres horaires"
+      },
+      "from": "Début",
+      "until": "Fin"
+    },
+    "rules": {
+      "title": "Règles de réservation",
+      "text": "Ce qui se passe quand quelqu’un choisit un créneau, et quels créneaux lui sont proposés.",
+      "mode": {
+        "legend": "Une nouvelle réservation est",
+        "instant": {
+          "label": "Confirmée aussitôt",
+          "hint": "{meeting, select, lesson {Le créneau est acquis tout de suite. Un cours payé par carte est débité à la réservation.} other {Le créneau est acquis tout de suite. Une séance payée par carte est débitée à la réservation.}}"
+        },
+        "approval": {
+          "label": "Une demande que je confirme",
+          "hint": "Vous confirmez ou refusez chaque demande. La carte est seulement bloquée jusqu’à votre confirmation."
+        }
+      },
+      "notice": {
+        "label": "Réserver au moins",
+        "none": "Sans délai",
+        "minutes": "{count, plural, one {# minute à l’avance} other {# minutes à l’avance}}",
+        "hours": "{count, plural, one {# heure à l’avance} other {# heures à l’avance}}",
+        "days": "{count, plural, one {# jour à l’avance} other {# jours à l’avance}}",
+        "weeks": "{count, plural, one {# semaine à l’avance} other {# semaines à l’avance}}"
+      },
+      "horizon": {
+        "label": "Et au plus",
+        "days": "{count, plural, one {# jour à l’avance} other {# jours à l’avance}}",
+        "weeks": "{count, plural, one {# semaine à l’avance} other {# semaines à l’avance}}",
+        "months": "{count, plural, one {# mois à l’avance} other {# mois à l’avance}}"
+      },
+      "buffer": {
+        "label": "Entre deux séances",
+        "none": "Sans pause",
+        "minutes": "{count, plural, one {# minute} other {# minutes}}"
+      },
+      "halfHour": "{meeting, select, lesson {Les cours commencent à l’heure pile ou à la demie, dans vos horaires.} other {Les séances commencent à l’heure pile ou à la demie, dans vos horaires.}}"
+    },
+    "toast": {
+      "check": "Vérifiez vos horaires",
+      "hoursFailed": "Impossible d’enregistrer vos horaires",
+      "hoursSaved": "Horaires enregistrés",
+      "hoursSavedText": "Votre page de réservation en tire ses créneaux libres, à l’heure du fuseau {zone}.",
+      "dayFailed": "Impossible d’enregistrer ce jour",
+      "rulesFailed": "Enregistrement impossible",
+      "nothingChanged": "Rien n’a changé. Réessayez dans un instant."
+    }
+  },
+  "grid": {
+    "off": "Repos",
+    "hours": "{hours} h",
+    "range": "{from} – {to}",
+    "cell": "{state, select, open {{day} {time}, ouvert} other {{day} {time}, fermé}}"
+  }
+}

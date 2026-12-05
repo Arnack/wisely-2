@@ -1,0 +1,316 @@
+{
+  "loading": "正在加载",
+  "booking": {
+    "yourClient": "{client, select, student {你的学生} other {你的客户}}",
+    "trial": "{meeting, select, lesson {试听课} other {体验会面}}",
+    "startsIn": {
+      "minutes": "{minutes} 分钟后开始",
+      "hoursMinutes": "{hours} 小时 {minutes} 分钟后开始"
+    },
+    "money": {
+      "awaiting": "{price} · 付款未完成",
+      "forClient": {
+        "lateCancel": "{hours, plural, other {已支付 {price} · 取消时距离开始已不足 # 小时，不予退款}}",
+        "held": "已预授权 {price} · 确认后才会扣款",
+        "paid": "已支付 {price}",
+        "released": "{price} · 预授权已解除，没有扣款",
+        "refunded": "已退款 {amount}",
+        "refundedFeeKept": "已退款 {amount} · 服务费不予退还"
+      },
+      "forExpert": {
+        "lateCancel": {
+          "sent": "{client, select, student {已支付 {price} · 学生临时取消，你的 {share} 已发出} other {已支付 {price} · 客户临时取消，你的 {share} 已发出}}",
+          "batched": "{client, select, student {已支付 {price} · 学生临时取消，你的 {share} 已计入一笔银行打款} other {已支付 {price} · 客户临时取消，你的 {share} 已计入一笔银行打款}}",
+          "due": "{client, select, student {已支付 {price} · 学生临时取消，你的 {share} 仍会照常发出} other {已支付 {price} · 客户临时取消，你的 {share} 仍会照常发出}}"
+        },
+        "lateCancelShareUnknown": {
+          "sent": "{client, select, student {已支付 {price} · 学生临时取消，你的那份已发出} other {已支付 {price} · 客户临时取消，你的那份已发出}}",
+          "batched": "{client, select, student {已支付 {price} · 学生临时取消，你的那份已计入一笔银行打款} other {已支付 {price} · 客户临时取消，你的那份已计入一笔银行打款}}",
+          "due": "{client, select, student {已支付 {price} · 学生临时取消，你的那份仍会照常发出} other {已支付 {price} · 客户临时取消，你的那份仍会照常发出}}"
+        },
+        "held": "{meeting, select, lesson {已在学生的银行卡上预授权 {price} · 课后你将收到 {share}} other {已在客户的银行卡上预授权 {price} · 会面后你将收到 {share}}}",
+        "heldShareUnknown": "{meeting, select, lesson {已在学生的银行卡上预授权 {price} · 课后你将收到你的那份} other {已在客户的银行卡上预授权 {price} · 会面后你将收到你的那份}}",
+        "paid": {
+          "sent": "已支付 {price} · 你的 {share} 已发出",
+          "batched": "已支付 {price} · 你的 {share} 已计入一笔银行打款",
+          "due": "{meeting, select, lesson {已支付 {price} · 你的 {share} 将在课后发出} other {已支付 {price} · 你的 {share} 将在会面后发出}}"
+        },
+        "paidShareUnknown": {
+          "sent": "已支付 {price} · 你的那份已发出",
+          "batched": "已支付 {price} · 你的那份已计入一笔银行打款",
+          "due": "{meeting, select, lesson {已支付 {price} · 你的那份将在课后发出} other {已支付 {price} · 你的那份将在会面后发出}}"
+        },
+        "released": "{price} · 预授权已解除，没有扣款",
+        "refunded": "{client, select, student {已向学生退款 {amount}} other {已向客户退款 {amount}}}"
+      }
+    },
+    "direct": {
+      "paid": "{price}，直接支付",
+      "marked": "{price}，直接支付 · 已标记为已付款",
+      "notMarked": "{price}，直接支付 · 尚未标记为已付款",
+      "mark": "标记为已付款",
+      "undo": "撤销",
+      "markedToast": "已标记为已付款",
+      "unmarkedToast": "已标记为未付款"
+    },
+    "failure": {
+      "holdLost": {
+        "title": "银行卡的预授权已过期",
+        "description": "请求已关闭，没有产生任何扣款。这个时间已重新开放。"
+      },
+      "notNow": {
+        "title": "这个操作已无法进行",
+        "description": "这次预约的状态已经变了。没有任何更改。"
+      },
+      "changed": {
+        "title": "这次预约刚刚发生了变化",
+        "description": "没有执行任何操作。请重新查看后再试。"
+      },
+      "paymentUnavailable": {
+        "title": "目前无法使用支付功能"
+      },
+      "other": {
+        "title": "无法更新这次预约"
+      },
+      "notSaved": {
+        "title": "无法保存"
+      },
+      "nothingChanged": "没有任何更改。请稍后再试。"
+    },
+    "answer": {
+      "approve": "确认",
+      "approveCharge": "确认并扣款 {price}",
+      "decline": "拒绝",
+      "confirmed": {
+        "title": "预约已确认",
+        "charged": "{client, select, student {学生的银行卡已扣款。通话链接就在这次预约里。} other {客户的银行卡已扣款。通话链接就在这次预约里。}}",
+        "free": "通话链接就在这次预约里。"
+      },
+      "declined": {
+        "title": "请求已拒绝",
+        "holdReleased": "{client, select, student {学生银行卡的预授权已解除。} other {客户银行卡的预授权已解除。}}",
+        "seen": "{client, select, student {学生会看到请求已被拒绝。} other {客户会看到请求已被拒绝。}}"
+      }
+    },
+    "cancel": {
+      "request": "取消请求",
+      "booking": "取消预约",
+      "meeting": "{meeting, select, lesson {取消课程} other {取消会面}}",
+      "titleRequest": "要取消这个请求吗？",
+      "titleMeeting": "{meeting, select, lesson {要取消本次课程吗？} other {要取消本次会面吗？}}",
+      "keep": "暂不取消",
+      "note": {
+        "timeOpens": "这个时间将开放给其他人预约。",
+        "nothingHeld": "你的银行卡没有被预授权。这个时间将开放给其他人预约。",
+        "holdReleased": "银行卡的预授权将被解除，不会产生任何扣款。",
+        "refundByExpert": "{meeting, select, lesson {学生将获得全额退款（含服务费），本次课程你不会收到款项。} other {客户将获得全额退款（含服务费），本次会面你不会收到款项。}}",
+        "refund": "{amount} 将退回你的银行卡。{fee} 的服务费不予退还。",
+        "noRefund": "{hours, plural, other {距离开始已不足 # 小时，因此 {price} 不予退还。}}"
+      },
+      "doneByExpert": "{meeting, select, lesson {课程已取消} other {会面已取消}}",
+      "doneByClient": "预约已取消"
+    },
+    "pay": {
+      "finish": "完成付款",
+      "note": "{pro, select, tutor {银行卡预授权完成后，老师才会看到你的请求。} coach {银行卡预授权完成后，教练才会看到你的请求。} consultant {银行卡预授权完成后，顾问才会看到你的请求。} other {银行卡预授权完成后，专家才会看到你的请求。}}未完成的付款会在半小时后作废。"
+    },
+    "notes": {
+      "button": "笔记",
+      "buttonSent": "笔记 · 已发送",
+      "buttonNotSent": "笔记 · 未发送",
+      "from": "来自{name}的笔记",
+      "fromText": "{meeting, select, lesson {来自本次课程。} other {来自本次会面。}}",
+      "for": "给{name}的笔记",
+      "forText": "{meeting, select, lesson {本次课程讲过的内容、生词和作业。} other {本次会面谈过的内容、生词和作业。}}"
+    },
+    "exercises": {
+      "button": "练习",
+      "buttonCount": "练习 · {count}",
+      "buttonDone": "练习 · 已完成",
+      "buttonProgress": "练习 · 已完成 {done}/{total}",
+      "for": "给{name}的练习",
+      "forText": "{meeting, select, lesson {供对方课后自己完成。每个练习一经检查，就会立即判定对错。} other {供对方会面后自己完成。每个练习一经检查，就会立即判定对错。}}"
+    },
+    "place": {
+      "room": "{brand} 房间",
+      "title": "{meeting, select, lesson {本次课程的地点} other {本次会面的地点}}",
+      "text": "留空则使用 {brand} 房间；也可以粘贴你自己的链接：Zoom、Google Meet 等都行。{client, select, student {你的学生会在自己的预约详情页上看到它。} other {你的客户会在自己的预约详情页上看到它。}}",
+      "link": "链接",
+      "checkLink": {
+        "title": "请检查链接",
+        "description": "必须以 https:// 开头"
+      },
+      "heldOn": "地点：{place}",
+      "heldInRoom": "地点：{brand} 房间"
+    },
+    "rated": "{meeting, select, lesson {学生给本次课程打了 {rating} 分（满分 5 分）} other {客户给本次会面打了 {rating} 分（满分 5 分）}}"
+  },
+  "review": {
+    "rated": "{meeting, select, lesson {你给本次课程打了 {rating} 分（满分 5 分）} other {你给本次会面打了 {rating} 分（满分 5 分）}}",
+    "change": "修改",
+    "question": "{meeting, select, lesson {你与{name}的这次课程怎么样？} other {你与{name}的这次会面怎么样？}}",
+    "star": "{rating} 分（满分 5 分）：{word}",
+    "word": {
+      "poor": "差",
+      "fair": "一般",
+      "good": "好",
+      "veryGood": "很好",
+      "excellent": "非常好"
+    },
+    "comment": {
+      "label": "愿意的话，写几句",
+      "placeholder": "哪些地方有帮助，哪些地方还可以更好",
+      "shown": "会显示在{name}的页面上，不带你的名字。"
+    },
+    "send": "提交评价",
+    "save": "保存修改",
+    "saved": {
+      "title": "评价已保存",
+      "text": "谢谢。这能帮助其他人选择{name}。"
+    },
+    "failed": {
+      "title": "无法保存你的评价",
+      "tooEarly": "{meeting, select, lesson {课程结束后才能评价。} other {会面结束后才能评价。}}",
+      "notSaved": "没有保存任何内容。请稍后再试。",
+      "connection": "请检查网络连接后重试。"
+    }
+  },
+  "notesEditor": {
+    "failed": "无法打开笔记。",
+    "opening": "正在打开…",
+    "notes": {
+      "label": "笔记",
+      "placeholder": "讲了什么、哪些做得好、还需要加强什么。"
+    },
+    "words": {
+      "label": "生词<hint> · 每行一个</hint>",
+      "placeholder": "off the beaten track：人迹罕至的地方"
+    },
+    "homework": {
+      "label": "作业<hint> · 每行一项</hint>",
+      "placeholder": "用 since 和 for 造五个句子"
+    },
+    "notSaved": "未保存。你继续输入时会再次尝试。",
+    "refused": {
+      "tooLong": "内容超出了笔记的长度上限。",
+      "empty": "发送前请先写点内容。",
+      "notConfirmed": "只有已确认的会面才能写笔记。"
+    },
+    "send": "发送给{name}",
+    "draft": "{meeting, select, lesson {发送之前，{name}什么都看不到。发送后，笔记会显示在本次课程的预约详情页上。} other {发送之前，{name}什么都看不到。发送后，笔记会显示在本次会面的预约详情页上。}}",
+    "sent": "已发送。{meeting, select, lesson {{name}可以在本次课程的预约详情页上读到，你在这里的修改对方也会立即看到。} other {{name}可以在本次会面的预约详情页上读到，你在这里的修改对方也会立即看到。}}",
+    "sentEmailed": "已发送，并已发邮件通知。{meeting, select, lesson {{name}可以在本次课程的预约详情页上读到，你在这里的修改对方也会立即看到。} other {{name}可以在本次会面的预约详情页上读到，你在这里的修改对方也会立即看到。}}"
+  },
+  "homework": {
+    "failed": "无法打开练习。",
+    "opening": "正在打开…",
+    "kind": {
+      "choice": "选择",
+      "gaps": "填空",
+      "bank": "拖放单词",
+      "pairs": "配对",
+      "order": "排序",
+      "groups": "分类"
+    },
+    "result": {
+      "none": "未开始",
+      "first": "首次尝试 {score}/{total}",
+      "best": "首次尝试 {score}/{total} · 最佳 {bestScore}/{bestTotal} · {tries, plural, other {共尝试 # 次}}"
+    },
+    "given": {
+      "title": "已布置",
+      "answers": "作答",
+      "whichTry": "第几次尝试",
+      "try": "第 {number} 次 · {score}/{total}"
+    },
+    "takeBack": {
+      "label": "收回“{title}”",
+      "confirm": "收回",
+      "confirmWithAnswers": "收回，连同作答",
+      "failedTitle": "无法收回"
+    },
+    "pro": "把练习布置为作业是 Pro 的功能。<link>了解 Pro</link>",
+    "empty": "你还没有练习。<link>编写第一个</link>",
+    "full": "一次预约最多布置 10 个练习。",
+    "allGiven": "练习库里的练习已全部布置给这次预约。",
+    "library": {
+      "title": "从你的练习库中选择",
+      "more": "继续布置",
+      "noLesson": "未归入课程",
+      "tries": "每个练习可尝试 3 次。你能看到首次和最佳的结果。"
+    },
+    "give": {
+      "button": "{count, plural, =0 {布置练习} =1 {布置练习} other {布置 # 个练习}}",
+      "doneTitle": "{count, plural, other {已布置 # 个练习}}",
+      "emailed": "{name}会收到带链接的邮件。",
+      "onPage": "{name}可以在这次预约的详情页上找到。",
+      "failedTitle": "无法布置练习",
+      "refused": {
+        "count": "请选择 1 到 10 个练习。",
+        "pro": "把练习布置为作业是 Pro 的功能。",
+        "invalid": "这些练习无法布置给这次预约。"
+      }
+    },
+    "nothingChanged": "没有任何更改。请稍后再试。"
+  },
+  "home": {
+    "kicker": "首页",
+    "hello": "你好，{name}",
+    "helloNoName": "你好",
+    "description": "你的预约，以及几位值得看看的老师和专家。",
+    "find": "找老师",
+    "next": {
+      "kicker": "即将进行",
+      "waiting": "正在等待{name}确认。暂时不需要你做什么。",
+      "waitingNoName": "正在等待对方确认。暂时不需要你做什么。"
+    },
+    "empty": {
+      "title": "还没有预约",
+      "text": "选一位老师或专家，挑个时间，说说你想学什么或聊什么。"
+    },
+    "upcoming": {
+      "title": "之后还有",
+      "all": "全部预约"
+    },
+    "top": {
+      "title": "评分最高",
+      "all": "查看全部",
+      "none": "目前没有人接受预约。"
+    },
+    "ownPage": {
+      "title": "你自己也教课或做咨询？",
+      "text": "创建你自己的预约页面：别人通过一个链接就能选时间预约你。"
+    },
+    "recent": {
+      "title": "最近的预约",
+      "review": "评分并评价"
+    }
+  },
+  "bookings": {
+    "kicker": "预约",
+    "title": "我的预约",
+    "description": "你向别人发起的预约：请求、已确认的预约和历史记录。",
+    "find": "找老师",
+    "callError": {
+      "appointmentNotFound": "我们没有找到这次预约。",
+      "accessDenied": "这个通话属于另一次预约。",
+      "notApproved": "这次预约尚未确认，所以通话还没有开放。",
+      "timeInvalid": "{minutes, plural, other {通话目前尚未开放，会在开始前 # 分钟开放。}}",
+      "roomInvalid": "这个通话链接无效。"
+    },
+    "sent": {
+      "held": "请求已发送。你的银行卡目前只是预授权，尚未扣款：只有对方确认后才会扣款。",
+      "processing": "谢谢。你的请求稍后会在这里显示为已发送；如果没有，请刷新页面。"
+    },
+    "empty": {
+      "title": "还没有预约",
+      "text": "找一位老师或专家，挑个时间，说说你想学什么或聊什么。",
+      "find": "找专家"
+    },
+    "upcoming": {
+      "title": "即将进行",
+      "none": "暂无即将进行的预约。"
+    },
+    "earlier": "更早"
+  }
+}

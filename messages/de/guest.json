@@ -57,7 +57,12 @@
   },
   "calendar": {
     "add": "In den Kalender",
-    "google": "Google Calendar"
+    "google": "Google Calendar",
+    "event": {
+      "summary": "{what} – {name}",
+      "meeting": "{meeting, select, lesson {Unterricht} other {Termin}}",
+      "details": "Beitreten, ändern oder absagen: {url}"
+    }
   },
   "account": {
     "claimText": "Leg diese Buchung zu allem anderen in deinem Konto.",

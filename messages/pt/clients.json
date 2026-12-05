@@ -1,0 +1,115 @@
+{
+  "listPage": {
+    "meta": {
+      "title": "Clientes"
+    },
+    "kicker": "Clientes",
+    "title": "{client, select, student {Seus alunos} other {Seus clientes}}",
+    "text": "Todas as pessoas que reservaram com você e as que você adicionar por conta própria. Suas anotações são só suas."
+  },
+  "list": {
+    "search": {
+      "label": "{client, select, student {Buscar um aluno} other {Buscar um cliente}}",
+      "placeholder": "Nome, e-mail ou algo das suas anotações"
+    },
+    "add": "{client, select, student {Adicionar um aluno} other {Adicionar um cliente}}",
+    "empty": {
+      "title": "{client, select, student {Nenhum aluno ainda} other {Nenhum cliente ainda}}",
+      "text": "{client, select, student {Quem reserva com você pelo seu link aparece aqui. Você também pode adicionar os alunos que já tem.} other {Quem reserva com você pelo seu link aparece aqui. Você também pode adicionar os clientes que já tem.}}"
+    },
+    "noMatch": "Ninguém corresponde a “{query}”.",
+    "row": {
+      "noContact": "Sem dados de contato",
+      "held": "{meeting, select, lesson {{count, plural, one {# aula realizada} other {# aulas realizadas}}} other {{count, plural, one {# sessão realizada} other {# sessões realizadas}}}}",
+      "next": "Próxima: <date></date>",
+      "last": "Última: <date></date>",
+      "nothingBooked": "Nada reservado"
+    },
+    "dialog": {
+      "title": "{client, select, student {Adicionar um aluno} other {Adicionar um cliente}}",
+      "text": "Para alguém com quem você já trabalha. Se a pessoa reservar pelo seu link com o mesmo e-mail, as reservas entram nesta ficha.",
+      "name": "Nome",
+      "email": "E-mail <optional>(opcional)</optional>",
+      "contact": "Telefone ou app de mensagens <optional>(opcional)</optional>",
+      "submit": "{client, select, student {Adicionar aluno} other {Adicionar cliente}}"
+    },
+    "toast": {
+      "failed": {
+        "title": "Não foi possível adicionar",
+        "duplicate": "{client, select, student {Você já tem um aluno com esse e-mail.} other {Você já tem um cliente com esse e-mail.}}",
+        "email": "Confira o e-mail.",
+        "other": "Nada mudou. Tente de novo em instantes."
+      }
+    }
+  },
+  "clientPage": {
+    "meta": {
+      "title": "Cliente"
+    },
+    "back": "{client, select, student {Todos os alunos} other {Todos os clientes}}",
+    "kicker": "{client, select, student {aluno} other {cliente}}",
+    "kickerAccount": "{client, select, student {aluno, tem conta} other {cliente, tem conta}}",
+    "since": "{meeting, select, lesson {{count, plural, one {# aula desde {date}} other {# aulas desde {date}}}} other {{count, plural, one {# sessão desde {date}} other {# sessões desde {date}}}}}",
+    "copyLink": "Copiar seu link de reservas",
+    "room": "Sala do {brand}",
+    "ahead": {
+      "title": "A seguir",
+      "empty": "{meeting, select, lesson {Nada reservado. Envie seu link para a pessoa escolher um horário, ou adicione uma aula por conta própria.} other {Nada reservado. Envie seu link para a pessoa escolher um horário, ou adicione uma sessão por conta própria.}}"
+    },
+    "earlier": {
+      "title": "Anteriores"
+    }
+  },
+  "record": {
+    "label": "Ficha",
+    "name": "Nome",
+    "email": "E-mail",
+    "contact": "Telefone ou app de mensagens",
+    "notes": {
+      "label": "Suas anotações",
+      "placeholder": "Nível, objetivos, o que vocês viram, o que fazer na próxima vez…",
+      "hint": "Só você vê isto."
+    },
+    "toast": {
+      "saveFailed": {
+        "title": "Não foi possível salvar",
+        "duplicate": "{client, select, student {Outro aluno seu já tem esse e-mail.} other {Outro cliente seu já tem esse e-mail.}}",
+        "email": "Confira o e-mail.",
+        "other": "Nada mudou. Tente de novo em instantes."
+      },
+      "removeFailed": {
+        "title": "Não foi possível remover",
+        "text": "Nada mudou."
+      }
+    }
+  },
+  "kept": {
+    "title": "{meeting, select, lesson {Guardado das suas aulas} other {Guardado das suas sessões}}",
+    "text": "Das anotações que você escreveu. {name} vê as que você enviou.",
+    "textNoName": "{client, select, student {Das anotações que você escreveu. Seu aluno vê as que você enviou.} other {Das anotações que você escreveu. Seu cliente vê as que você enviou.}}",
+    "words": {
+      "title": "Palavras novas <soft>· {count} até agora</soft>",
+      "more": "mais {count}"
+    },
+    "homework": {
+      "title": "Tarefa de casa <soft>· passada em {date}</soft>"
+    },
+    "notes": {
+      "title": "Anotações",
+      "sent": "Enviadas",
+      "notSent": "Não enviadas",
+      "earlier": "{meeting, select, lesson {{count, plural, one {E mais # anterior.} other {E mais # anteriores.}} Abra as Anotações de uma aula para ler ou alterar.} other {{count, plural, one {E mais # anterior.} other {E mais # anteriores.}} Abra as Anotações de uma sessão para ler ou alterar.}}"
+    }
+  },
+  "homework": {
+    "title": "Exercícios dados",
+    "text": "{name} começou {started} de {total}. As respostas estão em cada reserva, em Exercícios.",
+    "textNoName": "{client, select, student {Seu aluno começou {started} de {total}. As respostas estão em cada reserva, em Exercícios.} other {Seu cliente começou {started} de {total}. As respostas estão em cada reserva, em Exercícios.}}",
+    "result": {
+      "notStarted": "Não iniciado",
+      "one": "1ª tentativa: {score} de {total}",
+      "many": "1ª tentativa: {score} de {total} · melhor: {bestScore} de {bestTotal} · {tries, plural, one {# tentativa} other {# tentativas}}"
+    },
+    "earlier": "{count, plural, one {E mais # anterior.} other {E mais # anteriores.}}"
+  }
+}

@@ -1,0 +1,204 @@
+{
+  "page": {
+    "kicker": "Agenda",
+    "title": "{meeting, select, lesson {Suas aulas} other {Suas sessões}}",
+    "setupTitle": "Configure sua página de reservas",
+    "status": {
+      "notOpen": "Ainda não aberta",
+      "open": "Aceitando reservas",
+      "closed": "Reservas fechadas"
+    },
+    "place": {
+      "room": "Sala do {brand}"
+    },
+    "setup": {
+      "label": "Primeiros passos",
+      "offer": {
+        "title": "{meeting, select, lesson {Adicione uma aula} other {Adicione uma sessão}}",
+        "text": "Um nome, uma duração e um preço. Depois você pode adicionar outras.",
+        "action": "{meeting, select, lesson {Adicionar uma aula} other {Adicionar uma sessão}}"
+      },
+      "hours": {
+        "title": "Defina seus horários",
+        "text": "{client, select, student {Os dias e horários em que os alunos podem reservar com você.} other {Os dias e horários em que os clientes podem reservar com você.}}",
+        "action": "Definir horários"
+      },
+      "link": {
+        "title": "Envie seu link",
+        "text": "{client, select, student {Os alunos escolhem um horário e reservam. Eles não precisam de conta.} other {Os clientes escolhem um horário e reservam. Eles não precisam de conta.}}"
+      }
+    },
+    "stats": {
+      "earned": {
+        "label": "Ganhos",
+        "hint": "{meeting, select, lesson {{count, plural, one {Sua parte de # aula paga} other {Sua parte de # aulas pagas}}} other {{count, plural, one {Sua parte de # sessão paga} other {Sua parte de # sessões pagas}}}} · <link>Repasses</link>"
+      },
+      "held": {
+        "label": "{meeting, select, lesson {Aulas} other {Sessões}}",
+        "hint": "Já realizadas"
+      },
+      "rating": {
+        "label": "Nota",
+        "hint": "{count, plural, one {# avaliação} other {# avaliações}}"
+      }
+    }
+  },
+  "list": {
+    "view": {
+      "label": "Visualização",
+      "week": "Semana",
+      "list": "Lista"
+    },
+    "toConfirm": "A confirmar · {count}",
+    "dialog": {
+      "title": "Reserva",
+      "description": "A reserva e o que você pode fazer com ela."
+    },
+    "tabs": {
+      "upcoming": "Próximas",
+      "past": "Passadas",
+      "cancelled": "Canceladas"
+    },
+    "day": "{day, select, today {Hoje · {date}} tomorrow {Amanhã · {date}} other {{date}}}",
+    "empty": {
+      "upcoming": {
+        "title": "{meeting, select, lesson {Nenhuma aula marcada} other {Nenhuma sessão marcada}}",
+        "text": "{client, select, student {Quando um aluno reservar um horário pelo seu link, a reserva aparece aqui.} other {Quando um cliente reservar um horário pelo seu link, a reserva aparece aqui.}}"
+      },
+      "past": {
+        "title": "{meeting, select, lesson {Nenhuma aula realizada ainda} other {Nenhuma sessão realizada ainda}}"
+      },
+      "cancelled": {
+        "title": "Nada recusado, cancelado ou sem resposta",
+        "text": "{meeting, select, lesson {As aulas que não aconteceram ficam guardadas aqui.} other {As sessões que não aconteceram ficam guardadas aqui.}}"
+      }
+    }
+  },
+  "week": {
+    "label": "A semana",
+    "range": "{from} a {to}",
+    "thisWeek": "Esta semana",
+    "before": "Semana anterior",
+    "after": "Semana seguinte",
+    "slot": "Adicionar uma sessão: {day}, {time}",
+    "block": {
+      "noName": "Cliente",
+      "label": "{name}, {title}, {time}",
+      "labelRequest": "{name}, {title}, {time}, aguardando sua resposta"
+    },
+    "legend": {
+      "hours": "Seus horários",
+      "confirmed": "Confirmada",
+      "toConfirm": "A confirmar",
+      "owed": "Pagamento direto, falta marcar",
+      "hint": "Escolha um horário vazio para adicionar uma sessão por conta própria. Os horários estão no fuso {zone}."
+    }
+  },
+  "add": {
+    "open": "Adicionar sessão",
+    "title": "{meeting, select, lesson {Adicionar uma aula} other {Adicionar uma sessão}}",
+    "description": "Para um horário que você combinou por mensagem. Ele sai dos seus horários disponíveis na mesma hora.",
+    "who": {
+      "legend": "Quem",
+      "switch": "Para quem é",
+      "client": "{client, select, student {Um aluno} other {Um cliente}}",
+      "new": "Uma pessoa nova",
+      "select": "{client, select, student {Seu aluno} other {Seu cliente}}",
+      "name": "Nome",
+      "email": "E-mail <optional>(opcional)</optional>",
+      "added": "{client, select, student {A pessoa entra na sua lista de alunos.} other {A pessoa entra na sua lista de clientes.}}"
+    },
+    "what": {
+      "legend": "O quê",
+      "group": "{meeting, select, lesson {Qual aula} other {Qual sessão}}",
+      "other": "Outra coisa",
+      "otherHint": "Com nome e duração próprios",
+      "name": "Como chamar",
+      "namePlaceholder": "Simulação de entrevista",
+      "minutes": "Duração, em minutos",
+      "minutesError": "De 10 minutos a 8 horas, de cinco em cinco minutos."
+    },
+    "when": {
+      "legend": "Quando",
+      "day": "Dia",
+      "starts": "Início",
+      "ends": "termina às {time}",
+      "zone": "No seu fuso horário, {zone}.",
+      "repeat": {
+        "label": "Frequência",
+        "once": "Uma vez",
+        "weekly": "Toda semana"
+      },
+      "weeks": "<word>por</word><stepper></stepper><word>{count, plural, one {semana} other {semanas}}</word>",
+      "fewer": "Uma semana a menos",
+      "more": "Uma semana a mais",
+      "series": "Toda semana, {weekday} às {time}, até {date}.",
+      "checking": "Conferindo sua agenda…",
+      "free": "Não há mais nada reservado nesse horário. Ele pode ficar fora dos seus horários: é você quem está adicionando.",
+      "freeWeekly": "Não há mais nada reservado em nenhum desses horários. Eles podem ficar fora dos seus horários: é você quem está adicionando."
+    },
+    "times": {
+      "none": "Esse horário não pode ser usado: {times}.",
+      "noneWeekly": "Nenhum desses horários pode ser usado: {times}.",
+      "leftOut": "Ficaram de fora: {times}.",
+      "reason": {
+        "past": "{date} (esse horário já passou)",
+        "far": "{date} (daqui a mais de um ano)",
+        "taken": "{date} (você já tem uma reserva nesse horário)",
+        "dayOff": "{date} (é um dos seus dias de folga)"
+      }
+    },
+    "where": {
+      "legend": "Onde",
+      "group": "Onde vocês se encontram",
+      "usual": "Como sempre",
+      "link": "Outro link",
+      "linkHint": "Zoom, Meet, qualquer um",
+      "linkLabel": "Link da chamada",
+      "linkError": "Precisa começar com https://"
+    },
+    "pay": {
+      "legend": "Pagamento",
+      "direct": "Pagamento direto a mim",
+      "free": "Sem cobrança",
+      "afterPrice": "{meeting, select, lesson {por aula. Sem comissão: {name} paga direto a você, e você marca cada uma como paga.} other {por sessão. Sem comissão: {name} paga direto a você, e você marca cada uma como paga.}}",
+      "afterPriceNoName": "{meeting, select, lesson {{client, select, student {por aula. Sem comissão: o aluno paga direto a você, e você marca cada uma como paga.} other {por aula. Sem comissão: o cliente paga direto a você, e você marca cada uma como paga.}}} other {{client, select, student {por sessão. Sem comissão: o aluno paga direto a você, e você marca cada uma como paga.} other {por sessão. Sem comissão: o cliente paga direto a você, e você marca cada uma como paga.}}}}",
+      "freeText": "Nada aparece como valor a pagar, nem para você nem para {name}.",
+      "freeTextNoName": "{client, select, student {Nada aparece como valor a pagar, nem para você nem para o aluno.} other {Nada aparece como valor a pagar, nem para você nem para o cliente.}}"
+    },
+    "link": {
+      "email": "Enviar o link da reserva por e-mail para {name}",
+      "emailNoName": "{client, select, student {Enviar o link da reserva por e-mail para o aluno} other {Enviar o link da reserva por e-mail para o cliente}}",
+      "emailHint": "Por esse link, a pessoa entra, adiciona à agenda ou cancela.",
+      "later": "Depois de adicionar, você recebe o link da reserva de {name}, para enviar por mensagem: por ele, a pessoa entra, adiciona à agenda ou cancela.",
+      "laterNoName": "{client, select, student {Depois de adicionar, você recebe o link da reserva do aluno, para enviar por mensagem: por ele, a pessoa entra, adiciona à agenda ou cancela.} other {Depois de adicionar, você recebe o link da reserva do cliente, para enviar por mensagem: por ele, a pessoa entra, adiciona à agenda ou cancela.}}"
+    },
+    "submit": {
+      "adding": "Adicionando…",
+      "add": "{meeting, select, lesson {{count, plural, =0 {Adicionar aula} =1 {Adicionar aula} other {Adicionar # aulas}}} other {{count, plural, =0 {Adicionar sessão} =1 {Adicionar sessão} other {Adicionar # sessões}}}}"
+    },
+    "done": {
+      "title": "{count, plural, =1 {Já está na sua agenda} other {Já estão na sua agenda}}",
+      "text": "{name} pode entrar, adicionar à agenda ou cancelar pelo link abaixo.",
+      "textNoName": "{client, select, student {O aluno pode entrar, adicionar à agenda ou cancelar pelo link abaixo.} other {O cliente pode entrar, adicionar à agenda ou cancelar pelo link abaixo.}}",
+      "when": "{date}, {start} – {end}",
+      "emailed": "{name} recebeu um e-mail com o link. Você também pode enviar o link por conta própria.",
+      "emailedNoName": "{client, select, student {O aluno recebeu um e-mail com o link. Você também pode enviar o link por conta própria.} other {O cliente recebeu um e-mail com o link. Você também pode enviar o link por conta própria.}}",
+      "notEmailed": "{count, plural, =1 {Nenhum e-mail foi enviado. Envie o link para {name} por conta própria, em uma mensagem.} other {Nenhum e-mail foi enviado. Envie os links para {name} por conta própria, em uma mensagem.}}",
+      "notEmailedNoName": "{client, select, student {{count, plural, =1 {Nenhum e-mail foi enviado. Envie o link para o aluno por conta própria, em uma mensagem.} other {Nenhum e-mail foi enviado. Envie os links para o aluno por conta própria, em uma mensagem.}}} other {{count, plural, =1 {Nenhum e-mail foi enviado. Envie o link para o cliente por conta própria, em uma mensagem.} other {Nenhum e-mail foi enviado. Envie os links para o cliente por conta própria, em uma mensagem.}}}}",
+      "copy": "{count, plural, =1 {Copiar o link de {name}} other {Copiar as datas e os links}}",
+      "copyNoName": "{client, select, student {{count, plural, =1 {Copiar o link do aluno} other {Copiar as datas e os links}}} other {{count, plural, =1 {Copiar o link do cliente} other {Copiar as datas e os links}}}}",
+      "copyLine": "{date}, {time}: {link}"
+    },
+    "error": {
+      "title": "Não foi possível adicionar",
+      "failed": "Nada foi adicionado. Tente de novo em instantes.",
+      "connection": "Verifique sua conexão e tente de novo.",
+      "missing": "Diga para quem é, o que é e quando.",
+      "price": "O preço fica entre zero e {max}.",
+      "link": "Um link de chamada começa com https://",
+      "copyTitle": "Não foi possível copiar",
+      "copyText": "Selecione os links e copie manualmente."
+    }
+  }
+}

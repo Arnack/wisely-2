@@ -1,0 +1,158 @@
+{
+  "meta": {
+    "title": "设置你的页面"
+  },
+  "steps": {
+    "label": "设置你的页面",
+    "what": "你做什么",
+    "session": "{meeting, select, lesson {第一个课程} other {第一个会面}}",
+    "hours": "工作时间",
+    "link": "你的链接"
+  },
+  "what": {
+    "title": "你是做什么的？",
+    "text": "这决定你页面上的用词。以后可以随时更改。",
+    "choice": {
+      "languages": {
+        "name": "语言老师",
+        "hint": "英语、西班牙语、备考。"
+      },
+      "tutoring": {
+        "name": "学科老师",
+        "hint": "数学、理科、音乐。"
+      },
+      "coaching": {
+        "name": "教练或导师",
+        "hint": "职业、技能、运动。"
+      },
+      "consulting": {
+        "name": "顾问",
+        "hint": "IT、商业、法律、财务。"
+      },
+      "other": {
+        "name": "其他",
+        "hint": "任何按时间预约的服务。"
+      }
+    },
+    "headline": {
+      "label": "用一句话介绍你做什么",
+      "example": "{field, select, languages {雅思和面试英语} tutoring {GCSE 和 A-level 数学} coaching {面向产品人的职业辅导} consulting {云架构与成本评审} other {面向插画师的作品集点评}}",
+      "help": "{meeting, select, lesson {显示在你的名字下方。你的页面会使用<b>“课程”和“学生”</b>。} other {显示在你的名字下方。你的页面会使用<b>“会面”和“客户”</b>。}}"
+    },
+    "link": {
+      "label": "你的链接",
+      "state": {
+        "empty": "请使用 3 到 30 个小写英文字母、数字或连字符。",
+        "shape": "请使用 3 到 30 个小写英文字母、数字或连字符。",
+        "own": "这是你发给别人的网址。",
+        "checking": "正在检查…",
+        "free": "这个链接可以使用。",
+        "taken": "这个链接已被占用。换一个试试。",
+        "kept": "这个词已留给网站自己的页面使用。换一个试试。",
+        "unknown": "这是你发给别人的网址。"
+      },
+      "check": "请检查你的链接",
+      "taken": {
+        "title": "这个链接已被占用",
+        "text": "换一个试试。"
+      },
+      "kept": {
+        "title": "这个链接不能使用",
+        "text": "这个词已留给网站自己使用。换一个试试。"
+      }
+    },
+    "failed": "无法保存"
+  },
+  "session": {
+    "title": "{meeting, select, lesson {你的第一个课程} other {你的第一个会面}}",
+    "text": "有一个就可以开始了。以后可以再添加其他类型，各自定价。",
+    "name": {
+      "label": "名称",
+      "first": "{field, select, languages {课程} tutoring {课程} coaching {教练辅导} consulting {咨询} other {会面}}"
+    },
+    "length": "时长",
+    "price": {
+      "label": "价格",
+      "check": "请检查价格",
+      "cardMinimum": "用银行卡支付的价格不能低于 {price}。",
+      "missing": "请填写价格，或设为免费。"
+    },
+    "pay": {
+      "label": "付款方式",
+      "card": {
+        "name": "预约时用银行卡支付",
+        "hint": "手续费 {low} 到 {high}。每周打到你的银行账户。",
+        "note": "在收到第一笔银行卡付款之前，你需要从“打款”页面进入 Stripe，添加银行账户。在此之前，这一项直接付给你。"
+      },
+      "direct": {
+        "name": "直接付给你",
+        "hint": "不收手续费。转账、PayPal、现金：按你的方式来。",
+        "note": "价格会显示在你的页面上。我们不从中收取任何费用。"
+      },
+      "free": {
+        "hint": "无需付款。",
+        "note": "对方和你都无需支付任何费用。"
+      }
+    },
+    "failed": "{meeting, select, lesson {无法保存这个课程} other {无法保存这个会面}}"
+  },
+  "hours": {
+    "title": "别人什么时候可以预约你？",
+    "text": "选一个最接近的。你页面上的可约时间会按这些工作时间来显示。",
+    "keep": {
+      "name": "保留我现有的工作时间",
+      "hint": "可以在“可约时间”页面修改"
+    },
+    "preset": {
+      "daytime": "工作日白天",
+      "evenings": "工作日晚上",
+      "weekends": "周末",
+      "hint": {
+        "range": "{firstDay}至{lastDay}，{start} – {end}",
+        "pair": "{firstDay}和{lastDay}，{start} – {end}"
+      }
+    },
+    "own": {
+      "name": "我自己来标",
+      "hint": "从空白开始，自己涂出工作时间"
+    },
+    "note": "这只是个起点，不是承诺：之后你可以在一周的表格上涂出确切的工作时间，并添加休息日。",
+    "zone": "<label>按你的时区：</label><b>{zone}</b>",
+    "failed": "无法保存你的工作时间"
+  },
+  "done": {
+    "live": {
+      "title": "你的页面已上线",
+      "text": "{client, select, student {把链接发给你的学生。对方选个时间就能预约，无需账号。} other {把链接发给你的客户。对方选个时间就能预约，无需账号。}}"
+    },
+    "noHours": {
+      "title": "你的链接已准备好",
+      "text": "{client, select, student {上面还没有开放任何时间。先标出你的工作时间，再把链接发给学生。} other {上面还没有开放任何时间。先标出你的工作时间，再把链接发给客户。}}"
+    },
+    "seePage": "查看我的页面",
+    "message": {
+      "label": "一条可以直接发出去的消息",
+      "copy": "复制",
+      "text": "{meeting, select, lesson {你好！现在可以在这里预约我的课程了，挑个你方便的时间就行：{link}} other {你好！现在可以在这里预约和我的会面了，挑个你方便的时间就行：{link}}}"
+    },
+    "afterwards": {
+      "title": "有空的时候",
+      "profile": "个人介绍和视频",
+      "hours": "工作时间和休息日",
+      "payouts": "打款，用于银行卡收款",
+      "clients": "{client, select, student {你现有的学生} other {你现有的客户}}"
+    },
+    "copyFailed": {
+      "title": "无法复制",
+      "text": "请选中文本后手动复制。"
+    }
+  },
+  "actions": {
+    "finishLater": "稍后完成",
+    "continue": "继续",
+    "later": "稍后",
+    "markHours": "标出我的工作时间",
+    "schedule": "前往我的日程"
+  },
+  "nothingChanged": "没有任何更改。请稍后再试。"
+}

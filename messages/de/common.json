@@ -28,6 +28,50 @@
     "copyLink": "Link kopieren",
     "copied": "Kopiert",
     "copyFailed": "Link konnte nicht kopiert werden",
-    "copyByHand": "Markiere ihn und kopiere ihn von Hand."
+    "copyByHand": "Markiere ihn und kopiere ihn von Hand.",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "add": "Hinzufügen",
+    "done": "Fertig",
+    "saving": "Speichere…",
+    "saved": "Gespeichert",
+    "remove": "Entfernen",
+    "open": "Öffnen"
+  },
+  "field": {
+    "languages": {
+      "label": "Sprachunterricht",
+      "short": "Sprachen",
+      "hint": "Du unterrichtest eine Sprache."
+    },
+    "tutoring": {
+      "label": "Unterricht in einem anderen Fach",
+      "short": "Nachhilfe",
+      "hint": "Mathe, Naturwissenschaften, Musik, Prüfungsvorbereitung."
+    },
+    "coaching": {
+      "label": "Coaching oder Mentoring",
+      "short": "Coaching",
+      "hint": "Karriere, Fähigkeiten, Gewohnheiten, Sport."
+    },
+    "consulting": {
+      "label": "Beratung",
+      "short": "Beratung",
+      "hint": "IT, Business, Design, Recht, Finanzen."
+    },
+    "other": {
+      "label": "Etwas anderes",
+      "short": "Anderes",
+      "hint": "Alles, wofür man deine Zeit bucht."
+    }
+  },
+  "level": {
+    "native": "Muttersprache",
+    "c2": "C2, exzellent",
+    "c1": "C1, fortgeschritten",
+    "b2": "B2, gute Mittelstufe",
+    "b1": "B1, Mittelstufe",
+    "a2": "A2, Grundkenntnisse",
+    "a1": "A1, Einstieg"
   }
 }

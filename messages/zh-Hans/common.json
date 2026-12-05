@@ -28,6 +28,50 @@
     "copyLink": "复制链接",
     "copied": "已复制",
     "copyFailed": "无法复制链接",
-    "copyByHand": "请选中链接后手动复制。"
+    "copyByHand": "请选中链接后手动复制。",
+    "delete": "删除",
+    "edit": "编辑",
+    "add": "添加",
+    "done": "完成",
+    "saving": "正在保存…",
+    "saved": "已保存",
+    "remove": "移除",
+    "open": "打开"
+  },
+  "field": {
+    "languages": {
+      "label": "语言教学",
+      "short": "语言",
+      "hint": "你教授一门语言。"
+    },
+    "tutoring": {
+      "label": "其他学科的辅导",
+      "short": "学科辅导",
+      "hint": "数学、理科、音乐、备考。"
+    },
+    "coaching": {
+      "label": "教练或导师辅导",
+      "short": "教练辅导",
+      "hint": "职业、技能、习惯、运动。"
+    },
+    "consulting": {
+      "label": "咨询",
+      "short": "咨询",
+      "hint": "IT、商业、设计、法律、财务。"
+    },
+    "other": {
+      "label": "其他",
+      "short": "其他",
+      "hint": "任何需要别人预约你时间的事。"
+    }
+  },
+  "level": {
+    "native": "母语",
+    "c2": "C2，精通",
+    "c1": "C1，高级",
+    "b2": "B2，中高级",
+    "b1": "B1，中级",
+    "a2": "A2，初级",
+    "a1": "A1，入门"
   }
 }

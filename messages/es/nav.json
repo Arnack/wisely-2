@@ -1,0 +1,72 @@
+{
+  "main": {
+    "label": "Principal",
+    "schedule": "Agenda",
+    "clients": "Clientes",
+    "exercises": "Ejercicios",
+    "availability": "Disponibilidad",
+    "home": "Inicio",
+    "find": "Buscar profesor",
+    "findShort": "Buscar",
+    "bookings": "Mis reservas",
+    "bookingsShort": "Reservas"
+  },
+  "account": {
+    "menu": "Menú de la cuenta",
+    "tabs": "Cuenta",
+    "page": "Tu página y tu enlace",
+    "pageTab": "Tu página",
+    "bookingsMade": "Reservas que hice",
+    "exercises": "Ejercicios",
+    "payouts": "Depósitos",
+    "billing": "Plan y facturación",
+    "settings": "Configuración",
+    "createPage": "Crear una página de reservas",
+    "testCall": "Probar llamada",
+    "signOut": "Salir",
+    "createFailed": {
+      "title": "No se pudo crear tu página de reservas",
+      "text": "Inténtalo de nuevo en un momento."
+    },
+    "signOutFailed": {
+      "title": "No se pudo salir de tu cuenta",
+      "text": "Revisa tu conexión e inténtalo de nuevo."
+    }
+  },
+  "schedule": {
+    "label": "Agenda",
+    "bookings": "Reservas",
+    "offer": "Lo que ofreces",
+    "offerCount": "Lo que ofreces · {count}"
+  },
+  "status": {
+    "pending": "Esperando respuesta",
+    "unpaid": "Pago sin terminar",
+    "lapsed": "Vencida",
+    "approved": "Confirmada",
+    "declined": "Rechazada",
+    "completed": "Completada",
+    "cancelled": "Cancelada"
+  },
+  "testCall": {
+    "kicker": "Llamadas",
+    "title": "Probar una llamada",
+    "description": "Revisa tu cámara, tu micrófono y tu conexión antes de una sesión. Las llamadas se hacen aquí mismo, en el sitio, directamente entre las dos personas que participan.",
+    "steps": {
+      "start": {
+        "title": "Inicia una llamada de prueba",
+        "text": "Primero te verás en pantalla, con los interruptores de la cámara y el micrófono."
+      },
+      "open": {
+        "title": "Abre el enlace en otro lugar",
+        "text": "Copia el enlace de la llamada y ábrelo en otro navegador o en tu teléfono, después de entrar a tu cuenta."
+      },
+      "check": {
+        "title": "Revisa ambos lados",
+        "text": "Deberías verte y escucharte en el otro dispositivo. Prueba también el chat y la pantalla compartida."
+      }
+    },
+    "start": "Iniciar llamada de prueba",
+    "note": "No se graba nada. En algunas redes estrictas una llamada directa no logra conectarse; con datos móviles suele funcionar."
+  }
+}

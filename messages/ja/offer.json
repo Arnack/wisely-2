@@ -1,0 +1,212 @@
+{
+  "types": {
+    "title": "提供メニュー",
+    "new": "{meeting, select, lesson {新しいレッスン} other {新しいセッション}}",
+    "empty": {
+      "title": "{meeting, select, lesson {レッスンはまだありません} other {セッションはまだありません}}",
+      "text": "最初の1つを追加しましょう。名前、長さ、料金を決めます。{client, select, student {生徒は、時間を選ぶ前に、まずこの中から選びます。} other {クライアントは、時間を選ぶ前に、まずこの中から選びます。}}",
+      "add": "{meeting, select, lesson {レッスンを追加} other {セッションを追加}}"
+    },
+    "row": {
+      "forNew": "{client, select, student {新規の生徒向け} other {新規クライアント向け}}",
+      "off": "オフ",
+      "needsPro": "Proが必要",
+      "byCard": "{price}（カード払い）",
+      "paidDirectly": "{price}（直接支払い）",
+      "change": "「{name}」を変更",
+      "offer": "「{name}」を受け付ける"
+    },
+    "dialog": {
+      "titleNew": "{meeting, select, lesson {新しいレッスン} other {新しいセッション}}",
+      "titleChange": "{meeting, select, lesson {このレッスンを変更} other {このセッションを変更}}",
+      "text": "{client, select, student {生徒は、時間を選ぶ前に、名前、長さ、料金を確認できます。} other {クライアントは、時間を選ぶ前に、名前、長さ、料金を確認できます。}}",
+      "name": "名前",
+      "nameExample": "{field, select, languages {フリートーク} tutoring {フリートーク} other {戦略セッション}}",
+      "length": "長さ",
+      "price": "料金（USD）",
+      "priceByCardLimits": "カード払いの場合：無料（0）、または{min}以上{max}以下。",
+      "priceLimits": "料金は0〜{max}の範囲で設定できます。",
+      "priceFree": "無料：カードの入力は求められません。",
+      "priceWhole": "予約1件全体の料金です。",
+      "pay": {
+        "legend": "支払い方法",
+        "card": "予約時にカード払い",
+        "cardHint": "{brand}経由。あなたの取り分は銀行口座に届きます。",
+        "cardHintLater": "振込の設定が済むと、使えるようになります。",
+        "direct": "直接受け取る",
+        "directHint": "{client, select, student {支払いは、生徒との間で直接やり取りします。手数料はかかりません。} other {支払いは、クライアントとの間で直接やり取りします。手数料はかかりません。}}",
+        "untilPayouts": "それまでは、料金は表示されますが、支払いは直接受け取ります。<link>振込を設定</link>"
+      },
+      "description": "内容の説明<optional>（任意）</optional>",
+      "trial": {
+        "label": "{client, select, student {体験（新規の生徒のみ）} other {体験（新規クライアントのみ）}}",
+        "text": "1人につき1回、あなたへの初回予約のときだけ選べます。",
+        "needsPro": "Proプランの機能です。<link>Proを見る</link>"
+      }
+    },
+    "remove": {
+      "title": "「{name}」を削除しますか？",
+      "text": "このリンクは使えなくなります。すでに入っている予約は、スケジュールに残ります。しばらく休止したいだけなら、削除せずにオフにしてください。",
+      "keep": "削除しない",
+      "removing": "削除しています…"
+    },
+    "failed": {
+      "text": "何も変更されていません。少し待ってからもう一度お試しください。",
+      "copy": "リンクをコピーできませんでした",
+      "save": "{meeting, select, lesson {このレッスンを保存できませんでした} other {このセッションを保存できませんでした}}",
+      "toggle": "変更できませんでした",
+      "remove": "削除できませんでした"
+    }
+  },
+  "place": {
+    "title": "通話の場所と、あなたの連絡先",
+    "text": "{client, select, student {生徒に表示されるのは、予約が確定してからです。それより前に表示されることはありません。} other {クライアントに表示されるのは、予約が確定してからです。それより前に表示されることはありません。}}",
+    "held": "{meeting, select, lesson {レッスンの場所} other {セッションの場所}}",
+    "options": {
+      "room": {
+        "label": "{brand}のルーム",
+        "hint": "サイトに組み込まれたビデオ通話ルームです。インストールは不要で、参加するのにアカウントも必要ありません。"
+      },
+      "link": {
+        "label": "自分のリンク",
+        "hint": "Zoom、Google Meet、Teamsなど、普段使っているもの。"
+      }
+    },
+    "link": {
+      "label": "あなたのリンク",
+      "invalid": "https:// で始まるリンクを貼り付けてください",
+      "help": "すべての予約に、同じリンクが使われます。特定の予約だけ別のリンクにしたいときは、スケジュールから変更できます。"
+    },
+    "contact": {
+      "label": "あなたの連絡先<optional>（任意）</optional>",
+      "placeholder": "Telegram @name、WhatsApp +…、またはいちばん早く返信できるメールアドレス"
+    },
+    "pay": {
+      "label": "直接払いの支払い方法<optional>（任意）</optional>",
+      "placeholder": "直接払いの場合の案内：銀行振込、PayPal、支払いの時期など"
+    },
+    "checkLink": {
+      "title": "リンクを確認してください",
+      "text": "https:// で始まる必要があります"
+    },
+    "saved": {
+      "link": "新しい予約は、{place}で行われます。",
+      "room": "新しい予約は、{brand}のルームで行われます。"
+    },
+    "failed": {
+      "title": "保存できませんでした",
+      "text": "何も変更されていません。少し待ってからもう一度お試しください。"
+    }
+  },
+  "availability": {
+    "meta": {
+      "title": "受付時間"
+    },
+    "kicker": "予約受付ページ",
+    "title": "受付時間",
+    "text": "{client, select, student {生徒があなたを予約できる時間と、予約が入ったときの流れを決めます。} other {クライアントがあなたを予約できる時間と、予約が入ったときの流れを決めます。}}"
+  },
+  "hours": {
+    "weekly": {
+      "title": "毎週の受付時間",
+      "text": "{client, select, student {生徒があなたを予約できる時間です。毎週同じです。} other {クライアントがあなたを予約できる時間です。毎週同じです。}} <total>週{hours}時間。</total>",
+      "textNothing": "{client, select, student {生徒があなたを予約できる時間です。毎週同じです。} other {クライアントがあなたを予約できる時間です。毎週同じです。}} <total>まだ受付時間がありません。</total>",
+      "unsaved": "未保存の変更があります",
+      "save": "受付時間を保存",
+      "start": "これは出発点の案です。自分に合わせて変更してから、保存してください。保存するまで、予約は受け付けられません。",
+      "zone": "あなたのタイムゾーン",
+      "zoneText": "受付時間は、このタイムゾーンでの時刻です。予約する人には、それぞれのタイムゾーンで表示されます。",
+      "copyMonday": "{monday}を{tuesday}〜{friday}にコピー",
+      "view": {
+        "label": "表示",
+        "grid": "表",
+        "list": "リスト"
+      },
+      "tooMany": "{max, plural, other {1週間に設定できる時間帯は、#個までです。}}追加する前に、いくつかをつなげてください。"
+    },
+    "paint": {
+      "hint": "<lead>表の上をドラッグ</lead><rest>して、受け付ける時間を塗ります。塗ってある時間からドラッグを始めると、消せます。</rest>",
+      "open": "予約を受け付ける時間",
+      "showPart": "{from}〜{to}を表示",
+      "showWhole": "1日全体を表示",
+      "steps": "30分単位です。分単位で指定するには、「リスト」を使ってください。"
+    },
+    "list": {
+      "closed": "休み",
+      "from": "{day}、開始",
+      "until": "{day}、終了",
+      "remove": "{day}のこの時間帯を削除",
+      "add": "{day}に時間帯を追加"
+    },
+    "problem": {
+      "fiveMinutes": "時刻は5分単位で指定してください：{first}、{second}、{third}。",
+      "endFirst": "終了は、開始より後にしてください。",
+      "overlap": "時間帯が重なっています。",
+      "missing": "開始と終了の両方を入力してください。"
+    },
+    "days": {
+      "title": "休みの日と、その日だけの受付時間",
+      "text": "毎週の受付時間とは違う日を、1日単位で設定します。休みの日や、受付時間がいつもと違う日です。",
+      "closed": "休み",
+      "range": "{from}〜{to}",
+      "day": "日付",
+      "kind": {
+        "label": "その日は",
+        "closed": "休み",
+        "hours": "別の時間で受付"
+      },
+      "from": "開始",
+      "until": "終了"
+    },
+    "rules": {
+      "title": "予約の受け方",
+      "text": "誰かが時間を選んだときの流れと、選べる時間の範囲を決めます。",
+      "mode": {
+        "legend": "新しい予約は",
+        "instant": {
+          "label": "すぐに確定",
+          "hint": "{meeting, select, lesson {その時間は、すぐに相手のものになります。カード払いのレッスンは、予約時に請求されます。} other {その時間は、すぐに相手のものになります。カード払いのセッションは、予約時に請求されます。}}"
+        },
+        "approval": {
+          "label": "自分が承認してから確定",
+          "hint": "1件ずつ、承認するか断るかを決めます。承認するまで、カードは仮押さえのままです。"
+        }
+      },
+      "notice": {
+        "label": "予約の締め切り",
+        "none": "直前まで可",
+        "minutes": "{count, plural, other {#分前まで}}",
+        "hours": "{count, plural, other {#時間前まで}}",
+        "days": "{count, plural, other {#日前まで}}",
+        "weeks": "{count, plural, other {#週間前まで}}"
+      },
+      "horizon": {
+        "label": "予約できる範囲",
+        "days": "{count, plural, other {#日先まで}}",
+        "weeks": "{count, plural, other {#週間先まで}}",
+        "months": "{count, plural, other {#か月先まで}}"
+      },
+      "buffer": {
+        "label": "予約と予約の間隔",
+        "none": "空けない",
+        "minutes": "{count, plural, other {#分}}"
+      },
+      "halfHour": "{meeting, select, lesson {レッスンは、受付時間内の毎時0分または30分に始まります。} other {セッションは、受付時間内の毎時0分または30分に始まります。}}"
+    },
+    "toast": {
+      "check": "受付時間を確認してください",
+      "hoursFailed": "受付時間を保存できませんでした",
+      "hoursSaved": "受付時間を保存しました",
+      "hoursSavedText": "予約受付ページの空き時間は、この受付時間（{zone}時間）をもとに表示されます。",
+      "dayFailed": "その日の設定を保存できませんでした",
+      "rulesFailed": "保存できませんでした",
+      "nothingChanged": "何も変更されていません。少し待ってからもう一度お試しください。"
+    }
+  },
+  "grid": {
+    "off": "休み",
+    "hours": "{hours}時間",
+    "range": "{from}〜{to}",
+    "cell": "{state, select, open {{day} {time}、受付中} other {{day} {time}、受付なし}}"
+  }
+}

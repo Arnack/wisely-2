@@ -76,5 +76,13 @@
       "allExercises": "Tous les exercices",
       "startLesson": "Lancer le cours"
     }
+  },
+  "kind": {
+    "choice": "Choisir",
+    "gaps": "Écrire",
+    "bank": "Glisser les mots",
+    "pairs": "Associer",
+    "order": "Remettre en ordre",
+    "groups": "Classer"
   }
 }

@@ -1,0 +1,115 @@
+{
+  "listPage": {
+    "meta": {
+      "title": "客户"
+    },
+    "kicker": "客户",
+    "title": "{client, select, student {你的学生} other {你的客户}}",
+    "text": "所有预约过你的人，以及你自己添加的人。你的备注只有你自己能看到。"
+  },
+  "list": {
+    "search": {
+      "label": "{client, select, student {查找学生} other {查找客户}}",
+      "placeholder": "姓名、邮箱或备注里的内容"
+    },
+    "add": "{client, select, student {添加学生} other {添加客户}}",
+    "empty": {
+      "title": "{client, select, student {还没有学生} other {还没有客户}}",
+      "text": "{client, select, student {通过你的链接预约你的人，都会出现在这里。你也可以把现有的学生加进来。} other {通过你的链接预约你的人，都会出现在这里。你也可以把现有的客户加进来。}}"
+    },
+    "noMatch": "没有与“{query}”匹配的人。",
+    "row": {
+      "noContact": "没有联系方式",
+      "held": "{meeting, select, lesson {{count, plural, other {已上 # 节课}}} other {{count, plural, other {已进行 # 次会面}}}}",
+      "next": "下次：<date></date>",
+      "last": "上次：<date></date>",
+      "nothingBooked": "没有预约"
+    },
+    "dialog": {
+      "title": "{client, select, student {添加学生} other {添加客户}}",
+      "text": "用于已经在和你合作的人。如果对方用同一个邮箱通过你的链接预约，这些预约会归入这份记录。",
+      "name": "姓名",
+      "email": "邮箱<optional>（选填）</optional>",
+      "contact": "电话或即时通讯账号<optional>（选填）</optional>",
+      "submit": "{client, select, student {添加学生} other {添加客户}}"
+    },
+    "toast": {
+      "failed": {
+        "title": "无法添加",
+        "duplicate": "{client, select, student {你已经有一位使用这个邮箱的学生。} other {你已经有一位使用这个邮箱的客户。}}",
+        "email": "请检查邮箱地址。",
+        "other": "没有任何更改。请稍后再试。"
+      }
+    }
+  },
+  "clientPage": {
+    "meta": {
+      "title": "客户"
+    },
+    "back": "{client, select, student {全部学生} other {全部客户}}",
+    "kicker": "{client, select, student {学生} other {客户}}",
+    "kickerAccount": "{client, select, student {学生，已有账号} other {客户，已有账号}}",
+    "since": "{meeting, select, lesson {{count, plural, other {自 {date} 起共 # 节课}}} other {{count, plural, other {自 {date} 起共 # 次会面}}}}",
+    "copyLink": "复制你的预约链接",
+    "room": "{brand} 房间",
+    "ahead": {
+      "title": "即将进行",
+      "empty": "{meeting, select, lesson {没有预约。把你的链接发给对方选时间，或自己添加课程。} other {没有预约。把你的链接发给对方选时间，或自己添加会面。}}"
+    },
+    "earlier": {
+      "title": "更早"
+    }
+  },
+  "record": {
+    "label": "记录",
+    "name": "姓名",
+    "email": "邮箱",
+    "contact": "电话或即时通讯账号",
+    "notes": {
+      "label": "你的备注",
+      "placeholder": "水平、目标、讲过的内容、下次要做的事…",
+      "hint": "只有你能看到。"
+    },
+    "toast": {
+      "saveFailed": {
+        "title": "无法保存",
+        "duplicate": "{client, select, student {你的另一位学生已在使用这个邮箱。} other {你的另一位客户已在使用这个邮箱。}}",
+        "email": "请检查邮箱地址。",
+        "other": "没有任何更改。请稍后再试。"
+      },
+      "removeFailed": {
+        "title": "无法移除",
+        "text": "没有任何更改。"
+      }
+    }
+  },
+  "kept": {
+    "title": "{meeting, select, lesson {课程中留下的内容} other {会面中留下的内容}}",
+    "text": "来自你写的笔记。{name}能看到你已发送的那些。",
+    "textNoName": "{client, select, student {来自你写的笔记。你的学生能看到你已发送的那些。} other {来自你写的笔记。你的客户能看到你已发送的那些。}}",
+    "words": {
+      "title": "生词<soft> · 目前共 {count} 个</soft>",
+      "more": "还有 {count} 个"
+    },
+    "homework": {
+      "title": "作业<soft> · {date} 布置</soft>"
+    },
+    "notes": {
+      "title": "笔记",
+      "sent": "已发送",
+      "notSent": "未发送",
+      "earlier": "{meeting, select, lesson {另有 {count} 条更早的。打开某次课程的“笔记”，即可查看或修改。} other {另有 {count} 条更早的。打开某次会面的“笔记”，即可查看或修改。}}"
+    }
+  },
+  "homework": {
+    "title": "已布置的练习",
+    "text": "共 {total} 个，{name}已开始 {started} 个。作答情况在每次预约的“练习”里。",
+    "textNoName": "{client, select, student {共 {total} 个，你的学生已开始 {started} 个。作答情况在每次预约的“练习”里。} other {共 {total} 个，你的客户已开始 {started} 个。作答情况在每次预约的“练习”里。}}",
+    "result": {
+      "notStarted": "未开始",
+      "one": "首次尝试 {score}/{total}",
+      "many": "首次尝试 {score}/{total} · 最佳 {bestScore}/{bestTotal} · {tries, plural, other {共尝试 # 次}}"
+    },
+    "earlier": "另有 {count} 个更早的。"
+  }
+}

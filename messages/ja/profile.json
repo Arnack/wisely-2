@@ -1,0 +1,269 @@
+{
+  "editor": {
+    "meta": {
+      "title": "あなたのページ"
+    },
+    "header": {
+      "kicker": "予約受付ページ",
+      "title": "あなたのページ",
+      "description": "{client, select, student {あなたのリンクと、生徒が予約する前に読む内容です。} other {あなたのリンクと、クライアントが予約する前に読む内容です。}}"
+    },
+    "chip": {
+      "remove": "「{label}」を削除"
+    },
+    "link": {
+      "title": "あなたのリンク",
+      "text": "{client, select, student {生徒に渡してください。アカウントがあってもなくても、時間を選んで予約できます。} other {クライアントに渡してください。アカウントがあってもなくても、時間を選んで予約できます。}}",
+      "label": "リンク",
+      "help": {
+        "invalid": "半角の英小文字・数字・ハイフンで、3〜30文字。",
+        "changed": "保存すると、これまでのリンクは使えなくなります。",
+        "rule": "半角の英小文字・数字・ハイフンが使えます。"
+      }
+    },
+    "bookings": {
+      "label": "新しい予約を受け付ける",
+      "on": "{client, select, student {ページに空き時間が表示され、生徒が予約できます。} other {ページに空き時間が表示され、クライアントが予約できます。}}",
+      "off": "ページに時間は表示されず、誰もあなたを予約できません。"
+    },
+    "directory": {
+      "label": "ディレクトリに掲載する",
+      "on": "{pro, select, tutor {{brand}で講師を探している人が、あなたを見つけられます。} coach {{brand}でコーチを探している人が、あなたを見つけられます。} consultant {{brand}でコンサルタントを探している人が、あなたを見つけられます。} other {{brand}で専門家を探している人が、あなたを見つけられます。}}",
+      "off": "あなたのページを開けるのは、リンクを知っている人だけです。"
+    },
+    "offer": {
+      "title": "仕事の種類",
+      "text": "ページで使われる言葉が、これで決まります。講師なら「レッスン」と「生徒」、それ以外の方なら「セッション」と「クライアント」。"
+    },
+    "about": {
+      "title": "あなたについて",
+      "text": "予約受付ページに表示される、名前、ひとこと紹介、自己紹介です。",
+      "name": "氏名",
+      "headline": {
+        "label": "ひとこと紹介",
+        "example": "{field, select, languages {例：IELTS・面接対策の英語} tutoring {例：GCSE・Aレベル対策の数学} coaching {例：プロダクト職のためのキャリアコーチ} consulting {例：クラウド設計とコストの見直し} it {例：シニアバックエンドエンジニア、フィンテック歴10年} other {例：プロダクトデザインリード}}"
+      },
+      "bio": {
+        "label": "自己紹介",
+        "placeholder": "{pro, select, tutor {教え方、得意な生徒のタイプ、初回レッスンの流れなど。} other {これまでの経験と、どんなことで力になれるか。}}"
+      }
+    },
+    "languages": {
+      "title": "{field, select, languages {言語} other {教える内容}}",
+      "text": "{field, select, languages {生徒は、学びたい言語で検索します。} other {教えている科目と、指導に使える言語です。}}",
+      "teaches": {
+        "title": "指導言語",
+        "empty": "生徒に見つけてもらえるよう、1つ以上追加してください。",
+        "add": "指導言語を追加",
+        "example": "例：英語"
+      },
+      "speaks": {
+        "title": "話せる言語",
+        "chip": "{language} · {level}",
+        "language": "言語",
+        "level": "レベル"
+      }
+    },
+    "tags": {
+      "title": "{pro, select, tutor {サポートできること} other {専門分野}}",
+      "text": "{pro, select, tutor {試験、目標、レッスンの種類など。生徒は、これで絞り込みます。} other {クライアントは、検索するときにこれで絞り込みます。}}",
+      "empty": "まだ追加されていません。",
+      "add": "タグを追加",
+      "example": "{field, select, languages {例：会話練習} tutoring {例：試験対策} coaching {例：キャリアチェンジ} consulting {例：コードレビュー} it {例：コードレビュー} other {例：ビジネス}}",
+      "suggested": {
+        "languages": {
+          "conversationPractice": "会話練習",
+          "businessEnglish": "ビジネス英語",
+          "ielts": "IELTS",
+          "toefl": "TOEFL",
+          "cambridgeExams": "ケンブリッジ英検",
+          "grammar": "文法",
+          "pronunciation": "発音",
+          "forBeginners": "初心者向け",
+          "forChildren": "子ども向け",
+          "jobInterviews": "面接対策",
+          "writing": "ライティング",
+          "travel": "旅行"
+        },
+        "tutoring": {
+          "examPreparation": "試験対策",
+          "homeworkHelp": "宿題サポート",
+          "forChildren": "子ども向け",
+          "forAdults": "大人向け",
+          "forBeginners": "初心者向け",
+          "schoolProgramme": "学校の授業",
+          "universityLevel": "大学レベル",
+          "maths": "数学",
+          "physics": "物理",
+          "chemistry": "化学",
+          "programming": "プログラミング",
+          "music": "音楽"
+        },
+        "coaching": {
+          "careerChange": "キャリアチェンジ",
+          "interviewPreparation": "面接対策",
+          "leadership": "リーダーシップ",
+          "publicSpeaking": "スピーチ・プレゼン",
+          "productivity": "生産性",
+          "mentoring": "メンタリング",
+          "cvReview": "履歴書添削",
+          "portfolioReview": "ポートフォリオレビュー",
+          "wellbeing": "ウェルビーイング",
+          "sport": "スポーツ"
+        },
+        "consulting": {
+          "codeReview": "コードレビュー",
+          "systemDesign": "システム設計",
+          "architecture": "アーキテクチャ",
+          "cloud": "クラウド",
+          "data": "データ",
+          "security": "セキュリティ",
+          "startups": "スタートアップ",
+          "business": "ビジネス",
+          "marketing": "マーケティング",
+          "finance": "ファイナンス",
+          "legal": "法務",
+          "design": "デザイン"
+        },
+        "it": {
+          "codeReview": "コードレビュー",
+          "systemDesign": "システム設計",
+          "architecture": "アーキテクチャ",
+          "interviewPreparation": "面接対策",
+          "careerAdvice": "キャリア相談",
+          "frontend": "フロントエンド",
+          "backend": "バックエンド",
+          "devOps": "DevOps",
+          "cloud": "クラウド",
+          "data": "データ",
+          "machineLearning": "機械学習",
+          "security": "セキュリティ",
+          "mobile": "モバイル",
+          "startups": "スタートアップ"
+        },
+        "other": {
+          "business": "ビジネス",
+          "design": "デザイン",
+          "marketing": "マーケティング",
+          "finance": "ファイナンス",
+          "legal": "法務",
+          "careerCoaching": "キャリアコーチング",
+          "productManagement": "プロダクトマネジメント",
+          "writing": "ライティング"
+        }
+      }
+    },
+    "video": {
+      "title": "紹介動画",
+      "text": "任意です。YouTubeまたはVimeoの1〜2分の動画が、ページのいちばん上に表示されます。",
+      "label": "動画のリンク",
+      "help": {
+        "invalid": "YouTubeまたはVimeoの動画のリンクではありません。",
+        "rule": "ページで再生するには、動画が「公開」または「限定公開」になっている必要があります。"
+      }
+    },
+    "account": {
+      "title": "アカウント",
+      "plan": "プラン",
+      "free": "無料",
+      "since": "登録日"
+    },
+    "save": {
+      "hint": "変更は、「保存」を押したときにだけ保存されます。"
+    },
+    "toast": {
+      "checkLink": "リンクを確認してください",
+      "checkVideo": {
+        "title": "動画のリンクを確認してください",
+        "text": "YouTubeまたはVimeoの動画のリンクを貼り付けるか、空欄のままにしてください。"
+      },
+      "linkTaken": "このリンクはすでに使われています",
+      "linkKept": "このリンクは使えません",
+      "linkNotSaved": "別のものを選んでください。何も保存されていません。",
+      "saved": {
+        "title": "プロフィールを保存しました",
+        "text": "{client, select, student {生徒には、すぐに新しい内容が表示されます。} other {クライアントには、すぐに新しい内容が表示されます。}}"
+      },
+      "failed": {
+        "title": "プロフィールを保存できませんでした",
+        "text": "何も変更されていません。少し待ってからもう一度お試しください。"
+      }
+    }
+  },
+  "settings": {
+    "meta": {
+      "title": "設定"
+    },
+    "header": {
+      "kicker": "アカウント",
+      "title": "設定",
+      "description": "ログインの方法、届くメール、アカウントそのものについて。",
+      "descriptionNoEmails": "ログインの方法と、アカウントそのものについて。"
+    },
+    "nothingChanged": "何も変更されていません。少し待ってからもう一度お試しください。",
+    "email": {
+      "label": "メールアドレス",
+      "change": "メールアドレスを変更",
+      "dialog": {
+        "title": "メールアドレスを変更",
+        "text": "新しいアドレスにリンクを送ります。リンクを開くと、変更が完了します。",
+        "field": "新しいメールアドレス",
+        "submit": "確認リンクを送信"
+      },
+      "sent": {
+        "title": "メールを確認してください",
+        "text": "{email}に送ったメールから、変更を確定してください。それまでは、これまでどおりログインできます。"
+      },
+      "failed": "メールアドレスを変更できませんでした"
+    },
+    "password": {
+      "label": "パスワード",
+      "text": "ほかのサービスで使っていないものにしてください。",
+      "change": "パスワードを変更",
+      "dialog": {
+        "title": "パスワードを変更",
+        "text": "6文字以上。",
+        "field": "新しいパスワード",
+        "again": "新しいパスワード（確認）",
+        "submit": "パスワードを変更"
+      },
+      "mismatch": {
+        "title": "パスワードが一致しません",
+        "text": "両方の欄に、同じパスワードを入力してください。"
+      },
+      "short": {
+        "title": "パスワードが短すぎます",
+        "text": "6文字以上にしてください。"
+      },
+      "changed": {
+        "title": "パスワードを変更しました",
+        "text": "次回のログインから、新しいパスワードを使ってください。"
+      },
+      "failed": "パスワードを変更できませんでした"
+    },
+    "provider": {
+      "text": "{provider}でログインできます。",
+      "connected": "連携済み"
+    },
+    "bookingEmails": {
+      "label": "予約に関するメール",
+      "text": "新しい予約やリクエスト、キャンセル、変更があったときに届きます。予約した人にも、予約へのリンク付きで同じ内容が届きます。",
+      "always": "常にオン"
+    },
+    "plan": {
+      "label": "プラン",
+      "free": "無料",
+      "billing": "プランとお支払い"
+    },
+    "signOut": {
+      "label": "ログアウト",
+      "text": "このデバイスのみ。",
+      "button": "ログアウト"
+    },
+    "delete": {
+      "label": "アカウントを削除",
+      "text": "誤って何かが失われることのないよう、アカウントの削除は手作業で行っています。<link>{email}</link>までご連絡ください。",
+      "subject": "アカウントの削除をお願いします"
+    }
+  }
+}

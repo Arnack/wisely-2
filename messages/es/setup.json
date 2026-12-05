@@ -1,0 +1,158 @@
+{
+  "meta": {
+    "title": "Configura tu página"
+  },
+  "steps": {
+    "label": "Configura tu página",
+    "what": "Qué haces",
+    "session": "{meeting, select, lesson {Primera clase} other {Primera sesión}}",
+    "hours": "Tus horas",
+    "link": "Tu enlace"
+  },
+  "what": {
+    "title": "¿A qué te dedicas?",
+    "text": "De esto dependen las palabras de tu página. Puedes cambiarlo cuando quieras.",
+    "choice": {
+      "languages": {
+        "name": "Clases de idiomas",
+        "hint": "Inglés, español, exámenes."
+      },
+      "tutoring": {
+        "name": "Otras materias",
+        "hint": "Matemáticas, ciencias, música."
+      },
+      "coaching": {
+        "name": "Coaching o mentoría",
+        "hint": "Carrera, habilidades, deporte."
+      },
+      "consulting": {
+        "name": "Consultoría",
+        "hint": "TI, negocios, derecho, finanzas."
+      },
+      "other": {
+        "name": "Otra cosa",
+        "hint": "Cualquier reserva de tu tiempo."
+      }
+    },
+    "headline": {
+      "label": "Una línea sobre lo que haces",
+      "example": "{field, select, languages {Inglés para el IELTS y entrevistas de trabajo} tutoring {Matemáticas para bachillerato} coaching {Coaching de carrera en producto} consulting {Arquitectura cloud y revisión de costos} other {Revisión de portafolios de ilustración}}",
+      "help": "{meeting, select, lesson {Se muestra debajo de tu nombre. Tu página dirá <b>clases y estudiantes</b>.} other {Se muestra debajo de tu nombre. Tu página dirá <b>sesiones y clientes</b>.}}"
+    },
+    "link": {
+      "label": "Tu enlace",
+      "state": {
+        "empty": "Usa de 3 a 30 letras minúsculas, números o guiones.",
+        "shape": "Usa de 3 a 30 letras minúsculas, números o guiones.",
+        "own": "La dirección que le envías a la gente.",
+        "checking": "Comprobando…",
+        "free": "Este enlace está libre.",
+        "taken": "Ese enlace ya está ocupado. Prueba con otro.",
+        "kept": "El sitio usa esa palabra en sus páginas. Prueba con otra.",
+        "unknown": "La dirección que le envías a la gente."
+      },
+      "check": "Revisa tu enlace",
+      "taken": {
+        "title": "Ese enlace ya está ocupado",
+        "text": "Prueba con otro."
+      },
+      "kept": {
+        "title": "Ese enlace no se puede usar",
+        "text": "El sitio usa esa palabra en sus páginas. Prueba con otra."
+      }
+    },
+    "failed": "No se pudo guardar"
+  },
+  "session": {
+    "title": "{meeting, select, lesson {Tu primera clase} other {Tu primera sesión}}",
+    "text": "Con una basta para empezar. Después puedes agregar otros tipos, con sus propios precios.",
+    "name": {
+      "label": "Nombre",
+      "first": "{field, select, languages {Clase} tutoring {Clase} coaching {Sesión de coaching} consulting {Sesión de consultoría} other {Sesión}}"
+    },
+    "length": "Duración",
+    "price": {
+      "label": "Precio",
+      "check": "Revisa el precio",
+      "cardMinimum": "Un precio con tarjeta es de {price} o más.",
+      "missing": "Pon un precio, o déjala gratis."
+    },
+    "pay": {
+      "label": "Cómo se paga",
+      "card": {
+        "name": "Con tarjeta, al reservar",
+        "hint": "Comisión de {low} a {high}. A tu banco cada semana.",
+        "note": "Antes del primer pago con tarjeta agregas una cuenta bancaria en Stripe, desde Depósitos. Hasta entonces, esto se te paga directamente."
+      },
+      "direct": {
+        "name": "Directo a ti",
+        "hint": "Sin comisión. Transferencia, PayPal, efectivo: a tu manera.",
+        "note": "El precio se muestra en tu página. No se descuenta nada de él."
+      },
+      "free": {
+        "hint": "Nada que pagar.",
+        "note": "Nada que pagar, ni para ellos ni para ti."
+      }
+    },
+    "failed": "{meeting, select, lesson {No se pudo guardar esta clase} other {No se pudo guardar esta sesión}}"
+  },
+  "hours": {
+    "title": "¿Cuándo pueden reservar contigo?",
+    "text": "Elige lo que más se parezca. Los horarios disponibles de tu página siguen estas horas.",
+    "keep": {
+      "name": "Mantener las horas que tengo",
+      "hint": "Se cambian en Disponibilidad"
+    },
+    "preset": {
+      "daytime": "Entre semana, de día",
+      "evenings": "Entre semana, tarde-noche",
+      "weekends": "Fines de semana",
+      "hint": {
+        "range": "De {firstDay} a {lastDay}, {start} – {end}",
+        "pair": "{firstDay} y {lastDay}, {start} – {end}"
+      }
+    },
+    "own": {
+      "name": "Las marco por mi cuenta",
+      "hint": "Empieza en blanco y pinta las horas por tu cuenta"
+    },
+    "note": "Es un punto de partida, no una promesa: después pintas las horas exactas sobre una semana y agregas días libres.",
+    "zone": "<label>En tu zona horaria:</label> <b>{zone}</b>",
+    "failed": "No se pudieron guardar tus horas"
+  },
+  "done": {
+    "live": {
+      "title": "Tu página ya está activa",
+      "text": "{client, select, student {Envía el enlace a tus estudiantes. Eligen un horario y reservan, sin cuenta.} other {Envía el enlace a tus clientes. Eligen un horario y reservan, sin cuenta.}}"
+    },
+    "noHours": {
+      "title": "Tu enlace está listo",
+      "text": "{client, select, student {Todavía no tiene ningún horario disponible. Marca tus horas y luego envíalo a tus estudiantes.} other {Todavía no tiene ningún horario disponible. Marca tus horas y luego envíalo a tus clientes.}}"
+    },
+    "seePage": "Ver mi página",
+    "message": {
+      "label": "Un mensaje que puedes enviar tal cual",
+      "copy": "Copiar",
+      "text": "{meeting, select, lesson {¡Hola! Ya puedes reservar clases conmigo aquí: {link}. Elige el horario que te quede mejor.} other {¡Hola! Ya puedes reservar sesiones conmigo aquí: {link}. Elige el horario que te quede mejor.}}"
+    },
+    "afterwards": {
+      "title": "Cuando tengas un minuto",
+      "profile": "Sobre ti y un video",
+      "hours": "Horas y días libres",
+      "payouts": "Depósitos, para aceptar tarjetas",
+      "clients": "{client, select, student {Los estudiantes que ya tienes} other {Los clientes que ya tienes}}"
+    },
+    "copyFailed": {
+      "title": "No se pudo copiar",
+      "text": "Selecciona el texto y cópialo a mano."
+    }
+  },
+  "actions": {
+    "finishLater": "Terminar después",
+    "continue": "Continuar",
+    "later": "Después",
+    "markHours": "Marcar mis horas",
+    "schedule": "Ir a mi agenda"
+  },
+  "nothingChanged": "No cambió nada. Inténtalo de nuevo en un momento."
+}

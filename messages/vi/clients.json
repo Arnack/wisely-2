@@ -1,0 +1,115 @@
+{
+  "listPage": {
+    "meta": {
+      "title": "Khách hàng"
+    },
+    "kicker": "Khách hàng",
+    "title": "{client, select, student {Học viên của bạn} other {Khách hàng của bạn}}",
+    "text": "Mọi người đã đặt lịch với bạn, và những người bạn tự thêm. Ghi chú của bạn chỉ mình bạn thấy."
+  },
+  "list": {
+    "search": {
+      "label": "{client, select, student {Tìm học viên} other {Tìm khách hàng}}",
+      "placeholder": "Tên, email hoặc nội dung trong ghi chú của bạn"
+    },
+    "add": "{client, select, student {Thêm học viên} other {Thêm khách hàng}}",
+    "empty": {
+      "title": "{client, select, student {Chưa có học viên nào} other {Chưa có khách hàng nào}}",
+      "text": "{client, select, student {Ai đặt lịch qua liên kết của bạn cũng sẽ hiện ở đây. Bạn cũng có thể thêm những học viên bạn đang có.} other {Ai đặt lịch qua liên kết của bạn cũng sẽ hiện ở đây. Bạn cũng có thể thêm những khách hàng bạn đang có.}}"
+    },
+    "noMatch": "Không có ai khớp với “{query}”.",
+    "row": {
+      "noContact": "Chưa có thông tin liên hệ",
+      "held": "{meeting, select, lesson {{count, plural, other {# buổi học đã diễn ra}}} other {{count, plural, other {# buổi hẹn đã diễn ra}}}}",
+      "next": "Sắp tới: <date></date>",
+      "last": "Gần nhất: <date></date>",
+      "nothingBooked": "Chưa có lịch hẹn"
+    },
+    "dialog": {
+      "title": "{client, select, student {Thêm học viên} other {Thêm khách hàng}}",
+      "text": "Dành cho người bạn đang làm việc cùng. Nếu họ đặt lịch qua liên kết của bạn bằng cùng địa chỉ email, các lịch hẹn sẽ được gộp vào hồ sơ này.",
+      "name": "Tên",
+      "email": "Email <optional>(không bắt buộc)</optional>",
+      "contact": "Điện thoại hoặc ứng dụng nhắn tin <optional>(không bắt buộc)</optional>",
+      "submit": "{client, select, student {Thêm học viên} other {Thêm khách hàng}}"
+    },
+    "toast": {
+      "failed": {
+        "title": "Không thêm được",
+        "duplicate": "{client, select, student {Bạn đã có một học viên dùng địa chỉ email đó.} other {Bạn đã có một khách hàng dùng địa chỉ email đó.}}",
+        "email": "Hãy kiểm tra địa chỉ email.",
+        "other": "Chưa có gì thay đổi. Hãy thử lại sau giây lát."
+      }
+    }
+  },
+  "clientPage": {
+    "meta": {
+      "title": "Khách hàng"
+    },
+    "back": "{client, select, student {Tất cả học viên} other {Tất cả khách hàng}}",
+    "kicker": "{client, select, student {học viên} other {khách hàng}}",
+    "kickerAccount": "{client, select, student {học viên, có tài khoản} other {khách hàng, có tài khoản}}",
+    "since": "{meeting, select, lesson {{count, plural, other {# buổi học kể từ {date}}}} other {{count, plural, other {# buổi hẹn kể từ {date}}}}}",
+    "copyLink": "Sao chép liên kết đặt lịch",
+    "room": "Phòng {brand}",
+    "ahead": {
+      "title": "Sắp tới",
+      "empty": "{meeting, select, lesson {Chưa có lịch hẹn. Hãy gửi liên kết của bạn để họ chọn giờ, hoặc tự thêm buổi học.} other {Chưa có lịch hẹn. Hãy gửi liên kết của bạn để họ chọn giờ, hoặc tự thêm buổi hẹn.}}"
+    },
+    "earlier": {
+      "title": "Trước đây"
+    }
+  },
+  "record": {
+    "label": "Hồ sơ",
+    "name": "Tên",
+    "email": "Email",
+    "contact": "Điện thoại hoặc ứng dụng nhắn tin",
+    "notes": {
+      "label": "Ghi chú của bạn",
+      "placeholder": "Trình độ, mục tiêu, nội dung đã học, lần tới làm gì…",
+      "hint": "Chỉ mình bạn thấy."
+    },
+    "toast": {
+      "saveFailed": {
+        "title": "Không lưu được",
+        "duplicate": "{client, select, student {Một học viên khác của bạn đã dùng địa chỉ email đó.} other {Một khách hàng khác của bạn đã dùng địa chỉ email đó.}}",
+        "email": "Hãy kiểm tra địa chỉ email.",
+        "other": "Chưa có gì thay đổi. Hãy thử lại sau giây lát."
+      },
+      "removeFailed": {
+        "title": "Không xóa được",
+        "text": "Chưa có gì thay đổi."
+      }
+    }
+  },
+  "kept": {
+    "title": "{meeting, select, lesson {Lưu lại từ các buổi học} other {Lưu lại từ các buổi hẹn}}",
+    "text": "Lấy từ các ghi chú bạn đã viết. {name} thấy những ghi chú bạn đã gửi.",
+    "textNoName": "{client, select, student {Lấy từ các ghi chú bạn đã viết. Học viên của bạn thấy những ghi chú bạn đã gửi.} other {Lấy từ các ghi chú bạn đã viết. Khách hàng của bạn thấy những ghi chú bạn đã gửi.}}",
+    "words": {
+      "title": "Từ mới <soft>· {count} từ đến nay</soft>",
+      "more": "thêm {count} từ"
+    },
+    "homework": {
+      "title": "Bài tập về nhà <soft>· giao vào {date}</soft>"
+    },
+    "notes": {
+      "title": "Ghi chú",
+      "sent": "Đã gửi",
+      "notSent": "Chưa gửi",
+      "earlier": "{meeting, select, lesson {Và {count} ghi chú trước đó. Mở mục Ghi chú của một buổi học để đọc hoặc sửa.} other {Và {count} ghi chú trước đó. Mở mục Ghi chú của một buổi hẹn để đọc hoặc sửa.}}"
+    }
+  },
+  "homework": {
+    "title": "Bài tập đã giao",
+    "text": "{name} đã bắt đầu {started} trên {total} bài. Câu trả lời nằm trong từng lịch hẹn, ở mục Bài tập.",
+    "textNoName": "{client, select, student {Học viên của bạn đã bắt đầu {started} trên {total} bài. Câu trả lời nằm trong từng lịch hẹn, ở mục Bài tập.} other {Khách hàng của bạn đã bắt đầu {started} trên {total} bài. Câu trả lời nằm trong từng lịch hẹn, ở mục Bài tập.}}",
+    "result": {
+      "notStarted": "Chưa bắt đầu",
+      "one": "Lần thử đầu {score} trên {total}",
+      "many": "Lần thử đầu {score} trên {total} · tốt nhất {bestScore} trên {bestTotal} · {tries, plural, other {# lần thử}}"
+    },
+    "earlier": "Và {count} bài trước đó."
+  }
+}

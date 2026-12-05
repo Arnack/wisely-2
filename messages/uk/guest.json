@@ -57,7 +57,12 @@
   },
   "calendar": {
     "add": "Додати в календар",
-    "google": "Google Calendar"
+    "google": "Google Calendar",
+    "event": {
+      "summary": "{what}, проводить {name}",
+      "meeting": "{meeting, select, lesson {Урок} other {Зустріч}}",
+      "details": "Приєднатися, змінити або скасувати: {url}"
+    }
   },
   "account": {
     "claimText": "Збережіть цей запис у своєму акаунті, разом з іншими.",

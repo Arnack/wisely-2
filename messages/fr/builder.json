@@ -1,0 +1,246 @@
+{
+  "meta": {
+    "title": "Exercices",
+    "editorTitle": "Exercice"
+  },
+  "page": {
+    "kicker": "Enseignement",
+    "title": "Exercices",
+    "description": "Textes à trous, mots à faire glisser, associations et classements, rédigés par vous. {client, select, student {Montrez-en un pendant un appel et regardez votre élève y répondre.} other {Montrez-en un pendant un appel et regardez votre client y répondre.}}",
+    "new": "Nouvel exercice",
+    "pro": {
+      "title": "Les exercices font partie de Pro",
+      "kept": "Votre bibliothèque est conservée. Avec Pro, vous pouvez à nouveau la modifier, la compléter et la montrer pendant un appel.",
+      "offer": "{meeting, select, lesson {{client, select, student {Rédigez un exercice en quelques lignes, montrez-le pendant un cours et voyez chaque réponse dès que votre élève la donne.} other {Rédigez un exercice en quelques lignes, montrez-le pendant un cours et voyez chaque réponse dès que votre client la donne.}}} other {{client, select, student {Rédigez un exercice en quelques lignes, montrez-le pendant une séance et voyez chaque réponse dès que votre élève la donne.} other {Rédigez un exercice en quelques lignes, montrez-le pendant une séance et voyez chaque réponse dès que votre client la donne.}}}}",
+      "see": "Voir Pro"
+    }
+  },
+  "kind": {
+    "choice": {
+      "name": "Choisir",
+      "hint": "Choisir la bonne option dans la phrase.",
+      "how": "Mettez les options entre crochets, la bonne en premier : [went/has gone]. S’il y a plusieurs bonnes options, marquez chacune d’une étoile : [*a/*b/c]. Vrai ou faux : The sun rises in the west. [False/True]",
+      "instruction": "Choisissez la bonne option.",
+      "example": "She [went/has gone/goes] to Paris last year.\nI [have lived/lived] here since 2019."
+    },
+    "gaps": {
+      "name": "Écrire",
+      "hint": "Écrire le mot manquant.",
+      "how": "Mettez la réponse entre crochets : I [have] a cat. Les autres orthographes acceptées se placent après une barre verticale : [colour|color].",
+      "instruction": "Complétez les trous.",
+      "example": "My favourite [colour|color] is blue.\nShe [has] two brothers."
+    },
+    "bank": {
+      "name": "Glisser les mots",
+      "hint": "Déplacer les mots d’une banque de mots vers les trous d’un texte.",
+      "how": "Écrivez le texte et mettez entre crochets les mots à retirer. Un mot piège pour la banque de mots se place après une barre oblique : [went/goed].",
+      "instruction": "Placez les mots dans les trous.",
+      "example": "The English [language] is music. The speech of any English speaker is [similar] to a sound of a brook: it is [harmonious/special], quick and soft."
+    },
+    "pairs": {
+      "name": "Associer",
+      "hint": "Associer chaque élément de gauche à un élément de droite.",
+      "how": "Une paire par ligne : gauche = droite.",
+      "instruction": "Associez les paires.",
+      "example": "apple = pomme\nbread = pain\nmilk = lait"
+    },
+    "order": {
+      "name": "Remettre en ordre",
+      "hint": "Remettre en ordre les mots d’une phrase, ou les lignes d’un texte.",
+      "how": "Une phrase par ligne. Ses mots sont mélangés pour l’élève.",
+      "instruction": "Remettez les mots dans le bon ordre.",
+      "example": "I have lived here since 2019.\nShe went to Rome last year."
+    },
+    "groups": {
+      "name": "Classer",
+      "hint": "Classer des mots par groupes.",
+      "how": "Un groupe par ligne : Nom: mot, mot, mot.",
+      "instruction": "Classez les mots dans les groupes.",
+      "example": "Present simple: every day, usually, on Mondays\nPresent continuous: now, at the moment, today"
+    }
+  },
+  "library": {
+    "empty": {
+      "title": "Pas encore d’exercices",
+      "text": "Rédigez le premier : quelques lignes, et cela devient des trous à compléter, des mots à faire glisser ou des paires à associer. Vous le montrez pendant un appel et voyez chaque réponse dès qu’elle est donnée."
+    },
+    "noLesson": "Sans cours",
+    "allExercises": "Tous les exercices",
+    "row": {
+      "unreadable": "Illisible",
+      "unreadableText": "Ce qui a été enregistré présente un problème. Supprimez cet exercice et rédigez-le à nouveau.",
+      "summary": "{kind} · {size}",
+      "moveUp": "Monter {title}",
+      "moveDown": "Descendre {title}",
+      "change": "Modifier {title}",
+      "remove": "Supprimer {title}"
+    },
+    "size": {
+      "gaps": "{count, plural, one {# trou} other {# trous}}",
+      "pairs": "{count, plural, one {# paire} other {# paires}}",
+      "sentences": "{count, plural, one {# phrase} other {# phrases}}",
+      "texts": "{count, plural, one {# texte} other {# textes}}",
+      "words": "{count, plural, one {# mot} other {# mots}}"
+    },
+    "order": {
+      "failedTitle": "Impossible de changer l’ordre"
+    },
+    "remove": {
+      "title": "Supprimer « {title} » ?",
+      "text": "L’exercice quitte votre bibliothèque pour de bon. Les devoirs déjà donnés avec cet exercice restent chez l’élève.",
+      "keep": "Garder",
+      "removing": "Suppression…",
+      "failedTitle": "Suppression impossible"
+    },
+    "nothingChanged": "Rien n’a changé. Réessayez dans un instant."
+  },
+  "editor": {
+    "back": "Exercices",
+    "heading": {
+      "new": "Nouvel exercice",
+      "change": "Modifier un exercice"
+    },
+    "notReady": {
+      "title": "Donnez-lui un titre.",
+      "empty": "Rédigez d’abord l’exercice.",
+      "problems": "Corrigez ce qui est signalé ci-dessous."
+    },
+    "draftWithAi": "Ébaucher avec l’IA",
+    "drafted": {
+      "title": "Une ébauche est dans l’éditeur",
+      "text": "Relisez-la et changez ce que vous voulez. Rien n’est enregistré tant que vous n’enregistrez pas."
+    },
+    "title": {
+      "label": "Titre",
+      "placeholder": "Prétérit ou present perfect"
+    },
+    "lesson": {
+      "label": "Cours <hint>(facultatif)</hint>",
+      "placeholder": "Unité 3"
+    },
+    "kindLabel": "Type d’exercice",
+    "pane": {
+      "label": "Rédiger ou prévisualiser",
+      "write": "Rédiger",
+      "preview": "Aperçu"
+    },
+    "source": {
+      "startFromExample": "Partir d’un exemple",
+      "sequence": "Les lignes forment un seul texte : mélanger les lignes, pas les mots",
+      "problemAtLine": "<b>Ligne {line} :</b> {problem}"
+    },
+    "instruction": {
+      "label": "Consigne pour l’élève"
+    },
+    "more": {
+      "toggle": "Un texte, une vidéo ou un enregistrement au-dessus de l’exercice",
+      "passage": "Texte à lire",
+      "link": "Lien vers une vidéo ou un enregistrement",
+      "linkHelp": "Un lien YouTube se lit sur la page. Un lien mp3 reçoit un lecteur. Tout le reste s’ouvre dans un nouvel onglet.",
+      "linkBad": "Le lien doit commencer par https://."
+    },
+    "preview": {
+      "untitled": "Sans titre",
+      "modeLabel": "Ce que montre l’aperçu",
+      "mode": {
+        "student": "Côté élève",
+        "answers": "Avec le corrigé"
+      },
+      "startAgain": "Recommencer",
+      "empty": "Votre exercice apparaît ici à mesure que vous le rédigez.",
+      "nothing": "Rien à montrer pour l’instant : voyez ce qui est signalé sous le texte."
+    },
+    "save": {
+      "pro": {
+        "title": "Les exercices font partie de Pro",
+        "text": "Votre formule a changé. Rien n’a été enregistré."
+      },
+      "full": {
+        "title": "Votre bibliothèque est pleine",
+        "text": "Deux cents exercices au maximum. Supprimez-en un dont vous ne vous servez plus."
+      },
+      "refused": {
+        "title": "Cet exercice ne peut pas être enregistré tel quel",
+        "text": "Un élément est trop long, ou ne peut pas être lu comme ce type d’exercice. Vérifiez et réessayez."
+      },
+      "failed": {
+        "title": "Impossible d’enregistrer l’exercice",
+        "text": "Rien n’a changé. Réessayez dans un instant."
+      }
+    }
+  },
+  "draft": {
+    "title": "Ébaucher avec l’IA",
+    "description": "Une première ébauche d’exercice « {kind} », à relire et à modifier avant de l’enregistrer.",
+    "topic": {
+      "label": "Quel est le sujet ?",
+      "placeholder": "Prétérit ou present perfect"
+    },
+    "level": {
+      "label": "Niveau",
+      "any": "Tous niveaux"
+    },
+    "language": {
+      "label": "Langue"
+    },
+    "count": {
+      "gaps": "Trous",
+      "pairs": "Paires",
+      "lines": "Lignes"
+    },
+    "material": {
+      "label": "Un texte sur lequel s’appuyer <hint>(facultatif)</hint>"
+    },
+    "privacy": "Ceci est envoyé à DeepSeek, le service d’IA qui rédige l’ébauche : le sujet, le niveau, et le texte si vous en collez un. Rien sur vous ni sur vos élèves. Ne mettez donc aucun nom dans ce que vous collez.",
+    "replaces": "L’ébauche remplace le texte que vous avez écrit.",
+    "left": {
+      "unknown": "{total} ébauches par mois",
+      "none": "Les ébauches de ce mois sont épuisées. Il y en aura d’autres le 1er.",
+      "some": "Il en reste {left} sur {total} ce mois-ci"
+    },
+    "submit": "Rédiger une ébauche",
+    "writing": "Rédaction…",
+    "error": {
+      "notConfigured": "Les ébauches ne sont pas encore disponibles sur ce site.",
+      "topic": "Indiquez le sujet de l’exercice.",
+      "pro": "Les exercices font partie de Pro.",
+      "limitMonth": "Les {total} ébauches de ce mois sont épuisées. Il y en aura d’autres le 1er.",
+      "limitPace": "Une ébauche à la fois. Réessayez dans quelques secondes.",
+      "noDraft": "Aucune ébauche n’est revenue cette fois. Réessayez, ou formulez le sujet autrement.",
+      "failed": "Aucune ébauche n’est revenue cette fois. Réessayez dans un instant."
+    }
+  },
+  "problem": {
+    "bracketInside": "Un [ à l’intérieur d’un autre [. Fermez le premier avec ] ou écrivez \\[ pour un simple crochet.",
+    "bracketUnopened": "Un ] sans [ avant lui. Écrivez \\] pour un simple crochet.",
+    "bracketUnclosed": "Un [ qui n’est jamais fermé.",
+    "answerEmpty": "Une réponse vide dans [ ].",
+    "answerTooLong": "Une réponse dépasse {max} caractères.",
+    "noWrongOption": "Donnez au moins une mauvaise option : [bonne/mauvaise].",
+    "tooManyOptions": "Au plus {max} options dans un même [ ].",
+    "sameOptions": "Deux options d’un même [ ] sont identiques.",
+    "tooManySpellings": "Au plus {max} orthographes acceptées dans un même [ ].",
+    "noAnswer": "Pas de réponse sur cette ligne. Mettez la réponse entre crochets : I [have] a cat.",
+    "tooManyBlanks": "Au plus {max} trous par ligne. Commencez une nouvelle ligne.",
+    "pairShape": "Écrivez une paire ainsi : gauche = droite.",
+    "pairTooLong": "Chaque côté d’une paire fait au plus {max} caractères.",
+    "pairRepeated": "Ce côté gauche existe déjà.",
+    "pairsTooFew": "Un exercice d’association demande au moins deux paires.",
+    "linesTooFew": "Donnez au moins deux lignes à remettre en ordre.",
+    "linesTooMany": "Au plus {max} lignes à remettre en ordre.",
+    "lineTooLong": "Une ligne est trop longue pour être déplacée. Raccourcissez-la.",
+    "wordsTooFew": "Une phrase à remettre en ordre demande au moins deux mots.",
+    "wordsTooMany": "Au plus {max} mots dans une phrase à remettre en ordre.",
+    "wordTooLong": "Un mot dépasse {max} caractères.",
+    "groupShape": "Écrivez un groupe ainsi : Nom: mot, mot, mot.",
+    "groupTooLong": "Le nom d’un groupe et chaque mot font au plus {max} caractères.",
+    "groupTooManyWords": "Au plus {max} mots par groupe.",
+    "wordRepeated": "Un mot figure dans deux groupes, ou deux fois dans le même. Chaque mot va à un seul endroit.",
+    "groupsTooFew": "Un classement demande au moins deux groupes.",
+    "groupsTooMany": "Au plus {max} groupes.",
+    "nothing": "Rien ici pour l’instant.",
+    "tooManyLines": "Au plus {max} lignes par exercice. Faites-en un second.",
+    "sourceTooLong": "Le texte dépasse {max} caractères. Coupez-le en deux exercices.",
+    "tooLarge": "Cet exercice est trop volumineux pour être affiché pendant un appel. Raccourcissez-le ou coupez-le en deux."
+  }
+}

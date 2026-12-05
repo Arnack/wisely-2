@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "title": "Lehrkraft oder Profi finden"
+  },
+  "header": {
+    "all": {
+      "kicker": "Verzeichnis",
+      "title": "Finde eine Lehrkraft oder einen Profi",
+      "description": "Unterricht, Coaching, Beratung und mehr. Jede Seite zeigt die Preise und die freien Zeiten."
+    },
+    "languages": {
+      "kicker": "Sprachen",
+      "title": "Finde eine Lehrkraft für Sprachen",
+      "description": "Jede Seite zeigt den Preis, die freien Zeiten und Bewertungen von Lernenden, die dort Unterricht hatten."
+    },
+    "tutoring": {
+      "kicker": "Nachhilfe",
+      "title": "Finde eine Lehrkraft",
+      "description": "Mathe, Naturwissenschaften, Musik und Prüfungsvorbereitung. Jede Seite zeigt den Preis und die freien Zeiten."
+    },
+    "coaching": {
+      "kicker": "Coaching",
+      "title": "Finde Coaching oder Mentoring",
+      "description": "Karriere, Fähigkeiten, Gewohnheiten und Sport. Die Preise stehen auf jeder Seite."
+    },
+    "consulting": {
+      "kicker": "Beratung",
+      "title": "Finde Beratung",
+      "description": "IT, Business, Design, Recht und Finanzen. Die Preise stehen auf jeder Seite."
+    },
+    "other": {
+      "kicker": "Andere Bereiche",
+      "title": "Finde einen Profi",
+      "description": "Alles, wofür man Zeit bucht. Die Preise stehen auf jeder Seite."
+    }
+  },
+  "fields": {
+    "label": "Bereiche",
+    "all": "Alle"
+  },
+  "search": {
+    "label": "{pro, select, tutor {Lehrkräfte suchen} coach {Coaches suchen} consultant {Beratung suchen} other {Profis suchen}}",
+    "placeholder": "{field, select, languages {Name, Prüfung oder Ziel} other {Name, Titel oder Fähigkeit}}",
+    "submit": "Suchen"
+  },
+  "language": {
+    "label": "Sprache",
+    "any": "Jede Sprache"
+  },
+  "sort": {
+    "label": "Sortieren nach",
+    "ratingDesc": "Beste Bewertung",
+    "priceAsc": "Preis: aufsteigend",
+    "priceDesc": "Preis: absteigend",
+    "reviewsDesc": "Meiste Bewertungen",
+    "newestDesc": "Neueste"
+  },
+  "filters": {
+    "button": "Filter",
+    "expertise": {
+      "label": "Fachgebiete",
+      "all": "Alle Gebiete",
+      "selected": "{count, plural, one {# gewählt} other {# gewählt}}",
+      "empty": "Noch keine Gebiete"
+    },
+    "rating": {
+      "label": "Mindestbewertung",
+      "any": "Egal",
+      "atLeast": "{rating}+"
+    },
+    "price": {
+      "label": "Einstiegspreis",
+      "any": "Egal",
+      "upTo": "Bis {price}"
+    }
+  },
+  "chips": {
+    "search": "„{term}“",
+    "rating": "Bewertung {rating}+",
+    "price": "Einstiegspreis bis {price}",
+    "plan": {
+      "premium": "{pro, select, tutor {Mit Pro} coach {Mit Pro} consultant {Mit Pro} other {Mit Pro}}",
+      "free": "{pro, select, tutor {Ohne Pro} coach {Ohne Pro} consultant {Ohne Pro} other {Ohne Pro}}"
+    },
+    "remove": "Filter entfernen",
+    "clearAll": "Alle löschen"
+  },
+  "results": {
+    "searching": "Suche…",
+    "count": "{pro, select, tutor {{count, plural, one {# Lehrkraft} other {# Lehrkräfte}}} coach {{count, plural, one {# Coach} other {# Coaches}}} consultant {{count, plural, one {# Beratungsprofi} other {# Beratungsprofis}}} other {{count, plural, one {# Profi} other {# Profis}}}}"
+  },
+  "empty": {
+    "title": "{pro, select, tutor {Keine Lehrkräfte gefunden} coach {Keine Coaches gefunden} consultant {Keine Beratung gefunden} other {Keine Profis gefunden}}",
+    "filtered": "Such breiter oder entferne einen Filter.",
+    "none": "{pro, select, tutor {Gerade nehmen keine Lehrkräfte Buchungen an.} coach {Gerade nehmen keine Coaches Buchungen an.} consultant {Gerade nimmt niemand in der Beratung Buchungen an.} other {Gerade nehmen keine Profis Buchungen an.}}",
+    "clear": "Alle Filter löschen"
+  },
+  "pages": {
+    "label": "Seiten",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "position": "Seite {page} von {total}"
+  },
+  "card": {
+    "teaches": "<label>Unterrichtet</label> <names>{languages}</names>",
+    "from": "<label>ab</label> <amount>{price}</amount>"
+  }
+}

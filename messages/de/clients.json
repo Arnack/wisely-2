@@ -1,0 +1,115 @@
+{
+  "listPage": {
+    "meta": {
+      "title": "Kundschaft"
+    },
+    "kicker": "Kundschaft",
+    "title": "{client, select, student {Deine Lernenden} other {Deine Kundschaft}}",
+    "text": "Alle, die dich gebucht haben, und alle, die du selbst hinzufügst. Deine Notizen siehst nur du."
+  },
+  "list": {
+    "search": {
+      "label": "{client, select, student {Unter deinen Lernenden suchen} other {In deiner Kundschaft suchen}}",
+      "placeholder": "Name, E-Mail oder etwas aus deinen Notizen"
+    },
+    "add": "{client, select, student {Person hinzufügen} other {Person hinzufügen}}",
+    "empty": {
+      "title": "{client, select, student {Noch keine Lernenden} other {Noch keine Kundschaft}}",
+      "text": "{client, select, student {Alle, die dich über deinen Link buchen, erscheinen hier. Du kannst auch die Lernenden hinzufügen, die du schon hast.} other {Alle, die dich über deinen Link buchen, erscheinen hier. Du kannst auch die Kundschaft hinzufügen, die du schon hast.}}"
+    },
+    "noMatch": "Niemand passt zu „{query}“.",
+    "row": {
+      "noContact": "Keine Kontaktdaten",
+      "held": "{meeting, select, lesson {{count, plural, one {# Unterrichtsstunde bisher} other {# Unterrichtsstunden bisher}}} other {{count, plural, one {# Termin bisher} other {# Termine bisher}}}}",
+      "next": "Nächstes Mal <date></date>",
+      "last": "Zuletzt <date></date>",
+      "nothingBooked": "Nichts gebucht"
+    },
+    "dialog": {
+      "title": "{client, select, student {Zu deinen Lernenden hinzufügen} other {Zu deiner Kundschaft hinzufügen}}",
+      "text": "Für jemanden, mit dem du schon arbeitest. Bucht die Person über deinen Link mit derselben E-Mail-Adresse, kommen die Buchungen zu diesem Eintrag.",
+      "name": "Name",
+      "email": "E-Mail <optional>(optional)</optional>",
+      "contact": "Telefon oder Messenger <optional>(optional)</optional>",
+      "submit": "{client, select, student {Hinzufügen} other {Hinzufügen}}"
+    },
+    "toast": {
+      "failed": {
+        "title": "Hinzufügen hat nicht geklappt",
+        "duplicate": "{client, select, student {Unter deinen Lernenden gibt es diese E-Mail-Adresse schon.} other {In deiner Kundschaft gibt es diese E-Mail-Adresse schon.}}",
+        "email": "Prüfe die E-Mail-Adresse.",
+        "other": "Nichts hat sich geändert. Versuch es gleich noch einmal."
+      }
+    }
+  },
+  "clientPage": {
+    "meta": {
+      "title": "Eintrag"
+    },
+    "back": "{client, select, student {Deine Lernenden} other {Deine Kundschaft}}",
+    "kicker": "{client, select, student {Lernt bei dir} other {Bucht bei dir}}",
+    "kickerAccount": "{client, select, student {Lernt bei dir, mit Konto} other {Bucht bei dir, mit Konto}}",
+    "since": "{meeting, select, lesson {{count, plural, one {# Unterrichtsstunde seit {date}} other {# Unterrichtsstunden seit {date}}}} other {{count, plural, one {# Termin seit {date}} other {# Termine seit {date}}}}}",
+    "copyLink": "Deinen Buchungslink kopieren",
+    "room": "Videoraum von {brand}",
+    "ahead": {
+      "title": "Steht an",
+      "empty": "{meeting, select, lesson {Nichts gebucht. Schick deinen Link, damit sich die Person eine Zeit aussucht, oder trag selbst Unterricht ein.} other {Nichts gebucht. Schick deinen Link, damit sich die Person eine Zeit aussucht, oder trag selbst einen Termin ein.}}"
+    },
+    "earlier": {
+      "title": "Früher"
+    }
+  },
+  "record": {
+    "label": "Eintrag",
+    "name": "Name",
+    "email": "E-Mail",
+    "contact": "Telefon oder Messenger",
+    "notes": {
+      "label": "Deine Notizen",
+      "placeholder": "Niveau, Ziele, was ihr gemacht habt, was beim nächsten Mal dran ist…",
+      "hint": "Die siehst nur du."
+    },
+    "toast": {
+      "saveFailed": {
+        "title": "Speichern hat nicht geklappt",
+        "duplicate": "{client, select, student {Jemand anderes unter deinen Lernenden hat diese E-Mail-Adresse.} other {Jemand anderes in deiner Kundschaft hat diese E-Mail-Adresse.}}",
+        "email": "Prüfe die E-Mail-Adresse.",
+        "other": "Nichts hat sich geändert. Versuch es gleich noch einmal."
+      },
+      "removeFailed": {
+        "title": "Entfernen hat nicht geklappt",
+        "text": "Nichts hat sich geändert."
+      }
+    }
+  },
+  "kept": {
+    "title": "{meeting, select, lesson {Aus deinem Unterricht festgehalten} other {Aus deinen Terminen festgehalten}}",
+    "text": "Aus den Notizen, die du geschrieben hast. {name} sieht die, die du gesendet hast.",
+    "textNoName": "{client, select, student {Aus den Notizen, die du geschrieben hast. Dein Gegenüber sieht die, die du gesendet hast.} other {Aus den Notizen, die du geschrieben hast. Dein Gegenüber sieht die, die du gesendet hast.}}",
+    "words": {
+      "title": "Neue Wörter <soft>· bisher {count}</soft>",
+      "more": "{count} weitere"
+    },
+    "homework": {
+      "title": "Hausaufgaben <soft>· aufgegeben am {date}</soft>"
+    },
+    "notes": {
+      "title": "Notizen",
+      "sent": "Gesendet",
+      "notSent": "Nicht gesendet",
+      "earlier": "{meeting, select, lesson {Und {count} frühere. Öffne bei einem Unterricht die Notizen, um sie zu lesen oder zu ändern.} other {Und {count} frühere. Öffne bei einem Termin die Notizen, um sie zu lesen oder zu ändern.}}"
+    }
+  },
+  "homework": {
+    "title": "Aufgegebene Übungen",
+    "text": "{name} hat {started} von {total} begonnen. Die Antworten stehen bei jeder Buchung, unter Übungen.",
+    "textNoName": "{client, select, student {Dein Gegenüber hat {started} von {total} begonnen. Die Antworten stehen bei jeder Buchung, unter Übungen.} other {Dein Gegenüber hat {started} von {total} begonnen. Die Antworten stehen bei jeder Buchung, unter Übungen.}}",
+    "result": {
+      "notStarted": "Nicht begonnen",
+      "one": "Erster Versuch {score} von {total}",
+      "many": "Erster Versuch {score} von {total} · bester {bestScore} von {bestTotal} · {tries, plural, one {# Versuch} other {# Versuche}}"
+    },
+    "earlier": "Und {count} frühere."
+  }
+}

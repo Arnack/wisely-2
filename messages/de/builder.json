@@ -1,0 +1,246 @@
+{
+  "meta": {
+    "title": "Übungen",
+    "editorTitle": "Übung"
+  },
+  "page": {
+    "kicker": "Unterrichten",
+    "title": "Übungen",
+    "description": "Lückentexte, Wörter zum Ziehen, Zuordnen und Sortieren, von dir selbst geschrieben. {client, select, student {Zeig eine im Anruf und sieh zu, wie dein Gegenüber sie löst.} other {Zeig eine im Anruf und sieh zu, wie dein Gegenüber sie löst.}}",
+    "new": "Neue Übung",
+    "pro": {
+      "title": "Übungen gehören zu Pro",
+      "kept": "Deine Bibliothek bleibt erhalten. Mit Pro kannst du sie wieder ändern, erweitern und im Anruf zeigen.",
+      "offer": "{meeting, select, lesson {{client, select, student {Schreib eine Übung in ein paar Zeilen, zeig sie im Unterricht und sieh jede Antwort, sobald dein Gegenüber sie gibt.} other {Schreib eine Übung in ein paar Zeilen, zeig sie im Unterricht und sieh jede Antwort, sobald dein Gegenüber sie gibt.}}} other {{client, select, student {Schreib eine Übung in ein paar Zeilen, zeig sie im Termin und sieh jede Antwort, sobald dein Gegenüber sie gibt.} other {Schreib eine Übung in ein paar Zeilen, zeig sie im Termin und sieh jede Antwort, sobald dein Gegenüber sie gibt.}}}}",
+      "see": "Pro ansehen"
+    }
+  },
+  "kind": {
+    "choice": {
+      "name": "Auswählen",
+      "hint": "Die richtige Option direkt im Satz auswählen.",
+      "how": "Setz die Optionen in eckige Klammern, die richtige zuerst: [went/has gone]. Mehrere richtige bekommen einen Stern: [*a/*b/c]. Richtig oder falsch: Die Sonne geht im Westen auf. [Falsch/Richtig]",
+      "instruction": "Wähle die richtige Option.",
+      "example": "She [went/has gone/goes] to Paris last year.\nI [have lived/lived] here since 2019."
+    },
+    "gaps": {
+      "name": "Eintippen",
+      "hint": "Das fehlende Wort eintippen.",
+      "how": "Setz die Antwort in eckige Klammern: I [have] a cat. Andere Schreibweisen, die auch zählen, kommen nach einem senkrechten Strich: [colour|color].",
+      "instruction": "Füll die Lücken aus.",
+      "example": "My favourite [colour|color] is blue.\nShe [has] two brothers."
+    },
+    "bank": {
+      "name": "Wörter ziehen",
+      "hint": "Wörter aus einer Auswahl in die Lücken eines Textes ziehen.",
+      "how": "Schreib den Text und setz die Wörter, die herausgenommen werden, in eckige Klammern. Ein falsches Wort für die Auswahl kommt nach einem Schrägstrich: [went/goed].",
+      "instruction": "Zieh die Wörter in die Lücken.",
+      "example": "The English [language] is music. The speech of any English speaker is [similar] to a sound of a brook: it is [harmonious/special], quick and soft."
+    },
+    "pairs": {
+      "name": "Zuordnen",
+      "hint": "Jedem Eintrag links den passenden rechts zuordnen.",
+      "how": "Ein Paar pro Zeile: links = rechts.",
+      "instruction": "Ordne die Paare zu.",
+      "example": "apple = Apfel\nbread = Brot\nmilk = Milch"
+    },
+    "order": {
+      "name": "Reihenfolge",
+      "hint": "Die Wörter eines Satzes oder die Zeilen eines Textes in die richtige Reihenfolge bringen.",
+      "how": "Ein Satz pro Zeile. Die Wörter werden beim Lösen gemischt gezeigt.",
+      "instruction": "Bring die Wörter in die richtige Reihenfolge.",
+      "example": "I have lived here since 2019.\nShe went to Rome last year."
+    },
+    "groups": {
+      "name": "Sortieren",
+      "hint": "Wörter in Gruppen sortieren.",
+      "how": "Eine Gruppe pro Zeile: Name: Wort, Wort, Wort.",
+      "instruction": "Sortiere die Wörter in die Gruppen.",
+      "example": "Present simple: every day, usually, on Mondays\nPresent continuous: now, at the moment, today"
+    }
+  },
+  "library": {
+    "empty": {
+      "title": "Noch keine Übungen",
+      "text": "Schreib die erste: ein paar Zeilen, und daraus werden Lücken zum Ausfüllen, Wörter zum Ziehen oder Paare zum Zuordnen. Du zeigst sie im Anruf und siehst jede Antwort, sobald sie gegeben wird."
+    },
+    "noLesson": "Ohne Unterricht",
+    "allExercises": "Alle Übungen",
+    "row": {
+      "unreadable": "Nicht lesbar",
+      "unreadableText": "Mit dem, was gespeichert wurde, stimmt etwas nicht. Entferne die Übung und schreib sie neu.",
+      "summary": "{kind} · {size}",
+      "moveUp": "{title} nach oben",
+      "moveDown": "{title} nach unten",
+      "change": "{title} ändern",
+      "remove": "{title} entfernen"
+    },
+    "size": {
+      "gaps": "{count, plural, one {# Lücke} other {# Lücken}}",
+      "pairs": "{count, plural, one {# Paar} other {# Paare}}",
+      "sentences": "{count, plural, one {# Satz} other {# Sätze}}",
+      "texts": "{count, plural, one {# Text} other {# Texte}}",
+      "words": "{count, plural, one {# Wort} other {# Wörter}}"
+    },
+    "order": {
+      "failedTitle": "Die Reihenfolge konnte nicht geändert werden"
+    },
+    "remove": {
+      "title": "„{title}“ entfernen?",
+      "text": "Sie verschwindet endgültig aus deiner Bibliothek. Hausaufgaben, die schon daraus aufgegeben wurden, bleiben erhalten.",
+      "keep": "Behalten",
+      "removing": "Wird entfernt…",
+      "failedTitle": "Entfernen hat nicht geklappt"
+    },
+    "nothingChanged": "Nichts hat sich geändert. Versuch es gleich noch einmal."
+  },
+  "editor": {
+    "back": "Übungen",
+    "heading": {
+      "new": "Neue Übung",
+      "change": "Übung ändern"
+    },
+    "notReady": {
+      "title": "Gib ihr einen Titel.",
+      "empty": "Schreib zuerst die Übung.",
+      "problems": "Bring in Ordnung, was unten markiert ist."
+    },
+    "draftWithAi": "Mit KI entwerfen",
+    "drafted": {
+      "title": "Ein Entwurf steht im Editor",
+      "text": "Lies ihn durch und ändere, was du willst. Gespeichert wird erst, wenn du speicherst."
+    },
+    "title": {
+      "label": "Titel",
+      "placeholder": "Past Simple oder Present Perfect"
+    },
+    "lesson": {
+      "label": "Unterricht <hint>(optional)</hint>",
+      "placeholder": "Lektion 3"
+    },
+    "kindLabel": "Art der Übung",
+    "pane": {
+      "label": "Schreiben oder Vorschau",
+      "write": "Schreiben",
+      "preview": "Vorschau"
+    },
+    "source": {
+      "startFromExample": "Mit einem Beispiel beginnen",
+      "sequence": "Die Zeilen sind ein Text: Zeilen mischen, nicht Wörter",
+      "problemAtLine": "<b>Zeile {line}:</b> {problem}"
+    },
+    "instruction": {
+      "label": "Arbeitsanweisung"
+    },
+    "more": {
+      "toggle": "Ein Text, ein Video oder eine Aufnahme über der Übung",
+      "passage": "Text zum Lesen",
+      "link": "Link zu einem Video oder einer Aufnahme",
+      "linkHelp": "Ein YouTube-Link wird direkt auf der Seite abgespielt. Ein mp3-Link bekommt einen Player. Alles andere öffnet sich in einem neuen Tab.",
+      "linkBad": "Der Link muss mit https:// beginnen."
+    },
+    "preview": {
+      "untitled": "Ohne Titel",
+      "modeLabel": "Was die Vorschau zeigt",
+      "mode": {
+        "student": "Zum Lösen",
+        "answers": "Mit Lösung"
+      },
+      "startAgain": "Neu beginnen",
+      "empty": "Deine Übung erscheint hier, während du schreibst.",
+      "nothing": "Noch nichts zu zeigen: Sieh nach, was unter dem Text markiert ist."
+    },
+    "save": {
+      "pro": {
+        "title": "Übungen gehören zu Pro",
+        "text": "Dein Tarif hat sich geändert. Es wurde nichts gespeichert."
+      },
+      "full": {
+        "title": "Deine Bibliothek ist voll",
+        "text": "Zweihundert Übungen sind das Maximum. Entferne eine, die du nicht mehr brauchst."
+      },
+      "refused": {
+        "title": "So lässt sich diese Übung nicht speichern",
+        "text": "Etwas darin ist zu lang oder lässt sich nicht als diese Art von Übung lesen. Prüfe sie und versuch es noch einmal."
+      },
+      "failed": {
+        "title": "Die Übung konnte nicht gespeichert werden",
+        "text": "Nichts hat sich geändert. Versuch es gleich noch einmal."
+      }
+    }
+  },
+  "draft": {
+    "title": "Mit KI entwerfen",
+    "description": "Ein erster Entwurf für eine Übung der Art „{kind}“, zum Lesen und Ändern, bevor du speicherst.",
+    "topic": {
+      "label": "Worum geht es?",
+      "placeholder": "Past Simple oder Present Perfect"
+    },
+    "level": {
+      "label": "Niveau",
+      "any": "Jedes Niveau"
+    },
+    "language": {
+      "label": "Sprache"
+    },
+    "count": {
+      "gaps": "Lücken",
+      "pairs": "Paare",
+      "lines": "Zeilen"
+    },
+    "material": {
+      "label": "Ein Text als Grundlage <hint>(optional)</hint>"
+    },
+    "privacy": "Das geht an DeepSeek, den KI-Dienst, der den Entwurf schreibt: das Thema, das Niveau und der Text, falls du einen einfügst. Nichts über dich oder deine Lernenden. Lass deshalb Namen weg aus dem, was du einfügst.",
+    "replaces": "Der Entwurf ersetzt den Text, den du geschrieben hast.",
+    "left": {
+      "unknown": "{total} Entwürfe pro Monat",
+      "none": "Die Entwürfe für diesen Monat sind aufgebraucht. Am 1. gibt es neue.",
+      "some": "Noch {left} von {total} in diesem Monat"
+    },
+    "submit": "Entwurf schreiben",
+    "writing": "Schreibe…",
+    "error": {
+      "notConfigured": "Das Entwerfen ist auf dieser Website noch nicht eingerichtet.",
+      "topic": "Sag, worum es in der Übung geht.",
+      "pro": "Übungen gehören zu Pro.",
+      "limitMonth": "Alle {total} Entwürfe für diesen Monat sind aufgebraucht. Am 1. gibt es neue.",
+      "limitPace": "Ein Entwurf nach dem anderen. Versuch es in ein paar Sekunden noch einmal.",
+      "noDraft": "Diesmal kam kein Entwurf zurück. Versuch es noch einmal oder formuliere das Thema anders.",
+      "failed": "Diesmal kam kein Entwurf zurück. Versuch es gleich noch einmal."
+    }
+  },
+  "problem": {
+    "bracketInside": "Eine [ innerhalb einer anderen [. Schließ die erste mit ] oder schreib \\[ für eine gewöhnliche Klammer.",
+    "bracketUnopened": "Eine ] ohne [ davor. Schreib \\] für eine gewöhnliche Klammer.",
+    "bracketUnclosed": "Eine [, die nie geschlossen wird.",
+    "answerEmpty": "Eine leere Antwort in [ ].",
+    "answerTooLong": "Eine Antwort ist länger als {max} Zeichen.",
+    "noWrongOption": "Gib mindestens eine falsche Option an: [richtig/falsch].",
+    "tooManyOptions": "Höchstens {max} Optionen in einer [ ].",
+    "sameOptions": "Zwei Optionen in einer [ ] sind gleich.",
+    "tooManySpellings": "Höchstens {max} gültige Schreibweisen in einer [ ].",
+    "noAnswer": "Keine Antwort in dieser Zeile. Setz die Antwort in eckige Klammern: I [have] a cat.",
+    "tooManyBlanks": "Höchstens {max} Lücken in einer Zeile. Beginn eine neue Zeile.",
+    "pairShape": "Schreib ein Paar so: links = rechts.",
+    "pairTooLong": "Jede Seite eines Paars hat höchstens {max} Zeichen.",
+    "pairRepeated": "Diese linke Seite gibt es schon.",
+    "pairsTooFew": "Zum Zuordnen braucht es mindestens zwei Paare.",
+    "linesTooFew": "Gib mindestens zwei Zeilen an, die in die richtige Reihenfolge kommen.",
+    "linesTooMany": "Höchstens {max} Zeilen für die Reihenfolge.",
+    "lineTooLong": "Eine Zeile ist zu lang zum Verschieben. Kürze sie.",
+    "wordsTooFew": "Ein Satz für die Reihenfolge braucht mindestens zwei Wörter.",
+    "wordsTooMany": "Höchstens {max} Wörter in einem Satz für die Reihenfolge.",
+    "wordTooLong": "Ein Wort ist länger als {max} Zeichen.",
+    "groupShape": "Schreib eine Gruppe so: Name: Wort, Wort, Wort.",
+    "groupTooLong": "Der Name einer Gruppe und jedes Wort haben höchstens {max} Zeichen.",
+    "groupTooManyWords": "Höchstens {max} Wörter in einer Gruppe.",
+    "wordRepeated": "Ein Wort steht in zwei Gruppen oder doppelt in einer. Jedes Wort gehört an genau eine Stelle.",
+    "groupsTooFew": "Zum Sortieren braucht es mindestens zwei Gruppen.",
+    "groupsTooMany": "Höchstens {max} Gruppen.",
+    "nothing": "Noch nichts hier.",
+    "tooManyLines": "Höchstens {max} Zeilen in einer Übung. Leg eine zweite an.",
+    "sourceTooLong": "Der Text ist länger als {max} Zeichen. Teil ihn auf zwei Übungen auf.",
+    "tooLarge": "Diese Übung ist zu groß, um sie im Anruf zu zeigen. Kürze sie oder teile sie in zwei."
+  }
+}

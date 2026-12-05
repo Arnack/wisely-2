@@ -1,0 +1,72 @@
+{
+  "main": {
+    "label": "Hauptmenü",
+    "schedule": "Kalender",
+    "clients": "Kundschaft",
+    "exercises": "Übungen",
+    "availability": "Verfügbarkeit",
+    "home": "Start",
+    "find": "Lehrkraft finden",
+    "findShort": "Suche",
+    "bookings": "Meine Buchungen",
+    "bookingsShort": "Buchungen"
+  },
+  "account": {
+    "menu": "Kontomenü",
+    "tabs": "Konto",
+    "page": "Deine Seite und dein Link",
+    "pageTab": "Deine Seite",
+    "bookingsMade": "Von mir gebucht",
+    "exercises": "Übungen",
+    "payouts": "Auszahlungen",
+    "billing": "Tarif und Abrechnung",
+    "settings": "Einstellungen",
+    "createPage": "Buchungsseite erstellen",
+    "testCall": "Anruf testen",
+    "signOut": "Abmelden",
+    "createFailed": {
+      "title": "Deine Buchungsseite konnte nicht erstellt werden",
+      "text": "Versuch es gleich noch einmal."
+    },
+    "signOutFailed": {
+      "title": "Abmelden hat nicht geklappt",
+      "text": "Prüfe deine Verbindung und versuch es noch einmal."
+    }
+  },
+  "schedule": {
+    "label": "Kalender",
+    "bookings": "Buchungen",
+    "offer": "Dein Angebot",
+    "offerCount": "Dein Angebot · {count}"
+  },
+  "status": {
+    "pending": "Angefragt",
+    "unpaid": "Zahlung unvollständig",
+    "lapsed": "Abgelaufen",
+    "approved": "Bestätigt",
+    "declined": "Abgelehnt",
+    "completed": "Abgeschlossen",
+    "cancelled": "Abgesagt"
+  },
+  "testCall": {
+    "kicker": "Anrufe",
+    "title": "Anruf testen",
+    "description": "Prüfe Kamera, Mikrofon und Verbindung vor einem Termin. Anrufe laufen direkt hier auf der Website, unmittelbar zwischen den beiden Personen im Anruf.",
+    "steps": {
+      "start": {
+        "title": "Testanruf starten",
+        "text": "Zuerst siehst du dich selbst, mit den Schaltern für Kamera und Mikrofon."
+      },
+      "open": {
+        "title": "Link woanders öffnen",
+        "text": "Kopiere den Link aus dem Anruf und öffne ihn in einem anderen Browser oder auf deinem Handy, dort ebenfalls angemeldet."
+      },
+      "check": {
+        "title": "Beide Seiten prüfen",
+        "text": "Auf dem anderen Gerät solltest du dich sehen und hören. Probier auch den Chat und das Bildschirmteilen aus."
+      }
+    },
+    "start": "Testanruf starten",
+    "note": "Nichts wird aufgezeichnet. In manchen streng gesicherten Netzwerken kommt ein direkter Anruf nicht zustande; mit mobilen Daten klappt es meist."
+  }
+}

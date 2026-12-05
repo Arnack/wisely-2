@@ -1,0 +1,158 @@
+{
+  "meta": {
+    "title": "Thiết lập trang của bạn"
+  },
+  "steps": {
+    "label": "Thiết lập trang của bạn",
+    "what": "Công việc của bạn",
+    "session": "{meeting, select, lesson {Buổi học đầu tiên} other {Buổi hẹn đầu tiên}}",
+    "hours": "Giờ làm việc",
+    "link": "Liên kết của bạn"
+  },
+  "what": {
+    "title": "Bạn làm công việc gì?",
+    "text": "Lựa chọn này quyết định từ ngữ trên trang của bạn. Bạn có thể đổi bất cứ lúc nào.",
+    "choice": {
+      "languages": {
+        "name": "Gia sư ngoại ngữ",
+        "hint": "Tiếng Anh, tiếng Việt, luyện thi."
+      },
+      "tutoring": {
+        "name": "Gia sư môn học",
+        "hint": "Toán, khoa học, âm nhạc."
+      },
+      "coaching": {
+        "name": "Huấn luyện viên, cố vấn",
+        "hint": "Sự nghiệp, kỹ năng, thể thao."
+      },
+      "consulting": {
+        "name": "Chuyên gia tư vấn",
+        "hint": "IT, kinh doanh, pháp lý, tài chính."
+      },
+      "other": {
+        "name": "Lĩnh vực khác",
+        "hint": "Mọi việc cần đặt lịch."
+      }
+    },
+    "headline": {
+      "label": "Một dòng về công việc của bạn",
+      "example": "{field, select, languages {Tiếng Anh cho IELTS và phỏng vấn xin việc} tutoring {Toán cho GCSE và A-level} coaching {Huấn luyện sự nghiệp cho người làm sản phẩm} consulting {Kiến trúc đám mây và rà soát chi phí} other {Nhận xét portfolio cho họa sĩ minh họa}}",
+      "help": "{meeting, select, lesson {Hiển thị dưới tên bạn. Trang của bạn sẽ dùng các từ <b>buổi học và học viên</b>.} other {Hiển thị dưới tên bạn. Trang của bạn sẽ dùng các từ <b>buổi hẹn và khách hàng</b>.}}"
+    },
+    "link": {
+      "label": "Liên kết của bạn",
+      "state": {
+        "empty": "Từ 3 đến 30 ký tự: chữ thường không dấu (a–z), chữ số hoặc dấu gạch nối.",
+        "shape": "Từ 3 đến 30 ký tự: chữ thường không dấu (a–z), chữ số hoặc dấu gạch nối.",
+        "own": "Địa chỉ bạn gửi cho mọi người.",
+        "checking": "Đang kiểm tra…",
+        "free": "Liên kết này còn trống.",
+        "taken": "Liên kết đó đã có người dùng. Hãy chọn liên kết khác.",
+        "kept": "Từ đó được dành cho các trang của chính trang web. Hãy chọn từ khác.",
+        "unknown": "Địa chỉ bạn gửi cho mọi người."
+      },
+      "check": "Hãy kiểm tra liên kết của bạn",
+      "taken": {
+        "title": "Liên kết đó đã có người dùng",
+        "text": "Hãy chọn liên kết khác."
+      },
+      "kept": {
+        "title": "Không dùng được liên kết đó",
+        "text": "Trang web giữ từ đó cho riêng mình. Hãy chọn từ khác."
+      }
+    },
+    "failed": "Không lưu được"
+  },
+  "session": {
+    "title": "{meeting, select, lesson {Buổi học đầu tiên của bạn} other {Buổi hẹn đầu tiên của bạn}}",
+    "text": "Một loại là đủ để bắt đầu. Sau này bạn có thể thêm các loại khác, với giá riêng.",
+    "name": {
+      "label": "Tên",
+      "first": "{field, select, languages {Buổi học} tutoring {Buổi học} coaching {Buổi huấn luyện} consulting {Buổi tư vấn} other {Buổi hẹn}}"
+    },
+    "length": "Thời lượng",
+    "price": {
+      "label": "Giá",
+      "check": "Hãy kiểm tra giá",
+      "cardMinimum": "Giá trả bằng thẻ phải từ {price} trở lên.",
+      "missing": "Hãy nhập giá, hoặc để miễn phí."
+    },
+    "pay": {
+      "label": "Cách thanh toán",
+      "card": {
+        "name": "Bằng thẻ, khi đặt lịch",
+        "hint": "Phí từ {low} đến {high}. Tiền về ngân hàng hằng tuần.",
+        "note": "Trước khoản thanh toán bằng thẻ đầu tiên, bạn thêm tài khoản ngân hàng trên Stripe, từ mục Nhận tiền. Cho đến lúc đó, khoản này được trả trực tiếp cho bạn."
+      },
+      "direct": {
+        "name": "Trực tiếp cho bạn",
+        "hint": "Không mất phí. Chuyển khoản, PayPal, tiền mặt: tùy bạn.",
+        "note": "Giá hiển thị trên trang của bạn. Không bị trừ khoản nào."
+      },
+      "free": {
+        "hint": "Không phải trả gì.",
+        "note": "Không ai phải trả gì, cả họ lẫn bạn."
+      }
+    },
+    "failed": "{meeting, select, lesson {Không lưu được buổi học này} other {Không lưu được buổi hẹn này}}"
+  },
+  "hours": {
+    "title": "Mọi người có thể đặt lịch với bạn khi nào?",
+    "text": "Hãy chọn phương án gần đúng nhất. Giờ trống trên trang của bạn đi theo những giờ này.",
+    "keep": {
+      "name": "Giữ giờ làm việc hiện có",
+      "hint": "Đổi ở trang Giờ làm việc"
+    },
+    "preset": {
+      "daytime": "Ngày thường, ban ngày",
+      "evenings": "Buổi tối ngày thường",
+      "weekends": "Cuối tuần",
+      "hint": {
+        "range": "{firstDay} đến {lastDay}, {start} – {end}",
+        "pair": "{firstDay} và {lastDay}, {start} – {end}"
+      }
+    },
+    "own": {
+      "name": "Tôi sẽ tự chọn giờ",
+      "hint": "Bắt đầu từ lịch trống và tự tô giờ"
+    },
+    "note": "Đây là điểm bắt đầu, chưa phải cam kết: sau đó bạn tô giờ chính xác lên lịch tuần và thêm ngày nghỉ.",
+    "zone": "<label>Theo múi giờ của bạn:</label> <b>{zone}</b>",
+    "failed": "Không lưu được giờ làm việc"
+  },
+  "done": {
+    "live": {
+      "title": "Trang của bạn đã hoạt động",
+      "text": "{client, select, student {Hãy gửi liên kết cho học viên của bạn. Họ chọn giờ và đặt lịch, không cần tài khoản.} other {Hãy gửi liên kết cho khách hàng của bạn. Họ chọn giờ và đặt lịch, không cần tài khoản.}}"
+    },
+    "noHours": {
+      "title": "Liên kết của bạn đã sẵn sàng",
+      "text": "{client, select, student {Trang chưa có giờ nào mở. Hãy chọn giờ làm việc rồi gửi liên kết cho học viên của bạn.} other {Trang chưa có giờ nào mở. Hãy chọn giờ làm việc rồi gửi liên kết cho khách hàng của bạn.}}"
+    },
+    "seePage": "Xem trang của tôi",
+    "message": {
+      "label": "Tin nhắn bạn có thể gửi nguyên văn",
+      "copy": "Sao chép",
+      "text": "{meeting, select, lesson {Xin chào! Giờ bạn có thể đặt buổi học với mình tại đây: {link}. Chọn giờ nào tiện cho bạn nhé.} other {Xin chào! Giờ bạn có thể đặt buổi hẹn với mình tại đây: {link}. Chọn giờ nào tiện cho bạn nhé.}}"
+    },
+    "afterwards": {
+      "title": "Khi bạn có chút thời gian",
+      "profile": "Giới thiệu về bạn và video",
+      "hours": "Giờ làm việc và ngày nghỉ",
+      "payouts": "Nhận tiền, để thu bằng thẻ",
+      "clients": "{client, select, student {Học viên bạn đang có} other {Khách hàng bạn đang có}}"
+    },
+    "copyFailed": {
+      "title": "Không sao chép được",
+      "text": "Hãy chọn đoạn văn bản và sao chép thủ công."
+    }
+  },
+  "actions": {
+    "finishLater": "Hoàn tất sau",
+    "continue": "Tiếp tục",
+    "later": "Để sau",
+    "markHours": "Chọn giờ làm việc",
+    "schedule": "Đến lịch làm việc"
+  },
+  "nothingChanged": "Chưa có gì thay đổi. Hãy thử lại sau giây lát."
+}

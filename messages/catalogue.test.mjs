@@ -112,3 +112,25 @@ for (const locale of LOCALES.filter((value) => value !== DEFAULT_LOCALE)) {
     assert.deepEqual(faults, [], `${faults.length} fault(s) in ${locale}`)
   })
 }
+
+// The exercise editor offers an example for each kind of exercise, written in
+// the notation the program reads. A translated example has to stay valid in
+// it (a full-width comma or bracket from another keyboard is enough to break
+// one), or "Start from an example" would hand a tutor something that cannot
+// be saved.
+test("every language: the example for each kind of exercise is valid in the notation", async () => {
+  const { KINDS, parse: parseExercise } = await import("../lib/exercises.ts")
+  const faults = []
+  for (const locale of LOCALES) {
+    const builder = read(locale, "builder")
+    if (!builder?.kind) continue
+    for (const { value: kind } of KINDS) {
+      const example = builder.kind[kind]?.example
+      if (typeof example !== "string") continue
+      const { items, problems } = parseExercise(kind, example)
+      if (problems.length > 0) faults.push(`${locale} builder.kind.${kind}.example: line ${problems[0].line}: ${problems[0].text}`)
+      else if (items.length === 0) faults.push(`${locale} builder.kind.${kind}.example gives no exercise`)
+    }
+  }
+  assert.deepEqual(faults, [])
+})

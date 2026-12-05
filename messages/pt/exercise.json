@@ -76,5 +76,13 @@
       "allExercises": "Todos os exercícios",
       "startLesson": "Começar a aula"
     }
+  },
+  "kind": {
+    "choice": "Escolher",
+    "gaps": "Digitar",
+    "bank": "Arrastar palavras",
+    "pairs": "Ligar pares",
+    "order": "Ordenar",
+    "groups": "Classificar"
   }
 }

@@ -1,0 +1,72 @@
+{
+  "main": {
+    "label": "Menu chính",
+    "schedule": "Lịch",
+    "clients": "Khách hàng",
+    "exercises": "Bài tập",
+    "availability": "Giờ làm việc",
+    "home": "Trang chủ",
+    "find": "Tìm gia sư",
+    "findShort": "Tìm",
+    "bookings": "Lịch hẹn của tôi",
+    "bookingsShort": "Lịch hẹn"
+  },
+  "account": {
+    "menu": "Menu tài khoản",
+    "tabs": "Tài khoản",
+    "page": "Trang và liên kết",
+    "pageTab": "Trang của bạn",
+    "bookingsMade": "Lịch hẹn tôi đã đặt",
+    "exercises": "Bài tập",
+    "payouts": "Nhận tiền",
+    "billing": "Gói và thanh toán",
+    "settings": "Cài đặt",
+    "createPage": "Tạo trang đặt lịch",
+    "testCall": "Gọi thử",
+    "signOut": "Đăng xuất",
+    "createFailed": {
+      "title": "Không tạo được trang đặt lịch của bạn",
+      "text": "Hãy thử lại sau giây lát."
+    },
+    "signOutFailed": {
+      "title": "Không đăng xuất được",
+      "text": "Hãy kiểm tra kết nối rồi thử lại."
+    }
+  },
+  "schedule": {
+    "label": "Lịch làm việc",
+    "bookings": "Lịch hẹn",
+    "offer": "Dịch vụ của bạn",
+    "offerCount": "Dịch vụ của bạn · {count}"
+  },
+  "status": {
+    "pending": "Chờ xác nhận",
+    "unpaid": "Chưa thanh toán xong",
+    "lapsed": "Quá hạn xác nhận",
+    "approved": "Đã xác nhận",
+    "declined": "Đã từ chối",
+    "completed": "Đã hoàn thành",
+    "cancelled": "Đã hủy"
+  },
+  "testCall": {
+    "kicker": "Cuộc gọi",
+    "title": "Gọi thử",
+    "description": "Kiểm tra camera, micrô và kết nối trước buổi hẹn. Cuộc gọi diễn ra ngay trên trang web, trực tiếp giữa hai người tham gia.",
+    "steps": {
+      "start": {
+        "title": "Bắt đầu cuộc gọi thử",
+        "text": "Trước tiên bạn sẽ thấy chính mình, cùng các nút bật tắt camera và micrô."
+      },
+      "open": {
+        "title": "Mở liên kết ở nơi khác",
+        "text": "Sao chép liên kết từ cuộc gọi rồi mở trong trình duyệt khác hoặc trên điện thoại, khi đã đăng nhập."
+      },
+      "check": {
+        "title": "Kiểm tra cả hai phía",
+        "text": "Bạn sẽ thấy và nghe được chính mình trên thiết bị kia. Hãy thử cả trò chuyện và chia sẻ màn hình."
+      }
+    },
+    "start": "Bắt đầu cuộc gọi thử",
+    "note": "Không có gì được ghi lại. Trên một số mạng hạn chế, cuộc gọi trực tiếp không kết nối được; dữ liệu di động thường dùng được."
+  }
+}

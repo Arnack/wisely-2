@@ -1,0 +1,269 @@
+{
+  "editor": {
+    "meta": {
+      "title": "Tu página"
+    },
+    "header": {
+      "kicker": "Página de reservas",
+      "title": "Tu página",
+      "description": "{client, select, student {Tu enlace, y lo que tus estudiantes leen antes de reservar contigo.} other {Tu enlace, y lo que tus clientes leen antes de reservar contigo.}}"
+    },
+    "chip": {
+      "remove": "Quitar {label}"
+    },
+    "link": {
+      "title": "Tu enlace",
+      "text": "{client, select, student {Dáselo a tus estudiantes. Eligen un horario y reservan, con o sin cuenta.} other {Dáselo a tus clientes. Eligen un horario y reservan, con o sin cuenta.}}",
+      "label": "Enlace",
+      "help": {
+        "invalid": "Usa de 3 a 30 letras minúsculas, números o guiones.",
+        "changed": "Tu enlace anterior deja de funcionar cuando guardes.",
+        "rule": "Letras minúsculas, números y guiones."
+      }
+    },
+    "bookings": {
+      "label": "Aceptar reservas nuevas",
+      "on": "{client, select, student {Tu página muestra tus horarios disponibles y tus estudiantes pueden reservar.} other {Tu página muestra tus horarios disponibles y tus clientes pueden reservar.}}",
+      "off": "Tu página no muestra horarios y nadie puede reservar contigo."
+    },
+    "directory": {
+      "label": "Aparecer en el directorio",
+      "on": "{pro, select, tutor {Quienes buscan un profesor en {brand} pueden encontrarte.} coach {Quienes buscan un coach en {brand} pueden encontrarte.} consultant {Quienes buscan un consultor en {brand} pueden encontrarte.} other {Quienes buscan un especialista en {brand} pueden encontrarte.}}",
+      "off": "Solo llegan a tu página quienes tienen tu enlace."
+    },
+    "offer": {
+      "title": "Lo que ofreces",
+      "text": "De esto depende cómo habla tu página: clases y estudiantes para quien enseña, sesiones y clientes para todos los demás."
+    },
+    "about": {
+      "title": "Sobre ti",
+      "text": "Tu nombre, tu titular y tu presentación, tal como aparecen en tu página de reservas.",
+      "name": "Nombre completo",
+      "headline": {
+        "label": "Titular",
+        "example": "{field, select, languages {Por ejemplo: Inglés para el IELTS y entrevistas de trabajo} tutoring {Por ejemplo: Matemáticas para bachillerato} coaching {Por ejemplo: Coaching de carrera en producto} consulting {Por ejemplo: Arquitectura cloud y revisión de costos} it {Por ejemplo: Backend sénior, 10 años en fintech} other {Por ejemplo: Dirección de diseño de producto}}"
+      },
+      "bio": {
+        "label": "Sobre ti",
+        "placeholder": "{pro, select, tutor {Cómo enseñas, a quién le enseñas mejor y cómo es una primera clase contigo.} other {Qué has hecho y en qué puedes ayudar.}}"
+      }
+    },
+    "languages": {
+      "title": "{field, select, languages {Idiomas} other {Lo que enseñas}}",
+      "text": "{field, select, languages {Los estudiantes buscan por el idioma que quieren aprender.} other {Las materias que enseñas, y los idiomas en que puedes enseñarlas.}}",
+      "teaches": {
+        "title": "Enseñas",
+        "empty": "Agrega al menos uno, para que los estudiantes puedan encontrarte.",
+        "add": "Agregar un idioma que enseñas",
+        "example": "Por ejemplo: inglés"
+      },
+      "speaks": {
+        "title": "Hablas",
+        "chip": "{language} · {level}",
+        "language": "Idioma",
+        "level": "Nivel"
+      }
+    },
+    "tags": {
+      "title": "{pro, select, tutor {Con qué ayudas} other {Especialidades}}",
+      "text": "{pro, select, tutor {Exámenes, objetivos y tipos de clases. Los estudiantes filtran por esto.} other {Los clientes filtran por esto cuando buscan.}}",
+      "empty": "Aún no hay nada.",
+      "add": "Agregar etiqueta",
+      "example": "{field, select, languages {Por ejemplo: Práctica de conversación} tutoring {Por ejemplo: Preparación de exámenes} coaching {Por ejemplo: Cambio de carrera} consulting {Por ejemplo: Revisión de código} it {Por ejemplo: Revisión de código} other {Por ejemplo: Negocios}}",
+      "suggested": {
+        "languages": {
+          "conversationPractice": "Práctica de conversación",
+          "businessEnglish": "Inglés de negocios",
+          "ielts": "IELTS",
+          "toefl": "TOEFL",
+          "cambridgeExams": "Exámenes de Cambridge",
+          "grammar": "Gramática",
+          "pronunciation": "Pronunciación",
+          "forBeginners": "Para principiantes",
+          "forChildren": "Para niños",
+          "jobInterviews": "Entrevistas de trabajo",
+          "writing": "Escritura",
+          "travel": "Viajes"
+        },
+        "tutoring": {
+          "examPreparation": "Preparación de exámenes",
+          "homeworkHelp": "Ayuda con tareas",
+          "forChildren": "Para niños",
+          "forAdults": "Para adultos",
+          "forBeginners": "Para principiantes",
+          "schoolProgramme": "Programa escolar",
+          "universityLevel": "Nivel universitario",
+          "maths": "Matemáticas",
+          "physics": "Física",
+          "chemistry": "Química",
+          "programming": "Programación",
+          "music": "Música"
+        },
+        "coaching": {
+          "careerChange": "Cambio de carrera",
+          "interviewPreparation": "Preparación de entrevistas",
+          "leadership": "Liderazgo",
+          "publicSpeaking": "Hablar en público",
+          "productivity": "Productividad",
+          "mentoring": "Mentoría",
+          "cvReview": "Revisión de CV",
+          "portfolioReview": "Revisión de portafolio",
+          "wellbeing": "Bienestar",
+          "sport": "Deporte"
+        },
+        "consulting": {
+          "codeReview": "Revisión de código",
+          "systemDesign": "Diseño de sistemas",
+          "architecture": "Arquitectura",
+          "cloud": "Cloud",
+          "data": "Datos",
+          "security": "Seguridad",
+          "startups": "Startups",
+          "business": "Negocios",
+          "marketing": "Marketing",
+          "finance": "Finanzas",
+          "legal": "Legal",
+          "design": "Diseño"
+        },
+        "it": {
+          "codeReview": "Revisión de código",
+          "systemDesign": "Diseño de sistemas",
+          "architecture": "Arquitectura",
+          "interviewPreparation": "Preparación de entrevistas",
+          "careerAdvice": "Orientación profesional",
+          "frontend": "Frontend",
+          "backend": "Backend",
+          "devOps": "DevOps",
+          "cloud": "Cloud",
+          "data": "Datos",
+          "machineLearning": "Machine learning",
+          "security": "Seguridad",
+          "mobile": "Móvil",
+          "startups": "Startups"
+        },
+        "other": {
+          "business": "Negocios",
+          "design": "Diseño",
+          "marketing": "Marketing",
+          "finance": "Finanzas",
+          "legal": "Legal",
+          "careerCoaching": "Coaching de carrera",
+          "productManagement": "Gestión de producto",
+          "writing": "Escritura"
+        }
+      }
+    },
+    "video": {
+      "title": "Video de presentación",
+      "text": "Opcional. Un minuto o dos en YouTube o Vimeo, que se muestran en la parte de arriba de tu página.",
+      "label": "Enlace al video",
+      "help": {
+        "invalid": "Ese no es un enlace a un video de YouTube o Vimeo.",
+        "rule": "El video tiene que ser público o no listado para que se reproduzca en tu página."
+      }
+    },
+    "account": {
+      "title": "Cuenta",
+      "plan": "Plan",
+      "free": "Gratis",
+      "since": "Miembro desde"
+    },
+    "save": {
+      "hint": "Los cambios solo se guardan cuando presionas Guardar."
+    },
+    "toast": {
+      "checkLink": "Revisa tu enlace",
+      "checkVideo": {
+        "title": "Revisa el enlace del video",
+        "text": "Pega un enlace a un video de YouTube o Vimeo, o déjalo vacío."
+      },
+      "linkTaken": "Ese enlace ya está ocupado",
+      "linkKept": "Ese enlace no se puede usar",
+      "linkNotSaved": "Elige otro. No se guardó nada.",
+      "saved": {
+        "title": "Perfil guardado",
+        "text": "{client, select, student {Tus estudiantes ven la versión nueva de inmediato.} other {Tus clientes ven la versión nueva de inmediato.}}"
+      },
+      "failed": {
+        "title": "No se pudo guardar tu perfil",
+        "text": "No cambió nada. Inténtalo de nuevo en un momento."
+      }
+    }
+  },
+  "settings": {
+    "meta": {
+      "title": "Configuración"
+    },
+    "header": {
+      "kicker": "Cuenta",
+      "title": "Configuración",
+      "description": "Cómo entras, los correos que recibes y la cuenta en sí.",
+      "descriptionNoEmails": "Cómo entras y la cuenta en sí."
+    },
+    "nothingChanged": "No cambió nada. Inténtalo de nuevo en un momento.",
+    "email": {
+      "label": "Correo electrónico",
+      "change": "Cambiar correo",
+      "dialog": {
+        "title": "Cambiar correo",
+        "text": "Enviamos un enlace a la dirección nueva. El cambio se hace cuando lo abres.",
+        "field": "Correo nuevo",
+        "submit": "Enviar enlace de confirmación"
+      },
+      "sent": {
+        "title": "Revisa tu correo",
+        "text": "Confirma el cambio desde el correo que enviamos a {email}. Hasta entonces entras como antes."
+      },
+      "failed": "No se pudo cambiar tu correo"
+    },
+    "password": {
+      "label": "Contraseña",
+      "text": "Elige una que no uses en ningún otro lugar.",
+      "change": "Cambiar contraseña",
+      "dialog": {
+        "title": "Cambiar contraseña",
+        "text": "Al menos 6 caracteres.",
+        "field": "Contraseña nueva",
+        "again": "Contraseña nueva, otra vez",
+        "submit": "Cambiar contraseña"
+      },
+      "mismatch": {
+        "title": "Las contraseñas no coinciden",
+        "text": "Escribe la misma contraseña en los dos campos."
+      },
+      "short": {
+        "title": "Esa contraseña es demasiado corta",
+        "text": "Usa al menos 6 caracteres."
+      },
+      "changed": {
+        "title": "Contraseña cambiada",
+        "text": "Usa la nueva la próxima vez que entres."
+      },
+      "failed": "No se pudo cambiar tu contraseña"
+    },
+    "provider": {
+      "text": "Puedes entrar con {provider}.",
+      "connected": "Cuenta vinculada"
+    },
+    "bookingEmails": {
+      "label": "Correos sobre reservas",
+      "text": "Una reserva o solicitud nueva, una cancelación, un cambio. Quien reservó recibe lo mismo, con el enlace a su reserva.",
+      "always": "Siempre activos"
+    },
+    "plan": {
+      "label": "Plan",
+      "free": "Gratis",
+      "billing": "Plan y facturación"
+    },
+    "signOut": {
+      "label": "Salir de la cuenta",
+      "text": "Solo en este dispositivo.",
+      "button": "Salir"
+    },
+    "delete": {
+      "label": "Eliminar cuenta",
+      "text": "Eliminamos las cuentas a mano, para que nada se pierda por accidente. Escribe a <link>{email}</link>.",
+      "subject": "Eliminar mi cuenta"
+    }
+  }
+}

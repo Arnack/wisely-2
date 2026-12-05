@@ -1,0 +1,181 @@
+{
+  "payouts": {
+    "title": "Depósitos",
+    "kicker": "Cuenta",
+    "description": {
+      "global": "Aceptas reservas pagadas. Tu parte se deposita en tu cuenta bancaria.",
+      "connect": "{meeting, select, lesson {Aceptas reservas pagadas. Tu parte se envía después de cada clase.} other {Aceptas reservas pagadas. Tu parte se envía después de cada sesión.}}",
+      "off": "{meeting, select, lesson {Configura los depósitos para cobrar por tus clases.} other {Configura los depósitos para cobrar por tus sesiones.}} {client, select, student {Hasta entonces, tus estudiantes reservan gratis.} other {Hasta entonces, tus clientes reservan gratis.}}"
+    },
+    "alert": {
+      "unreachable": "No pudimos conectar con Stripe hace un momento, así que esto puede estar desactualizado. Recarga la página en un momento.",
+      "noRate": "Nada de lo que ofreces se paga con tarjeta todavía, así que aquí no se cobra nada. <link>Poner un precio con tarjeta</link>"
+    },
+    "next": {
+      "title": "Próximo depósito",
+      "share": "{meeting, select, lesson {Tu parte de {count, plural, one {# clase} other {# clases}}.} other {Tu parte de {count, plural, one {# sesión} other {# sesiones}}.}}",
+      "shareLessCost": "{meeting, select, lesson {Tu parte de {count, plural, one {# clase} other {# clases}}, menos el costo de la transferencia bancaria, cerca de {cost}.} other {Tu parte de {count, plural, one {# sesión} other {# sesiones}}, menos el costo de la transferencia bancaria, cerca de {cost}.}}",
+      "nothing": "{meeting, select, lesson {No hay nada pendiente de envío. Tu parte de una clase pagada con tarjeta aparece aquí cuando la clase termina.} other {No hay nada pendiente de envío. Tu parte de una sesión pagada con tarjeta aparece aquí cuando la sesión termina.}}",
+      "later": "{meeting, select, lesson {{count, plural, one {Hay {amount} más, de # clase ya pagada que aún no se da; se suma cuando termine.} other {Hay {amount} más, de # clases ya pagadas que aún no se dan; se suma cuando terminen.}}} other {{count, plural, one {Hay {amount} más, de # sesión ya pagada que aún no se da; se suma cuando termine.} other {Hay {amount} más, de # sesiones ya pagadas que aún no se dan; se suma cuando terminen.}}}}",
+      "sentGlobal": "{meeting, select, lesson {Se envía a tu banco cuando los pagos con tarjeta ya se acreditaron, cerca de una semana después de cada clase, y como máximo una vez cada {days, plural, one {# día} other {# días}}.} other {Se envía a tu banco cuando los pagos con tarjeta ya se acreditaron, cerca de una semana después de cada sesión, y como máximo una vez cada {days, plural, one {# día} other {# días}}.}}",
+      "sentGlobalCountry": "{meeting, select, lesson {Se envía a tu banco en {country} cuando los pagos con tarjeta ya se acreditaron, cerca de una semana después de cada clase, y como máximo una vez cada {days, plural, one {# día} other {# días}}.} other {Se envía a tu banco en {country} cuando los pagos con tarjeta ya se acreditaron, cerca de una semana después de cada sesión, y como máximo una vez cada {days, plural, one {# día} other {# días}}.}}",
+      "notBefore": "No antes del {date}.",
+      "sentConnect": "{meeting, select, lesson {Se envía en el plazo de un día desde que termina cada clase, y luego Stripe lo deposita en tu banco.} other {Se envía en el plazo de un día desde que termina cada sesión, y luego Stripe lo deposita en tu banco.}}"
+    },
+    "getting": {
+      "title": "Cómo cobras",
+      "badge": {
+        "on": "Depósitos activos",
+        "unfinished": "Configuración incompleta"
+      },
+      "fee": {
+        "label": "Comisión de {brand}",
+        "of": "{meeting, select, lesson {de cada clase} other {de cada sesión}}"
+      },
+      "paid": {
+        "label": "Depósito",
+        "weekly": "Una vez por semana",
+        "weeklyHow": "a tu cuenta bancaria",
+        "each": "{meeting, select, lesson {Después de cada clase} other {Después de cada sesión}}",
+        "eachHow": "a través de Stripe"
+      },
+      "country": {
+        "label": "País"
+      },
+      "notOn": "{meeting, select, lesson {Las clases pagadas aún no están activadas.} other {Las sesiones pagadas aún no están activadas.}}",
+      "stripeNeeds": "Stripe todavía necesita saber quién eres y a qué cuenta bancaria depositar. Revisar esos datos puede tomar unos minutos.",
+      "testMode": "Modo de prueba: no se mueve dinero real, y los depósitos de prueba no hacen que tu perfil público sea de pago."
+    },
+    "lower": {
+      "title": "Baja tu comisión",
+      "earned": "Logrado",
+      "progress": "{done} de {needed}",
+      "record": {
+        "title": "{points, plural, one {# punto menos por un historial limpio} other {# puntos menos por un historial limpio}}",
+        "text": "{count, plural, one {# sesión pagada y ningún pago disputado en el último año} other {# sesiones pagadas y ningún pago disputado en el último año}}",
+        "disputed": "Se disputó un pago"
+      },
+      "rating": {
+        "title": "{points, plural, one {# punto menos por una calificación alta} other {# puntos menos por una calificación alta}}",
+        "text": "{count, plural, one {{rating} o más, de # cliente que pagó} other {{rating} o más, de # clientes que pagaron}}",
+        "progress": "{rating}, con {done} de {needed}"
+      }
+    },
+    "rules": {
+      "title": "Cómo funcionan los depósitos",
+      "charged": "{client, select, student {La tarjeta de un estudiante se cobra cuando su reserva queda confirmada: al instante, o cuando apruebas la solicitud, según lo que definiste en tus horas. Hasta entonces el monto solo queda retenido.} other {La tarjeta de un cliente se cobra cuando su reserva queda confirmada: al instante, o cuando apruebas la solicitud, según lo que definiste en tus horas. Hasta entonces el monto solo queda retenido.}}",
+      "shareNoAccount": "{meeting, select, lesson {Tu parte se envía después de la clase. Cómo llega a tu banco depende de tu país.} other {Tu parte se envía después de la sesión. Cómo llega a tu banco depende de tu país.}}",
+      "shareGlobal": "{meeting, select, lesson {Tu parte se deposita en tu cuenta bancaria como máximo una vez cada {days, plural, one {# día} other {# días}}, por todas las clases cuyo pago ya se acreditó (cerca de una semana después de cada clase). El costo de Stripe por el depósito se descuenta de él una sola vez, y un depósito espera hasta que ese costo no pase de una cuarta parte de él.} other {Tu parte se deposita en tu cuenta bancaria como máximo una vez cada {days, plural, one {# día} other {# días}}, por todas las sesiones cuyo pago ya se acreditó (cerca de una semana después de cada sesión). El costo de Stripe por el depósito se descuenta de él una sola vez, y un depósito espera hasta que ese costo no pase de una cuarta parte de él.}}",
+      "shareGlobalCost": "{meeting, select, lesson {Tu parte se deposita en tu cuenta bancaria como máximo una vez cada {days, plural, one {# día} other {# días}}, por todas las clases cuyo pago ya se acreditó (cerca de una semana después de cada clase). El costo de Stripe por el depósito, cerca de {cost}, se descuenta de él una sola vez, y un depósito espera hasta que ese costo no pase de una cuarta parte de él.} other {Tu parte se deposita en tu cuenta bancaria como máximo una vez cada {days, plural, one {# día} other {# días}}, por todas las sesiones cuyo pago ya se acreditó (cerca de una semana después de cada sesión). El costo de Stripe por el depósito, cerca de {cost}, se descuenta de él una sola vez, y un depósito espera hasta que ese costo no pase de una cuarta parte de él.}}",
+      "shareConnect": "{meeting, select, lesson {Tu parte se envía en el plazo de un día desde que termina la clase, y luego Stripe la deposita en tu banco.} other {Tu parte se envía en el plazo de un día desde que termina la sesión, y luego Stripe la deposita en tu banco.}}",
+      "cancel": "{client, select, student {Un estudiante puede cancelar hasta {hours, plural, one {# hora} other {# horas}} antes del inicio y recupera el precio; la tarifa de servicio no se devuelve. Después de eso, tú cobras igual. Si cancelas tú, recupera todo.} other {Un cliente puede cancelar hasta {hours, plural, one {# hora} other {# horas}} antes del inicio y recupera el precio; la tarifa de servicio no se devuelve. Después de eso, tú cobras igual. Si cancelas tú, recupera todo.}}",
+      "direct": "{meeting, select, lesson {Una clase que definiste como de pago directo no se cobra aquí y no tiene comisión.} other {Una sesión que definiste como de pago directo no se cobra aquí y no tiene comisión.}}",
+      "feeSet": "{client, select, student {La comisión de una reserva se fija cuando el estudiante envía la solicitud y no cambia después.} other {La comisión de una reserva se fija cuando el cliente envía la solicitud y no cambia después.}}",
+      "minPrice": "{meeting, select, lesson {Una clase pagada cuesta al menos {price}, y solo las clases de ese precio o más cuentan para bajar la comisión.} other {Una sesión pagada cuesta al menos {price}, y solo las sesiones de ese precio o más cuentan para bajar la comisión.}}",
+      "cardFees": "{client, select, student {Los costos de tarjeta no se descuentan de tu parte. El estudiante paga una tarifa de servicio de {fee} además de tu precio, y la ve antes de reservar.} other {Los costos de tarjeta no se descuentan de tu parte. El cliente paga una tarifa de servicio de {fee} además de tu precio, y la ve antes de reservar.}}",
+      "stripeSetup": "Stripe se encarga de la configuración: ingresas tu identidad y tus datos bancarios en sus páginas, no aquí."
+    },
+    "history": {
+      "title": "Depósitos a tu banco",
+      "sessions": "{meeting, select, lesson {{count, plural, one {# clase} other {# clases}}} other {{count, plural, one {# sesión} other {# sesiones}}}}",
+      "state": {
+        "paid": {
+          "label": "Pagado"
+        },
+        "sent": {
+          "label": "En camino"
+        },
+        "prepared": {
+          "label": "En preparación",
+          "note": "Esperando a que se acrediten los pagos con tarjeta."
+        },
+        "noBank": {
+          "label": "Falta una cuenta bancaria",
+          "note": "Agrega una cuenta bancaria en Stripe y se enviará."
+        },
+        "checked": {
+          "label": "En revisión",
+          "note": "Estamos revisando este depósito. No tienes que hacer nada."
+        },
+        "refused": {
+          "label": "Tu banco no lo aceptó",
+          "note": "Revisa tus datos bancarios. Se envía de nuevo cuando cambien."
+        }
+      },
+      "currency": "Los montos están en la moneda en que {brand} los guarda; tu banco los recibe en la tuya."
+    }
+  },
+  "payoutActions": {
+    "toast": {
+      "country": {
+        "title": "Primero elige tu país",
+        "text": "Los depósitos están disponibles en los países de la lista."
+      },
+      "failed": {
+        "title": "No se pudo abrir Stripe",
+        "text": "No cambió nada. Inténtalo de nuevo en un momento."
+      },
+      "connection": {
+        "text": "Revisa tu conexión e inténtalo de nuevo."
+      }
+    },
+    "checking": "Stripe está revisando tus datos. Esta página se actualiza sola, normalmente en menos de un minuto.",
+    "setup": {
+      "country": {
+        "label": "País donde recibes los depósitos",
+        "placeholder": "Elige un país",
+        "hint": "Donde vives o donde está registrado tu negocio. No se puede cambiar después."
+      },
+      "fee": "{meeting, select, lesson {La comisión de {brand} es de {percent} del precio de la clase.} other {La comisión de {brand} es de {percent} del precio de la sesión.}}",
+      "global": "Tu parte se deposita en tu cuenta bancaria una vez por semana. Stripe cobra cerca de {cost} por cada depósito a {country}, y ese costo se descuenta del depósito.",
+      "connect": "{meeting, select, lesson {Tu parte se envía después de cada clase.} other {Tu parte se envía después de cada sesión.}}",
+      "action": "Configurar depósitos"
+    },
+    "continue": "Continuar en Stripe",
+    "dashboard": "Abrir el panel de Stripe",
+    "bank": "Cambiar datos bancarios"
+  },
+  "billing": {
+    "title": "Plan y facturación",
+    "kicker": "Cuenta",
+    "description": {
+      "subscribed": "Tienes el plan {plan}.",
+      "free": "Tienes el plan Gratis. {plan} cuesta {price} al mes.",
+      "notOffered": "Reservar una clase o una sesión no cuesta nada más que su precio. Los planes son para quienes reciben reservas."
+    },
+    "pastDue": "Tu último pago no se procesó. Actualiza tu tarjeta en Administrar suscripción para conservar Pro.",
+    "yourPlan": "Tu plan",
+    "active": "Activo",
+    "perMonth": "{price} al mes",
+    "renews": "Se renueva el <date></date>",
+    "ends": "Termina el <date></date>",
+    "getPro": "Obtener Pro por {price} al mes",
+    "getPlan": "Obtener {plan}",
+    "payOnStripe": "Cancela cuando quieras. Pagas en la página segura de Stripe.",
+    "notOnSale": "Pro aún no está a la venta.",
+    "whoFor": "Pro es para quienes reciben reservas. Reservar con otras personas es gratis.",
+    "testMode": "Modo de prueba: no se cobra a ninguna tarjeta real, y una suscripción de prueba no cambia tu perfil público.",
+    "card": {
+      "title": "Los pagos con tarjeta van aparte de tu plan",
+      "text": "Solo hay comisión en las sesiones pagadas con tarjeta a través del sitio, tanto en Gratis como en Pro. Lo que te pagan directamente no tiene comisión.",
+      "action": "Ver depósitos y tu comisión"
+    }
+  },
+  "billingActions": {
+    "toast": {
+      "subscribed": {
+        "title": "Ya tienes Pro",
+        "text": "Recarga esta página para ver tu plan."
+      },
+      "failed": {
+        "title": "No se pudo abrir la facturación",
+        "text": "No se cobró nada. Inténtalo de nuevo en un momento."
+      },
+      "connection": {
+        "text": "Revisa tu conexión e inténtalo de nuevo. No se cobró nada."
+      }
+    },
+    "manage": "Administrar suscripción",
+    "received": "Pago recibido. Tu plan se actualizará aquí en un momento."
+  }
+}

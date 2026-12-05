@@ -1,0 +1,212 @@
+{
+  "types": {
+    "title": "O que você oferece",
+    "new": "{meeting, select, lesson {Nova aula} other {Nova sessão}}",
+    "empty": {
+      "title": "{meeting, select, lesson {Nenhuma aula ainda} other {Nenhuma sessão ainda}}",
+      "text": "Adicione a primeira: um nome, a duração e o preço. {client, select, student {Os alunos escolhem uma antes de escolher o horário.} other {Os clientes escolhem uma antes de escolher o horário.}}",
+      "add": "{meeting, select, lesson {Adicionar uma aula} other {Adicionar uma sessão}}"
+    },
+    "row": {
+      "forNew": "{client, select, student {Para novos alunos} other {Para novos clientes}}",
+      "off": "Pausada",
+      "needsPro": "Requer o Pro",
+      "byCard": "{price} no cartão",
+      "paidDirectly": "{price}, pagamento direto",
+      "change": "Alterar {name}",
+      "offer": "Oferecer {name}"
+    },
+    "dialog": {
+      "titleNew": "{meeting, select, lesson {Nova aula} other {Nova sessão}}",
+      "titleChange": "{meeting, select, lesson {Alterar esta aula} other {Alterar esta sessão}}",
+      "text": "{client, select, student {Os alunos veem o nome, a duração e o preço antes de escolher o horário.} other {Os clientes veem o nome, a duração e o preço antes de escolher o horário.}}",
+      "name": "Nome",
+      "nameExample": "{field, select, languages {Prática de conversação} tutoring {Prática de conversação} other {Sessão de estratégia}}",
+      "length": "Duração",
+      "price": "Preço (USD)",
+      "priceByCardLimits": "No cartão: grátis (0) ou pelo menos {min}, e no máximo {max}.",
+      "priceLimits": "Um preço de 0 a {max}.",
+      "priceFree": "Grátis: ninguém precisa informar um cartão.",
+      "priceWhole": "O preço da reserva inteira.",
+      "pay": {
+        "legend": "Forma de pagamento",
+        "card": "No cartão, ao reservar",
+        "cardHint": "Pelo {brand}. Sua parte vai para o seu banco.",
+        "cardHintLater": "Começa quando seus repasses estiverem configurados.",
+        "direct": "Direto a mim",
+        "directHint": "{client, select, student {Você e seu aluno acertam entre vocês. Sem comissão.} other {Você e seu cliente acertam entre vocês. Sem comissão.}}",
+        "untilPayouts": "Até lá, o preço aparece na página e o pagamento é feito direto a você. <link>Configurar repasses</link>"
+      },
+      "description": "O que é <optional>(opcional)</optional>",
+      "trial": {
+        "label": "{client, select, student {Experimental, só para novos alunos} other {Experimental, só para novos clientes}}",
+        "text": "Oferecida a cada pessoa uma única vez: na primeira reserva com você.",
+        "needsPro": "Faz parte do plano Pro. <link>Ver o Pro</link>"
+      }
+    },
+    "remove": {
+      "title": "Remover “{name}”?",
+      "text": "O link deixa de funcionar. As reservas já feitas continuam na sua agenda. Para pausar por um tempo, é melhor desativar.",
+      "keep": "Manter",
+      "removing": "Removendo…"
+    },
+    "failed": {
+      "text": "Nada mudou. Tente de novo em instantes.",
+      "copy": "Não foi possível copiar o link",
+      "save": "{meeting, select, lesson {Não foi possível salvar esta aula} other {Não foi possível salvar esta sessão}}",
+      "toggle": "Não foi possível alterar",
+      "remove": "Não foi possível remover"
+    }
+  },
+  "place": {
+    "title": "Onde vocês se encontram e como falar com você",
+    "text": "{client, select, student {Os alunos só veem isto depois que a reserva é confirmada, nunca antes.} other {Os clientes só veem isto depois que a reserva é confirmada, nunca antes.}}",
+    "held": "{meeting, select, lesson {Onde as aulas acontecem} other {Onde as sessões acontecem}}",
+    "options": {
+      "room": {
+        "label": "Sala do {brand}",
+        "hint": "Uma sala de vídeo ao vivo, integrada ao site. Nada para instalar, e não precisa de conta para entrar."
+      },
+      "link": {
+        "label": "Meu próprio link",
+        "hint": "Zoom, Google Meet, Teams ou qualquer outro que você já usa."
+      }
+    },
+    "link": {
+      "label": "Seu link",
+      "invalid": "Cole um link que comece com https://",
+      "help": "O mesmo link vale para todas as reservas. Pela agenda, você pode dar um link diferente a uma única reserva."
+    },
+    "contact": {
+      "label": "Como falar com você <optional>(opcional)</optional>",
+      "placeholder": "Telegram @nome, WhatsApp +…, ou o e-mail que você responde mais rápido"
+    },
+    "pay": {
+      "label": "Como pagar direto a você <optional>(opcional)</optional>",
+      "placeholder": "Para pagamentos diretos: transferência bancária, PayPal, quando pagar"
+    },
+    "checkLink": {
+      "title": "Confira o link",
+      "text": "Precisa começar com https://"
+    },
+    "saved": {
+      "link": "Local das novas reservas: {place}.",
+      "room": "As novas reservas acontecem na sala do {brand}."
+    },
+    "failed": {
+      "title": "Não foi possível salvar",
+      "text": "Nada mudou. Tente de novo em instantes."
+    }
+  },
+  "availability": {
+    "meta": {
+      "title": "Disponibilidade"
+    },
+    "kicker": "Página de reservas",
+    "title": "Disponibilidade",
+    "text": "{client, select, student {Quando os alunos podem reservar com você e o que acontece quando reservam.} other {Quando os clientes podem reservar com você e o que acontece quando reservam.}}"
+  },
+  "hours": {
+    "weekly": {
+      "title": "Horários semanais",
+      "text": "{client, select, student {Quando os alunos podem reservar com você, igual toda semana.} other {Quando os clientes podem reservar com você, igual toda semana.}} <total>{hours} h por semana.</total>",
+      "textNothing": "{client, select, student {Quando os alunos podem reservar com você, igual toda semana.} other {Quando os clientes podem reservar com você, igual toda semana.}} <total>Nada aberto ainda.</total>",
+      "unsaved": "Alterações não salvas",
+      "save": "Salvar horários",
+      "start": "Estes horários são um ponto de partida. Ajuste como preferir e salve: nada fica aberto até você salvar.",
+      "zone": "Seu fuso horário",
+      "zoneText": "Seus horários estão neste fuso. Quem reserva vê os horários no próprio fuso.",
+      "copyMonday": "Copiar {monday} para {tuesday}–{friday}",
+      "view": {
+        "label": "Visualização",
+        "grid": "Grade",
+        "list": "Lista"
+      },
+      "tooMany": "{max, plural, one {Uma semana comporta no máximo # intervalo separado.} other {Uma semana comporta no máximo # intervalos separados.}} Junte alguns antes de adicionar mais."
+    },
+    "paint": {
+      "hint": "<lead>Arraste sobre a semana</lead> <rest>para marcar os horários em que você trabalha. Se começar em horários já marcados, o arrasto apaga a marcação.</rest>",
+      "open": "Aberto para reservas",
+      "showPart": "Mostrar de {from} a {to}",
+      "showWhole": "Mostrar o dia inteiro",
+      "steps": "De meia em meia hora. Para minutos exatos, use a lista."
+    },
+    "list": {
+      "closed": "Sem horários",
+      "from": "{day}, início",
+      "until": "{day}, fim",
+      "remove": "Remover estes horários: {day}",
+      "add": "Adicionar mais horários: {day}"
+    },
+    "problem": {
+      "fiveMinutes": "Use horários de cinco em cinco minutos: {first}, {second}, {third}.",
+      "endFirst": "O fim precisa ser depois do início.",
+      "overlap": "Estes horários se sobrepõem.",
+      "missing": "Preencha os dois horários."
+    },
+    "days": {
+      "title": "Dias de folga e horários avulsos",
+      "text": "Um dia específico, diferente dos seus horários semanais: um feriado ou um dia com outros horários.",
+      "closed": "Folga",
+      "range": "{from} – {to}",
+      "day": "Dia",
+      "kind": {
+        "label": "Nesse dia",
+        "closed": "Estou de folga",
+        "hours": "Atendo em outros horários"
+      },
+      "from": "De",
+      "until": "Até"
+    },
+    "rules": {
+      "title": "Como funcionam as reservas",
+      "text": "O que acontece quando alguém escolhe um horário e quais horários são oferecidos.",
+      "mode": {
+        "legend": "Uma nova reserva é",
+        "instant": {
+          "label": "Confirmada na hora",
+          "hint": "{meeting, select, lesson {O horário fica garantido na hora. Uma aula paga no cartão é cobrada no momento da reserva.} other {O horário fica garantido na hora. Uma sessão paga no cartão é cobrada no momento da reserva.}}"
+        },
+        "approval": {
+          "label": "Uma solicitação que eu aprovo",
+          "hint": "Você confirma ou recusa cada uma. O valor só fica retido no cartão até a sua confirmação."
+        }
+      },
+      "notice": {
+        "label": "Reservar com pelo menos",
+        "none": "Sem antecedência",
+        "minutes": "{count, plural, one {# minuto de antecedência} other {# minutos de antecedência}}",
+        "hours": "{count, plural, one {# hora de antecedência} other {# horas de antecedência}}",
+        "days": "{count, plural, one {# dia de antecedência} other {# dias de antecedência}}",
+        "weeks": "{count, plural, one {# semana de antecedência} other {# semanas de antecedência}}"
+      },
+      "horizon": {
+        "label": "E com no máximo",
+        "days": "{count, plural, one {# dia de antecedência} other {# dias de antecedência}}",
+        "weeks": "{count, plural, one {# semana de antecedência} other {# semanas de antecedência}}",
+        "months": "{count, plural, one {# mês de antecedência} other {# meses de antecedência}}"
+      },
+      "buffer": {
+        "label": "Entre as sessões",
+        "none": "Sem intervalo",
+        "minutes": "{count, plural, one {# minuto} other {# minutos}}"
+      },
+      "halfHour": "{meeting, select, lesson {As aulas começam na hora cheia ou na meia hora, dentro dos seus horários.} other {As sessões começam na hora cheia ou na meia hora, dentro dos seus horários.}}"
+    },
+    "toast": {
+      "check": "Confira seus horários",
+      "hoursFailed": "Não foi possível salvar seus horários",
+      "hoursSaved": "Horários salvos",
+      "hoursSavedText": "Sua página de reservas mostra os horários disponíveis com base neles, no fuso {zone}.",
+      "dayFailed": "Não foi possível salvar esse dia",
+      "rulesFailed": "Não foi possível salvar",
+      "nothingChanged": "Nada mudou. Tente de novo em instantes."
+    }
+  },
+  "grid": {
+    "off": "Folga",
+    "hours": "{hours} h",
+    "range": "{from} – {to}",
+    "cell": "{state, select, open {{day} {time}, aberto} other {{day} {time}, fechado}}"
+  }
+}

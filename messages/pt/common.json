@@ -28,6 +28,50 @@
     "copyLink": "Copiar link",
     "copied": "Copiado",
     "copyFailed": "Não foi possível copiar o link",
-    "copyByHand": "Selecione e copie manualmente."
+    "copyByHand": "Selecione e copie manualmente.",
+    "delete": "Excluir",
+    "edit": "Editar",
+    "add": "Adicionar",
+    "done": "Concluir",
+    "saving": "Salvando…",
+    "saved": "Salvo",
+    "remove": "Remover",
+    "open": "Abrir"
+  },
+  "field": {
+    "languages": {
+      "label": "Aulas de idiomas",
+      "short": "Idiomas",
+      "hint": "Você ensina um idioma."
+    },
+    "tutoring": {
+      "label": "Aulas de outra matéria",
+      "short": "Matérias",
+      "hint": "Matemática, ciências, música, preparação para provas."
+    },
+    "coaching": {
+      "label": "Coaching ou mentoria",
+      "short": "Coaching",
+      "hint": "Carreira, habilidades, hábitos, esporte."
+    },
+    "consulting": {
+      "label": "Consultoria",
+      "short": "Consultoria",
+      "hint": "TI, negócios, design, direito, finanças."
+    },
+    "other": {
+      "label": "Outra coisa",
+      "short": "Outras",
+      "hint": "Qualquer atividade para a qual as pessoas reservam o seu tempo."
+    }
+  },
+  "level": {
+    "native": "Língua materna",
+    "c2": "C2, proficiente",
+    "c1": "C1, avançado",
+    "b2": "B2, intermediário superior",
+    "b1": "B1, intermediário",
+    "a2": "A2, básico",
+    "a1": "A1, iniciante"
   }
 }

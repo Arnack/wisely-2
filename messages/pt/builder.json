@@ -1,0 +1,246 @@
+{
+  "meta": {
+    "title": "Exercícios",
+    "editorTitle": "Exercício"
+  },
+  "page": {
+    "kicker": "Ensino",
+    "title": "Exercícios",
+    "description": "Lacunas para preencher, palavras para arrastar, pares para ligar e grupos para classificar, tudo escrito por você. {client, select, student {Mostre um exercício em uma chamada e veja seu aluno responder.} other {Mostre um exercício em uma chamada e veja seu cliente responder.}}",
+    "new": "Novo exercício",
+    "pro": {
+      "title": "Os exercícios fazem parte do Pro",
+      "kept": "Sua biblioteca fica guardada. Com o Pro, você pode alterar, acrescentar e voltar a mostrar os exercícios em uma chamada.",
+      "offer": "{meeting, select, lesson {{client, select, student {Escreva um exercício em poucas linhas, mostre durante uma aula e veja cada resposta assim que seu aluno responde.} other {Escreva um exercício em poucas linhas, mostre durante uma aula e veja cada resposta assim que seu cliente responde.}}} other {{client, select, student {Escreva um exercício em poucas linhas, mostre durante uma sessão e veja cada resposta assim que seu aluno responde.} other {Escreva um exercício em poucas linhas, mostre durante uma sessão e veja cada resposta assim que seu cliente responde.}}}}",
+      "see": "Ver o Pro"
+    }
+  },
+  "kind": {
+    "choice": {
+      "name": "Escolher",
+      "hint": "Escolher a opção certa dentro da frase.",
+      "how": "Coloque as opções entre colchetes, com a certa primeiro: [went/has gone]. Se houver várias certas, cada uma leva um asterisco: [*a/*b/c]. Verdadeiro ou falso: The sun rises in the west. [False/True]",
+      "instruction": "Escolha a opção certa.",
+      "example": "She [went/has gone/goes] to Paris last year.\nI [have lived/lived] here since 2019."
+    },
+    "gaps": {
+      "name": "Digitar",
+      "hint": "Digitar a palavra que falta.",
+      "how": "Coloque a resposta entre colchetes: I [have] a cat. Outras grafias aceitas vão depois de uma barra vertical: [colour|color].",
+      "instruction": "Preencha as lacunas.",
+      "example": "My favourite [colour|color] is blue.\nShe [has] two brothers."
+    },
+    "bank": {
+      "name": "Arrastar palavras",
+      "hint": "Levar palavras de um banco para as lacunas de um texto.",
+      "how": "Escreva o texto e coloque entre colchetes as palavras que saem dele. Uma palavra errada para o banco vai depois de uma barra: [went/goed].",
+      "instruction": "Leve as palavras para as lacunas.",
+      "example": "The English [language] is music. The speech of any English speaker is [similar] to a sound of a brook: it is [harmonious/special], quick and soft."
+    },
+    "pairs": {
+      "name": "Ligar pares",
+      "hint": "Ligar cada item da esquerda a um da direita.",
+      "how": "Um par por linha: esquerda = direita.",
+      "instruction": "Ligue os pares.",
+      "example": "apple = maçã\nbread = pão\nmilk = leite"
+    },
+    "order": {
+      "name": "Ordenar",
+      "hint": "Colocar em ordem as palavras de uma frase ou as linhas de um texto.",
+      "how": "Uma frase por linha. As palavras são embaralhadas para o aluno.",
+      "instruction": "Coloque as palavras na ordem certa.",
+      "example": "I have lived here since 2019.\nShe went to Rome last year."
+    },
+    "groups": {
+      "name": "Classificar",
+      "hint": "Classificar palavras em grupos.",
+      "how": "Um grupo por linha: Nome: palavra, palavra, palavra.",
+      "instruction": "Classifique as palavras nos grupos.",
+      "example": "Present simple: every day, usually, on Mondays\nPresent continuous: now, at the moment, today"
+    }
+  },
+  "library": {
+    "empty": {
+      "title": "Nenhum exercício ainda",
+      "text": "Escreva o primeiro: poucas linhas, e ele vira lacunas para preencher, palavras para arrastar ou pares para ligar. Você mostra em uma chamada e vê cada resposta assim que é dada."
+    },
+    "noLesson": "Sem aula",
+    "allExercises": "Todos os exercícios",
+    "row": {
+      "unreadable": "Não pode ser lido",
+      "unreadableText": "Há algo errado com o que foi salvo. Remova e escreva de novo.",
+      "summary": "{kind} · {size}",
+      "moveUp": "Mover {title} para cima",
+      "moveDown": "Mover {title} para baixo",
+      "change": "Alterar {title}",
+      "remove": "Remover {title}"
+    },
+    "size": {
+      "gaps": "{count, plural, one {# lacuna} other {# lacunas}}",
+      "pairs": "{count, plural, one {# par} other {# pares}}",
+      "sentences": "{count, plural, one {# frase} other {# frases}}",
+      "texts": "{count, plural, one {# texto} other {# textos}}",
+      "words": "{count, plural, one {# palavra} other {# palavras}}"
+    },
+    "order": {
+      "failedTitle": "Não foi possível mudar a ordem"
+    },
+    "remove": {
+      "title": "Remover “{title}”?",
+      "text": "Ele sai da sua biblioteca de vez. A tarefa de casa já dada a partir dele continua com o aluno.",
+      "keep": "Manter",
+      "removing": "Removendo…",
+      "failedTitle": "Não foi possível remover"
+    },
+    "nothingChanged": "Nada mudou. Tente de novo em instantes."
+  },
+  "editor": {
+    "back": "Exercícios",
+    "heading": {
+      "new": "Novo exercício",
+      "change": "Alterar um exercício"
+    },
+    "notReady": {
+      "title": "Dê um título ao exercício.",
+      "empty": "Escreva o exercício primeiro.",
+      "problems": "Corrija o que está marcado abaixo."
+    },
+    "draftWithAi": "Rascunhar com IA",
+    "drafted": {
+      "title": "O rascunho está no editor",
+      "text": "Leia tudo e mude o que quiser. Nada é salvo até você salvar."
+    },
+    "title": {
+      "label": "Título",
+      "placeholder": "Past simple ou present perfect"
+    },
+    "lesson": {
+      "label": "Aula <hint>(opcional)</hint>",
+      "placeholder": "Unidade 3"
+    },
+    "kindLabel": "Tipo de exercício",
+    "pane": {
+      "label": "Escrever ou ver a prévia",
+      "write": "Escrever",
+      "preview": "Prévia"
+    },
+    "source": {
+      "startFromExample": "Começar por um exemplo",
+      "sequence": "As linhas formam um só texto: embaralhar as linhas, não as palavras",
+      "problemAtLine": "<b>Linha {line}:</b> {problem}"
+    },
+    "instruction": {
+      "label": "O que o aluno deve fazer"
+    },
+    "more": {
+      "toggle": "Um texto, um vídeo ou uma gravação acima do exercício",
+      "passage": "Texto para ler",
+      "link": "Link para um vídeo ou uma gravação",
+      "linkHelp": "Um link do YouTube toca na própria página. Um link de mp3 ganha um player. Qualquer outro abre em uma nova aba.",
+      "linkBad": "O link precisa começar com https://."
+    },
+    "preview": {
+      "untitled": "Sem título",
+      "modeLabel": "O que a prévia mostra",
+      "mode": {
+        "student": "Visão do aluno",
+        "answers": "Com respostas"
+      },
+      "startAgain": "Recomeçar",
+      "empty": "Seu exercício aparece aqui enquanto você escreve.",
+      "nothing": "Nada para mostrar ainda: veja o que está marcado abaixo do texto."
+    },
+    "save": {
+      "pro": {
+        "title": "Os exercícios fazem parte do Pro",
+        "text": "Seu plano mudou. Nada foi salvo."
+      },
+      "full": {
+        "title": "Sua biblioteca está cheia",
+        "text": "O máximo é de duzentos exercícios. Remova um que você não usa mais."
+      },
+      "refused": {
+        "title": "Este exercício não pode ser salvo como está",
+        "text": "Algo nele é longo demais ou não pode ser lido como este tipo de exercício. Confira e tente de novo."
+      },
+      "failed": {
+        "title": "Não foi possível salvar o exercício",
+        "text": "Nada mudou. Tente de novo em instantes."
+      }
+    }
+  },
+  "draft": {
+    "title": "Rascunhar com IA",
+    "description": "Um primeiro rascunho de um exercício do tipo “{kind}”, para você ler e mudar antes de salvar.",
+    "topic": {
+      "label": "Sobre o que é?",
+      "placeholder": "Past simple ou present perfect"
+    },
+    "level": {
+      "label": "Nível",
+      "any": "Qualquer nível"
+    },
+    "language": {
+      "label": "Idioma"
+    },
+    "count": {
+      "gaps": "Lacunas",
+      "pairs": "Pares",
+      "lines": "Linhas"
+    },
+    "material": {
+      "label": "Um texto para servir de base <hint>(opcional)</hint>"
+    },
+    "privacy": "Isto vai para o DeepSeek, o serviço de IA que escreve o rascunho: o tema, o nível e o texto, se você colar algum. Nada sobre você nem sobre seus alunos. Por isso, deixe os nomes de fora do que você colar.",
+    "replaces": "O rascunho substitui o texto que você escreveu.",
+    "left": {
+      "unknown": "{total} rascunhos por mês",
+      "none": "Os rascunhos deste mês acabaram. Há mais no dia 1º.",
+      "some": "Restam {left} de {total} neste mês"
+    },
+    "submit": "Escrever um rascunho",
+    "writing": "Escrevendo…",
+    "error": {
+      "notConfigured": "Os rascunhos ainda não estão configurados neste site.",
+      "topic": "Diga sobre o que é o exercício.",
+      "pro": "Os exercícios fazem parte do Pro.",
+      "limitMonth": "Os {total} rascunhos deste mês já foram usados. Há mais no dia 1º.",
+      "limitPace": "Um rascunho de cada vez. Tente de novo em alguns segundos.",
+      "noDraft": "Nenhum rascunho voltou desta vez. Tente de novo, ou descreva o tema de outro jeito.",
+      "failed": "Nenhum rascunho voltou desta vez. Tente de novo em instantes."
+    }
+  },
+  "problem": {
+    "bracketInside": "Um [ dentro de outro [. Feche o primeiro com ] ou escreva \\[ para um colchete comum.",
+    "bracketUnopened": "Um ] sem um [ antes. Escreva \\] para um colchete comum.",
+    "bracketUnclosed": "Um [ que nunca é fechado.",
+    "answerEmpty": "Uma resposta vazia em [ ].",
+    "answerTooLong": "Uma resposta tem mais de {max} caracteres.",
+    "noWrongOption": "Dê pelo menos uma opção errada: [certa/errada].",
+    "tooManyOptions": "No máximo {max} opções em um [ ].",
+    "sameOptions": "Duas opções em um [ ] são iguais.",
+    "tooManySpellings": "No máximo {max} grafias aceitas em um [ ].",
+    "noAnswer": "Nenhuma resposta nesta linha. Coloque a resposta entre colchetes: I [have] a cat.",
+    "tooManyBlanks": "No máximo {max} lacunas por linha. Comece uma nova linha.",
+    "pairShape": "Escreva um par assim: esquerda = direita.",
+    "pairTooLong": "Cada lado de um par tem no máximo {max} caracteres.",
+    "pairRepeated": "Este lado esquerdo já existe.",
+    "pairsTooFew": "Um exercício de ligar pares precisa de pelo menos dois pares.",
+    "linesTooFew": "Dê pelo menos duas linhas para ordenar.",
+    "linesTooMany": "No máximo {max} linhas para ordenar.",
+    "lineTooLong": "Uma linha é longa demais para ser movida. Encurte.",
+    "wordsTooFew": "Uma frase para ordenar precisa de pelo menos duas palavras.",
+    "wordsTooMany": "No máximo {max} palavras em uma frase para ordenar.",
+    "wordTooLong": "Uma palavra tem mais de {max} caracteres.",
+    "groupShape": "Escreva um grupo assim: Nome: palavra, palavra, palavra.",
+    "groupTooLong": "O nome de um grupo e cada palavra têm no máximo {max} caracteres.",
+    "groupTooManyWords": "No máximo {max} palavras em um grupo.",
+    "wordRepeated": "Uma palavra está em dois grupos, ou duas vezes em um. Cada palavra vai em um só lugar.",
+    "groupsTooFew": "Classificar exige pelo menos dois grupos.",
+    "groupsTooMany": "No máximo {max} grupos.",
+    "nothing": "Nada aqui ainda.",
+    "tooManyLines": "No máximo {max} linhas em um exercício. Faça um segundo.",
+    "sourceTooLong": "O texto tem mais de {max} caracteres. Divida em dois exercícios.",
+    "tooLarge": "Este exercício é grande demais para aparecer em uma chamada. Encurte ou divida em dois."
+  }
+}

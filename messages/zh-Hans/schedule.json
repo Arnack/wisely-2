@@ -1,0 +1,204 @@
+{
+  "page": {
+    "kicker": "日程",
+    "title": "{meeting, select, lesson {你的课程} other {你的会面}}",
+    "setupTitle": "设置你的预约页面",
+    "status": {
+      "notOpen": "尚未开放",
+      "open": "接受预约中",
+      "closed": "暂不接受预约"
+    },
+    "place": {
+      "room": "{brand} 房间"
+    },
+    "setup": {
+      "label": "开始使用",
+      "offer": {
+        "title": "{meeting, select, lesson {添加课程} other {添加会面}}",
+        "text": "名称、时长和价格。以后还可以再添加。",
+        "action": "{meeting, select, lesson {添加课程} other {添加会面}}"
+      },
+      "hours": {
+        "title": "设置工作时间",
+        "text": "{client, select, student {学生可以预约你的日期和时间。} other {客户可以预约你的日期和时间。}}",
+        "action": "设置工作时间"
+      },
+      "link": {
+        "title": "把链接发出去",
+        "text": "{client, select, student {学生选个时间就能预约，对方无需注册账号。} other {客户选个时间就能预约，对方无需注册账号。}}"
+      }
+    },
+    "stats": {
+      "earned": {
+        "label": "收入",
+        "hint": "{meeting, select, lesson {{count, plural, other {# 节付费课程中你的那份}}} other {{count, plural, other {# 次付费会面中你的那份}}}} · <link>打款</link>"
+      },
+      "held": {
+        "label": "{meeting, select, lesson {课程} other {会面}}",
+        "hint": "至今已完成"
+      },
+      "rating": {
+        "label": "评分",
+        "hint": "{count, plural, other {# 条评价}}"
+      }
+    }
+  },
+  "list": {
+    "view": {
+      "label": "视图",
+      "week": "周",
+      "list": "列表"
+    },
+    "toConfirm": "待确认 · {count}",
+    "dialog": {
+      "title": "预约",
+      "description": "这次预约，以及你可以对它进行的操作。"
+    },
+    "tabs": {
+      "upcoming": "即将进行",
+      "past": "已结束",
+      "cancelled": "已取消"
+    },
+    "day": "{day, select, today {今天 · {date}} tomorrow {明天 · {date}} other {{date}}}",
+    "empty": {
+      "upcoming": {
+        "title": "{meeting, select, lesson {暂无即将进行的课程} other {暂无即将进行的会面}}",
+        "text": "{client, select, student {学生通过你的链接预约时间后，会显示在这里。} other {客户通过你的链接预约时间后，会显示在这里。}}"
+      },
+      "past": {
+        "title": "{meeting, select, lesson {还没有已结束的课程} other {还没有已结束的会面}}"
+      },
+      "cancelled": {
+        "title": "没有被拒绝、已取消或未答复的预约",
+        "text": "{meeting, select, lesson {没能上成的课程会保留在这里。} other {没能进行的会面会保留在这里。}}"
+      }
+    }
+  },
+  "week": {
+    "label": "周视图",
+    "range": "{from} 至 {to}",
+    "thisWeek": "本周",
+    "before": "上一周",
+    "after": "下一周",
+    "slot": "在 {day} {time} 添加会面",
+    "block": {
+      "noName": "客户",
+      "label": "{name}，{title}，{time}",
+      "labelRequest": "{name}，{title}，{time}，等待你答复"
+    },
+    "legend": {
+      "hours": "你的工作时间",
+      "confirmed": "已确认",
+      "toConfirm": "待确认",
+      "owed": "直接付款，尚未标记",
+      "hint": "点选一个空白时间，就能自己添加会面。时间按 {zone} 时区显示。"
+    }
+  },
+  "add": {
+    "open": "添加会面",
+    "title": "{meeting, select, lesson {添加课程} other {添加会面}}",
+    "description": "用于你们已在消息里约好的时间。这个时间会立即从你的可约时间中移除。",
+    "who": {
+      "legend": "对象",
+      "switch": "为谁添加",
+      "client": "{client, select, student {现有学生} other {现有客户}}",
+      "new": "新联系人",
+      "select": "{client, select, student {你的学生} other {你的客户}}",
+      "name": "姓名",
+      "email": "邮箱<optional>（选填）</optional>",
+      "added": "{client, select, student {对方会被加入你的学生名单。} other {对方会被加入你的客户名单。}}"
+    },
+    "what": {
+      "legend": "内容",
+      "group": "{meeting, select, lesson {哪种课程} other {哪种会面}}",
+      "other": "其他",
+      "otherHint": "自定名称和时长",
+      "name": "名称",
+      "namePlaceholder": "模拟面试",
+      "minutes": "时长（分钟）",
+      "minutesError": "10 分钟到 8 小时，须为 5 分钟的倍数。"
+    },
+    "when": {
+      "legend": "时间",
+      "day": "日期",
+      "starts": "开始时间",
+      "ends": "{time} 结束",
+      "zone": "按你的时区：{zone}。",
+      "repeat": {
+        "label": "重复频率",
+        "once": "仅一次",
+        "weekly": "每周"
+      },
+      "weeks": "<word>持续</word><stepper></stepper><word>{count, plural, other {周}}</word>",
+      "fewer": "减少一周",
+      "more": "增加一周",
+      "series": "每逢{weekday} {time}，到 {date} 为止。",
+      "checking": "正在核对你的日程…",
+      "free": "这个时间没有其他预约。它可以在你的工作时间之外，因为是你自己添加的。",
+      "freeWeekly": "这些时间都没有其他预约。它们可以在你的工作时间之外，因为是你自己添加的。"
+    },
+    "times": {
+      "none": "这个时间无法使用：{times}。",
+      "noneWeekly": "这些时间都无法使用：{times}。",
+      "leftOut": "已跳过：{times}。",
+      "reason": {
+        "past": "{date}（时间已过）",
+        "far": "{date}（超过一年以后）",
+        "taken": "{date}（你已有预约）",
+        "dayOff": "{date}（你的休息日）"
+      }
+    },
+    "where": {
+      "legend": "地点",
+      "group": "会面地点",
+      "usual": "和平时一样",
+      "link": "其他链接",
+      "linkHint": "Zoom、Meet 等都行",
+      "linkLabel": "通话链接",
+      "linkError": "必须以 https:// 开头"
+    },
+    "pay": {
+      "legend": "付款",
+      "direct": "直接付给我",
+      "free": "不收费",
+      "afterPrice": "{meeting, select, lesson {每节课。不收手续费：{name}直接付给你，每次由你标记为已付款。} other {每次会面。不收手续费：{name}直接付给你，每次由你标记为已付款。}}",
+      "afterPriceNoName": "{meeting, select, lesson {{client, select, student {每节课。不收手续费：学生直接付给你，每次由你标记为已付款。} other {每节课。不收手续费：客户直接付给你，每次由你标记为已付款。}}} other {{client, select, student {每次会面。不收手续费：学生直接付给你，每次由你标记为已付款。} other {每次会面。不收手续费：客户直接付给你，每次由你标记为已付款。}}}}",
+      "freeText": "你这边和{name}那边，都不会显示任何待付款项。",
+      "freeTextNoName": "{client, select, student {你这边和学生那边，都不会显示任何待付款项。} other {你这边和客户那边，都不会显示任何待付款项。}}"
+    },
+    "link": {
+      "email": "把预约链接用邮件发给{name}",
+      "emailNoName": "{client, select, student {把预约链接用邮件发给学生} other {把预约链接用邮件发给客户}}",
+      "emailHint": "对方可以用它加入、添加到日历或取消。",
+      "later": "添加后，你会得到{name}专属的预约链接，可以在消息里发过去：对方可以用它加入、添加到日历或取消。",
+      "laterNoName": "{client, select, student {添加后，你会得到学生专属的预约链接，可以在消息里发过去：对方可以用它加入、添加到日历或取消。} other {添加后，你会得到客户专属的预约链接，可以在消息里发过去：对方可以用它加入、添加到日历或取消。}}"
+    },
+    "submit": {
+      "adding": "正在添加…",
+      "add": "{meeting, select, lesson {{count, plural, =0 {添加课程} =1 {添加课程} other {添加 # 节课}}} other {{count, plural, =0 {添加会面} =1 {添加会面} other {添加 # 次会面}}}}"
+    },
+    "done": {
+      "title": "{count, plural, =1 {已加入你的日程} other {已全部加入你的日程}}",
+      "text": "{name}可以通过下面的链接加入、添加到日历或取消。",
+      "textNoName": "{client, select, student {学生可以通过下面的链接加入、添加到日历或取消。} other {客户可以通过下面的链接加入、添加到日历或取消。}}",
+      "when": "{date}，{start} – {end}",
+      "emailed": "带链接的邮件已发给{name}。你也可以自己把链接发过去。",
+      "emailedNoName": "{client, select, student {带链接的邮件已发给学生。你也可以自己把链接发过去。} other {带链接的邮件已发给客户。你也可以自己把链接发过去。}}",
+      "notEmailed": "{count, plural, =1 {没有发送邮件。请自己在消息里把链接发给{name}。} other {没有发送邮件。请自己在消息里把这些链接发给{name}。}}",
+      "notEmailedNoName": "{client, select, student {{count, plural, =1 {没有发送邮件。请自己在消息里把链接发给学生。} other {没有发送邮件。请自己在消息里把这些链接发给学生。}}} other {{count, plural, =1 {没有发送邮件。请自己在消息里把链接发给客户。} other {没有发送邮件。请自己在消息里把这些链接发给客户。}}}}",
+      "copy": "{count, plural, =1 {复制{name}的链接} other {复制日期和链接}}",
+      "copyNoName": "{client, select, student {{count, plural, =1 {复制学生的链接} other {复制日期和链接}}} other {{count, plural, =1 {复制客户的链接} other {复制日期和链接}}}}",
+      "copyLine": "{date}，{time}：{link}"
+    },
+    "error": {
+      "title": "无法添加",
+      "failed": "没有添加任何内容。请稍后再试。",
+      "connection": "请检查网络连接后重试。",
+      "missing": "请填写对象、内容和时间。",
+      "price": "价格应在 0 到 {max} 之间。",
+      "link": "通话链接必须以 https:// 开头",
+      "copyTitle": "无法复制",
+      "copyText": "请选中这些链接后手动复制。"
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "title": "Encuentra un profesor o un especialista"
+  },
+  "header": {
+    "all": {
+      "kicker": "Directorio",
+      "title": "Encuentra un profesor o un especialista",
+      "description": "Profesores, coaches, consultores y más. Cada página muestra los precios y los horarios disponibles."
+    },
+    "languages": {
+      "kicker": "Idiomas",
+      "title": "Encuentra un profesor de idiomas",
+      "description": "La página de cada profesor muestra el precio, los horarios disponibles y las reseñas de estudiantes que tomaron una clase."
+    },
+    "tutoring": {
+      "kicker": "Materias",
+      "title": "Encuentra un profesor",
+      "description": "Matemáticas, ciencias, música y preparación de exámenes. La página de cada profesor muestra el precio y los horarios disponibles."
+    },
+    "coaching": {
+      "kicker": "Coaching",
+      "title": "Encuentra un coach o un mentor",
+      "description": "Carrera, habilidades, hábitos y deporte. Los precios están en cada página."
+    },
+    "consulting": {
+      "kicker": "Consultoría",
+      "title": "Encuentra un consultor",
+      "description": "TI, negocios, diseño, derecho y finanzas. Los precios están en cada página."
+    },
+    "other": {
+      "kicker": "Otras áreas",
+      "title": "Encuentra un especialista",
+      "description": "Todo aquello para lo que se reserva tiempo. Los precios están en cada página."
+    }
+  },
+  "fields": {
+    "label": "Áreas",
+    "all": "Todas"
+  },
+  "search": {
+    "label": "{pro, select, tutor {Buscar profesores} coach {Buscar coaches} consultant {Buscar consultores} other {Buscar especialistas}}",
+    "placeholder": "{field, select, languages {Nombre, examen u objetivo} other {Nombre, profesión o habilidad}}",
+    "submit": "Buscar"
+  },
+  "language": {
+    "label": "Idioma",
+    "any": "Cualquier idioma"
+  },
+  "sort": {
+    "label": "Ordenar por",
+    "ratingDesc": "Mejor calificación",
+    "priceAsc": "Precio: de menor a mayor",
+    "priceDesc": "Precio: de mayor a menor",
+    "reviewsDesc": "Más reseñas",
+    "newestDesc": "Más recientes"
+  },
+  "filters": {
+    "button": "Filtros",
+    "expertise": {
+      "label": "Especialidad",
+      "all": "Todas las áreas",
+      "selected": "{count, plural, one {# seleccionada} other {# seleccionadas}}",
+      "empty": "Aún no hay áreas"
+    },
+    "rating": {
+      "label": "Calificación mínima",
+      "any": "Cualquiera",
+      "atLeast": "{rating}+"
+    },
+    "price": {
+      "label": "Precio desde",
+      "any": "Cualquiera",
+      "upTo": "Hasta {price}"
+    }
+  },
+  "chips": {
+    "search": "“{term}”",
+    "rating": "Calificación {rating}+",
+    "price": "Desde {price} o menos",
+    "plan": {
+      "premium": "{pro, select, tutor {Profesores Pro} coach {Coaches Pro} consultant {Consultores Pro} other {Especialistas Pro}}",
+      "free": "{pro, select, tutor {Profesores del plan Gratis} coach {Coaches del plan Gratis} consultant {Consultores del plan Gratis} other {Especialistas del plan Gratis}}"
+    },
+    "remove": "Quitar filtro",
+    "clearAll": "Quitar todos"
+  },
+  "results": {
+    "searching": "Buscando…",
+    "count": "{pro, select, tutor {{count, plural, one {# profesor} other {# profesores}}} coach {{count, plural, one {# coach} other {# coaches}}} consultant {{count, plural, one {# consultor} other {# consultores}}} other {{count, plural, one {# especialista} other {# especialistas}}}}"
+  },
+  "empty": {
+    "title": "{pro, select, tutor {Ningún profesor coincide} coach {Ningún coach coincide} consultant {Ningún consultor coincide} other {Ningún especialista coincide}}",
+    "filtered": "Prueba una búsqueda más amplia, o quita un filtro.",
+    "none": "{pro, select, tutor {Ningún profesor acepta reservas en este momento.} coach {Ningún coach acepta reservas en este momento.} consultant {Ningún consultor acepta reservas en este momento.} other {Ningún especialista acepta reservas en este momento.}}",
+    "clear": "Quitar todos los filtros"
+  },
+  "pages": {
+    "label": "Páginas",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "position": "Página {page} de {total}"
+  },
+  "card": {
+    "teaches": "<label>Enseña</label> <names>{languages}</names>",
+    "from": "<label>desde</label> <amount>{price}</amount>"
+  }
+}

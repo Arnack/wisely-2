@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "title": "找老师或专家"
+  },
+  "header": {
+    "all": {
+      "kicker": "名录",
+      "title": "找老师或专家",
+      "description": "老师、教练、顾问等等。每个页面都标明价格和可约时间。"
+    },
+    "languages": {
+      "kicker": "语言",
+      "title": "找语言老师",
+      "description": "每位老师的页面都显示价格、可约时间，以及上过课的学生的评价。"
+    },
+    "tutoring": {
+      "kicker": "学科辅导",
+      "title": "找老师",
+      "description": "数学、理科、音乐和备考。每位老师的页面都显示价格和可约时间。"
+    },
+    "coaching": {
+      "kicker": "教练辅导",
+      "title": "找教练或导师",
+      "description": "职业、技能、习惯和运动。每个页面都标明价格。"
+    },
+    "consulting": {
+      "kicker": "咨询",
+      "title": "找顾问",
+      "description": "IT、商业、设计、法律和财务。每个页面都标明价格。"
+    },
+    "other": {
+      "kicker": "其他领域",
+      "title": "找专家",
+      "description": "任何可以按时间预约的服务。每个页面都标明价格。"
+    }
+  },
+  "fields": {
+    "label": "领域",
+    "all": "全部"
+  },
+  "search": {
+    "label": "{pro, select, tutor {搜索老师} coach {搜索教练} consultant {搜索顾问} other {搜索专家}}",
+    "placeholder": "{field, select, languages {姓名、考试或目标} other {姓名、头衔或技能}}",
+    "submit": "搜索"
+  },
+  "language": {
+    "label": "语言",
+    "any": "不限语言"
+  },
+  "sort": {
+    "label": "排序方式",
+    "ratingDesc": "评分最高",
+    "priceAsc": "价格从低到高",
+    "priceDesc": "价格从高到低",
+    "reviewsDesc": "评价最多",
+    "newestDesc": "最新加入"
+  },
+  "filters": {
+    "button": "筛选",
+    "expertise": {
+      "label": "专业领域",
+      "all": "全部领域",
+      "selected": "{count, plural, other {已选 # 项}}",
+      "empty": "还没有可选的领域"
+    },
+    "rating": {
+      "label": "最低评分",
+      "any": "不限",
+      "atLeast": "{rating}+"
+    },
+    "price": {
+      "label": "起价",
+      "any": "不限",
+      "upTo": "不超过 {price}"
+    }
+  },
+  "chips": {
+    "search": "“{term}”",
+    "rating": "评分 {rating}+",
+    "price": "起价不超过 {price}",
+    "plan": {
+      "premium": "{pro, select, tutor {Pro 老师} coach {Pro 教练} consultant {Pro 顾问} other {Pro 专家}}",
+      "free": "{pro, select, tutor {免费版老师} coach {免费版教练} consultant {免费版顾问} other {免费版专家}}"
+    },
+    "remove": "移除筛选条件",
+    "clearAll": "全部清除"
+  },
+  "results": {
+    "searching": "正在搜索…",
+    "count": "{pro, select, tutor {{count, plural, other {# 位老师}}} coach {{count, plural, other {# 位教练}}} consultant {{count, plural, other {# 位顾问}}} other {{count, plural, other {# 位专家}}}}"
+  },
+  "empty": {
+    "title": "{pro, select, tutor {没有符合条件的老师} coach {没有符合条件的教练} consultant {没有符合条件的顾问} other {没有符合条件的专家}}",
+    "filtered": "试试放宽搜索条件，或移除一个筛选条件。",
+    "none": "{pro, select, tutor {目前没有老师接受预约。} coach {目前没有教练接受预约。} consultant {目前没有顾问接受预约。} other {目前没有专家接受预约。}}",
+    "clear": "清除全部筛选条件"
+  },
+  "pages": {
+    "label": "分页",
+    "previous": "上一页",
+    "next": "下一页",
+    "position": "第 {page} 页，共 {total} 页"
+  },
+  "card": {
+    "teaches": "<label>教授语言</label> <names>{languages}</names>",
+    "from": "<amount>{price}</amount> <label>起</label>"
+  }
+}

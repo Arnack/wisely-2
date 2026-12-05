@@ -76,5 +76,13 @@
       "allExercises": "Alle Übungen",
       "startLesson": "Unterricht starten"
     }
+  },
+  "kind": {
+    "choice": "Auswählen",
+    "gaps": "Eintippen",
+    "bank": "Wörter ziehen",
+    "pairs": "Zuordnen",
+    "order": "Reihenfolge",
+    "groups": "Sortieren"
   }
 }

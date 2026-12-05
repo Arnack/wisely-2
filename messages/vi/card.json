@@ -1,0 +1,316 @@
+{
+  "loading": "Đang tải",
+  "booking": {
+    "yourClient": "{client, select, student {học viên của bạn} other {khách hàng của bạn}}",
+    "trial": "{meeting, select, lesson {Buổi học thử} other {Buổi thử}}",
+    "startsIn": {
+      "minutes": "Bắt đầu sau {minutes} phút",
+      "hoursMinutes": "Bắt đầu sau {hours} giờ {minutes} phút"
+    },
+    "money": {
+      "awaiting": "{price} · chưa thanh toán xong",
+      "forClient": {
+        "lateCancel": "{hours, plural, other {Đã thanh toán {price} · không hoàn lại, hủy khi còn chưa đầy # giờ trước giờ bắt đầu}}",
+        "held": "{price} tạm giữ trên thẻ của bạn · chỉ bị trừ khi được xác nhận",
+        "paid": "Đã thanh toán {price}",
+        "released": "{price} · đã hủy tạm giữ, bạn không bị trừ tiền",
+        "refunded": "Đã hoàn {amount}",
+        "refundedFeeKept": "Đã hoàn {amount} · phí dịch vụ không được hoàn"
+      },
+      "forExpert": {
+        "lateCancel": {
+          "sent": "{client, select, student {Đã thanh toán {price} · học viên hủy muộn, phần của bạn ({share}) đã được chuyển} other {Đã thanh toán {price} · khách hàng hủy muộn, phần của bạn ({share}) đã được chuyển}}",
+          "batched": "{client, select, student {Đã thanh toán {price} · học viên hủy muộn, phần của bạn ({share}) nằm trong một lần chuyển tiền về ngân hàng} other {Đã thanh toán {price} · khách hàng hủy muộn, phần của bạn ({share}) nằm trong một lần chuyển tiền về ngân hàng}}",
+          "due": "{client, select, student {Đã thanh toán {price} · học viên hủy muộn, phần của bạn ({share}) vẫn được chuyển} other {Đã thanh toán {price} · khách hàng hủy muộn, phần của bạn ({share}) vẫn được chuyển}}"
+        },
+        "lateCancelShareUnknown": {
+          "sent": "{client, select, student {Đã thanh toán {price} · học viên hủy muộn, phần của bạn đã được chuyển} other {Đã thanh toán {price} · khách hàng hủy muộn, phần của bạn đã được chuyển}}",
+          "batched": "{client, select, student {Đã thanh toán {price} · học viên hủy muộn, phần của bạn nằm trong một lần chuyển tiền về ngân hàng} other {Đã thanh toán {price} · khách hàng hủy muộn, phần của bạn nằm trong một lần chuyển tiền về ngân hàng}}",
+          "due": "{client, select, student {Đã thanh toán {price} · học viên hủy muộn, phần của bạn vẫn được chuyển} other {Đã thanh toán {price} · khách hàng hủy muộn, phần của bạn vẫn được chuyển}}"
+        },
+        "held": "{meeting, select, lesson {{price} tạm giữ trên thẻ của học viên · bạn nhận {share} sau buổi học} other {{price} tạm giữ trên thẻ của khách hàng · bạn nhận {share} sau buổi hẹn}}",
+        "heldShareUnknown": "{meeting, select, lesson {{price} tạm giữ trên thẻ của học viên · bạn nhận phần của mình sau buổi học} other {{price} tạm giữ trên thẻ của khách hàng · bạn nhận phần của mình sau buổi hẹn}}",
+        "paid": {
+          "sent": "Đã thanh toán {price} · phần của bạn ({share}) đã được chuyển",
+          "batched": "Đã thanh toán {price} · phần của bạn ({share}) nằm trong một lần chuyển tiền về ngân hàng",
+          "due": "{meeting, select, lesson {Đã thanh toán {price} · phần của bạn ({share}) được chuyển sau buổi học} other {Đã thanh toán {price} · phần của bạn ({share}) được chuyển sau buổi hẹn}}"
+        },
+        "paidShareUnknown": {
+          "sent": "Đã thanh toán {price} · phần của bạn đã được chuyển",
+          "batched": "Đã thanh toán {price} · phần của bạn nằm trong một lần chuyển tiền về ngân hàng",
+          "due": "{meeting, select, lesson {Đã thanh toán {price} · phần của bạn được chuyển sau buổi học} other {Đã thanh toán {price} · phần của bạn được chuyển sau buổi hẹn}}"
+        },
+        "released": "{price} · đã hủy tạm giữ, không trừ tiền",
+        "refunded": "{client, select, student {Đã hoàn {amount} cho học viên} other {Đã hoàn {amount} cho khách hàng}}"
+      }
+    },
+    "direct": {
+      "paid": "{price}, trả trực tiếp",
+      "marked": "{price}, trả trực tiếp · đã đánh dấu là đã trả",
+      "notMarked": "{price}, trả trực tiếp · chưa đánh dấu là đã trả",
+      "mark": "Đánh dấu đã trả",
+      "undo": "Hoàn tác",
+      "markedToast": "Đã đánh dấu là đã trả",
+      "unmarkedToast": "Đã đánh dấu là chưa trả"
+    },
+    "failure": {
+      "holdLost": {
+        "title": "Khoản tạm giữ trên thẻ đã hết hạn",
+        "description": "Yêu cầu đã được đóng và không có khoản nào bị trừ. Giờ đó đã được mở lại."
+      },
+      "notNow": {
+        "title": "Không còn làm được việc đó nữa",
+        "description": "Lịch hẹn đã sang trạng thái khác. Chưa có gì thay đổi."
+      },
+      "changed": {
+        "title": "Lịch hẹn này vừa thay đổi",
+        "description": "Chưa có gì được thực hiện. Hãy xem lại rồi thử lại."
+      },
+      "paymentUnavailable": {
+        "title": "Hiện chưa thể thanh toán"
+      },
+      "other": {
+        "title": "Không cập nhật được lịch hẹn"
+      },
+      "notSaved": {
+        "title": "Không lưu được"
+      },
+      "nothingChanged": "Chưa có gì thay đổi. Hãy thử lại sau giây lát."
+    },
+    "answer": {
+      "approve": "Duyệt",
+      "approveCharge": "Duyệt và thu {price}",
+      "decline": "Từ chối",
+      "confirmed": {
+        "title": "Đã xác nhận lịch hẹn",
+        "charged": "{client, select, student {Thẻ của học viên đã bị trừ tiền. Liên kết cuộc gọi có trong lịch hẹn.} other {Thẻ của khách hàng đã bị trừ tiền. Liên kết cuộc gọi có trong lịch hẹn.}}",
+        "free": "Liên kết cuộc gọi có trong lịch hẹn."
+      },
+      "declined": {
+        "title": "Đã từ chối yêu cầu",
+        "holdReleased": "{client, select, student {Khoản tạm giữ trên thẻ của học viên đã được hủy.} other {Khoản tạm giữ trên thẻ của khách hàng đã được hủy.}}",
+        "seen": "{client, select, student {Học viên sẽ thấy yêu cầu đã bị từ chối.} other {Khách hàng sẽ thấy yêu cầu đã bị từ chối.}}"
+      }
+    },
+    "cancel": {
+      "request": "Hủy yêu cầu",
+      "booking": "Hủy lịch hẹn",
+      "meeting": "{meeting, select, lesson {Hủy buổi học} other {Hủy buổi hẹn}}",
+      "titleRequest": "Hủy yêu cầu này?",
+      "titleMeeting": "{meeting, select, lesson {Hủy buổi học này?} other {Hủy buổi hẹn này?}}",
+      "keep": "Giữ lại",
+      "note": {
+        "timeOpens": "Giờ này sẽ được mở cho người khác.",
+        "nothingHeld": "Thẻ của bạn chưa bị tạm giữ khoản nào. Giờ này sẽ được mở cho người khác.",
+        "holdReleased": "Khoản tạm giữ trên thẻ của bạn sẽ được hủy và bạn không bị trừ tiền.",
+        "refundByExpert": "{meeting, select, lesson {Học viên được hoàn toàn bộ, kể cả phí dịch vụ, và bạn không được trả tiền cho buổi học này.} other {Khách hàng được hoàn toàn bộ, kể cả phí dịch vụ, và bạn không được trả tiền cho buổi hẹn này.}}",
+        "refund": "{amount} sẽ được hoàn về thẻ của bạn. Phí dịch vụ {fee} không được hoàn.",
+        "noRefund": "{hours, plural, other {Còn chưa đầy # giờ nữa là bắt đầu, nên khoản {price} không được hoàn lại.}}"
+      },
+      "doneByExpert": "{meeting, select, lesson {Đã hủy buổi học} other {Đã hủy buổi hẹn}}",
+      "doneByClient": "Đã hủy lịch hẹn"
+    },
+    "pay": {
+      "finish": "Hoàn tất thanh toán",
+      "note": "{pro, select, tutor {Gia sư sẽ thấy yêu cầu của bạn khi tiền trên thẻ đã được tạm giữ.} coach {Huấn luyện viên sẽ thấy yêu cầu của bạn khi tiền trên thẻ đã được tạm giữ.} consultant {Chuyên gia tư vấn sẽ thấy yêu cầu của bạn khi tiền trên thẻ đã được tạm giữ.} other {Chuyên gia sẽ thấy yêu cầu của bạn khi tiền trên thẻ đã được tạm giữ.}} Khoản thanh toán chưa hoàn tất sẽ bị hủy sau nửa giờ."
+    },
+    "notes": {
+      "button": "Ghi chú",
+      "buttonSent": "Ghi chú · đã gửi",
+      "buttonNotSent": "Ghi chú · chưa gửi",
+      "from": "Ghi chú từ {name}",
+      "fromText": "{meeting, select, lesson {Từ buổi học này.} other {Từ buổi hẹn này.}}",
+      "for": "Ghi chú cho {name}",
+      "forText": "{meeting, select, lesson {Nội dung đã học, từ mới và bài tập về nhà của buổi học này.} other {Nội dung đã trao đổi, từ mới và bài tập về nhà của buổi hẹn này.}}"
+    },
+    "exercises": {
+      "button": "Bài tập",
+      "buttonCount": "Bài tập · {count}",
+      "buttonDone": "Bài tập · đã xong",
+      "buttonProgress": "Bài tập · xong {done} trên {total}",
+      "for": "Bài tập cho {name}",
+      "forText": "{meeting, select, lesson {Để tự làm sau buổi học này. Mỗi bài được chấm ngay khi họ bấm kiểm tra.} other {Để tự làm sau buổi hẹn này. Mỗi bài được chấm ngay khi họ bấm kiểm tra.}}"
+    },
+    "place": {
+      "room": "Phòng {brand}",
+      "title": "{meeting, select, lesson {Nơi diễn ra buổi học này} other {Nơi diễn ra buổi hẹn này}}",
+      "text": "Để trống nếu dùng phòng {brand}, hoặc dán liên kết của riêng bạn: Zoom, Google Meet, gì cũng được. {client, select, student {Học viên của bạn sẽ thấy liên kết trên trang lịch hẹn của họ.} other {Khách hàng của bạn sẽ thấy liên kết trên trang lịch hẹn của họ.}}",
+      "link": "Liên kết",
+      "checkLink": {
+        "title": "Hãy kiểm tra liên kết",
+        "description": "Liên kết phải bắt đầu bằng https://"
+      },
+      "heldOn": "Diễn ra trên {place}",
+      "heldInRoom": "Diễn ra trong phòng {brand}"
+    },
+    "rated": "{meeting, select, lesson {Học viên chấm buổi học này {rating} trên 5} other {Khách hàng chấm buổi hẹn này {rating} trên 5}}"
+  },
+  "review": {
+    "rated": "{meeting, select, lesson {Bạn đã chấm buổi học này {rating} trên 5} other {Bạn đã chấm buổi hẹn này {rating} trên 5}}",
+    "change": "Đổi",
+    "question": "{meeting, select, lesson {Buổi học với {name} thế nào?} other {Buổi hẹn với {name} thế nào?}}",
+    "star": "{rating} trên 5: {word}",
+    "word": {
+      "poor": "Kém",
+      "fair": "Tạm được",
+      "good": "Tốt",
+      "veryGood": "Rất tốt",
+      "excellent": "Xuất sắc"
+    },
+    "comment": {
+      "label": "Vài lời nhận xét, nếu bạn muốn",
+      "placeholder": "Điều gì hữu ích, và điều gì có thể tốt hơn",
+      "shown": "Hiển thị trên trang của {name}, không kèm tên bạn."
+    },
+    "send": "Gửi đánh giá",
+    "save": "Lưu thay đổi",
+    "saved": {
+      "title": "Đã lưu đánh giá",
+      "text": "Cảm ơn bạn. Đánh giá này giúp người khác khi chọn {name}."
+    },
+    "failed": {
+      "title": "Không lưu được đánh giá của bạn",
+      "tooEarly": "{meeting, select, lesson {Chỉ có thể đánh giá buổi học sau khi buổi học đã diễn ra.} other {Chỉ có thể đánh giá buổi hẹn sau khi buổi hẹn đã diễn ra.}}",
+      "notSaved": "Chưa có gì được lưu. Hãy thử lại sau giây lát.",
+      "connection": "Hãy kiểm tra kết nối rồi thử lại."
+    }
+  },
+  "notesEditor": {
+    "failed": "Không mở được ghi chú.",
+    "opening": "Đang mở…",
+    "notes": {
+      "label": "Ghi chú",
+      "placeholder": "Nội dung đã học, điều gì làm tốt, điều gì cần luyện thêm."
+    },
+    "words": {
+      "label": "Từ mới <hint>· mỗi dòng một từ</hint>",
+      "placeholder": "off the beaten track: nơi ít khách du lịch lui tới"
+    },
+    "homework": {
+      "label": "Bài tập về nhà <hint>· mỗi dòng một việc</hint>",
+      "placeholder": "Viết năm câu với since và for"
+    },
+    "notSaved": "Chưa lưu được. Sẽ thử lại khi bạn gõ tiếp.",
+    "refused": {
+      "tooLong": "Nội dung dài hơn mức ghi chú chứa được.",
+      "empty": "Hãy viết gì đó trước khi gửi.",
+      "notConfirmed": "Ghi chú chỉ dành cho buổi hẹn đã xác nhận."
+    },
+    "send": "Gửi cho {name}",
+    "draft": "{meeting, select, lesson {{name} chưa thấy gì cho đến khi bạn gửi. Sau đó, ghi chú nằm trên trang lịch hẹn của buổi học này.} other {{name} chưa thấy gì cho đến khi bạn gửi. Sau đó, ghi chú nằm trên trang lịch hẹn của buổi hẹn này.}}",
+    "sent": "Đã gửi. {meeting, select, lesson {{name} đọc ghi chú trên trang lịch hẹn của buổi học này, và thấy ngay những gì bạn sửa ở đây.} other {{name} đọc ghi chú trên trang lịch hẹn của buổi hẹn này, và thấy ngay những gì bạn sửa ở đây.}}",
+    "sentEmailed": "Đã gửi, kèm một email thông báo. {meeting, select, lesson {{name} đọc ghi chú trên trang lịch hẹn của buổi học này, và thấy ngay những gì bạn sửa ở đây.} other {{name} đọc ghi chú trên trang lịch hẹn của buổi hẹn này, và thấy ngay những gì bạn sửa ở đây.}}"
+  },
+  "homework": {
+    "failed": "Không mở được bài tập.",
+    "opening": "Đang mở…",
+    "kind": {
+      "choice": "Chọn",
+      "gaps": "Điền từ",
+      "bank": "Kéo thả từ",
+      "pairs": "Ghép cặp",
+      "order": "Xếp thứ tự",
+      "groups": "Phân loại"
+    },
+    "result": {
+      "none": "Chưa bắt đầu",
+      "first": "Lần thử đầu {score} trên {total}",
+      "best": "Lần thử đầu {score} trên {total} · tốt nhất {bestScore} trên {bestTotal} · {tries, plural, other {# lần thử}}"
+    },
+    "given": {
+      "title": "Đã giao",
+      "answers": "Câu trả lời",
+      "whichTry": "Lần thử nào",
+      "try": "Lần {number} · {score}/{total}"
+    },
+    "takeBack": {
+      "label": "Thu hồi {title}",
+      "confirm": "Thu hồi",
+      "confirmWithAnswers": "Thu hồi, cả câu trả lời",
+      "failedTitle": "Không thu hồi được"
+    },
+    "pro": "Giao bài tập về nhà thuộc gói Pro. <link>Xem Pro</link>",
+    "empty": "Bạn chưa có bài tập nào. <link>Soạn bài đầu tiên</link>",
+    "full": "Mỗi lịch hẹn giao được nhiều nhất mười bài tập.",
+    "allGiven": "Mọi bài tập trong thư viện của bạn đã được giao cho lịch hẹn này.",
+    "library": {
+      "title": "Từ thư viện của bạn",
+      "more": "Giao thêm",
+      "noLesson": "Không thuộc bài học nào",
+      "tries": "Mỗi bài có ba lần thử. Bạn thấy lần thử đầu và lần tốt nhất."
+    },
+    "give": {
+      "button": "{count, plural, =0 {Giao bài tập} =1 {Giao bài tập} other {Giao # bài tập}}",
+      "doneTitle": "{count, plural, other {Đã giao # bài tập}}",
+      "emailed": "{name} sẽ nhận email có liên kết.",
+      "onPage": "{name} sẽ thấy bài tập trên trang của lịch hẹn này.",
+      "failedTitle": "Không giao được bài tập",
+      "refused": {
+        "count": "Hãy chọn từ một đến mười bài tập.",
+        "pro": "Giao bài tập về nhà thuộc gói Pro.",
+        "invalid": "Không thể giao những bài tập này cho lịch hẹn này."
+      }
+    },
+    "nothingChanged": "Chưa có gì thay đổi. Hãy thử lại sau giây lát."
+  },
+  "home": {
+    "kicker": "Trang chủ",
+    "hello": "Xin chào, {name}",
+    "helloNoName": "Xin chào",
+    "description": "Lịch hẹn của bạn, cùng vài gia sư và chuyên gia đáng xem.",
+    "find": "Tìm gia sư",
+    "next": {
+      "kicker": "Sắp tới",
+      "waiting": "Đang chờ {name} xác nhận. Bạn chưa cần làm gì.",
+      "waitingNoName": "Đang chờ họ xác nhận. Bạn chưa cần làm gì."
+    },
+    "empty": {
+      "title": "Chưa đặt lịch nào",
+      "text": "Chọn một gia sư hoặc chuyên gia, chọn giờ và cho biết bạn muốn trao đổi về điều gì."
+    },
+    "upcoming": {
+      "title": "Sắp tới còn có",
+      "all": "Tất cả lịch hẹn"
+    },
+    "top": {
+      "title": "Được đánh giá cao",
+      "all": "Xem tất cả",
+      "none": "Hiện chưa có ai nhận đặt lịch."
+    },
+    "ownPage": {
+      "title": "Bạn cũng dạy học hoặc tư vấn?",
+      "text": "Tạo trang đặt lịch của riêng bạn: một liên kết để mọi người chọn giờ và đặt lịch với bạn."
+    },
+    "recent": {
+      "title": "Lịch hẹn gần đây",
+      "review": "Đánh giá"
+    }
+  },
+  "bookings": {
+    "kicker": "Lịch hẹn",
+    "title": "Lịch hẹn của tôi",
+    "description": "Những lịch bạn đã đặt với người khác: yêu cầu, lịch hẹn đã xác nhận và lịch sử.",
+    "find": "Tìm gia sư",
+    "callError": {
+      "appointmentNotFound": "Chúng tôi không tìm thấy lịch hẹn đó.",
+      "accessDenied": "Cuộc gọi đó thuộc về một lịch hẹn khác.",
+      "notApproved": "Lịch hẹn đó chưa được xác nhận, nên cuộc gọi chưa mở.",
+      "timeInvalid": "{minutes, plural, other {Cuộc gọi đó hiện chưa mở. Cuộc gọi mở trước giờ bắt đầu # phút.}}",
+      "roomInvalid": "Liên kết cuộc gọi đó không hợp lệ."
+    },
+    "sent": {
+      "held": "Đã gửi yêu cầu. Tiền trên thẻ của bạn mới được tạm giữ, chưa bị trừ: bạn chỉ trả tiền nếu họ xác nhận.",
+      "processing": "Cảm ơn bạn. Yêu cầu sẽ hiện là đã gửi ở đây sau giây lát; nếu chưa thấy, hãy tải lại trang."
+    },
+    "empty": {
+      "title": "Chưa đặt lịch nào",
+      "text": "Tìm một gia sư hoặc chuyên gia, chọn giờ và cho biết bạn muốn trao đổi về điều gì.",
+      "find": "Tìm chuyên gia"
+    },
+    "upcoming": {
+      "title": "Sắp tới",
+      "none": "Chưa có gì sắp tới."
+    },
+    "earlier": "Trước đây"
+  }
+}
