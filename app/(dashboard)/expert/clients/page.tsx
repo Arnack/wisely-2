@@ -1,14 +1,21 @@
+import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { ClientsList, type ClientRow } from "@/components/clients-list"
 import { PageHeader } from "@/components/page-header"
 import { isAhead, tookPlace } from "@/lib/call-window"
-import { fieldWords } from "@/lib/expert-field"
+import { fieldArgs } from "@/lib/expert-field"
 import { requireExpert } from "@/lib/expert-server"
+import { dashboardLocale } from "@/lib/i18n-server"
 
-export const metadata = { title: "Clients" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations({ locale: await dashboardLocale(), namespace: "clients" })
+  return { title: t("listPage.meta.title") }
+}
 
 export default async function ClientsPage() {
   const { supabase, expert } = await requireExpert()
-  const words = fieldWords(expert.field)
+  const t = await getTranslations({ locale: await dashboardLocale(), namespace: "clients" })
+  const words = fieldArgs(expert.field)
 
   const [{ data: clients }, { data: bookings }] = await Promise.all([
     supabase.from("clients").select("id, name, email, contact, notes, created_at").eq("expert_id", expert.id).order("name"),
@@ -41,9 +48,9 @@ export default async function ClientsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        kicker="Clients"
-        title={`Your ${words.client}s`}
-        description={`Everyone who has booked you, and anyone you add yourself. Your notes are yours alone.`}
+        kicker={t("listPage.kicker")}
+        title={t("listPage.title", { client: words.client })}
+        description={t("listPage.text")}
       />
       <ClientsList expertId={expert.id} field={expert.field} initial={rows} />
     </div>

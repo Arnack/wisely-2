@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { ChevronRight, LoaderCircle, Plus, Search, Users } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
@@ -13,8 +14,8 @@ import { Label } from "@/components/ui/label"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { EmptyState } from "@/components/empty-state"
 import { LocalTime } from "@/components/local-time"
-import { capitalise, fieldWords } from "@/lib/expert-field"
-import { initials, plural } from "@/lib/format"
+import { fieldArgs } from "@/lib/expert-field"
+import { initials } from "@/lib/format"
 
 export interface ClientRow {
   id: string
@@ -38,7 +39,10 @@ export function ClientsList({ expertId, field, initial }: { expertId: string; fi
   const [pending, setPending] = useState(false)
   const router = useRouter()
   const { toast } = useToast()
-  const words = fieldWords(field)
+  const t = useTranslations("clients")
+  const words = fieldArgs(field)
+  // The day inside "Next …" and "Last …", in the viewer's own time.
+  const when = (iso: string) => () => <LocalTime iso={iso} variant="date" />
 
   const shown = useMemo(() => {
     const term = query.trim().toLowerCase()
@@ -60,13 +64,13 @@ export function ClientsList({ expertId, field, initial }: { expertId: string; fi
     setPending(false)
     if (error) {
       toast({
-        title: "Couldn't add them",
+        title: t("list.toast.failed.title"),
         description:
           error.code === "23505"
-            ? `You already have a ${words.client} with that email address.`
+            ? t("list.toast.failed.duplicate", { client: words.client })
             : error.code === "23514"
-              ? "Check the email address."
-              : "Nothing changed. Try again in a moment.",
+              ? t("list.toast.failed.email")
+              : t("list.toast.failed.other"),
         variant: "destructive",
       })
       return
@@ -82,12 +86,12 @@ export function ClientsList({ expertId, field, initial }: { expertId: string; fi
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Label htmlFor="client-search" className="sr-only">
-            Find a {words.client}
+            {t("list.search.label", { client: words.client })}
           </Label>
           <Input
             id="client-search"
             type="search"
-            placeholder="Name, email or something from your notes"
+            placeholder={t("list.search.placeholder")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="pl-9"
@@ -95,7 +99,7 @@ export function ClientsList({ expertId, field, initial }: { expertId: string; fi
         </div>
         <Button variant="outline" onClick={() => setAdding(true)} className="shrink-0">
           <Plus aria-hidden />
-          Add a {words.client}
+          {t("list.add", { client: words.client })}
         </Button>
       </div>
 
@@ -103,12 +107,12 @@ export function ClientsList({ expertId, field, initial }: { expertId: string; fi
         <div className="rounded-xl border bg-card">
           <EmptyState
             icon={Users}
-            title={`No ${words.client}s yet`}
-            description={`Everyone who books you through your link appears here. You can also add the ${words.client}s you already have.`}
+            title={t("list.empty.title", { client: words.client })}
+            description={t("list.empty.text", { client: words.client })}
           />
         </div>
       ) : shown.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">Nobody matches “{query.trim()}”.</p>
+        <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">{t("list.noMatch", { query: query.trim() })}</p>
       ) : (
         <ul className="row-list">
           {shown.map((client) => (
@@ -123,23 +127,17 @@ export function ClientsList({ expertId, field, initial }: { expertId: string; fi
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{client.name}</p>
                   <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">
-                    {[client.email, client.contact].filter(Boolean).join(" · ") || "No contact details"}
+                    {[client.email, client.contact].filter(Boolean).join(" · ") || t("list.row.noContact")}
                   </p>
                 </div>
                 <div className="hidden shrink-0 text-right text-[0.8125rem] leading-5 text-muted-foreground sm:block">
-                  <p className="tabular-nums">{plural(client.held, words.meeting)} held</p>
+                  <p className="tabular-nums">{t("list.row.held", { count: client.held, meeting: words.meeting })}</p>
                   <p>
-                    {client.next ? (
-                      <>
-                        Next <LocalTime iso={client.next} variant="date" />
-                      </>
-                    ) : client.last ? (
-                      <>
-                        Last <LocalTime iso={client.last} variant="date" />
-                      </>
-                    ) : (
-                      "Nothing booked"
-                    )}
+                    {client.next
+                      ? t.rich("list.row.next", { date: when(client.next) })
+                      : client.last
+                        ? t.rich("list.row.last", { date: when(client.last) })
+                        : t("list.row.nothingBooked")}
                   </p>
                 </div>
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -152,15 +150,12 @@ export function ClientsList({ expertId, field, initial }: { expertId: string; fi
       <Dialog open={adding} onOpenChange={(open) => !pending && setAdding(open)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Add a {words.client}</DialogTitle>
-            <DialogDescription>
-              For someone you already work with. If they book through your link with the same email address, the bookings
-              join this record.
-            </DialogDescription>
+            <DialogTitle>{t("list.dialog.title", { client: words.client })}</DialogTitle>
+            <DialogDescription>{t("list.dialog.text")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="new-client-name">Name</Label>
+              <Label htmlFor="new-client-name">{t("list.dialog.name")}</Label>
               <Input
                 id="new-client-name"
                 value={draft.name}
@@ -170,7 +165,7 @@ export function ClientsList({ expertId, field, initial }: { expertId: string; fi
             </div>
             <div className="space-y-2">
               <Label htmlFor="new-client-email">
-                Email <span className="font-normal text-muted-foreground">(optional)</span>
+                {t.rich("list.dialog.email", { optional: (chunks) => <span className="font-normal text-muted-foreground">{chunks}</span> })}
               </Label>
               <Input
                 id="new-client-email"
@@ -183,7 +178,7 @@ export function ClientsList({ expertId, field, initial }: { expertId: string; fi
             </div>
             <div className="space-y-2">
               <Label htmlFor="new-client-contact">
-                Phone or messenger <span className="font-normal text-muted-foreground">(optional)</span>
+                {t.rich("list.dialog.contact", { optional: (chunks) => <span className="font-normal text-muted-foreground">{chunks}</span> })}
               </Label>
               <Input
                 id="new-client-contact"
@@ -196,7 +191,7 @@ export function ClientsList({ expertId, field, initial }: { expertId: string; fi
           <DialogFooter>
             <Button variant="pen" onClick={add} disabled={pending || !draft.name.trim()}>
               {pending && <LoaderCircle className="animate-spin" aria-hidden />}
-              Add {capitalise(words.client).toLowerCase()}
+              {t("list.dialog.submit", { client: words.client })}
             </Button>
           </DialogFooter>
         </DialogContent>

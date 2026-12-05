@@ -1,1 +1,115 @@
-{}
+{
+  "listPage": {
+    "meta": {
+      "title": "Clients"
+    },
+    "kicker": "Clients",
+    "title": "{client, select, student {Your students} other {Your clients}}",
+    "text": "Everyone who has booked you, and anyone you add yourself. Your notes are yours alone."
+  },
+  "list": {
+    "search": {
+      "label": "{client, select, student {Find a student} other {Find a client}}",
+      "placeholder": "Name, email or something from your notes"
+    },
+    "add": "{client, select, student {Add a student} other {Add a client}}",
+    "empty": {
+      "title": "{client, select, student {No students yet} other {No clients yet}}",
+      "text": "{client, select, student {Everyone who books you through your link appears here. You can also add the students you already have.} other {Everyone who books you through your link appears here. You can also add the clients you already have.}}"
+    },
+    "noMatch": "Nobody matches “{query}”.",
+    "row": {
+      "noContact": "No contact details",
+      "held": "{meeting, select, lesson {{count, plural, one {# lesson held} other {# lessons held}}} other {{count, plural, one {# session held} other {# sessions held}}}}",
+      "next": "Next <date></date>",
+      "last": "Last <date></date>",
+      "nothingBooked": "Nothing booked"
+    },
+    "dialog": {
+      "title": "{client, select, student {Add a student} other {Add a client}}",
+      "text": "For someone you already work with. If they book through your link with the same email address, the bookings join this record.",
+      "name": "Name",
+      "email": "Email <optional>(optional)</optional>",
+      "contact": "Phone or messenger <optional>(optional)</optional>",
+      "submit": "{client, select, student {Add student} other {Add client}}"
+    },
+    "toast": {
+      "failed": {
+        "title": "Couldn’t add them",
+        "duplicate": "{client, select, student {You already have a student with that email address.} other {You already have a client with that email address.}}",
+        "email": "Check the email address.",
+        "other": "Nothing changed. Try again in a moment."
+      }
+    }
+  },
+  "clientPage": {
+    "meta": {
+      "title": "Client"
+    },
+    "back": "{client, select, student {All students} other {All clients}}",
+    "kicker": "{client, select, student {student} other {client}}",
+    "kickerAccount": "{client, select, student {student, has an account} other {client, has an account}}",
+    "since": "{meeting, select, lesson {{count, plural, one {# lesson since {date}} other {# lessons since {date}}}} other {{count, plural, one {# session since {date}} other {# sessions since {date}}}}}",
+    "copyLink": "Copy your booking link",
+    "room": "{brand} room",
+    "ahead": {
+      "title": "Coming up",
+      "empty": "{meeting, select, lesson {Nothing booked. Send them your link to pick a time, or add a lesson yourself.} other {Nothing booked. Send them your link to pick a time, or add a session yourself.}}"
+    },
+    "earlier": {
+      "title": "Earlier"
+    }
+  },
+  "record": {
+    "label": "Record",
+    "name": "Name",
+    "email": "Email",
+    "contact": "Phone or messenger",
+    "notes": {
+      "label": "Your notes",
+      "placeholder": "Level, goals, what you covered, what to do next time…",
+      "hint": "Only you see these."
+    },
+    "toast": {
+      "saveFailed": {
+        "title": "Couldn’t save",
+        "duplicate": "{client, select, student {Another student of yours has that email address.} other {Another client of yours has that email address.}}",
+        "email": "Check the email address.",
+        "other": "Nothing changed. Try again in a moment."
+      },
+      "removeFailed": {
+        "title": "Couldn’t remove them",
+        "text": "Nothing changed."
+      }
+    }
+  },
+  "kept": {
+    "title": "{meeting, select, lesson {Kept from your lessons} other {Kept from your sessions}}",
+    "text": "From the notes you wrote up. {name} sees the ones you sent.",
+    "textNoName": "{client, select, student {From the notes you wrote up. Your student sees the ones you sent.} other {From the notes you wrote up. Your client sees the ones you sent.}}",
+    "words": {
+      "title": "New words <soft>· {count} so far</soft>",
+      "more": "{count} more"
+    },
+    "homework": {
+      "title": "Homework <soft>· set on {date}</soft>"
+    },
+    "notes": {
+      "title": "Notes",
+      "sent": "Sent",
+      "notSent": "Not sent",
+      "earlier": "{meeting, select, lesson {And {count} earlier. Open a lesson’s Notes to read or change them.} other {And {count} earlier. Open a session’s Notes to read or change them.}}"
+    }
+  },
+  "homework": {
+    "title": "Exercises given",
+    "text": "{name} has started {started} of {total}. The answers are on each booking, under Exercises.",
+    "textNoName": "{client, select, student {Your student has started {started} of {total}. The answers are on each booking, under Exercises.} other {Your client has started {started} of {total}. The answers are on each booking, under Exercises.}}",
+    "result": {
+      "notStarted": "Not started",
+      "one": "First try {score} of {total}",
+      "many": "First try {score} of {total} · best {bestScore} of {bestTotal} · {tries, plural, one {# try} other {# tries}}"
+    },
+    "earlier": "And {count} earlier."
+  }
+}

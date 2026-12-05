@@ -1,5 +1,7 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { getTranslations } from "next-intl/server"
 import { ChevronLeft } from "lucide-react"
 import { AppointmentCard } from "@/components/appointment-card"
 import { AddSession } from "@/components/add-session"
@@ -12,19 +14,28 @@ import { isUuid } from "@/lib/bookings-http"
 import { BRAND } from "@/lib/brand"
 import { isAhead } from "@/lib/call-window"
 import { emailConfigured } from "@/lib/email"
-import { fieldWords } from "@/lib/expert-field"
+import { fieldArgs } from "@/lib/expert-field"
 import { firstName } from "@/lib/format"
 import { requireExpert } from "@/lib/expert-server"
-import { callPlaceName } from "@/lib/scheduling"
+import { dateLocale } from "@/lib/i18n"
+import { callPlaceText } from "@/lib/i18n-format"
+import { dashboardLocale } from "@/lib/i18n-server"
+import { formatInZone } from "@/lib/scheduling"
 
-export const metadata = { title: "Client" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations({ locale: await dashboardLocale(), namespace: "clients" })
+  return { title: t("clientPage.meta.title") }
+}
 
 export default async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   if (!isUuid(id)) notFound()
 
   const { supabase, expert } = await requireExpert()
-  const words = fieldWords(expert.field)
+  const locale = await dashboardLocale()
+  const t = await getTranslations({ locale, namespace: "clients" })
+  const common = await getTranslations({ locale, namespace: "common" })
+  const words = fieldArgs(expert.field)
 
   // Row level security shows an expert only their own clients.
   const { data: client } = await supabase
@@ -52,7 +63,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
       .order("created_at"),
     supabase.from("expert_private").select("call_link").eq("expert_id", expert.id).maybeSingle(),
   ])
-  const usualPlace = expert.call_place === "link" && own?.call_link ? callPlaceName(own.call_link) : `${BRAND.name} room`
+  const usualPlace = expert.call_place === "link" && own?.call_link ? callPlaceText(common, own.call_link) : t("clientPage.room", { brand: BRAND.name })
 
   // A request the client never paid for never reached this expert.
   const bookings: any[] = (rows ?? []).filter((row: any) => !(row.payment_status === "released" && !row.stripe_payment_intent_id))
@@ -62,7 +73,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   // Sessions that took place: done, or confirmed and behind us.
   const held = earlier.filter((row) => row.status === "completed" || row.status === "approved")
   const since = held.length
-    ? new Date(held[held.length - 1].scheduled_at).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: expert.timezone })
+    ? formatInZone(held[held.length - 1].scheduled_at, expert.timezone, { month: "long", year: "numeric" }, dateLocale(locale))
     : ""
 
   return (
@@ -72,13 +83,13 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         <ChevronLeft className="size-4" aria-hidden />
-        All {words.client}s
+        {t("clientPage.back", { client: words.client })}
       </Link>
 
       <PageHeader
-        kicker={client.user_id ? `${words.client}, has an account` : words.client}
+        kicker={client.user_id ? t("clientPage.kickerAccount", { client: words.client }) : t("clientPage.kicker", { client: words.client })}
         title={client.name}
-        description={held.length ? `${held.length} ${words.meeting}${held.length === 1 ? "" : "s"} since ${since}` : undefined}
+        description={held.length ? t("clientPage.since", { count: held.length, meeting: words.meeting, date: since }) : undefined}
       >
         <AddSession
           field={expert.field}
@@ -89,7 +100,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           usualPlace={usualPlace}
           emails={emailConfigured()}
         />
-        <ShareLink path={`/${expert.handle}`} label="Copy your booking link" />
+        <ShareLink path={`/${expert.handle}`} label={t("clientPage.copyLink")} />
       </PageHeader>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start">
@@ -102,20 +113,20 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           <ClientKept
             // Notes belong to sessions that were on: a cancelled one keeps nothing.
             sessions={bookings.filter((row) => row.status === "approved" || row.status === "completed")}
-            meeting={words.meeting} name={firstName(client.name) || `Your ${words.client}`} timezone={expert.timezone} />
-          <ClientHomework sessions={bookings} name={firstName(client.name) || `Your ${words.client}`} timezone={expert.timezone} />
+            field={expert.field} name={firstName(client.name)} timezone={expert.timezone} />
+          <ClientHomework sessions={bookings} field={expert.field} name={firstName(client.name)} timezone={expert.timezone} />
         </div>
 
         <div className="space-y-8">
           <section aria-labelledby="client-ahead" className="space-y-3">
             <h2 id="client-ahead" className="type-h3">
-              Coming up
+              {t("clientPage.ahead.title")}
             </h2>
             {ahead.length > 0 ? (
               ahead.map((row) => <AppointmentCard key={row.id} appointment={row} isExpert field={expert.field} pro={expert.subscription_type === "premium"} />)
             ) : (
               <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">
-                Nothing booked. Send them your link to pick a time, or add a {words.meeting} yourself.
+                {t("clientPage.ahead.empty", { meeting: words.meeting })}
               </p>
             )}
           </section>
@@ -123,7 +134,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           {earlier.length > 0 && (
             <section aria-labelledby="client-earlier" className="space-y-3">
               <h2 id="client-earlier" className="type-h3">
-                Earlier
+                {t("clientPage.earlier.title")}
               </h2>
               {earlier.map((row) => (
                 <AppointmentCard key={row.id} appointment={row} isExpert field={expert.field} pro={expert.subscription_type === "premium"} />
