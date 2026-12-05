@@ -2,6 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "npm ci --legacy-peer-deps",
+  "regions": [
+    "hnd1"
+  ],
   "crons": [
     {
       "path": "/api/bookings/sweep",
