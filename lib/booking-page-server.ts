@@ -88,6 +88,9 @@ export const loadBookingPage = cache(async (rawHandle: string): Promise<BookingP
   }
 
   const pro = expert.subscription_type === "premium"
+  // On Pro an expert may keep reviews off their page: then the page is given no rating and no count either
+  // (the database already gives it no reviews). A lapsed plan shows them again.
+  const reviewsHidden = pro && expert.reviews_hidden === true
 
   return {
     expert: {
@@ -104,8 +107,8 @@ export const loadBookingPage = cache(async (rawHandle: string): Promise<BookingP
       speaks: expert.speaks,
       video_host: expert.video_host ?? null,
       video_id: expert.video_id ?? null,
-      rating: Number(expert.rating ?? 0),
-      total_reviews: expert.total_reviews ?? 0,
+      rating: reviewsHidden ? 0 : Number(expert.rating ?? 0),
+      total_reviews: reviewsHidden ? 0 : (expert.total_reviews ?? 0),
       timezone: expert.timezone,
       confirm_mode: expert.confirm_mode,
       is_available: expert.is_available,
@@ -115,7 +118,7 @@ export const loadBookingPage = cache(async (rawHandle: string): Promise<BookingP
     },
     // A trial is offered while the expert is on Pro, as the database has it.
     services: ((services ?? []) as Service[]).filter((service) => !service.newcomers_only || pro),
-    reviews: (reviewRows ?? []) as PublicReview[],
+    reviews: reviewsHidden ? [] : ((reviewRows ?? []) as PublicReview[]),
     takesPayment,
     viewer,
   }

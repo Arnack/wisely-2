@@ -226,12 +226,15 @@ export default async function CustomerDashboardPage() {
                       <p className="truncate text-sm font-medium">{expert.users.full_name}</p>
                       <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">{expert.title}</p>
                     </div>
-                    <div className="shrink-0 text-right text-sm">
-                      <p className="flex items-center justify-end gap-1 text-[0.8125rem] leading-5 text-muted-foreground tabular-nums">
-                        <Star className="size-3.5 fill-star text-star" aria-hidden />
-                        {Number(expert.rating ?? 0).toFixed(1)}
-                      </p>
-                    </div>
+                    {/* An expert on Pro may keep their rating off public view. */}
+                    {!(expert.reviews_hidden && expert.subscription_type === "premium") && (
+                      <div className="shrink-0 text-right text-sm">
+                        <p className="flex items-center justify-end gap-1 text-[0.8125rem] leading-5 text-muted-foreground tabular-nums">
+                          <Star className="size-3.5 fill-star text-star" aria-hidden />
+                          {Number(expert.rating ?? 0).toFixed(1)}
+                        </p>
+                      </div>
+                    )}
                     <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                   </Link>
                 </li>

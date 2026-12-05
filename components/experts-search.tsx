@@ -49,6 +49,8 @@ interface ExpertData {
   is_available: boolean
   rating: number
   total_reviews: number
+  /** The expert asked to keep reviews off their public pages; it counts only while they are on Pro. */
+  reviews_hidden?: boolean | null
   created_at: string
   updated_at: string
   field: string
@@ -136,6 +138,8 @@ function numberText(value: number, locale: string): string {
 
 function Rating({ expert }: { expert: ExpertData }) {
   const locale = useLocale()
+  // Kept off the card as it is off their page. The empty box holds the price to the right.
+  if (expert.reviews_hidden && expert.subscription_type === "premium") return <span />
   return (
     <span className="inline-flex items-center gap-1 text-sm tabular-nums">
       <Star className="size-4 fill-star text-star" aria-hidden />
