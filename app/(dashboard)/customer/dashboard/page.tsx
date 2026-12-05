@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getTranslations } from "next-intl/server"
 import { CalendarPlus, ChevronRight, Search, Star } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { getViewer } from "@/lib/viewer"
@@ -12,6 +13,7 @@ import { JoinCallButton } from "@/components/join-call-button"
 import { CreatePageButton } from "@/components/create-page-button"
 import { appointmentCallUrl, isAhead, tookPlace } from "@/lib/call-window"
 import { firstName, initials } from "@/lib/format"
+import { dashboardLocale } from "@/lib/i18n-server"
 
 export default async function CustomerDashboardPage() {
   const supabase = await createClient()
@@ -19,6 +21,10 @@ export default async function CustomerDashboardPage() {
   const user = await getViewer()
 
   if (!user) return null
+
+  const locale = await dashboardLocale()
+  const t = await getTranslations({ locale, namespace: "card.home" })
+  const common = await getTranslations({ locale, namespace: "common" })
 
   // Get user profile
   const { data: userProfile } = await supabase.from("users").select("*").eq("id", user.id).single()
@@ -81,20 +87,22 @@ export default async function CustomerDashboardPage() {
   // The one thing to act on: the next session.
   const nextSession = upcomingAppointments[0]
   const otherUpcoming = upcomingAppointments.slice(1)
+  const ownFirst = firstName(userProfile?.full_name)
+  const nextFirst = nextSession ? firstName(nextSession.expert_profiles.users.full_name) : ""
 
   return (
     <div className="space-y-8 md:space-y-10">
       <PageHeader
-        kicker="Home"
-        title={`Hello, ${firstName(userProfile?.full_name) || "there"}`}
-        description="Your bookings, and a few tutors and experts worth a look."
+        kicker={t("kicker")}
+        title={ownFirst ? t("hello", { name: ownFirst }) : t("helloNoName")}
+        description={t("description")}
       >
         {/* With nothing booked, the panel below already offers this. */}
         {nextSession && (
           <Button variant="outline" asChild>
             <Link href="/experts">
               <Search aria-hidden />
-              Find a tutor
+              {t("find")}
             </Link>
           </Button>
         )}
@@ -107,7 +115,7 @@ export default async function CustomerDashboardPage() {
             <div className="min-w-0 space-y-3">
               <div className="flex flex-wrap items-center gap-3">
                 <p id="next-session" className="type-kicker">
-                  Coming up
+                  {t("next.kicker")}
                 </p>
                 <StatusBadge status={nextSession.status} />
               </div>
@@ -120,8 +128,8 @@ export default async function CustomerDashboardPage() {
                 <div className="min-w-0 text-sm">
                   <p className="truncate font-medium">{nextSession.expert_profiles.users.full_name}</p>
                   <p className="type-figure font-medium text-muted-foreground">
-                    <LocalTime iso={nextSession.scheduled_at} variant="datetime" /> · {nextSession.duration_minutes || 60}{" "}
-                    min
+                    <LocalTime iso={nextSession.scheduled_at} variant="datetime" /> ·{" "}
+                    {common("duration.minutes", { count: nextSession.duration_minutes || 60 })}
                   </p>
                 </div>
               </div>
@@ -139,8 +147,7 @@ export default async function CustomerDashboardPage() {
                 />
               ) : (
                 <p className="text-[0.8125rem] leading-5 text-muted-foreground">
-                  Waiting for {firstName(nextSession.expert_profiles.users.full_name) || "them"} to confirm. Nothing to do
-                  yet.
+                  {nextFirst ? t("next.waiting", { name: nextFirst }) : t("next.waitingNoName")}
                 </p>
               )}
             </div>
@@ -150,11 +157,11 @@ export default async function CustomerDashboardPage() {
         <section className="rounded-xl border bg-card">
           <EmptyState
             icon={CalendarPlus}
-            title="Nothing booked yet"
-            description="Pick a tutor or an expert, choose a time and say what you want to cover."
+            title={t("empty.title")}
+            description={t("empty.text")}
           >
             <Button variant="pen" asChild>
-              <Link href="/experts">Find a tutor</Link>
+              <Link href="/experts">{t("find")}</Link>
             </Button>
           </EmptyState>
         </section>
@@ -166,10 +173,10 @@ export default async function CustomerDashboardPage() {
           <section aria-labelledby="upcoming">
             <div className="mb-3 flex items-baseline justify-between gap-4">
               <h2 id="upcoming" className="type-h3">
-                Also coming up
+                {t("upcoming.title")}
               </h2>
               <Link href="/appointments" className="text-sm font-medium text-brand underline-offset-4 hover:underline">
-                All appointments
+                {t("upcoming.all")}
               </Link>
             </div>
             <ul className="row-list">
@@ -197,10 +204,10 @@ export default async function CustomerDashboardPage() {
         <section aria-labelledby="recommended" className={otherUpcoming.length > 0 ? undefined : "lg:col-span-2"}>
           <div className="mb-3 flex items-baseline justify-between gap-4">
             <h2 id="recommended" className="type-h3">
-              Top rated
+              {t("top.title")}
             </h2>
             <Link href="/experts" className="text-sm font-medium text-brand underline-offset-4 hover:underline">
-              Browse all
+              {t("top.all")}
             </Link>
           </div>
           {recommendedExperts && recommendedExperts.length > 0 ? (
@@ -232,7 +239,7 @@ export default async function CustomerDashboardPage() {
             </ul>
           ) : (
             <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">
-              Nobody is taking bookings right now.
+              {t("top.none")}
             </p>
           )}
         </section>
@@ -241,9 +248,9 @@ export default async function CustomerDashboardPage() {
       {/* One kind of account: anyone can take bookings too */}
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-dashed p-5">
         <div className="min-w-0">
-          <h2 className="font-medium">Teach or consult yourself?</h2>
+          <h2 className="font-medium">{t("ownPage.title")}</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Get a booking page of your own: a link people pick a time and book you through.
+            {t("ownPage.text")}
           </p>
         </div>
         <CreatePageButton />
@@ -254,10 +261,10 @@ export default async function CustomerDashboardPage() {
         <section aria-labelledby="recent">
           <div className="mb-3 flex items-baseline justify-between gap-4">
             <h2 id="recent" className="type-h3">
-              Recent bookings
+              {t("recent.title")}
             </h2>
             <Link href="/appointments" className="text-sm font-medium text-brand underline-offset-4 hover:underline">
-              Rate and review
+              {t("recent.review")}
             </Link>
           </div>
           <ul className="row-list">

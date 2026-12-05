@@ -1,8 +1,13 @@
+"use client"
+
+import { useTranslations } from "next-intl"
 import { Skeleton } from "@/components/ui/skeleton"
 
+// In the browser, so that its one label is read in the language the signed-in pages are given.
 export default function DashboardLoading() {
+  const t = useTranslations("card")
   return (
-    <div className="space-y-8 md:space-y-10" aria-busy="true" aria-label="Loading">
+    <div className="space-y-8 md:space-y-10" aria-busy="true" aria-label={t("loading")}>
       <div className="space-y-2">
         <Skeleton className="h-4 w-20" />
         <Skeleton className="h-9 w-56" />

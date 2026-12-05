@@ -1,1 +1,316 @@
-{}
+{
+  "loading": "Loading",
+  "booking": {
+    "yourClient": "{client, select, student {your student} other {your client}}",
+    "trial": "{meeting, select, lesson {Trial lesson} other {Trial session}}",
+    "startsIn": {
+      "minutes": "Starts in {minutes} min",
+      "hoursMinutes": "Starts in {hours} h {minutes} min"
+    },
+    "money": {
+      "awaiting": "{price} · payment not finished",
+      "forClient": {
+        "lateCancel": "{hours, plural, one {{price} paid · not refunded, cancelled less than # hour before the start} other {{price} paid · not refunded, cancelled less than # hours before the start}}",
+        "held": "{price} held on your card · charged only if confirmed",
+        "paid": "{price} paid",
+        "released": "{price} · hold released, you were not charged",
+        "refunded": "{amount} refunded",
+        "refundedFeeKept": "{amount} refunded · the service fee is not refunded"
+      },
+      "forExpert": {
+        "lateCancel": {
+          "sent": "{client, select, student {{price} paid · cancelled late by the student, your {share} has been sent} other {{price} paid · cancelled late by the client, your {share} has been sent}}",
+          "batched": "{client, select, student {{price} paid · cancelled late by the student, your {share} is in a payout to your bank} other {{price} paid · cancelled late by the client, your {share} is in a payout to your bank}}",
+          "due": "{client, select, student {{price} paid · cancelled late by the student, your {share} is still sent} other {{price} paid · cancelled late by the client, your {share} is still sent}}"
+        },
+        "lateCancelShareUnknown": {
+          "sent": "{client, select, student {{price} paid · cancelled late by the student, your share has been sent} other {{price} paid · cancelled late by the client, your share has been sent}}",
+          "batched": "{client, select, student {{price} paid · cancelled late by the student, your share is in a payout to your bank} other {{price} paid · cancelled late by the client, your share is in a payout to your bank}}",
+          "due": "{client, select, student {{price} paid · cancelled late by the student, your share is still sent} other {{price} paid · cancelled late by the client, your share is still sent}}"
+        },
+        "held": "{meeting, select, lesson {{price} held on the student’s card · you receive {share} after the lesson} other {{price} held on the client’s card · you receive {share} after the session}}",
+        "heldShareUnknown": "{meeting, select, lesson {{price} held on the student’s card · you receive your share after the lesson} other {{price} held on the client’s card · you receive your share after the session}}",
+        "paid": {
+          "sent": "{price} paid · your {share} has been sent",
+          "batched": "{price} paid · your {share} is in a payout to your bank",
+          "due": "{meeting, select, lesson {{price} paid · your {share} is sent after the lesson} other {{price} paid · your {share} is sent after the session}}"
+        },
+        "paidShareUnknown": {
+          "sent": "{price} paid · your share has been sent",
+          "batched": "{price} paid · your share is in a payout to your bank",
+          "due": "{meeting, select, lesson {{price} paid · your share is sent after the lesson} other {{price} paid · your share is sent after the session}}"
+        },
+        "released": "{price} · hold released, nothing charged",
+        "refunded": "{client, select, student {{amount} refunded to the student} other {{amount} refunded to the client}}"
+      }
+    },
+    "direct": {
+      "paid": "{price}, paid directly",
+      "marked": "{price}, paid directly · marked as paid",
+      "notMarked": "{price}, paid directly · not marked as paid yet",
+      "mark": "Mark as paid",
+      "undo": "Undo",
+      "markedToast": "Marked as paid",
+      "unmarkedToast": "Marked as not paid"
+    },
+    "failure": {
+      "holdLost": {
+        "title": "The hold on the card ran out",
+        "description": "The request was closed and nothing was charged. The time is open again."
+      },
+      "notNow": {
+        "title": "That can’t be done any more",
+        "description": "The booking has moved on. Nothing changed."
+      },
+      "changed": {
+        "title": "This booking has just changed",
+        "description": "Nothing was done. Look at it again and retry."
+      },
+      "paymentUnavailable": {
+        "title": "Payments aren’t available right now"
+      },
+      "other": {
+        "title": "Couldn’t update the appointment"
+      },
+      "notSaved": {
+        "title": "Couldn’t save that"
+      },
+      "nothingChanged": "Nothing changed. Try again in a moment."
+    },
+    "answer": {
+      "approve": "Approve",
+      "approveCharge": "Approve and charge {price}",
+      "decline": "Decline",
+      "confirmed": {
+        "title": "Booking confirmed",
+        "charged": "{client, select, student {The student’s card has been charged. The call link is on the booking.} other {The client’s card has been charged. The call link is on the booking.}}",
+        "free": "The call link is on the booking."
+      },
+      "declined": {
+        "title": "Request declined",
+        "holdReleased": "{client, select, student {The hold on the student’s card is released.} other {The hold on the client’s card is released.}}",
+        "seen": "{client, select, student {The student will see it as declined.} other {The client will see it as declined.}}"
+      }
+    },
+    "cancel": {
+      "request": "Cancel request",
+      "booking": "Cancel booking",
+      "meeting": "{meeting, select, lesson {Cancel lesson} other {Cancel session}}",
+      "titleRequest": "Cancel this request?",
+      "titleMeeting": "{meeting, select, lesson {Cancel this lesson?} other {Cancel this session?}}",
+      "keep": "Keep it",
+      "note": {
+        "timeOpens": "The time opens up for someone else.",
+        "nothingHeld": "Nothing was held on your card. The time opens up for someone else.",
+        "holdReleased": "The hold on your card is released and you are not charged.",
+        "refundByExpert": "{meeting, select, lesson {The student is refunded in full, service fee included, and you are not paid for this lesson.} other {The client is refunded in full, service fee included, and you are not paid for this session.}}",
+        "refund": "{amount} goes back to your card. The {fee} service fee is not refunded.",
+        "noRefund": "{hours, plural, one {It starts in less than # hour, so the {price} is not refunded.} other {It starts in less than # hours, so the {price} is not refunded.}}"
+      },
+      "doneByExpert": "{meeting, select, lesson {Lesson cancelled} other {Session cancelled}}",
+      "doneByClient": "Booking cancelled"
+    },
+    "pay": {
+      "finish": "Finish payment",
+      "note": "{pro, select, tutor {The tutor sees your request once your card is held.} coach {The coach sees your request once your card is held.} consultant {The consultant sees your request once your card is held.} other {The expert sees your request once your card is held.}} An unfinished payment is dropped after half an hour."
+    },
+    "notes": {
+      "button": "Notes",
+      "buttonSent": "Notes · sent",
+      "buttonNotSent": "Notes · not sent",
+      "from": "Notes from {name}",
+      "fromText": "{meeting, select, lesson {From this lesson.} other {From this session.}}",
+      "for": "Notes for {name}",
+      "forText": "{meeting, select, lesson {What you covered, new words and homework from this lesson.} other {What you covered, new words and homework from this session.}}"
+    },
+    "exercises": {
+      "button": "Exercises",
+      "buttonCount": "Exercises · {count}",
+      "buttonDone": "Exercises · done",
+      "buttonProgress": "Exercises · {done} of {total} done",
+      "for": "Exercises for {name}",
+      "forText": "{meeting, select, lesson {To do after this lesson, on their own. Each is marked as soon as they check it.} other {To do after this session, on their own. Each is marked as soon as they check it.}}"
+    },
+    "place": {
+      "room": "{brand} room",
+      "title": "{meeting, select, lesson {Where this lesson is held} other {Where this session is held}}",
+      "text": "Leave it empty for the {brand} room, or paste a link of your own: Zoom, Google Meet, anything. {client, select, student {Your student sees it on their booking page.} other {Your client sees it on their booking page.}}",
+      "link": "Link",
+      "checkLink": {
+        "title": "Check the link",
+        "description": "It has to start with https://"
+      },
+      "heldOn": "Held on {place}",
+      "heldInRoom": "Held in the {brand} room"
+    },
+    "rated": "{meeting, select, lesson {The student rated this lesson {rating} out of 5} other {The client rated this session {rating} out of 5}}"
+  },
+  "review": {
+    "rated": "{meeting, select, lesson {You rated this lesson {rating} out of 5} other {You rated this session {rating} out of 5}}",
+    "change": "Change",
+    "question": "{meeting, select, lesson {How was your lesson with {name}?} other {How was your session with {name}?}}",
+    "star": "{rating} out of 5: {word}",
+    "word": {
+      "poor": "Poor",
+      "fair": "Fair",
+      "good": "Good",
+      "veryGood": "Very good",
+      "excellent": "Excellent"
+    },
+    "comment": {
+      "label": "A few words, if you like",
+      "placeholder": "What was useful, and what could be better",
+      "shown": "Shown on {name}’s profile without your name."
+    },
+    "send": "Send review",
+    "save": "Save changes",
+    "saved": {
+      "title": "Review saved",
+      "text": "Thank you. It helps other people choose {name}."
+    },
+    "failed": {
+      "title": "Couldn’t save your review",
+      "tooEarly": "{meeting, select, lesson {A lesson can be reviewed once it has taken place.} other {A session can be reviewed once it has taken place.}}",
+      "notSaved": "Nothing was saved. Try again in a moment.",
+      "connection": "Check your connection and try again."
+    }
+  },
+  "notesEditor": {
+    "failed": "The notes couldn’t be opened.",
+    "opening": "Opening…",
+    "notes": {
+      "label": "Notes",
+      "placeholder": "What you covered, what went well, what to work on."
+    },
+    "words": {
+      "label": "New words <hint>· one to a line</hint>",
+      "placeholder": "off the beaten track: far from where tourists go"
+    },
+    "homework": {
+      "label": "Homework <hint>· one task to a line</hint>",
+      "placeholder": "Five sentences with since and for"
+    },
+    "notSaved": "Not saved. It will try again as you type.",
+    "refused": {
+      "tooLong": "That is longer than the notes can hold.",
+      "empty": "Write something before sending.",
+      "notConfirmed": "Notes are for a confirmed session."
+    },
+    "send": "Send to {name}",
+    "draft": "{meeting, select, lesson {{name} sees nothing until you send it. Then it is on the page of this lesson’s booking.} other {{name} sees nothing until you send it. Then it is on the page of this session’s booking.}}",
+    "sent": "Sent. {meeting, select, lesson {{name} reads this on the page of this lesson’s booking, and sees what you change here at once.} other {{name} reads this on the page of this session’s booking, and sees what you change here at once.}}",
+    "sentEmailed": "Sent, with an email to say so. {meeting, select, lesson {{name} reads this on the page of this lesson’s booking, and sees what you change here at once.} other {{name} reads this on the page of this session’s booking, and sees what you change here at once.}}"
+  },
+  "homework": {
+    "failed": "The exercises couldn’t be opened.",
+    "opening": "Opening…",
+    "kind": {
+      "choice": "Choose",
+      "gaps": "Type",
+      "bank": "Drag words",
+      "pairs": "Match",
+      "order": "Put in order",
+      "groups": "Sort"
+    },
+    "result": {
+      "none": "Not started",
+      "first": "First try {score} of {total}",
+      "best": "First try {score} of {total} · best {bestScore} of {bestTotal} · {tries, plural, one {# try} other {# tries}}"
+    },
+    "given": {
+      "title": "Given",
+      "answers": "Answers",
+      "whichTry": "Which try",
+      "try": "Try {number} · {score}/{total}"
+    },
+    "takeBack": {
+      "label": "Take back {title}",
+      "confirm": "Take back",
+      "confirmWithAnswers": "Take back, with the answers",
+      "failedTitle": "Couldn’t take it back"
+    },
+    "pro": "Giving exercises as homework is part of Pro. <link>See Pro</link>",
+    "empty": "You have no exercises yet. <link>Write the first one</link>",
+    "full": "Ten exercises is the most for one booking.",
+    "allGiven": "Everything in your library has been given for this booking.",
+    "library": {
+      "title": "From your library",
+      "more": "Give more",
+      "noLesson": "No lesson",
+      "tries": "Three tries at each. You see the first try and the best."
+    },
+    "give": {
+      "button": "{count, plural, =0 {Give the exercise} one {Give the exercise} other {Give # exercises}}",
+      "doneTitle": "{count, plural, one {# exercise given} other {# exercises given}}",
+      "emailed": "{name} gets an email with the link.",
+      "onPage": "{name} finds them on the page of this booking.",
+      "failedTitle": "Couldn’t give the exercises",
+      "refused": {
+        "count": "Choose one to ten exercises.",
+        "pro": "Giving exercises as homework is part of Pro.",
+        "invalid": "These exercises can’t be given for this booking."
+      }
+    },
+    "nothingChanged": "Nothing changed. Try again in a moment."
+  },
+  "home": {
+    "kicker": "Home",
+    "hello": "Hello, {name}",
+    "helloNoName": "Hello, there",
+    "description": "Your bookings, and a few tutors and experts worth a look.",
+    "find": "Find a tutor",
+    "next": {
+      "kicker": "Coming up",
+      "waiting": "Waiting for {name} to confirm. Nothing to do yet.",
+      "waitingNoName": "Waiting for them to confirm. Nothing to do yet."
+    },
+    "empty": {
+      "title": "Nothing booked yet",
+      "text": "Pick a tutor or an expert, choose a time and say what you want to cover."
+    },
+    "upcoming": {
+      "title": "Also coming up",
+      "all": "All appointments"
+    },
+    "top": {
+      "title": "Top rated",
+      "all": "Browse all",
+      "none": "Nobody is taking bookings right now."
+    },
+    "ownPage": {
+      "title": "Teach or consult yourself?",
+      "text": "Get a booking page of your own: a link people pick a time and book you through."
+    },
+    "recent": {
+      "title": "Recent bookings",
+      "review": "Rate and review"
+    }
+  },
+  "bookings": {
+    "kicker": "Bookings",
+    "title": "My bookings",
+    "description": "What you have booked with others: requests, confirmed bookings and history.",
+    "find": "Find a tutor",
+    "callError": {
+      "appointmentNotFound": "We couldn’t find that appointment.",
+      "accessDenied": "That call belongs to a different appointment.",
+      "notApproved": "That booking isn’t confirmed yet, so its call isn’t open.",
+      "timeInvalid": "{minutes, plural, one {That call isn’t open right now. It opens # minute before the start.} other {That call isn’t open right now. It opens # minutes before the start.}}",
+      "roomInvalid": "That call link isn’t valid."
+    },
+    "sent": {
+      "held": "Request sent. Your card is held, not charged: you pay only if they confirm.",
+      "processing": "Thanks. Your request will show as sent here in a moment; reload if it doesn’t."
+    },
+    "empty": {
+      "title": "Nothing booked yet",
+      "text": "Find a tutor or an expert, pick a time and say what you want to cover.",
+      "find": "Find an expert"
+    },
+    "upcoming": {
+      "title": "Upcoming",
+      "none": "Nothing coming up."
+    },
+    "earlier": "Earlier"
+  }
+}

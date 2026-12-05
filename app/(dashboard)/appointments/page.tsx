@@ -1,4 +1,6 @@
+import type { Metadata } from "next"
 import Link from "next/link"
+import { getTranslations } from "next-intl/server"
 import { CalendarPlus, CircleCheck, Search, TriangleAlert } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { getViewer } from "@/lib/viewer"
@@ -7,19 +9,23 @@ import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/page-header"
 import { EmptyState } from "@/components/empty-state"
 import { bookingServer } from "@/lib/booking-db"
-import { isAhead } from "@/lib/call-window"
+import { CALL_OPENS_BEFORE_MIN, isAhead } from "@/lib/call-window"
 import { homeworkCounts } from "@/lib/homework-server"
+import { dashboardLocale } from "@/lib/i18n-server"
 
-export const metadata = { title: "My bookings" }
-
-// Why the call page sent someone back here.
-const CALL_ERRORS: Record<string, string> = {
-  "appointment-not-found": "We couldn't find that appointment.",
-  "access-denied": "That call belongs to a different appointment.",
-  "appointment-not-approved": "That booking isn't confirmed yet, so its call isn't open.",
-  "call-time-invalid": "That call isn't open right now. It opens 15 minutes before the start.",
-  "room-invalid": "That call link isn't valid.",
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations({ locale: await dashboardLocale(), namespace: "card.bookings" })
+  return { title: t("title") }
 }
+
+// Why the call page sent someone back here: its code, and the message that says it.
+const CALL_ERRORS = new Map<string, "appointmentNotFound" | "accessDenied" | "notApproved" | "timeInvalid" | "roomInvalid">([
+  ["appointment-not-found", "appointmentNotFound"],
+  ["access-denied", "accessDenied"],
+  ["appointment-not-approved", "notApproved"],
+  ["call-time-invalid", "timeInvalid"],
+  ["room-invalid", "roomInvalid"],
+])
 
 export default async function AppointmentsPage({
   searchParams,
@@ -32,6 +38,8 @@ export default async function AppointmentsPage({
   const user = await getViewer()
 
   if (!user) return null
+
+  const t = await getTranslations({ locale: await dashboardLocale(), namespace: "card.bookings" })
 
   // Bookings made as a guest under this account's address come over once the
   // address is confirmed. Nothing to do when there are none.
@@ -73,15 +81,16 @@ export default async function AppointmentsPage({
   // Soonest first for what's ahead; most recent first for what's behind.
   const upcoming = all.filter(isUpcoming).reverse()
   const earlier = all.filter((apt) => !isUpcoming(apt))
-  const errorMessage = error ? CALL_ERRORS[error] : undefined
+  const errorKey = error ? CALL_ERRORS.get(error) : undefined
+  const errorMessage = errorKey ? t(`callError.${errorKey}`, { minutes: CALL_OPENS_BEFORE_MIN }) : undefined
 
   return (
     <div className="space-y-8">
-      <PageHeader kicker="Bookings" title="My bookings" description="What you have booked with others: requests, confirmed bookings and history.">
+      <PageHeader kicker={t("kicker")} title={t("title")} description={t("description")}>
         <Button variant="outline" asChild>
           <Link href="/experts">
             <Search aria-hidden />
-            Find a tutor
+            {t("find")}
           </Link>
         </Button>
       </PageHeader>
@@ -99,9 +108,7 @@ export default async function AppointmentsPage({
       {(booking === "held" || booking === "processing") && (
         <p role="status" className="flex items-start gap-2.5 rounded-lg bg-brand-soft p-3.5 text-sm text-brand-soft-foreground">
           <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {booking === "held"
-            ? "Request sent. Your card is held, not charged: you pay only if they confirm."
-            : "Thanks. Your request will show as sent here in a moment; reload if it doesn't."}
+          {booking === "held" ? t("sent.held") : t("sent.processing")}
         </p>
       )}
 
@@ -109,11 +116,11 @@ export default async function AppointmentsPage({
         <div className="rounded-xl border bg-card">
           <EmptyState
             icon={CalendarPlus}
-            title="Nothing booked yet"
-            description="Find a tutor or an expert, pick a time and say what you want to cover."
+            title={t("empty.title")}
+            description={t("empty.text")}
           >
             <Button variant="pen" asChild>
-              <Link href="/experts">Find an expert</Link>
+              <Link href="/experts">{t("empty.find")}</Link>
             </Button>
           </EmptyState>
         </div>
@@ -121,21 +128,21 @@ export default async function AppointmentsPage({
         <>
           <section aria-labelledby="upcoming" className="space-y-3">
             <h2 id="upcoming" className="type-h3">
-              Upcoming
+              {t("upcoming.title")}
             </h2>
             {upcoming.length > 0 ? (
               upcoming.map((appointment) => (
                 <AppointmentCard key={appointment.id} appointment={appointment} isExpert={false} homework={homework.get(appointment.id) ?? null} />
               ))
             ) : (
-              <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">Nothing coming up.</p>
+              <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">{t("upcoming.none")}</p>
             )}
           </section>
 
           {earlier.length > 0 && (
             <section aria-labelledby="earlier" className="space-y-3">
               <h2 id="earlier" className="type-h3">
-                Earlier
+                {t("earlier")}
               </h2>
               {earlier.map((appointment) => (
                 <AppointmentCard key={appointment.id} appointment={appointment} isExpert={false} homework={homework.get(appointment.id) ?? null} />

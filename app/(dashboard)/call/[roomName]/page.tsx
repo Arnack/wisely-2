@@ -8,9 +8,13 @@ import { VideoCall } from "@/components/video-call"
 import { SESSION_NOTES_NEED_PRO, WHITEBOARD_NEEDS_PRO } from "@/lib/billing"
 import { fieldArgs, fieldWords } from "@/lib/expert-field"
 import { firstName } from "@/lib/format"
+import { PAGE_NAMESPACES, type Namespace } from "@/lib/i18n"
 import { appLocale } from "@/lib/i18n-server"
 import { APPOINTMENT_ROOM_PREFIX, TEST_ROOM_PREFIX, callWindowState } from "@/lib/call-window"
 import { safeCallUrl } from "@/lib/scheduling"
+
+// The expert's side of a booked call also holds the notes editor, whose words are with the booking card's.
+const ROOM_WITH_NOTES: readonly Namespace[] = [...PAGE_NAMESPACES.app, "card"]
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations({ locale: await appLocale(), namespace: "call.meta" })
@@ -139,7 +143,7 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
     : appointment.clients?.name
 
   return (
-    <LocaleProvider locale={await appLocale()} fixed={isBookedExpert}>
+    <LocaleProvider locale={await appLocale()} fixed={isBookedExpert} namespaces={isBookedExpert ? ROOM_WITH_NOTES : PAGE_NAMESPACES.app}>
       <VideoCall
         roomName={roomName}
         channelKey={appointment.room_key}

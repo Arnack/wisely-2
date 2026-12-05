@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { Check, LoaderCircle, RotateCcw, Send } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { EMPTY_NOTES, NOTES_LIMITS, hasNotes, listLines, readNotes, wordPair, type SessionNotes } from "@/lib/session-notes"
@@ -33,6 +33,9 @@ const SAVE_AFTER_MS = 900
  * lost. The client sees nothing until "Send" is pressed.
  */
 export function SessionNotesEditor({ appointmentId, clientName, meeting, tone = "page", onStatus }: SessionNotesEditorProps) {
+  const t = useTranslations("card.notesEditor")
+  const common = useTranslations("common")
+  const locale = useLocale()
   const [value, setValue] = useState<SessionNotes>(EMPTY_NOTES)
   const [loaded, setLoaded] = useState<"loading" | "ready" | "failed">("loading")
   const [saving, setSaving] = useState<"idle" | "saving" | "saved" | "failed">("idle")
@@ -87,6 +90,16 @@ export function SessionNotesEditor({ appointmentId, clientName, meeting, tone = 
       keepalive: lastWords,
     })
 
+  // Why the server refused. Its own words (`detail`) are in English: they stay for an English reader; in
+  // another language a known reason is said in that language. With no reason, the line under the fields says it was not saved.
+  const refusal = (body: { error?: unknown; detail?: unknown } | null): string => {
+    if (locale === "en") return typeof body?.detail === "string" ? body.detail : ""
+    if (body?.error === "too-long") return t("refused.tooLong")
+    if (body?.error === "empty") return t("refused.empty")
+    if (body?.error === "not-confirmed") return t("refused.notConfirmed")
+    return ""
+  }
+
   const save = async (send = false) => {
     if (timer.current) clearTimeout(timer.current)
     const sent = { notes: current.current.notes, words: current.current.words, homework: current.current.homework }
@@ -97,7 +110,7 @@ export function SessionNotesEditor({ appointmentId, clientName, meeting, tone = 
       const body = await response.json().catch(() => null)
       if (!response.ok) {
         setSaving("failed")
-        setProblem(typeof body?.detail === "string" ? body.detail : "")
+        setProblem(refusal(body))
         return false
       }
       kept.current = sent
@@ -157,14 +170,14 @@ export function SessionNotesEditor({ appointmentId, clientName, meeting, tone = 
   if (loaded === "failed") {
     return (
       <div className={cn("space-y-2 text-sm", quiet)}>
-        <p>The notes couldn't be opened.</p>
+        <p>{t("failed")}</p>
         <button
           type="button"
           onClick={load}
           className={cn("inline-flex items-center gap-1.5 font-medium underline-offset-4 hover:underline", room ? "text-room-accent" : "text-brand")}
         >
           <RotateCcw className="size-3.5" aria-hidden />
-          Try again
+          {common("actions.tryAgain")}
         </button>
       </div>
     )
@@ -179,7 +192,7 @@ export function SessionNotesEditor({ appointmentId, clientName, meeting, tone = 
       <div className={cn("space-y-3.5", room && "-mr-1.5 min-h-0 flex-1 overflow-y-auto pr-1.5")}>
       <div className="space-y-1.5">
         <label htmlFor={`notes-${appointmentId}`} className={label}>
-          Notes
+          {t("notes.label")}
         </label>
         <textarea
           id={`notes-${appointmentId}`}
@@ -188,13 +201,13 @@ export function SessionNotesEditor({ appointmentId, clientName, meeting, tone = 
           disabled={!ready}
           value={value.notes}
           onChange={(event) => change("notes", event.target.value)}
-          placeholder={ready ? `What you covered, what went well, what to work on.` : "Opening…"}
+          placeholder={ready ? t("notes.placeholder") : t("opening")}
           className={field}
         />
       </div>
       <div className="space-y-1.5">
         <label htmlFor={`words-${appointmentId}`} className={label}>
-          New words <span className={cn("font-normal", quiet)}>· one to a line</span>
+          {t.rich("words.label", { hint: (chunks) => <span className={cn("font-normal", quiet)}>{chunks}</span> })}
         </label>
         <textarea
           id={`words-${appointmentId}`}
@@ -203,13 +216,13 @@ export function SessionNotesEditor({ appointmentId, clientName, meeting, tone = 
           disabled={!ready}
           value={value.words}
           onChange={(event) => change("words", event.target.value)}
-          placeholder={"off the beaten track: far from where tourists go"}
+          placeholder={t("words.placeholder")}
           className={field}
         />
       </div>
       <div className="space-y-1.5">
         <label htmlFor={`homework-${appointmentId}`} className={label}>
-          Homework <span className={cn("font-normal", quiet)}>· one task to a line</span>
+          {t.rich("homework.label", { hint: (chunks) => <span className={cn("font-normal", quiet)}>{chunks}</span> })}
         </label>
         <textarea
           id={`homework-${appointmentId}`}
@@ -218,7 +231,7 @@ export function SessionNotesEditor({ appointmentId, clientName, meeting, tone = 
           disabled={!ready}
           value={value.homework}
           onChange={(event) => change("homework", event.target.value)}
-          placeholder={"Five sentences with since and for"}
+          placeholder={t("homework.placeholder")}
           className={field}
         />
       </div>
@@ -230,7 +243,7 @@ export function SessionNotesEditor({ appointmentId, clientName, meeting, tone = 
         <p aria-live="polite" className={cn("flex min-h-5 items-center gap-1.5 text-[0.8125rem] leading-5", saving === "failed" ? (room ? "text-warning" : "text-destructive") : quiet)}>
           {saving === "saving" && <LoaderCircle className="size-3.5 animate-spin" aria-hidden />}
           {saving === "saved" && <Check className="size-3.5" aria-hidden />}
-          {saving === "saving" ? "Saving…" : saving === "saved" ? "Saved" : saving === "failed" ? problem || "Not saved. It will try again as you type." : ""}
+          {saving === "saving" ? common("actions.saving") : saving === "saved" ? common("actions.saved") : saving === "failed" ? problem || t("notSaved") : ""}
         </p>
         {!sent && (
           <button
@@ -245,21 +258,24 @@ export function SessionNotesEditor({ appointmentId, clientName, meeting, tone = 
             )}
           >
             {sending ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : <Send className="size-4" aria-hidden />}
-            Send to {clientName}
+            {t("send", { name: clientName })}
           </button>
         )}
       </div>
 
       <p className={cn("text-[0.8125rem] leading-5", quiet)}>
         {sent
-          ? `Sent${emailed ? ", with an email to say so" : ""}. ${capital(clientName)} reads this on the page of this ${meeting}'s booking, and sees what you change here at once.`
-          : `${capital(clientName)} sees nothing until you send it. Then it is on the page of this ${meeting}'s booking.`}
+          ? emailed
+            ? t("sentEmailed", { name: capital(clientName), meeting })
+            : t("sent", { name: capital(clientName), meeting })
+          : t("draft", { name: capital(clientName), meeting })}
       </p>
       </div>
     </div>
   )
 }
 
+// The name where it opens a sentence.
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 /** The notes as the client reads them. */

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { useLocale, useTranslations } from "next-intl"
 import { Check, CreditCard, HandCoins, LoaderCircle, MapPin, NotebookPen, Puzzle, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -29,14 +30,19 @@ import { Label } from "@/components/ui/label"
 import { useToast } from "@/hooks/use-toast"
 import { createClient } from "@/lib/supabase/client"
 import { BRAND } from "@/lib/brand"
-import { callPlaceName, safeCallUrl } from "@/lib/scheduling"
+import { safeCallUrl } from "@/lib/scheduling"
 import { appointmentCallUrl, callWindow } from "@/lib/call-window"
 import { firstName, initials } from "@/lib/format"
+import { dateLocale } from "@/lib/i18n"
+import { callPlaceText } from "@/lib/i18n-format"
 import { FREE_CANCEL_HOURS, formatCents } from "@/lib/payouts"
 import { hasNotes, readNotes } from "@/lib/session-notes"
-import { capitalise, fieldWords, type FieldWords } from "@/lib/expert-field"
+import { fieldArgs } from "@/lib/expert-field"
 
 type Action = "approve" | "decline" | "cancel"
+
+/** The card's own messages. */
+type CardT = ReturnType<typeof useTranslations<"card.booking">>
 
 interface AppointmentCardProps {
   appointment: {
@@ -105,12 +111,12 @@ interface AppointmentCardProps {
 }
 
 /** "in 2 h 15 min", for sessions starting within a day. Empty otherwise. */
-function startsIn(startMs: number, nowMs: number) {
+function startsIn(t: CardT, startMs: number, nowMs: number) {
   const diff = startMs - nowMs
   if (diff <= 0 || diff > 24 * 60 * 60_000) return ""
   const hours = Math.floor(diff / (60 * 60_000))
   const minutes = Math.max(1, Math.floor((diff % (60 * 60_000)) / 60_000))
-  return hours < 1 ? `Starts in ${minutes} min` : `Starts in ${hours} h ${minutes} min`
+  return hours < 1 ? t("startsIn.minutes", { minutes }) : t("startsIn.hoursMinutes", { hours, minutes })
 }
 
 /**
@@ -118,68 +124,83 @@ function startsIn(startMs: number, nowMs: number) {
  * looking. `share` is what the expert receives ("$78.25"), empty when unknown.
  */
 function moneyLine(
+  t: CardT,
   price: string,
   share: string,
   payment: string,
   payout: string,
   status: string,
   isExpert: boolean,
-  words: FieldWords,
+  /** The words for this expert's field (see `fieldArgs`). */
+  { meeting, client }: ReturnType<typeof fieldArgs>,
   /** What went back to the client, when a refund was made ("$90"); empty when unknown. */
   refunded: string,
   /** The refund left the service fee out. */
   feeKept: boolean,
 ): string {
-  const yours = share ? `your ${share}` : "your share"
-  const sent = payout === "paid" ? "has been sent" : payout === "batched" ? "is in a payout to your bank" : ""
+  // Where the expert's share is: sent, in a payout on its way to the bank, or still to be sent.
+  const sent = payout === "paid" ? "sent" : payout === "batched" ? "batched" : "due"
 
   // Cancelled too late for a refund: the client paid and the expert is still paid.
   if (payment === "captured" && status === "cancelled") {
-    if (!isExpert) return `${price} paid · not refunded, cancelled less than ${FREE_CANCEL_HOURS} hours before the start`
-    return `${price} paid · cancelled late by the ${words.client}, ${yours} ${sent || "is still sent"}`
+    if (!isExpert) return t("money.forClient.lateCancel", { price, hours: FREE_CANCEL_HOURS })
+    return share
+      ? t(`money.forExpert.lateCancel.${sent}`, { price, share, client })
+      : t(`money.forExpert.lateCancelShareUnknown.${sent}`, { price, client })
   }
 
   switch (payment) {
     case "awaiting":
-      return `${price} · payment not finished`
+      return t("money.awaiting", { price })
     case "authorized":
       return isExpert
-        ? `${price} held on the ${words.client}'s card · you receive ${share || "your share"} after the ${words.meeting}`
-        : `${price} held on your card · charged only if confirmed`
+        ? share
+          ? t("money.forExpert.held", { price, share, meeting })
+          : t("money.forExpert.heldShareUnknown", { price, meeting })
+        : t("money.forClient.held", { price })
     case "captured":
-      if (!isExpert) return `${price} paid`
-      return `${price} paid · ${yours} ${sent || `is sent after the ${words.meeting}`}`
+      if (!isExpert) return t("money.forClient.paid", { price })
+      return share
+        ? t(`money.forExpert.paid.${sent}`, { price, share, meeting })
+        : t(`money.forExpert.paidShareUnknown.${sent}`, { price, meeting })
     case "released":
-      return isExpert ? `${price} · hold released, nothing charged` : `${price} · hold released, you were not charged`
+      return isExpert ? t("money.forExpert.released", { price }) : t("money.forClient.released", { price })
     case "refunded":
-      if (isExpert) return `${refunded || price} refunded to the ${words.client}`
-      return `${refunded || price} refunded${feeKept ? " · the service fee is not refunded" : ""}`
+      if (isExpert) return t("money.forExpert.refunded", { amount: refunded || price, client })
+      return feeKept ? t("money.forClient.refundedFeeKept", { amount: refunded || price }) : t("money.forClient.refunded", { amount: refunded || price })
     default:
       return ""
   }
 }
 
 // What our server says went wrong, in words for the person.
-function failure(error: string | undefined, detail: string | null | undefined) {
+function failure(t: CardT, locale: string, error: string | undefined, detail: string | null | undefined) {
   switch (error) {
     case "hold-lost":
       return {
-        title: "The hold on the card ran out",
-        description: "The request was closed and nothing was charged. The time is open again.",
+        title: t("failure.holdLost.title"),
+        description: t("failure.holdLost.description"),
       }
     case "not-now":
-      return { title: "That can't be done any more", description: detail || "The booking has moved on. Nothing changed." }
+      // The server's own words (`detail`) are in English: they stay for an English reader only.
+      return { title: t("failure.notNow.title"), description: locale === "en" && detail ? detail : t("failure.notNow.description") }
     case "changed":
-      return { title: "This booking has just changed", description: "Nothing was done. Look at it again and retry." }
+      return { title: t("failure.changed.title"), description: t("failure.changed.description") }
     case "payment-unavailable":
-      return { title: "Payments aren't available right now", description: "Nothing changed. Try again in a moment." }
+      return { title: t("failure.paymentUnavailable.title"), description: t("failure.nothingChanged") }
     default:
-      return { title: "Couldn't update the appointment", description: "Nothing changed. Try again in a moment." }
+      return { title: t("failure.other.title"), description: t("failure.nothingChanged") }
   }
 }
 
 export function AppointmentCard({ appointment, isExpert = false, field, onChanged, pro = false, homework = null }: AppointmentCardProps) {
-  const words = fieldWords(appointment.expert_profiles?.field ?? field)
+  const t = useTranslations("card.booking")
+  const common = useTranslations("common")
+  const locale = useLocale()
+  // In English a date is written the browser's own way, as before; otherwise in the page's language.
+  const dateTag = locale === "en" ? undefined : dateLocale(locale)
+  const args = fieldArgs(appointment.expert_profiles?.field ?? field)
+  const { meeting } = args
   const [pendingAction, setPendingAction] = useState<Action | null>(null)
   // Dates are shown in the viewer's zone, which only the browser knows.
   const [now, setNow] = useState<number | null>(null)
@@ -220,7 +241,7 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
       : null
   // A request whose time came before the expert answered can no longer be confirmed.
   const lapsed = appointment.status === "pending" && mounted && now >= start.getTime()
-  const soon = now ? startsIn(start.getTime(), now) : ""
+  const soon = now ? startsIn(t, start.getTime(), now) : ""
 
   const payment = appointment.payment_status ?? "none"
   const paid = payment !== "none" && (appointment.price_cents ?? 0) > 0
@@ -229,13 +250,14 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
   const share = isExpert && appointment.expert_cents != null ? formatCents(appointment.expert_cents) : ""
   const money = paid
     ? moneyLine(
+        t,
         price,
         share,
         payment,
         appointment.payout_status ?? "none",
         appointment.status,
         isExpert,
-        words,
+        args,
         appointment.refunded_cents != null ? formatCents(appointment.refunded_cents) : "",
         appointment.refunded_cents != null &&
           appointment.refunded_cents < (appointment.price_cents ?? 0) + (appointment.service_fee_cents ?? 0),
@@ -256,18 +278,21 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
     (appointment.status === "approved" || (!isExpert && appointment.status === "pending"))
 
   // What cancelling does to the money, said before they confirm.
-  let cancelNote = "The time opens up for someone else."
+  let cancelNote = t("cancel.note.timeOpens")
   if (paid && payment === "awaiting") {
-    cancelNote = "Nothing was held on your card. The time opens up for someone else."
+    cancelNote = t("cancel.note.nothingHeld")
   } else if (paid && payment === "authorized") {
-    cancelNote = "The hold on your card is released and you are not charged."
+    cancelNote = t("cancel.note.holdReleased")
   } else if (paid && payment === "captured") {
     if (isExpert) {
-      cancelNote = `The ${words.client} is refunded in full, service fee included, and you are not paid for this ${words.meeting}.`
+      cancelNote = t("cancel.note.refundByExpert", { meeting })
     } else if (mounted && start.getTime() - now >= FREE_CANCEL_HOURS * 60 * 60_000) {
-      cancelNote = `${formatCents(appointment.price_cents ?? 0)} goes back to your card. The ${formatCents(appointment.service_fee_cents ?? 0)} service fee is not refunded.`
+      cancelNote = t("cancel.note.refund", {
+        amount: formatCents(appointment.price_cents ?? 0),
+        fee: formatCents(appointment.service_fee_cents ?? 0),
+      })
     } else {
-      cancelNote = `It starts in less than ${FREE_CANCEL_HOURS} hours, so the ${price} is not refunded.`
+      cancelNote = t("cancel.note.noRefund", { hours: FREE_CANCEL_HOURS, price })
     }
   }
 
@@ -282,7 +307,7 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
       const body = await response.json().catch(() => ({}))
 
       if (!response.ok) {
-        toast({ ...failure(body.error, body.detail), variant: "destructive" })
+        toast({ ...failure(t, locale, body.error, body.detail), variant: "destructive" })
         // The card may be showing a state that has moved on.
         if (body.error !== "payment-unavailable") router.refresh()
         return
@@ -290,26 +315,26 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
 
       if (action === "approve") {
         toast({
-          title: "Booking confirmed",
+          title: t("answer.confirmed.title"),
           description: paid
-            ? `The ${words.client}'s card has been charged. The call link is on the booking.`
-            : "The call link is on the booking.",
+            ? t("answer.confirmed.charged", { client: args.client })
+            : t("answer.confirmed.free"),
         })
       } else if (action === "decline") {
         toast({
-          title: "Request declined",
+          title: t("answer.declined.title"),
           description: paid
-            ? `The hold on the ${words.client}'s card is released.`
-            : `The ${words.client} will see it as declined.`,
+            ? t("answer.declined.holdReleased", { client: args.client })
+            : t("answer.declined.seen", { client: args.client }),
         })
       } else {
-        toast({ title: isExpert ? `${capitalise(words.meeting)} cancelled` : "Booking cancelled", description: cancelNote })
+        toast({ title: isExpert ? t("cancel.doneByExpert", { meeting }) : t("cancel.doneByClient"), description: cancelNote })
       }
 
       onChanged?.(appointment.id, typeof body.status === "string" ? body.status : appointment.status)
       router.refresh()
     } catch {
-      toast({ ...failure(undefined, null), variant: "destructive" })
+      toast({ ...failure(t, locale, undefined, null), variant: "destructive" })
     } finally {
       setPendingAction(null)
     }
@@ -321,7 +346,7 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
     const { error } = await createClient().from("appointments").update(values).eq("id", appointment.id)
     setSaving(false)
     if (error) {
-      toast({ title: "Couldn't save that", description: "Nothing changed. Try again in a moment.", variant: "destructive" })
+      toast({ title: t("failure.notSaved.title"), description: t("failure.nothingChanged"), variant: "destructive" })
       return false
     }
     toast({ title: done })
@@ -333,10 +358,10 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
     const trimmed = placeUrl.trim()
     const url = trimmed ? safeCallUrl(trimmed) : null
     if (trimmed && !url) {
-      toast({ title: "Check the link", description: "It has to start with https://", variant: "destructive" })
+      toast({ title: t("place.checkLink.title"), description: t("place.checkLink.description"), variant: "destructive" })
       return
     }
-    if (await update({ external_call_url: url }, url ? `Held on ${callPlaceName(url)}` : `Held in the ${BRAND.name} room`)) {
+    if (await update({ external_call_url: url }, url ? t("place.heldOn", { place: callPlaceText(common, url) }) : t("place.heldInRoom", { brand: BRAND.name }))) {
       setPlaceOpen(false)
     }
   }
@@ -353,12 +378,12 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
       <Button variant="ghost" size="sm" onClick={() => setNotesOpen(true)}>
         <NotebookPen aria-hidden />
         {sentNotes
-          ? `Notes from ${firstName(person?.full_name) || `your ${words.pro}`}`
+          ? t("notes.from", { name: firstName(person?.full_name) || common("pro.your", args) })
           : notesSent
-            ? "Notes · sent"
+            ? t("notes.buttonSent")
             : notesDraft
-              ? "Notes · not sent"
-              : "Notes"}
+              ? t("notes.buttonNotSent")
+              : t("notes.button")}
       </Button>
     ) : null
 
@@ -368,13 +393,13 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
     canNote && (pro || givenCount > 0) ? (
       <Button variant="ghost" size="sm" onClick={() => setHomeworkOpen(true)}>
         <Puzzle aria-hidden />
-        {givenCount > 0 ? `Exercises · ${givenCount}` : "Exercises"}
+        {givenCount > 0 ? t("exercises.buttonCount", { count: givenCount }) : t("exercises.button")}
       </Button>
     ) : !isExpert && homework && homework.total > 0 ? (
       <Button variant="ghost" size="sm" asChild>
         <Link href={`/appointments/${appointment.id}/homework`}>
           <Puzzle aria-hidden />
-          {homework.done === homework.total ? "Exercises · done" : `Exercises · ${homework.done} of ${homework.total} done`}
+          {homework.done === homework.total ? t("exercises.buttonDone") : t("exercises.buttonProgress", { done: homework.done, total: homework.total })}
         </Link>
       </Button>
     ) : null
@@ -384,20 +409,20 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
       <AlertDialogTrigger asChild>
         <Button variant="ghost" size="sm" disabled={pendingAction !== null}>
           {pendingAction === "cancel" ? <LoaderCircle className="animate-spin" aria-hidden /> : <X aria-hidden />}
-          {appointment.status === "pending" ? "Cancel request" : isExpert ? `Cancel ${words.meeting}` : "Cancel booking"}
+          {appointment.status === "pending" ? t("cancel.request") : isExpert ? t("cancel.meeting", { meeting }) : t("cancel.booking")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {appointment.status === "pending" ? "Cancel this request?" : `Cancel this ${words.meeting}?`}
+            {appointment.status === "pending" ? t("cancel.titleRequest") : t("cancel.titleMeeting", { meeting })}
           </AlertDialogTitle>
           <AlertDialogDescription>{cancelNote}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Keep it</AlertDialogCancel>
+          <AlertDialogCancel>{t("cancel.keep")}</AlertDialogCancel>
           <AlertDialogAction onClick={() => act("cancel")}>
-            {appointment.status === "pending" ? "Cancel request" : `Cancel ${words.meeting}`}
+            {appointment.status === "pending" ? t("cancel.request") : t("cancel.meeting", { meeting })}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -411,10 +436,10 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
         className="flex w-14 shrink-0 flex-col items-center self-start rounded-lg bg-muted py-2 text-center"
         style={hidden}
       >
-        <span className="type-overline">{mounted ? start.toLocaleDateString([], { weekday: "short" }) : "Mon"}</span>
+        <span className="type-overline">{mounted ? start.toLocaleDateString(dateTag, { weekday: "short" }) : "Mon"}</span>
         <span className="font-heading text-2xl leading-8 tabular-nums">{mounted ? start.getDate() : "00"}</span>
         <span className="text-[0.6875rem] leading-4 text-muted-foreground">
-          {mounted ? start.toLocaleDateString([], { month: "short" }) : "Mon"}
+          {mounted ? start.toLocaleDateString(dateTag, { month: "short" }) : "Mon"}
         </span>
       </div>
 
@@ -426,8 +451,8 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
               className="type-figure mt-0.5 text-sm font-medium text-muted-foreground"
               style={hidden}
             >
-              {mounted ? start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "00:00"} ·{" "}
-              {appointment.duration_minutes} min
+              {mounted ? start.toLocaleTimeString(dateTag, { hour: "2-digit", minute: "2-digit" }) : "00:00"} ·{" "}
+              {common("duration.minutes", { count: appointment.duration_minutes })}
               {soon && <span className="text-brand"> · {soon}</span>}
             </p>
           </div>
@@ -463,7 +488,7 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
                 ) : (
                   <span className="truncate">{person.full_name}</span>
                 )}
-                {appointment.is_trial && <Badge variant="secondary">Trial {words.meeting}</Badge>}
+                {appointment.is_trial && <Badge variant="secondary">{t("trial", { meeting })}</Badge>}
               </p>
               {!isExpert && appointment.expert_profiles && (
                 <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">{appointment.expert_profiles.title}</p>
@@ -495,8 +520,11 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
             <HandCoins className="size-4 shrink-0" aria-hidden />
             <span className="tabular-nums">
-              {formatCents(direct)}, paid directly
-              {isExpert ? (appointment.direct_paid_at ? " · marked as paid" : " · not marked as paid yet") : ""}
+              {isExpert
+                ? appointment.direct_paid_at
+                  ? t("direct.marked", { price: formatCents(direct) })
+                  : t("direct.notMarked", { price: formatCents(direct) })
+                : t("direct.paid", { price: formatCents(direct) })}
             </span>
             {isExpert && appointment.status !== "declined" && appointment.status !== "cancelled" && (
               <button
@@ -505,12 +533,12 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
                 onClick={() =>
                   update(
                     { direct_paid_at: appointment.direct_paid_at ? null : new Date().toISOString() },
-                    appointment.direct_paid_at ? "Marked as not paid" : "Marked as paid",
+                    appointment.direct_paid_at ? t("direct.unmarkedToast") : t("direct.markedToast"),
                   )
                 }
                 className="rounded-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               >
-                {appointment.direct_paid_at ? "Undo" : "Mark as paid"}
+                {appointment.direct_paid_at ? t("direct.undo") : t("direct.mark")}
               </button>
             )}
           </p>
@@ -537,7 +565,7 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
               {isExpert && (
                 <Button variant="ghost" size="sm" onClick={() => setPlaceOpen(true)}>
                   <MapPin aria-hidden />
-                  {appointment.external_call_url ? callPlaceName(appointment.external_call_url) : `${BRAND.name} room`}
+                  {appointment.external_call_url ? callPlaceText(common, appointment.external_call_url) : t("place.room", { brand: BRAND.name })}
                 </Button>
               )}
             </div>
@@ -557,11 +585,11 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
           <Dialog open={homeworkOpen} onOpenChange={setHomeworkOpen}>
             <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-xl overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>Exercises for {client?.name || `your ${words.client}`}</DialogTitle>
-                <DialogDescription>To do after this {words.meeting}, on their own. Each is marked as soon as they check it.</DialogDescription>
+                <DialogTitle>{t("exercises.for", { name: client?.name || t("yourClient", { client: args.client }) })}</DialogTitle>
+                <DialogDescription>{t("exercises.forText", { meeting })}</DialogDescription>
               </DialogHeader>
               {homeworkOpen && (
-                <HomeworkManager appointmentId={appointment.id} clientName={firstName(client?.name) || `your ${words.client}`} pro={pro} onCount={setHomeworkGiven} />
+                <HomeworkManager appointmentId={appointment.id} clientName={firstName(client?.name) || t("yourClient", { client: args.client })} pro={pro} onCount={setHomeworkGiven} />
               )}
             </DialogContent>
           </Dialog>
@@ -584,16 +612,14 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
           >
             <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-xl overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>Notes for {client?.name || `your ${words.client}`}</DialogTitle>
-                <DialogDescription>
-                  What you covered, new words and homework from this {words.meeting}.
-                </DialogDescription>
+                <DialogTitle>{t("notes.for", { name: client?.name || t("yourClient", { client: args.client }) })}</DialogTitle>
+                <DialogDescription>{t("notes.forText", { meeting })}</DialogDescription>
               </DialogHeader>
               {notesOpen && (
                 <SessionNotesEditor
                   appointmentId={appointment.id}
-                  clientName={firstName(client?.name) || `your ${words.client}`}
-                  meeting={words.meeting}
+                  clientName={firstName(client?.name) || t("yourClient", { client: args.client })}
+                  meeting={meeting}
                   onStatus={setNotesStatus}
                 />
               )}
@@ -604,8 +630,8 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
           <Dialog open={notesOpen} onOpenChange={setNotesOpen}>
             <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-xl overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>Notes from {firstName(person?.full_name) || `your ${words.pro}`}</DialogTitle>
-                <DialogDescription>From this {words.meeting}.</DialogDescription>
+                <DialogTitle>{t("notes.from", { name: firstName(person?.full_name) || common("pro.your", args) })}</DialogTitle>
+                <DialogDescription>{t("notes.fromText", { meeting })}</DialogDescription>
               </DialogHeader>
               <SessionNotesView notes={sentNotes} />
             </DialogContent>
@@ -616,14 +642,11 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
         <Dialog open={placeOpen} onOpenChange={(open) => !saving && setPlaceOpen(open)}>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle>Where this {words.meeting} is held</DialogTitle>
-              <DialogDescription>
-                Leave it empty for the {BRAND.name} room, or paste a link of your own: Zoom, Google Meet, anything. Your{" "}
-                {words.client} sees it on their booking page.
-              </DialogDescription>
+              <DialogTitle>{t("place.title", { meeting })}</DialogTitle>
+              <DialogDescription>{t("place.text", { brand: BRAND.name, client: args.client })}</DialogDescription>
             </DialogHeader>
             <div className="space-y-2">
-              <Label htmlFor={`place-${appointment.id}`}>Link</Label>
+              <Label htmlFor={`place-${appointment.id}`}>{t("place.link")}</Label>
               <Input
                 id={`place-${appointment.id}`}
                 type="url"
@@ -636,7 +659,7 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
             <DialogFooter>
               <Button variant="pen" onClick={savePlace} disabled={saving}>
                 {saving && <LoaderCircle className="animate-spin" aria-hidden />}
-                Save
+                {common("actions.save")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -653,12 +676,12 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
                 ) : (
                   <Check aria-hidden />
                 )}
-                {paid ? `Approve and charge ${price}` : "Approve"}
+                {paid ? t("answer.approveCharge", { price }) : t("answer.approve")}
               </Button>
             )}
             <Button variant="outline" onClick={() => act("decline")} disabled={pendingAction !== null}>
               {pendingAction === "decline" ? <LoaderCircle className="animate-spin" aria-hidden /> : <X aria-hidden />}
-              Decline
+              {t("answer.decline")}
             </Button>
           </div>
         )}
@@ -667,8 +690,8 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
         {!isExpert && tookPlace && (
           <SessionReview
             appointmentId={appointment.id}
-            expertName={firstName(person?.full_name) || `the ${words.pro}`}
-            meeting={words.meeting}
+            expertName={firstName(person?.full_name) || common("pro.the", args)}
+            meeting={meeting}
             initial={review}
           />
         )}
@@ -676,9 +699,7 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
           <div className="space-y-1.5 border-t pt-3 text-sm">
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <Stars value={review.rating} />
-              <span className="font-medium">
-                The {words.client} rated this {words.meeting} {review.rating} out of 5
-              </span>
+              <span className="font-medium">{t("rated", { meeting, rating: review.rating })}</span>
             </p>
             {review.comment && <p className="max-w-prose leading-6 text-muted-foreground">{review.comment}</p>}
           </div>
@@ -689,15 +710,12 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
           <div className="flex flex-wrap items-center gap-2 border-t pt-3">
             {unpaid && (
               <Button variant="pen" asChild>
-                <a href={`/api/bookings/${appointment.id}/pay`}>Finish payment</a>
+                <a href={`/api/bookings/${appointment.id}/pay`}>{t("pay.finish")}</a>
               </Button>
             )}
             {cancelButton}
             {unpaid && (
-              <p className="basis-full text-[0.8125rem] leading-5 text-muted-foreground">
-                The {words.pro} sees your request once your card is held. An unfinished payment is dropped after half an
-                hour.
-              </p>
+              <p className="basis-full text-[0.8125rem] leading-5 text-muted-foreground">{t("pay.note", { pro: args.pro })}</p>
             )}
           </div>
         )}

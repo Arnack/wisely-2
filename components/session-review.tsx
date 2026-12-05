@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { LoaderCircle, Pencil, Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -15,7 +16,8 @@ export interface Review {
   comment: string | null
 }
 
-const WORDS = ["", "Poor", "Fair", "Good", "Very good", "Excellent"]
+// The word for each number of stars, as its message is named; none for no stars.
+const WORDS = ["", "poor", "fair", "good", "veryGood", "excellent"] as const
 const COMMENT_MAX = 2000
 
 /** Five stars, the first `value` filled. Decorative: say the number in text next to it. */
@@ -41,11 +43,14 @@ export function SessionReview({
   meeting = "session",
 }: {
   appointmentId: string
+  /** The expert's first name, or words for them ("the tutor"). */
   expertName: string
   initial: Review | null
   /** "lesson" or "session" */
   meeting?: string
 }) {
+  const t = useTranslations("card.review")
+  const common = useTranslations("common")
   const [saved, setSaved] = useState<Review | null>(initial)
   const [editing, setEditing] = useState(false)
   const [rating, setRating] = useState(initial?.rating ?? 0)
@@ -55,17 +60,20 @@ export function SessionReview({
   const { toast } = useToast()
   const router = useRouter()
 
+  const word = (stars: number) => {
+    const name = WORDS[stars]
+    return name ? t(`word.${name}`) : ""
+  }
+
   if (saved && !editing) {
     return (
       <div className="space-y-1.5 border-t pt-3 text-sm">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <Stars value={saved.rating} />
-          <span className="font-medium">
-            You rated this {meeting} {saved.rating} out of 5
-          </span>
+          <span className="font-medium">{t("rated", { meeting, rating: saved.rating })}</span>
           <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setEditing(true)}>
             <Pencil aria-hidden />
-            Change
+            {t("change")}
           </Button>
         </div>
         {saved.comment && <p className="max-w-prose leading-6 text-muted-foreground">{saved.comment}</p>}
@@ -85,11 +93,11 @@ export function SessionReview({
       })
       if (error) {
         toast({
-          title: "Couldn't save your review",
+          title: t("failed.title"),
           description:
             error.code === "55000"
-              ? `A ${meeting} can be reviewed once it has taken place.`
-              : "Nothing was saved. Try again in a moment.",
+              ? t("failed.tooEarly", { meeting })
+              : t("failed.notSaved"),
           variant: "destructive",
         })
         return
@@ -97,12 +105,12 @@ export function SessionReview({
       const stored = (data ?? {}) as Partial<Review>
       setSaved({ rating: stored.rating ?? rating, comment: stored.comment ?? null })
       setEditing(false)
-      toast({ title: "Review saved", description: `Thank you. It helps other people choose ${expertName}.` })
+      toast({ title: t("saved.title"), description: t("saved.text", { name: expertName }) })
       router.refresh()
     } catch {
       toast({
-        title: "Couldn't save your review",
-        description: "Check your connection and try again.",
+        title: t("failed.title"),
+        description: t("failed.connection"),
         variant: "destructive",
       })
     } finally {
@@ -117,7 +125,7 @@ export function SessionReview({
     <div className="space-y-3 border-t pt-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <p id={groupId} className="text-sm font-medium">
-          How was your {meeting} with {expertName}?
+          {t("question", { meeting, name: expertName })}
         </p>
         <div role="radiogroup" aria-labelledby={groupId} className="flex items-center" onMouseLeave={() => setHover(0)}>
           {[1, 2, 3, 4, 5].map((n) => (
@@ -126,7 +134,7 @@ export function SessionReview({
               type="button"
               role="radio"
               aria-checked={rating === n}
-              aria-label={`${n} out of 5: ${WORDS[n]}`}
+              aria-label={t("star", { rating: n, word: word(n) })}
               className="rounded-md p-1 outline-none transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring"
               onMouseEnter={() => setHover(n)}
               onFocus={() => setHover(n)}
@@ -138,28 +146,26 @@ export function SessionReview({
           ))}
         </div>
         <span className="text-sm text-muted-foreground" aria-live="polite">
-          {WORDS[shown]}
+          {word(shown)}
         </span>
       </div>
 
       {rating > 0 && (
         <div className="space-y-2">
-          <Label htmlFor={`${groupId}-comment`}>A few words, if you like</Label>
+          <Label htmlFor={`${groupId}-comment`}>{t("comment.label")}</Label>
           <Textarea
             id={`${groupId}-comment`}
             value={comment}
             maxLength={COMMENT_MAX}
             rows={3}
-            placeholder="What was useful, and what could be better"
+            placeholder={t("comment.placeholder")}
             onChange={(event) => setComment(event.target.value)}
           />
-          <p className="text-[0.8125rem] leading-5 text-muted-foreground">
-            Shown on {expertName}&apos;s profile without your name.
-          </p>
+          <p className="text-[0.8125rem] leading-5 text-muted-foreground">{t("comment.shown", { name: expertName })}</p>
           <div className="flex flex-wrap gap-2">
             <Button onClick={send} disabled={pending}>
               {pending && <LoaderCircle className="animate-spin" aria-hidden />}
-              {saved ? "Save changes" : "Send review"}
+              {saved ? t("save") : t("send")}
             </Button>
             {saved && (
               <Button
@@ -171,7 +177,7 @@ export function SessionReview({
                   setEditing(false)
                 }}
               >
-                Cancel
+                {common("actions.cancel")}
               </Button>
             )}
           </div>
