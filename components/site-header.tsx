@@ -58,7 +58,8 @@ export async function SiteHeader({ localeSwitch = false }: { localeSwitch?: bool
                 <Button variant="ghost" asChild>
                   <Link href="/login">Sign in</Link>
                 </Button>
-                <Button asChild>
+                {/* On a phone the language switch takes this button's room on the pages students see: it is the one of the two they need. */}
+                <Button asChild className={localeSwitch ? "max-sm:hidden" : undefined}>
                   <Link href="/signup?role=expert">Create your page</Link>
                 </Button>
               </>

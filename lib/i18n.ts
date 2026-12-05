@@ -59,7 +59,7 @@ export const LOCALE_NAMES: Record<AppLocale, string> = {
  * The languages that are switched on. A language is added here once its
  * messages are complete; until then visitors get English.
  */
-export const ENABLED_LOCALES: readonly AppLocale[] = ["en"]
+export const ENABLED_LOCALES: readonly AppLocale[] = LOCALES
 
 /** The files of messages each language has. A page gets all of them. */
 export const NAMESPACES = ["common", "booking", "guest", "lobby", "call", "board", "exercise", "homework"] as const

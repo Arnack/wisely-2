@@ -60,7 +60,7 @@ export async function BookingPage({ data, serviceId }: { data: BookingPageData; 
             )}
           </div>
           {(expert.total_reviews > 0 || expert.pro) && (
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm tabular-nums">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm tabular-nums">
               {expert.total_reviews > 0 && (
                 <span className="inline-flex items-center gap-1">
                   <Star className="size-4 fill-star text-star" aria-hidden />
@@ -69,7 +69,7 @@ export async function BookingPage({ data, serviceId }: { data: BookingPageData; 
                 </span>
               )}
               {expert.pro && <Badge variant="brand">Pro</Badge>}
-            </p>
+            </div>
           )}
         </div>
       </header>
@@ -168,7 +168,7 @@ export async function BookingPage({ data, serviceId }: { data: BookingPageData; 
             <ul className="row-list mt-3">
               {reviews.map((review, index) => (
                 <li key={index} className="space-y-1.5 p-4">
-                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                     <Stars value={review.rating} />
                     <span className="sr-only">{t("ratingOf", { rating: review.rating })}</span>
                     <span className="text-muted-foreground">
@@ -179,7 +179,7 @@ export async function BookingPage({ data, serviceId }: { data: BookingPageData; 
                       })}
                     </span>
                     {review.paid && <Badge variant="muted">{t("paidMeeting", { meeting: field.meeting })}</Badge>}
-                  </p>
+                  </div>
                   {review.comment && <p className="max-w-prose whitespace-pre-line leading-6">{review.comment}</p>}
                 </li>
               ))}

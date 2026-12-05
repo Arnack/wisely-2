@@ -367,7 +367,8 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
                 <span className="sr-only">{t("when")}</span>
               </dt>
               <dd>
-                <span className="block font-medium">{dayText(start, zone, "long")}</span>
+                {/* Some languages write a weekday small; alone on a line it starts with a capital all the same. */}
+                <span className="block font-medium first-letter:uppercase">{dayText(start, zone, "long")}</span>
                 <span className="block tabular-nums text-muted-foreground">{t("timeRange", { start: clock(start), end: clock(end), zone: zoneName })}</span>
               </dd>
             </div>
@@ -677,7 +678,7 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
           </StepHeading>
 
           <p className="type-h3 mt-3 flex items-center gap-2" aria-live="polite">
-            {day ? dayText(`${day}T12:00:00Z`, "UTC", "long") : t("openTimes")}
+            <span className="first-letter:uppercase">{day ? dayText(`${day}T12:00:00Z`, "UTC", "long") : t("openTimes")}</span>
             {loading && <LoaderCircle className="size-3.5 animate-spin text-muted-foreground" aria-hidden />}
           </p>
 
