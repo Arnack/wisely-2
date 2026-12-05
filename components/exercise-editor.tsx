@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { useLocale, useTranslations } from "next-intl"
 import { ArrowLeft, ArrowDownUp, ChevronDown, Columns3, LoaderCircle, Link2, ListChecks, MousePointerClick, PenLine, RotateCcw, Sparkles } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
@@ -54,6 +55,7 @@ export const NEW_EXERCISE: ExerciseDraft = {
 
 /** The preview as a student would have it: answered here, marked here, nothing saved. */
 function Preview({ kind, items, view, mode }: { kind: Kind; items: Item[]; view: View; mode: "student" | "answers" }) {
+  const t = useTranslations("builder")
   const [answers, setAnswers] = useState<(Answer | null)[]>([])
   const marks: (Mark | null)[] = answers.map((answer, unit) => (isWhole(view, unit, answer) ? judge({ kind, items }, view, unit, answer as Answer) : null))
   const key = useMemo(() => keyOf({ kind, items }, view), [kind, items, view])
@@ -72,7 +74,7 @@ function Preview({ kind, items, view, mode }: { kind: Kind; items: Item[]; view:
             className="inline-flex items-center gap-1.5 rounded text-[0.8125rem] font-medium leading-5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
           >
             <RotateCcw className="size-3.5" aria-hidden />
-            Start again
+            {t("editor.preview.startAgain")}
           </button>
         </div>
       )}
@@ -95,6 +97,28 @@ function Preview({ kind, items, view, mode }: { kind: Kind; items: Item[]; view:
 
 const DRAFT_LEVELS = ["Any level", "A1", "A2", "B1", "B2", "C1", "C2"] as const
 const DRAFT_COUNTS = [4, 6, 8, 10] as const
+/** How many drafts a month holds, to say it; the database keeps the count. */
+const DRAFTS_A_MONTH = 100
+
+/** The message for each answer the drafting route gives when no draft comes back. */
+function draftErrorKey(code: unknown) {
+  switch (code) {
+    case "not-configured":
+      return "draft.error.notConfigured"
+    case "topic":
+      return "draft.error.topic"
+    case "pro":
+      return "draft.error.pro"
+    case "limit-month":
+      return "draft.error.limitMonth"
+    case "limit-pace":
+      return "draft.error.limitPace"
+    case "no-draft":
+      return "draft.error.noDraft"
+    default:
+      return "draft.error.failed"
+  }
+}
 
 interface DraftAnswer {
   title: string
@@ -124,6 +148,8 @@ function DraftDialog({
   left: number | null
   onDraft: (draft: DraftAnswer, left: number | null) => void
 }) {
+  const t = useTranslations("builder")
+  const locale = useLocale()
   const [topic, setTopic] = useState("")
   const [level, setLevel] = useState<string>("Any level")
   const [language, setLanguage] = useState("English")
@@ -131,7 +157,6 @@ function DraftDialog({
   const [material, setMaterial] = useState("")
   const [pending, setPending] = useState(false)
   const [problem, setProblem] = useState("")
-  const name = kindOf(kind).name
   const ready = topic.trim() !== "" && language.trim() !== "" && !pending && left !== 0
 
   const ask = async () => {
@@ -146,12 +171,13 @@ function DraftDialog({
       })
       const body = await response.json().catch(() => null)
       if (!response.ok || !body?.draft) {
-        setProblem(typeof body?.detail === "string" ? body.detail : "No draft came back this time. Try again in a moment.")
+        // What the server says is in English; in another language it is said from its code.
+        setProblem(locale === "en" ? (typeof body?.detail === "string" ? body.detail : t("draft.error.failed")) : t(draftErrorKey(body?.error), { total: DRAFTS_A_MONTH }))
         return
       }
       onDraft(body.draft as DraftAnswer, typeof body.left === "number" ? body.left : null)
     } catch {
-      setProblem("No draft came back this time. Try again in a moment.")
+      setProblem(t("draft.error.failed"))
     } finally {
       setPending(false)
     }
@@ -161,10 +187,8 @@ function DraftDialog({
     <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
       <DialogContent className="max-h-[92dvh] max-w-md overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Draft with AI</DialogTitle>
-          <DialogDescription>
-            A first draft of a “{name}” exercise, to read and change before you save it.
-          </DialogDescription>
+          <DialogTitle>{t("draft.title")}</DialogTitle>
+          <DialogDescription>{t("draft.description", { kind: t(`kind.${kind}.name`) })}</DialogDescription>
         </DialogHeader>
 
         <form
@@ -175,19 +199,19 @@ function DraftDialog({
           }}
         >
           <div className="space-y-1.5">
-            <Label htmlFor="draft-topic">What is it about?</Label>
+            <Label htmlFor="draft-topic">{t("draft.topic.label")}</Label>
             <Input
               id="draft-topic"
               value={topic}
               maxLength={160}
               autoFocus
-              placeholder="Past simple or present perfect"
+              placeholder={t("draft.topic.placeholder")}
               onChange={(event) => setTopic(event.target.value)}
             />
           </div>
           <div className={cn("grid gap-3", kind === "groups" ? "grid-cols-2" : "grid-cols-3")}>
             <div className="space-y-1.5">
-              <Label htmlFor="draft-level">Level</Label>
+              <Label htmlFor="draft-level">{t("draft.level.label")}</Label>
               <Select value={level} onValueChange={setLevel}>
                 <SelectTrigger id="draft-level">
                   <SelectValue />
@@ -195,19 +219,19 @@ function DraftDialog({
                 <SelectContent>
                   {DRAFT_LEVELS.map((value) => (
                     <SelectItem key={value} value={value}>
-                      {value}
+                      {value === "Any level" ? t("draft.level.any") : value}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="draft-language">Language</Label>
+              <Label htmlFor="draft-language">{t("draft.language.label")}</Label>
               <Input id="draft-language" value={language} maxLength={40} onChange={(event) => setLanguage(event.target.value)} />
             </div>
             {kind !== "groups" && (
               <div className="space-y-1.5">
-                <Label htmlFor="draft-count">{kind === "bank" ? "Gaps" : kind === "pairs" ? "Pairs" : "Lines"}</Label>
+                <Label htmlFor="draft-count">{kind === "bank" ? t("draft.count.gaps") : kind === "pairs" ? t("draft.count.pairs") : t("draft.count.lines")}</Label>
                 <Select value={String(count)} onValueChange={(value) => setCount(Number(value))}>
                   <SelectTrigger id="draft-count">
                     <SelectValue />
@@ -224,28 +248,23 @@ function DraftDialog({
             )}
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="draft-text">
-              A text to build it on <span className="font-normal text-muted-foreground">(optional)</span>
-            </Label>
+            <Label htmlFor="draft-text">{t.rich("draft.material.label", { hint: (chunks) => <span className="font-normal text-muted-foreground">{chunks}</span> })}</Label>
             <Textarea id="draft-text" value={material} rows={3} maxLength={3000} onChange={(event) => setMaterial(event.target.value)} />
           </div>
 
-          <p className="text-[0.8125rem] leading-5 text-muted-foreground">
-            This goes to DeepSeek, the AI service that writes the draft: the topic, the level, and the text if you paste one. Nothing about you or
-            your students. So leave names out of what you paste.
-          </p>
-          {replaces && <p className="text-[0.8125rem] leading-5 text-warning-soft-foreground">The draft takes the place of the text you have written.</p>}
+          <p className="text-[0.8125rem] leading-5 text-muted-foreground">{t("draft.privacy")}</p>
+          {replaces && <p className="text-[0.8125rem] leading-5 text-warning-soft-foreground">{t("draft.replaces")}</p>}
           <p role="alert" className={cn("text-[0.8125rem] leading-5 text-destructive", !problem && "hidden")}>
             {problem}
           </p>
 
           <DialogFooter className="items-center gap-3 sm:justify-between">
             <p className="text-[0.8125rem] leading-5 text-muted-foreground">
-              {left === null ? "100 drafts a month" : left === 0 ? "This month's drafts are used. There are more on the 1st." : `${left} of 100 left this month`}
+              {left === null ? t("draft.left.unknown", { total: DRAFTS_A_MONTH }) : left === 0 ? t("draft.left.none") : t("draft.left.some", { left, total: DRAFTS_A_MONTH })}
             </p>
             <Button type="submit" variant="pen" disabled={!ready}>
               {pending ? <LoaderCircle className="animate-spin" aria-hidden /> : <Sparkles aria-hidden />}
-              {pending ? "Writing…" : "Write a draft"}
+              {pending ? t("draft.writing") : t("draft.submit")}
             </Button>
           </DialogFooter>
         </form>
@@ -269,7 +288,11 @@ export function ExerciseEditor({
   /** AI drafts: whether this site has them, and how many of the month's are left (null: none used yet, or unknown). */
   drafts: { on: boolean; left: number | null }
 }) {
-  const [draft, setDraft] = useState(initial)
+  const t = useTranslations("builder")
+  // A new exercise starts with the instruction we suggest for its kind, in the tutor's language: their students read it.
+  const [draft, setDraft] = useState<ExerciseDraft>(() =>
+    initial.id === null ? { ...initial, instruction: t(`kind.${initial.kind}.instruction`) } : initial,
+  )
   const [drafting, setDrafting] = useState(false)
   const [draftsLeft, setDraftsLeft] = useState(drafts.left)
   const [more, setMore] = useState(initial.passage !== "" || initial.link !== "")
@@ -279,6 +302,8 @@ export function ExerciseEditor({
   const [tried, setTried] = useState(false)
   const router = useRouter()
   const { toast } = useToast()
+  const tc = useTranslations("common")
+  const locale = useLocale()
 
   const kind = kindOf(draft.kind)
   const set = (change: Partial<ExerciseDraft>) => setDraft((now) => ({ ...now, ...change }))
@@ -295,9 +320,11 @@ export function ExerciseEditor({
   const canSave = !empty && parsed.problems.length === 0 && !linkBad && !titleBad
 
   const changeKind = (next: Kind) => {
-    // The instruction follows the kind until the tutor has written their own.
-    const own = draft.instruction.trim() !== "" && draft.instruction !== kind.instruction
-    set({ kind: next, instruction: own ? draft.instruction : kindOf(next).instruction, sequence: next === "order" ? draft.sequence : false })
+    // The instruction follows the kind until the tutor has written their own. The one we suggest is in the
+    // tutor's language (their students read it); an exercise begun in English may still hold the English one.
+    const suggested = [kind.instruction, t(`kind.${draft.kind}.instruction`)]
+    const own = draft.instruction.trim() !== "" && !suggested.includes(draft.instruction)
+    set({ kind: next, instruction: own ? draft.instruction : t(`kind.${next}.instruction`), sequence: next === "order" ? draft.sequence : false })
   }
 
   const save = async () => {
@@ -320,20 +347,23 @@ export function ExerciseEditor({
       setPending(false)
       const title =
         error.code === "PRO01"
-          ? "Exercises are part of Pro"
+          ? t("editor.save.pro.title")
           : error.code === "54000"
-            ? "Your library is full"
+            ? t("editor.save.full.title")
             : error.code === "22023"
-              ? "This exercise can't be saved as it is"
-              : "Couldn't save the exercise"
+              ? t("editor.save.refused.title")
+              : t("editor.save.failed.title")
       const description =
         error.code === "PRO01"
-          ? "Your plan has changed. Nothing was saved."
+          ? t("editor.save.pro.text")
           : error.code === "54000"
-            ? "Two hundred exercises is the most. Remove one you no longer use."
+            ? t("editor.save.full.text")
             : error.code === "22023"
-              ? error.message
-              : "Nothing changed. Try again in a moment."
+              ? // What the database says is in English; in another language one general line says it.
+                locale === "en"
+                ? error.message
+                : t("editor.save.refused.text")
+              : t("editor.save.failed.text")
       toast({ title, description, variant: "destructive" })
       return
     }
@@ -354,25 +384,25 @@ export function ExerciseEditor({
             className="inline-flex items-center gap-1.5 rounded text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ArrowLeft className="size-4" aria-hidden />
-            Exercises
+            {t("editor.back")}
           </Link>
-          <h1 className="type-h2 mt-1">{draft.id ? "Change an exercise" : "New exercise"}</h1>
+          <h1 className="type-h2 mt-1">{draft.id ? t("editor.heading.change") : t("editor.heading.new")}</h1>
         </div>
         <div className="flex items-center gap-3">
           {tried && !canSave && (
             <p role="alert" className="max-w-[16rem] text-right text-[0.8125rem] leading-5 text-destructive">
-              {titleBad ? "Give it a title." : empty ? "Write the exercise first." : linkBad ? "The link has to start with https://." : "Put right what is marked below."}
+              {titleBad ? t("editor.notReady.title") : empty ? t("editor.notReady.empty") : linkBad ? t("editor.more.linkBad") : t("editor.notReady.problems")}
             </p>
           )}
           {drafts.on && (
             <Button variant="outline" onClick={() => setDrafting(true)}>
               <Sparkles aria-hidden />
-              Draft with AI
+              {t("editor.draftWithAi")}
             </Button>
           )}
           <Button variant="pen" onClick={save} disabled={pending}>
             {pending && <LoaderCircle className="animate-spin" aria-hidden />}
-            {pending ? "Saving…" : "Save"}
+            {pending ? tc("actions.saving") : tc("actions.save")}
           </Button>
         </div>
       </div>
@@ -391,33 +421,31 @@ export function ExerciseEditor({
             setDraftsLeft(left)
             setDrafting(false)
             setTried(false)
-            toast({ title: "A draft is in the builder", description: "Read it through and change what you like. Nothing is saved until you save." })
+            toast({ title: t("editor.drafted.title"), description: t("editor.drafted.text") })
           }}
         />
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className={field}>
-          <Label htmlFor="exercise-title">Title</Label>
+          <Label htmlFor="exercise-title">{t("editor.title.label")}</Label>
           <Input
             id="exercise-title"
             value={draft.title}
             maxLength={LIMITS.title}
-            placeholder="Past simple or present perfect"
+            placeholder={t("editor.title.placeholder")}
             aria-invalid={tried && titleBad}
             onChange={(event) => set({ title: event.target.value })}
           />
         </div>
         <div className={field}>
-          <Label htmlFor="exercise-lesson">
-            Lesson <span className="font-normal text-muted-foreground">(optional)</span>
-          </Label>
+          <Label htmlFor="exercise-lesson">{t.rich("editor.lesson.label", { hint: (chunks) => <span className="font-normal text-muted-foreground">{chunks}</span> })}</Label>
           <Input
             id="exercise-lesson"
             value={draft.lesson}
             maxLength={LIMITS.lesson}
             list="exercise-lessons"
-            placeholder="Unit 3"
+            placeholder={t("editor.lesson.placeholder")}
             onChange={(event) => set({ lesson: event.target.value })}
           />
           <datalist id="exercise-lessons">
@@ -428,7 +456,7 @@ export function ExerciseEditor({
         </div>
       </div>
 
-      <div role="radiogroup" aria-label="Kind of exercise" className="grid grid-cols-3 gap-2 lg:grid-cols-6">
+      <div role="radiogroup" aria-label={t("editor.kindLabel")} className="grid grid-cols-3 gap-2 lg:grid-cols-6">
         {KINDS.map((entry) => {
           const Icon = KIND_ICONS[entry.value]
           const active = entry.value === draft.kind
@@ -438,7 +466,7 @@ export function ExerciseEditor({
               type="button"
               role="radio"
               aria-checked={active}
-              title={entry.hint}
+              title={t(`kind.${entry.value}.hint`)}
               onClick={() => changeKind(entry.value)}
               className={cn(
                 "flex h-10 items-center justify-center gap-2 rounded-lg border px-2 text-[0.8125rem] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:justify-start sm:px-3 sm:text-sm",
@@ -446,14 +474,14 @@ export function ExerciseEditor({
               )}
             >
               <Icon className="size-4 shrink-0 max-sm:hidden" aria-hidden />
-              <span className="truncate">{entry.name}</span>
+              <span className="truncate">{t(`kind.${entry.value}.name`)}</span>
             </button>
           )
         })}
       </div>
 
       {/* On a phone: one of the two at a time. */}
-      <div role="tablist" aria-label="Write or preview" className="inline-flex rounded-lg bg-muted p-0.5 lg:hidden">
+      <div role="tablist" aria-label={t("editor.pane.label")} className="inline-flex rounded-lg bg-muted p-0.5 lg:hidden">
         {(["write", "preview"] as const).map((name) => (
           <button
             key={name}
@@ -466,21 +494,21 @@ export function ExerciseEditor({
               pane === name ? "bg-card text-foreground shadow-xs" : "text-muted-foreground",
             )}
           >
-            {name === "write" ? "Write" : "Preview"}
+            {t(`editor.pane.${name}`)}
           </button>
         ))}
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
-        <section aria-label="Write" className={cn("min-w-0 space-y-4", pane !== "write" && "max-lg:hidden")}>
+        <section aria-label={t("editor.pane.write")} className={cn("min-w-0 space-y-4", pane !== "write" && "max-lg:hidden")}>
           <div className={field}>
-            <Label htmlFor="exercise-source">{kind.hint}</Label>
+            <Label htmlFor="exercise-source">{t(`kind.${draft.kind}.hint`)}</Label>
             <Textarea
               id="exercise-source"
               value={draft.source}
               rows={draft.kind === "bank" ? 7 : 6}
               maxLength={LIMITS.source}
-              placeholder={kind.example}
+              placeholder={t(`kind.${draft.kind}.example`)}
               spellCheck={false}
               aria-describedby="exercise-how exercise-problems"
               aria-invalid={problems.length > 0}
@@ -488,14 +516,14 @@ export function ExerciseEditor({
               className="min-h-36 resize-y font-mono text-[0.875rem] leading-6"
             />
             <p id="exercise-how" className={fine}>
-              {kind.how}{" "}
+              {t(`kind.${draft.kind}.how`)}{" "}
               {empty && (
                 <button
                   type="button"
-                  onClick={() => set({ source: kind.example })}
+                  onClick={() => set({ source: t(`kind.${draft.kind}.example`) })}
                   className="font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  Start from an example
+                  {t("editor.source.startFromExample")}
                 </button>
               )}
             </p>
@@ -507,26 +535,35 @@ export function ExerciseEditor({
                   onChange={(event) => set({ sequence: event.target.checked })}
                   className="size-4 rounded border-input accent-[oklch(var(--brand))]"
                 />
-                The lines are one text: shuffle the lines, not the words
+                {t("editor.source.sequence")}
               </label>
             )}
             <ul id="exercise-problems" aria-live="polite" className="space-y-1">
-              {problems.map((problem, index) => (
-                <li key={index} className="text-[0.8125rem] leading-5 text-destructive">
-                  {problem.line > 0 && <span className="font-medium">Line {problem.line}: </span>}
-                  {problem.text}
-                </li>
-              ))}
+              {problems.map((problem, index) => {
+                // Said from its code, so that it reads in the page's language; in English it is the parser's own sentence.
+                const text = t(`problem.${problem.code}`, problem.values)
+                return (
+                  <li key={index} className="text-[0.8125rem] leading-5 text-destructive">
+                    {problem.line > 0
+                      ? t.rich("editor.source.problemAtLine", {
+                          line: String(problem.line),
+                          problem: text,
+                          b: (chunks) => <span className="font-medium">{chunks}</span>,
+                        })
+                      : text}
+                  </li>
+                )
+              })}
             </ul>
           </div>
 
           <div className={field}>
-            <Label htmlFor="exercise-instruction">What the student is asked to do</Label>
+            <Label htmlFor="exercise-instruction">{t("editor.instruction.label")}</Label>
             <Input
               id="exercise-instruction"
               value={draft.instruction}
               maxLength={LIMITS.instruction}
-              placeholder={kind.instruction}
+              placeholder={t(`kind.${draft.kind}.instruction`)}
               onChange={(event) => set({ instruction: event.target.value })}
             />
           </div>
@@ -539,12 +576,12 @@ export function ExerciseEditor({
               className="inline-flex items-center gap-1.5 rounded text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ChevronDown className={cn("size-4 transition-transform duration-150", more && "rotate-180")} aria-hidden />
-              A text, a video or a recording above the exercise
+              {t("editor.more.toggle")}
             </button>
             {more && (
               <div className="mt-3 space-y-4">
                 <div className={field}>
-                  <Label htmlFor="exercise-passage">Text to read</Label>
+                  <Label htmlFor="exercise-passage">{t("editor.more.passage")}</Label>
                   <Textarea
                     id="exercise-passage"
                     value={draft.passage}
@@ -554,7 +591,7 @@ export function ExerciseEditor({
                   />
                 </div>
                 <div className={field}>
-                  <Label htmlFor="exercise-link">Link to a video or a recording</Label>
+                  <Label htmlFor="exercise-link">{t("editor.more.link")}</Label>
                   <Input
                     id="exercise-link"
                     value={draft.link}
@@ -566,7 +603,7 @@ export function ExerciseEditor({
                     onChange={(event) => set({ link: event.target.value })}
                   />
                   <p id="exercise-link-help" className={cn(fine, linkBad && "text-destructive")}>
-                    {linkBad ? "The link has to start with https://." : "A YouTube link plays on the page. An mp3 link gets a player. Anything else opens in a new tab."}
+                    {linkBad ? t("editor.more.linkBad") : t("editor.more.linkHelp")}
                   </p>
                 </div>
               </div>
@@ -574,14 +611,14 @@ export function ExerciseEditor({
           </div>
         </section>
 
-        <section aria-label="Preview" className={cn("min-w-0", pane !== "preview" && "max-lg:hidden")}>
+        <section aria-label={t("editor.pane.preview")} className={cn("min-w-0", pane !== "preview" && "max-lg:hidden")}>
           <div className="rounded-xl border bg-card p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
               <div className="min-w-0">
-                <p className="type-overline">Preview</p>
-                <h2 className="type-h3 mt-1 break-words">{draft.title.trim() || "Untitled"}</h2>
+                <p className="type-overline">{t("editor.pane.preview")}</p>
+                <h2 className="type-h3 mt-1 break-words">{draft.title.trim() || t("editor.preview.untitled")}</h2>
               </div>
-              <div role="group" aria-label="What the preview shows" className="inline-flex shrink-0 rounded-lg bg-muted p-0.5">
+              <div role="group" aria-label={t("editor.preview.modeLabel")} className="inline-flex shrink-0 rounded-lg bg-muted p-0.5">
                 {(["student", "answers"] as const).map((name) => (
                   <button
                     key={name}
@@ -593,7 +630,7 @@ export function ExerciseEditor({
                       mode === name ? "bg-card text-foreground shadow-xs" : "text-muted-foreground",
                     )}
                   >
-                    {name === "student" ? "As a student" : "With answers"}
+                    {t(`editor.preview.mode.${name}`)}
                   </button>
                 ))}
               </div>
@@ -606,7 +643,7 @@ export function ExerciseEditor({
                 <Preview key={previewKey} kind={draft.kind} items={parsed.items} view={view} mode={mode} />
               ) : (
                 <p className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
-                  {empty ? "Your exercise appears here as you write it." : "Nothing to show yet: see what is marked under the text."}
+                  {empty ? t("editor.preview.empty") : t("editor.preview.nothing")}
                 </p>
               )}
             </div>

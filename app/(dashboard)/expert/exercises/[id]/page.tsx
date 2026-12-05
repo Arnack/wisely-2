@@ -1,11 +1,17 @@
+import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
+import { getTranslations } from "next-intl/server"
 import { ExerciseEditor, NEW_EXERCISE, type ExerciseDraft } from "@/components/exercise-editor"
 import { draftsConfigured } from "@/lib/ai-drafts"
 import { isUuid } from "@/lib/bookings-http"
 import { isKind } from "@/lib/exercises"
 import { requireExpert } from "@/lib/expert-server"
+import { dashboardLocale } from "@/lib/i18n-server"
 
-export const metadata = { title: "Exercise" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations({ locale: await dashboardLocale(), namespace: "builder" })
+  return { title: t("meta.editorTitle") }
+}
 
 /** Write a new exercise (`/expert/exercises/new`) or change one of your own. */
 export default async function ExercisePage({ params }: { params: Promise<{ id: string }> }) {

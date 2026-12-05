@@ -76,5 +76,13 @@
       "allExercises": "All exercises",
       "startLesson": "Start the lesson"
     }
+  },
+  "kind": {
+    "choice": "Choose",
+    "gaps": "Type",
+    "bank": "Drag words",
+    "pairs": "Match",
+    "order": "Put in order",
+    "groups": "Sort"
   }
 }

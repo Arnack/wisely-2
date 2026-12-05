@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, BookOpenCheck, Check, Eye, LoaderCircle, Play, R
 import { createClient } from "@/lib/supabase/client"
 import { ExerciseIntro, ExercisePlayer, ExerciseProgress } from "@/components/exercise-view"
 import type { CallExerciseState, RunExercise } from "@/hooks/use-call-exercise"
-import { KINDS, isKind, readItems, tally } from "@/lib/exercises"
+import { isKind, readItems, tally } from "@/lib/exercises"
 import { cn } from "@/lib/utils"
 
 interface CallExerciseProps {
@@ -129,7 +129,7 @@ function Picker({ exercise, peerName }: { exercise: CallExerciseState; peerName:
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[0.9375rem] font-medium leading-5">{row.title}</span>
-                      <span className="block text-[0.8125rem] leading-5 text-muted-foreground">{KINDS.find((kind) => kind.value === row.kind)?.name}</span>
+                      <span className="block text-[0.8125rem] leading-5 text-muted-foreground">{isKind(row.kind) ? t(`kind.${row.kind}`) : null}</span>
                     </span>
                     <Play className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                   </button>

@@ -1,1 +1,246 @@
-{}
+{
+  "meta": {
+    "title": "Exercises",
+    "editorTitle": "Exercise"
+  },
+  "page": {
+    "kicker": "Teaching",
+    "title": "Exercises",
+    "description": "Gap-fills, word dragging, matching and sorting you write yourself. {client, select, student {Show one in a call and watch your student answer it.} other {Show one in a call and watch your client answer it.}}",
+    "new": "New exercise",
+    "pro": {
+      "title": "Exercises are part of Pro",
+      "kept": "Your library is kept. With Pro you can change it, add to it and show it in a call again.",
+      "offer": "{meeting, select, lesson {{client, select, student {Write an exercise in a few lines, show it during a lesson, and see each answer as your student gives it.} other {Write an exercise in a few lines, show it during a lesson, and see each answer as your client gives it.}}} other {{client, select, student {Write an exercise in a few lines, show it during a session, and see each answer as your student gives it.} other {Write an exercise in a few lines, show it during a session, and see each answer as your client gives it.}}}}",
+      "see": "See Pro"
+    }
+  },
+  "kind": {
+    "choice": {
+      "name": "Choose",
+      "hint": "Pick the right option inside the sentence.",
+      "how": "Put the options in brackets, the right one first: [went/has gone]. Several right ones get a star: [*a/*b/c]. True or false: The sun rises in the west. [False/True]",
+      "instruction": "Choose the right option.",
+      "example": "She [went/has gone/goes] to Paris last year.\nI [have lived/lived] here since 2019."
+    },
+    "gaps": {
+      "name": "Type",
+      "hint": "Type the missing word.",
+      "how": "Put the answer in brackets: I [have] a cat. Other spellings that count go after a bar: [colour|color].",
+      "instruction": "Fill in the gaps.",
+      "example": "My favourite [colour|color] is blue.\nShe [has] two brothers."
+    },
+    "bank": {
+      "name": "Drag words",
+      "hint": "Move words from a bank into the blanks of a text.",
+      "how": "Write the text and put brackets round the words to take out. A wrong word for the bank goes after a slash: [went/goed].",
+      "instruction": "Move the words into the gaps.",
+      "example": "The English [language] is music. The speech of any English speaker is [similar] to a sound of a brook: it is [harmonious/special], quick and soft."
+    },
+    "pairs": {
+      "name": "Match",
+      "hint": "Match each item on the left with one on the right.",
+      "how": "One pair to a line: left = right.",
+      "instruction": "Match the pairs.",
+      "example": "apple = manzana\nbread = pan\nmilk = leche"
+    },
+    "order": {
+      "name": "Put in order",
+      "hint": "Put the words of a sentence, or the lines of a text, in order.",
+      "how": "One sentence to a line. Its words are shuffled for the student.",
+      "instruction": "Put the words in the right order.",
+      "example": "I have lived here since 2019.\nShe went to Rome last year."
+    },
+    "groups": {
+      "name": "Sort",
+      "hint": "Sort words into groups.",
+      "how": "One group to a line: Name: word, word, word.",
+      "instruction": "Sort the words into the groups.",
+      "example": "Present simple: every day, usually, on Mondays\nPresent continuous: now, at the moment, today"
+    }
+  },
+  "library": {
+    "empty": {
+      "title": "No exercises yet",
+      "text": "Write the first one: a few lines, and it becomes gaps to fill, words to drag or pairs to match. You show it in a call and see every answer as it is given."
+    },
+    "noLesson": "No lesson",
+    "allExercises": "All exercises",
+    "row": {
+      "unreadable": "Can’t be read",
+      "unreadableText": "Something is wrong with what was saved. Remove it and write it again.",
+      "summary": "{kind} · {size}",
+      "moveUp": "Move {title} up",
+      "moveDown": "Move {title} down",
+      "change": "Change {title}",
+      "remove": "Remove {title}"
+    },
+    "size": {
+      "gaps": "{count, plural, one {# gap} other {# gaps}}",
+      "pairs": "{count, plural, one {# pair} other {# pairs}}",
+      "sentences": "{count, plural, one {# sentence} other {# sentences}}",
+      "texts": "{count, plural, one {# text} other {# texts}}",
+      "words": "{count, plural, one {# word} other {# words}}"
+    },
+    "order": {
+      "failedTitle": "Couldn’t change the order"
+    },
+    "remove": {
+      "title": "Remove “{title}”?",
+      "text": "It leaves your library for good. Homework already given from it stays with the student.",
+      "keep": "Keep it",
+      "removing": "Removing…",
+      "failedTitle": "Couldn’t remove it"
+    },
+    "nothingChanged": "Nothing changed. Try again in a moment."
+  },
+  "editor": {
+    "back": "Exercises",
+    "heading": {
+      "new": "New exercise",
+      "change": "Change an exercise"
+    },
+    "notReady": {
+      "title": "Give it a title.",
+      "empty": "Write the exercise first.",
+      "problems": "Put right what is marked below."
+    },
+    "draftWithAi": "Draft with AI",
+    "drafted": {
+      "title": "A draft is in the builder",
+      "text": "Read it through and change what you like. Nothing is saved until you save."
+    },
+    "title": {
+      "label": "Title",
+      "placeholder": "Past simple or present perfect"
+    },
+    "lesson": {
+      "label": "Lesson <hint>(optional)</hint>",
+      "placeholder": "Unit 3"
+    },
+    "kindLabel": "Kind of exercise",
+    "pane": {
+      "label": "Write or preview",
+      "write": "Write",
+      "preview": "Preview"
+    },
+    "source": {
+      "startFromExample": "Start from an example",
+      "sequence": "The lines are one text: shuffle the lines, not the words",
+      "problemAtLine": "<b>Line {line}:</b> {problem}"
+    },
+    "instruction": {
+      "label": "What the student is asked to do"
+    },
+    "more": {
+      "toggle": "A text, a video or a recording above the exercise",
+      "passage": "Text to read",
+      "link": "Link to a video or a recording",
+      "linkHelp": "A YouTube link plays on the page. An mp3 link gets a player. Anything else opens in a new tab.",
+      "linkBad": "The link has to start with https://."
+    },
+    "preview": {
+      "untitled": "Untitled",
+      "modeLabel": "What the preview shows",
+      "mode": {
+        "student": "As a student",
+        "answers": "With answers"
+      },
+      "startAgain": "Start again",
+      "empty": "Your exercise appears here as you write it.",
+      "nothing": "Nothing to show yet: see what is marked under the text."
+    },
+    "save": {
+      "pro": {
+        "title": "Exercises are part of Pro",
+        "text": "Your plan has changed. Nothing was saved."
+      },
+      "full": {
+        "title": "Your library is full",
+        "text": "Two hundred exercises is the most. Remove one you no longer use."
+      },
+      "refused": {
+        "title": "This exercise can’t be saved as it is",
+        "text": "Something in it is too long, or cannot be read as this kind of exercise. Check it and try again."
+      },
+      "failed": {
+        "title": "Couldn’t save the exercise",
+        "text": "Nothing changed. Try again in a moment."
+      }
+    }
+  },
+  "draft": {
+    "title": "Draft with AI",
+    "description": "A first draft of a “{kind}” exercise, to read and change before you save it.",
+    "topic": {
+      "label": "What is it about?",
+      "placeholder": "Past simple or present perfect"
+    },
+    "level": {
+      "label": "Level",
+      "any": "Any level"
+    },
+    "language": {
+      "label": "Language"
+    },
+    "count": {
+      "gaps": "Gaps",
+      "pairs": "Pairs",
+      "lines": "Lines"
+    },
+    "material": {
+      "label": "A text to build it on <hint>(optional)</hint>"
+    },
+    "privacy": "This goes to DeepSeek, the AI service that writes the draft: the topic, the level, and the text if you paste one. Nothing about you or your students. So leave names out of what you paste.",
+    "replaces": "The draft takes the place of the text you have written.",
+    "left": {
+      "unknown": "{total} drafts a month",
+      "none": "This month’s drafts are used. There are more on the 1st.",
+      "some": "{left} of {total} left this month"
+    },
+    "submit": "Write a draft",
+    "writing": "Writing…",
+    "error": {
+      "notConfigured": "Drafting is not set up on this site yet.",
+      "topic": "Say what the exercise is about.",
+      "pro": "Exercises are part of Pro.",
+      "limitMonth": "All {total} drafts of this month are used. There are more on the 1st.",
+      "limitPace": "One draft at a time. Try again in a few seconds.",
+      "noDraft": "No draft came back this time. Try again, or put the topic another way.",
+      "failed": "No draft came back this time. Try again in a moment."
+    }
+  },
+  "problem": {
+    "bracketInside": "A [ inside another [. Close the first with ] or write \\[ for a plain bracket.",
+    "bracketUnopened": "A ] with no [ before it. Write \\] for a plain bracket.",
+    "bracketUnclosed": "A [ that is never closed.",
+    "answerEmpty": "An empty answer in [ ].",
+    "answerTooLong": "An answer is longer than {max} characters.",
+    "noWrongOption": "Give at least one wrong option: [right/wrong].",
+    "tooManyOptions": "At most {max} options in one [ ].",
+    "sameOptions": "Two options in one [ ] are the same.",
+    "tooManySpellings": "At most {max} accepted spellings in one [ ].",
+    "noAnswer": "No answer on this line. Put the answer in brackets: I [have] a cat.",
+    "tooManyBlanks": "At most {max} blanks on one line. Start a new line.",
+    "pairShape": "Write a pair as: left = right.",
+    "pairTooLong": "Each side of a pair is at most {max} characters.",
+    "pairRepeated": "This left side is there already.",
+    "pairsTooFew": "A matching exercise needs at least two pairs.",
+    "linesTooFew": "Give at least two lines to put in order.",
+    "linesTooMany": "At most {max} lines to put in order.",
+    "lineTooLong": "A line is too long to move about. Shorten it.",
+    "wordsTooFew": "A sentence to put in order needs at least two words.",
+    "wordsTooMany": "At most {max} words in a sentence to put in order.",
+    "wordTooLong": "A word is longer than {max} characters.",
+    "groupShape": "Write a group as: Name: word, word, word.",
+    "groupTooLong": "A group’s name and each word are at most {max} characters.",
+    "groupTooManyWords": "At most {max} words in a group.",
+    "wordRepeated": "A word is in two groups, or twice in one. Each word goes in one place.",
+    "groupsTooFew": "Sorting needs at least two groups.",
+    "groupsTooMany": "At most {max} groups.",
+    "nothing": "Nothing here yet.",
+    "tooManyLines": "At most {max} lines in one exercise. Make a second one.",
+    "sourceTooLong": "The text is longer than {max} characters. Split it in two exercises.",
+    "tooLarge": "This exercise is too large to show in a call. Shorten it or split it in two."
+  }
+}

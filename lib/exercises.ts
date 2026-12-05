@@ -141,10 +141,49 @@ export interface Exercise {
   items: Item[]
 }
 
+/** Which problem it is, whatever language it is said in. One for each sentence of `parse`; the builder keeps a message under each (`builder.problem.<code>`). */
+export type ProblemCode =
+  | "bracketInside"
+  | "bracketUnopened"
+  | "bracketUnclosed"
+  | "answerEmpty"
+  | "answerTooLong"
+  | "noWrongOption"
+  | "tooManyOptions"
+  | "sameOptions"
+  | "tooManySpellings"
+  | "noAnswer"
+  | "tooManyBlanks"
+  | "pairShape"
+  | "pairTooLong"
+  | "pairRepeated"
+  | "pairsTooFew"
+  | "linesTooFew"
+  | "linesTooMany"
+  | "lineTooLong"
+  | "wordsTooFew"
+  | "wordsTooMany"
+  | "wordTooLong"
+  | "groupShape"
+  | "groupTooLong"
+  | "groupTooManyWords"
+  | "wordRepeated"
+  | "groupsTooFew"
+  | "groupsTooMany"
+  | "nothing"
+  | "tooManyLines"
+  | "sourceTooLong"
+  | "tooLarge"
+
 export interface Problem {
   /** 1-based line of the source; 0 for the exercise as a whole. */
   line: number
+  /** The problem in English. */
   text: string
+  /** The same problem by name, for a page that says it in its own language. */
+  code: ProblemCode
+  /** The numbers the sentence holds: `{ max: 12 }`. */
+  values?: Record<string, number>
 }
 
 /* ───────────── Reading the notation ───────────── */
@@ -207,13 +246,13 @@ function parseTextLine(kind: "choice" | "gaps" | "bank", line: string, n: number
   for (const item of chars(line)) {
     if (!item.plain && item.c === "[") {
       if (inside) {
-        problems.push({ line: n, text: "A [ inside another [. Close the first with ] or write \\[ for a plain bracket." })
+        problems.push({ line: n, code: "bracketInside", text: "A [ inside another [. Close the first with ] or write \\[ for a plain bracket." })
         return null
       }
       inside = []
     } else if (!item.plain && item.c === "]") {
       if (!inside) {
-        problems.push({ line: n, text: "A ] with no [ before it. Write \\] for a plain bracket." })
+        problems.push({ line: n, code: "bracketUnopened", text: "A ] with no [ before it. Write \\] for a plain bracket." })
         return null
       }
       const options = splitAt(inside, "/")
@@ -240,28 +279,28 @@ function parseTextLine(kind: "choice" | "gaps" | "bank", line: string, n: number
       const no = wrong.map((option) => textOf(option).trim()).filter(Boolean)
 
       if (ok.some((value) => value === "")) {
-        problems.push({ line: n, text: "An empty answer in [ ]." })
+        problems.push({ line: n, code: "answerEmpty", text: "An empty answer in [ ]." })
         return null
       }
       if ([...ok, ...no].some((value) => value.length > LIMITS.word)) {
-        problems.push({ line: n, text: `An answer is longer than ${LIMITS.word} characters.` })
+        problems.push({ line: n, code: "answerTooLong", values: { max: LIMITS.word }, text: `An answer is longer than ${LIMITS.word} characters.` })
         return null
       }
       if (kind === "choice") {
         if (no.length === 0) {
-          problems.push({ line: n, text: "Give at least one wrong option: [right/wrong]." })
+          problems.push({ line: n, code: "noWrongOption", text: "Give at least one wrong option: [right/wrong]." })
           return null
         }
         if (ok.length + no.length > LIMITS.options) {
-          problems.push({ line: n, text: `At most ${LIMITS.options} options in one [ ].` })
+          problems.push({ line: n, code: "tooManyOptions", values: { max: LIMITS.options }, text: `At most ${LIMITS.options} options in one [ ].` })
           return null
         }
         if (!distinct([...ok, ...no])) {
-          problems.push({ line: n, text: "Two options in one [ ] are the same." })
+          problems.push({ line: n, code: "sameOptions", text: "Two options in one [ ] are the same." })
           return null
         }
       } else if (ok.length > LIMITS.alternatives) {
-        problems.push({ line: n, text: `At most ${LIMITS.alternatives} accepted spellings in one [ ].` })
+        problems.push({ line: n, code: "tooManySpellings", values: { max: LIMITS.alternatives }, text: `At most ${LIMITS.alternatives} accepted spellings in one [ ].` })
         return null
       }
 
@@ -278,15 +317,15 @@ function parseTextLine(kind: "choice" | "gaps" | "bank", line: string, n: number
   }
 
   if (inside) {
-    problems.push({ line: n, text: "A [ that is never closed." })
+    problems.push({ line: n, code: "bracketUnclosed", text: "A [ that is never closed." })
     return null
   }
   if (gaps.length === 0) {
-    problems.push({ line: n, text: "No answer on this line. Put the answer in brackets: I [have] a cat." })
+    problems.push({ line: n, code: "noAnswer", text: "No answer on this line. Put the answer in brackets: I [have] a cat." })
     return null
   }
   if (gaps.length > LIMITS.gaps) {
-    problems.push({ line: n, text: `At most ${LIMITS.gaps} blanks on one line. Start a new line.` })
+    problems.push({ line: n, code: "tooManyBlanks", values: { max: LIMITS.gaps }, text: `At most ${LIMITS.gaps} blanks on one line. Start a new line.` })
     return null
   }
   text.push(textOf(piece))
@@ -319,29 +358,29 @@ export function parse(kind: Kind, source: string, options: ParseOptions = {}): {
       const left = halves[0] ? textOf(halves[0]).trim() : ""
       const right = halves[1] ? textOf(halves[1]).trim() : ""
       if (halves.length < 2 || !left || !right) {
-        problems.push({ line: n, text: "Write a pair as: left = right." })
+        problems.push({ line: n, code: "pairShape", text: "Write a pair as: left = right." })
       } else if (left.length > LIMITS.side || right.length > LIMITS.side) {
-        problems.push({ line: n, text: `Each side of a pair is at most ${LIMITS.side} characters.` })
+        problems.push({ line: n, code: "pairTooLong", values: { max: LIMITS.side }, text: `Each side of a pair is at most ${LIMITS.side} characters.` })
       } else if (items.some((item) => fold((item as PairItem).left) === fold(left))) {
-        problems.push({ line: n, text: "This left side is there already." })
+        problems.push({ line: n, code: "pairRepeated", text: "This left side is there already." })
       } else {
         items.push({ left, right })
       }
     }
-    if (items.length === 1 && problems.length === 0) problems.push({ line: 0, text: "A matching exercise needs at least two pairs." })
+    if (items.length === 1 && problems.length === 0) problems.push({ line: 0, code: "pairsTooFew", text: "A matching exercise needs at least two pairs." })
   } else if (kind === "order") {
     if (options.sequence) {
       const parts = filled.map((entry) => textOf(chars(entry.line)).trim())
-      if (parts.length < 2) problems.push({ line: 0, text: "Give at least two lines to put in order." })
-      else if (parts.length > LIMITS.parts) problems.push({ line: 0, text: `At most ${LIMITS.parts} lines to put in order.` })
-      else if (parts.some((part) => part.length > LIMITS.side * 2)) problems.push({ line: 0, text: "A line is too long to move about. Shorten it." })
+      if (parts.length < 2) problems.push({ line: 0, code: "linesTooFew", text: "Give at least two lines to put in order." })
+      else if (parts.length > LIMITS.parts) problems.push({ line: 0, code: "linesTooMany", values: { max: LIMITS.parts }, text: `At most ${LIMITS.parts} lines to put in order.` })
+      else if (parts.some((part) => part.length > LIMITS.side * 2)) problems.push({ line: 0, code: "lineTooLong", text: "A line is too long to move about. Shorten it." })
       else items.push({ parts })
     } else {
       for (const { line, n } of filled) {
         const parts = textOf(chars(line)).trim().split(" ").filter(Boolean)
-        if (parts.length < 2) problems.push({ line: n, text: "A sentence to put in order needs at least two words." })
-        else if (parts.length > LIMITS.parts) problems.push({ line: n, text: `At most ${LIMITS.parts} words in a sentence to put in order.` })
-        else if (parts.some((part) => part.length > LIMITS.word)) problems.push({ line: n, text: `A word is longer than ${LIMITS.word} characters.` })
+        if (parts.length < 2) problems.push({ line: n, code: "wordsTooFew", text: "A sentence to put in order needs at least two words." })
+        else if (parts.length > LIMITS.parts) problems.push({ line: n, code: "wordsTooMany", values: { max: LIMITS.parts }, text: `At most ${LIMITS.parts} words in a sentence to put in order.` })
+        else if (parts.some((part) => part.length > LIMITS.word)) problems.push({ line: n, code: "wordTooLong", values: { max: LIMITS.word }, text: `A word is longer than ${LIMITS.word} characters.` })
         else items.push({ parts })
       }
     }
@@ -356,27 +395,27 @@ export function parse(kind: Kind, source: string, options: ParseOptions = {}): {
             .filter(Boolean)
         : []
       if (halves.length < 2 || !name || members.length === 0) {
-        problems.push({ line: n, text: "Write a group as: Name: word, word, word." })
+        problems.push({ line: n, code: "groupShape", text: "Write a group as: Name: word, word, word." })
       } else if (name.length > LIMITS.word || members.some((member) => member.length > LIMITS.word)) {
-        problems.push({ line: n, text: `A group's name and each word are at most ${LIMITS.word} characters.` })
+        problems.push({ line: n, code: "groupTooLong", values: { max: LIMITS.word }, text: `A group's name and each word are at most ${LIMITS.word} characters.` })
       } else if (members.length > LIMITS.members) {
-        problems.push({ line: n, text: `At most ${LIMITS.members} words in a group.` })
+        problems.push({ line: n, code: "groupTooManyWords", values: { max: LIMITS.members }, text: `At most ${LIMITS.members} words in a group.` })
       } else if (members.some((member) => seen.includes(fold(member))) || !distinct(members)) {
-        problems.push({ line: n, text: "A word is in two groups, or twice in one. Each word goes in one place." })
+        problems.push({ line: n, code: "wordRepeated", text: "A word is in two groups, or twice in one. Each word goes in one place." })
       } else {
         seen.push(...members.map(fold))
         items.push({ name, members })
       }
     }
-    if (problems.length === 0 && items.length < 2) problems.push({ line: 0, text: "Sorting needs at least two groups." })
-    if (items.length > LIMITS.groups) problems.push({ line: 0, text: `At most ${LIMITS.groups} groups.` })
+    if (problems.length === 0 && items.length < 2) problems.push({ line: 0, code: "groupsTooFew", text: "Sorting needs at least two groups." })
+    if (items.length > LIMITS.groups) problems.push({ line: 0, code: "groupsTooMany", values: { max: LIMITS.groups }, text: `At most ${LIMITS.groups} groups.` })
   }
 
-  if (problems.length === 0 && items.length === 0) problems.push({ line: 0, text: "Nothing here yet." })
-  if (items.length > LIMITS.items) problems.push({ line: 0, text: `At most ${LIMITS.items} lines in one exercise. Make a second one.` })
-  if (source.length > LIMITS.source) problems.push({ line: 0, text: `The text is longer than ${LIMITS.source} characters. Split it in two exercises.` })
+  if (problems.length === 0 && items.length === 0) problems.push({ line: 0, code: "nothing", text: "Nothing here yet." })
+  if (items.length > LIMITS.items) problems.push({ line: 0, code: "tooManyLines", values: { max: LIMITS.items }, text: `At most ${LIMITS.items} lines in one exercise. Make a second one.` })
+  if (source.length > LIMITS.source) problems.push({ line: 0, code: "sourceTooLong", values: { max: LIMITS.source }, text: `The text is longer than ${LIMITS.source} characters. Split it in two exercises.` })
   if (storedSize(items) > LIMITS.bytes || (items.length > 0 && items.length <= LIMITS.items && JSON.stringify(studentView({ kind, items }, "size")).length > LIMITS.view)) {
-    problems.push({ line: 0, text: "This exercise is too large to show in a call. Shorten it or split it in two." })
+    problems.push({ line: 0, code: "tooLarge", text: "This exercise is too large to show in a call. Shorten it or split it in two." })
   }
   return { items, problems }
 }
