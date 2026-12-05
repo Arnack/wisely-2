@@ -1,7 +1,8 @@
 import { getOwnExpert, getViewer } from "@/lib/viewer"
 import { SiteHeader } from "@/components/site-header"
 import { LocaleProvider } from "@/components/locale-provider"
-import { PAGE_NAMESPACES } from "@/lib/i18n"
+import { PageWords } from "@/components/page-words"
+import { PAGE_NAMESPACES, PAGE_WORDS } from "@/lib/i18n"
 import { dashboardLocale } from "@/lib/i18n-server"
 import CustomerDashboard from "./(dashboard)/customer/dashboard/page"
 import ExpertDashboard from "./(dashboard)/expert/dashboard/page"
@@ -30,13 +31,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   // Someone with a booking page of their own lands on their schedule; everyone else on their bookings.
   const expert = await getOwnExpert()
 
-  // English for now, like the other signed-in pages (see their layout): neither dashboard is translated yet.
+  // The same frame as the other signed-in pages (see their layout), with the words of the one page shown.
   return (
     <LocaleProvider locale={await dashboardLocale()} fixed namespaces={PAGE_NAMESPACES.dashboard}>
       <div className="min-h-screen">
         <SiteHeader />
         <main className="container pb-28 pt-6 md:pb-16 md:pt-10">
-          {expert ? <ExpertDashboard /> : <CustomerDashboard />}
+          <PageWords names={expert ? PAGE_WORDS.schedule : PAGE_WORDS.bookings}>{expert ? <ExpertDashboard /> : <CustomerDashboard />}</PageWords>
         </main>
       </div>
     </LocaleProvider>

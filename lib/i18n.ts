@@ -102,26 +102,12 @@ export type Namespace = (typeof NAMESPACES)[number]
 export const PAGE_NAMESPACES = {
   /** What a student uses: booking, the booking's own page, the room, exercises. `nav` is for the header of someone signed in. */
   app: ["common", "nav", "booking", "guest", "lobby", "call", "board", "exercise", "homework"],
-  /** The signed-in pages: the schedule, clients, set-up and the rest of what an expert works in, and a student's own list. */
-  dashboard: [
-    "common",
-    "booking",
-    "guest",
-    "lobby",
-    "call",
-    "board",
-    "exercise",
-    "homework",
-    "nav",
-    "schedule",
-    "card",
-    "offer",
-    "clients",
-    "builder",
-    "profile",
-    "setup",
-    "money",
-  ],
+  /**
+   * The frame of the signed-in pages: the header, the menus, shared buttons.
+   * What a page adds for its own components is named beside it (see
+   * `PageWords` and `PAGE_WORDS`).
+   */
+  dashboard: ["common", "nav"],
   /** The public directory of experts (/experts). */
   directory: ["common", "site", "directory"],
   /** The landing page. */
@@ -188,3 +174,21 @@ export function dateLocale(locale: string, english: "en-GB" | "en-US" = "en-GB")
   if (locale === "pt") return "pt-BR"
   return locale
 }
+
+/**
+ * What each group of signed-in pages adds to the frame (`PAGE_NAMESPACES.dashboard`)
+ * for the components it shows in the browser. A booking card brings the notes
+ * view (`guest`) and the exercise player (`exercise`) with it.
+ */
+export const PAGE_WORDS = {
+  /** An expert's schedule: bookings, the week, adding a session, what they offer. */
+  schedule: ["schedule", "card", "offer", "guest", "exercise"],
+  /** A student's own home and their bookings. */
+  bookings: ["card", "guest", "exercise"],
+  clients: ["clients", "card", "schedule", "guest", "exercise"],
+  exercises: ["builder", "exercise"],
+  availability: ["offer"],
+  money: ["money"],
+  profile: ["profile"],
+  setup: ["setup"],
+} as const satisfies Record<string, readonly Namespace[]>
