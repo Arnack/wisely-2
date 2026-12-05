@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { tookPlace } from "@/lib/call-window"
 import { dateLocale } from "@/lib/i18n"
@@ -182,12 +182,23 @@ export function ScheduleWeek({ bookings, timezone, rules, overrides, now, onOpen
                       aria-label={t("week.slot", { day: label, time: clock(minute) })}
                       onClick={() => onAdd(day, minutesToTime(minute))}
                       className={cn(
-                        "relative block w-full border-t bg-transparent focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                        "group relative block w-full border-t bg-transparent focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                         row === 0 ? "border-t-0" : row % 2 === 0 ? "border-border" : "border-transparent",
-                        !gone && "cursor-cell hover:bg-brand/10",
+                        !gone && "cursor-pointer hover:bg-brand/10",
                       )}
                       style={{ height: (STEP / 60) * HOUR }}
-                    />
+                    >
+                      {/* Says what a press here does: a plus and the time, under the pointer or the keyboard's focus. */}
+                      {!gone && (
+                        <span
+                          aria-hidden
+                          className="pointer-events-none absolute inset-0 hidden items-center gap-1 px-1.5 text-[0.6875rem] font-semibold leading-none text-brand group-hover:flex group-focus-visible:flex"
+                        >
+                          <Plus className="size-3" />
+                          {clock(minute)}
+                        </span>
+                      )}
+                    </button>
                   )
                 })}
 
