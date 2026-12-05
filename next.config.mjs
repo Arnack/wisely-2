@@ -1,3 +1,5 @@
+import createNextIntlPlugin from "next-intl/plugin"
+
 /**
  * Speak Pick Club, the free speaking club, used to live on this domain and now
  * lives on app.speakpick.com. Its old addresses (shared links, invitations,
@@ -52,4 +54,5 @@ const nextConfig = {
   },
 }
 
-export default nextConfig
+// Translations: which language a request is in, and its messages, are decided in i18n/request.ts.
+export default createNextIntlPlugin("./i18n/request.ts")(nextConfig)

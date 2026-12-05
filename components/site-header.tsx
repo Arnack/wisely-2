@@ -3,11 +3,13 @@ import { getOwnExpert, getOwnProfile, getViewer } from "@/lib/viewer"
 import { Logo } from "@/components/logo"
 import { MainNav, MobileTabBar, type Role } from "@/components/main-nav"
 import { UserNav } from "@/components/user-nav"
+import { LocaleSwitch } from "@/components/locale-switch"
 import { ModeToggle } from "@/components/mode-toggle"
 import { Button } from "@/components/ui/button"
 import { isTutorField } from "@/lib/expert-field"
 
-export async function SiteHeader() {
+/** `localeSwitch`: on pages that are translated, the header offers the language switch. */
+export async function SiteHeader({ localeSwitch = false }: { localeSwitch?: boolean } = {}) {
   // The page below asks for the same person and the same booking page: both are read once for the request.
   const user = await getViewer()
   const [userProfile, expert] = user ? await Promise.all([getOwnProfile(), getOwnExpert()]) : [null, null]
@@ -45,6 +47,7 @@ export async function SiteHeader() {
           )}
           <div className="ml-auto flex items-center gap-1">
             {/* A visitor on a phone has room for the two buttons only. */}
+            {localeSwitch && <LocaleSwitch />}
             <div className={userProfile ? undefined : "hidden sm:block"}>
               <ModeToggle />
             </div>

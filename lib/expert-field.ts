@@ -288,3 +288,20 @@ export function videoWatchUrl(host: string | null, id: string | null): string {
   if (host === "vimeo" && id) return `https://vimeo.com/${id}`
   return ""
 }
+
+/**
+ * The field as the arguments translated messages choose their words by
+ * (see lib/i18n.ts): which word for the meeting, the expert and the client.
+ */
+export function fieldArgs(field: string | null | undefined): {
+  meeting: "lesson" | "session"
+  pro: "tutor" | "coach" | "consultant" | "expert"
+  client: "student" | "client"
+} {
+  const words = fieldWords(field)
+  return {
+    meeting: words.meeting === "lesson" ? "lesson" : "session",
+    pro: words.pro === "tutor" ? "tutor" : words.pro === "coach" ? "coach" : words.pro === "consultant" ? "consultant" : "expert",
+    client: words.client === "student" ? "student" : "client",
+  }
+}

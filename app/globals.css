@@ -207,6 +207,18 @@
     @apply text-[1.75rem] font-semibold leading-[2.125rem] tracking-[-0.01em] tabular-nums;
   }
 
+  /*
+    The heading face (Cal Sans) has Latin letters only. In a language written
+    in another script, or with marks it lacks (Vietnamese), headings use the
+    text face, a little heavier, rather than a patchwork of two faces.
+  */
+  :is([lang="ru"], [lang="uk"], [lang="vi"], [lang="th"], [lang="ja"], [lang="zh-Hans"])
+    :is(.font-heading, .type-display, .type-h1, .type-h2, .type-h3) {
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
   /* One container with hairline rows, instead of a stack of cards. */
   .row-list {
     @apply divide-y overflow-hidden rounded-xl border bg-card;

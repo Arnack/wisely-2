@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "title": "Exercises"
+  },
+  "sheet": {
+    "back": "Your booking",
+    "title": "Exercises from {name}",
+    "titleNoName": "{pro, select, tutor {Exercises from your tutor} coach {Exercises from your coach} consultant {Exercises from your consultant} other {Exercises from your expert}}",
+    "allDone": "All done. {name} sees how you get on.",
+    "allDoneNoName": "{pro, select, tutor {All done. Your tutor sees how you get on.} coach {All done. Your coach sees how you get on.} consultant {All done. Your consultant sees how you get on.} other {All done. Your expert sees how you get on.}}",
+    "someDone": "{done} of {total} done. {name} sees how you get on.",
+    "someDoneNoName": "{pro, select, tutor {{done} of {total} done. Your tutor sees how you get on.} coach {{done} of {total} done. Your coach sees how you get on.} consultant {{done} of {total} done. Your consultant sees how you get on.} other {{done} of {total} done. Your expert sees how you get on.}}"
+  },
+  "card": {
+    "number": "Exercise {number}",
+    "perfect": "All right",
+    "finished": "Finished · {score} of {total}",
+    "triesLeft": "{count, plural, one {# try left} other {# tries left}}",
+    "check": {
+      "first": "Check my answers",
+      "again": "Check again",
+      "pending": "Checking…"
+    },
+    "status": {
+      "failed": "That didn’t go through. Try again in a moment.",
+      "perfectFirst": "All right on the first try.",
+      "perfectLater": "All right on try {tries}.",
+      "lastTry": "That was the last try. The right answers are shown.",
+      "start": "Three tries. After each you see what is right and what is not.",
+      "score": "{score} of {total} right. Change what is wrong and check again."
+    }
+  }
+}

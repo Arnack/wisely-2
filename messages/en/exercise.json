@@ -1,0 +1,80 @@
+{
+  "mark": {
+    "right": "right",
+    "wrong": "wrong"
+  },
+  "player": {
+    "notAnswered": "not answered yet",
+    "gap": "Gap {number}",
+    "gapChoose": "Gap {number}: choose {count}",
+    "choose": "choose {count}",
+    "matchFor": "The match for {item}",
+    "order": {
+      "empty": "Nothing here yet",
+      "hintWords": "Tap the words in order, or drag them here",
+      "hintLines": "Tap the lines in order, or drag them here",
+      "answer": "Answer:"
+    },
+    "groups": {
+      "allSorted": "Everything is sorted.",
+      "putHere": "Put “{word}” here"
+    },
+    "dragInstructions": "Press Enter to pick this word up, then Enter on the place for it."
+  },
+  "progress": {
+    "label": "{right} of {total} right",
+    "labelWithWrong": "{right} of {total} right, {wrong} wrong"
+  },
+  "intro": {
+    "videoTitle": "Video for this exercise"
+  },
+  "live": {
+    "none": "No exercise is on at the moment.",
+    "exercise": "Exercise",
+    "exerciseOf": "Exercise {number} of {total}",
+    "previous": "The exercise before",
+    "next": "Next",
+    "end": "Take the exercise off",
+    "tooLarge": "This exercise is too large to show in a call, so {name} has not got it. Shorten it or split it in two.",
+    "tooLargeNoName": "This exercise is too large to show in a call, so the other person has not got it. Shorten it or split it in two.",
+    "peerOld": "{name} opened this call before exercises existed. Ask them to reload the page, and it will appear.",
+    "peerOldNoName": "The other person opened this call before exercises existed. Ask them to reload the page, and it will appear.",
+    "view": {
+      "label": "What you are looking at",
+      "key": "Answer key",
+      "answers": "{name}’s answers",
+      "answersNoName": "Their answers"
+    },
+    "clear": "Clear answers",
+    "reveal": "Show the answers",
+    "revealed": "Answers shown",
+    "homework": {
+      "give": "Give as homework",
+      "given": "Given as homework",
+      "failed": "Not given. Try again"
+    },
+    "status": {
+      "alone": "Nobody else is in the call yet. They get this exercise when they join.",
+      "shown": "{name} sees the right answers now.",
+      "shownNoName": "The other person sees the right answers now.",
+      "showing": "{name} has this on their screen. Only you see the answer key.",
+      "showingNoName": "The other person has this on their screen. Only you see the answer key.",
+      "studentShown": "These are the right answers.",
+      "studentMarked": "Each answer is marked as you give it."
+    },
+    "picker": {
+      "proTitle": "Exercises are part of Pro",
+      "proBody": "Your plan has changed. The library is kept for when Pro is back.",
+      "failedTitle": "Your exercises couldn’t be opened",
+      "loading": "Opening your exercises…",
+      "emptyTitle": "No exercises yet",
+      "emptyBody": "Write them under Exercises before the call. Then they are here to show, one by one or a lesson at a time.",
+      "title": "Show an exercise",
+      "intro": "{name} gets it on their screen, and you see each answer as it is given.",
+      "introNoName": "The other person gets it on their screen, and you see each answer as it is given.",
+      "noLesson": "No lesson",
+      "allExercises": "All exercises",
+      "startLesson": "Start the lesson"
+    }
+  }
+}

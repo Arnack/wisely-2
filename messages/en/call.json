@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "title": "Call"
+  },
+  "testCall": "Test call",
+  "yourClient": "{client, select, student {your student} other {your client}}",
+  "leaving": "Leaving the call…",
+  "tapToStart": "Tap to start video and sound",
+  "toast": {
+    "boardOpenedBy": "{name} opened the whiteboard",
+    "boardOpened": "The other person opened the whiteboard",
+    "exerciseOpenedBy": "{name} opened an exercise",
+    "exerciseOpened": "The other person opened an exercise",
+    "completedTitle": "Session completed",
+    "completedDescription": "It has moved to your history.",
+    "notesSavedTitle": "Your notes are saved, not sent",
+    "notesSavedDescription": "Send them from this session’s card when you are ready.",
+    "linkCopiedTitle": "Link copied",
+    "linkCopiedDescription": "Open it in another browser or on another device.",
+    "linkNotCopied": "Couldn’t copy the link"
+  },
+  "stage": {
+    "label": "Call",
+    "choose": "What is on the stage",
+    "video": "Video",
+    "board": "Whiteboard",
+    "exercise": "Exercise",
+    "timeConnected": "Time connected"
+  },
+  "tile": {
+    "waiting": "Not here yet",
+    "connecting": "Connecting…",
+    "failed": "Couldn’t connect",
+    "cameraOff": "Camera off"
+  },
+  "waiting": {
+    "titleNamed": "Waiting for {name} to join",
+    "title": "Waiting for the other person",
+    "hint": "The call starts as soon as they arrive.",
+    "hintTest": "Open this link somewhere else to connect."
+  },
+  "connecting": {
+    "titleNamed": "Connecting to {name}…",
+    "title": "Connecting to the other person…"
+  },
+  "failed": {
+    "title": "Couldn’t connect",
+    "description": "The call runs directly between the two of you, and one of the networks is blocking that. Try again, or switch to another network such as mobile data."
+  },
+  "them": {
+    "cameraOffNamed": "{name}’s camera is off",
+    "cameraOff": "Their camera is off",
+    "mutedNamed": "{name} is muted",
+    "muted": "Muted"
+  },
+  "you": {
+    "muted": "You are muted",
+    "sharing": "Sharing your screen"
+  },
+  "trouble": {
+    "reconnecting": "Connection dropped. Reconnecting…",
+    "server": "Reaching the server…"
+  },
+  "notes": {
+    "label": "Notes",
+    "title": "Notes for {name}",
+    "open": "Open notes",
+    "close": "Close notes"
+  },
+  "chat": {
+    "title": "Chat",
+    "open": "Open chat",
+    "openUnread": "{count, plural, other {Open chat, # new}}",
+    "close": "Close chat",
+    "empty": "Messages go straight to the other person and are not saved.",
+    "notReady": "Chat opens once you are both connected.",
+    "message": "Message",
+    "placeholder": "Write a message",
+    "placeholderNotReady": "Not connected yet",
+    "send": "Send message"
+  },
+  "controls": {
+    "mute": "Mute microphone",
+    "unmute": "Unmute microphone",
+    "cameraOff": "Turn camera off",
+    "cameraOn": "Turn camera on",
+    "share": "Share your screen",
+    "stopSharing": "Stop sharing your screen",
+    "leave": "Leave"
+  }
+}

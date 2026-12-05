@@ -1,0 +1,111 @@
+/**
+ * The languages the site speaks, and how one is chosen for a visitor.
+ * Safe to import in the browser.
+ *
+ * HOW TEXT IS WRITTEN (read this before adding a string to a translated page)
+ *
+ * Text lives in `messages/<language>/<namespace>.json`, never in a component.
+ * English (`messages/en`) is the source; the other languages are translated
+ * from it and fall back to it, message by message, where one is missing.
+ *
+ *   const t = useTranslations("guest")          // client or server component
+ *   const t = await getTranslations("guest")    // async server code
+ *   t("cancel.title")                            // "Cancel this booking?"
+ *
+ * Rules, because the same message is read in eleven languages:
+ *  1. A message is a whole sentence or label. Never glue words or sentences
+ *     together in code ("Your " + word + "s"): other languages order and
+ *     inflect them differently.
+ *  2. Words that depend on what the expert does come from ICU `select`, with
+ *     the arguments of `fieldArgs(field)` (lib/expert-field.ts):
+ *       "{meeting, select, lesson {Your lesson is booked} other {Your session is booked}}"
+ *     `meeting` is lesson | session, `pro` is tutor | coach | consultant | expert,
+ *     `client` is student | client. Always end a select with `other`.
+ *  3. Numbers that change the wording use ICU `plural`:
+ *       "{count, plural, one {# exercise} other {# exercises}}"
+ *  4. A person's name is put in as it is ({name}). It cannot be inflected, so
+ *     the sentence around it has to read right with the bare name.
+ *  5. Links and emphasis inside a sentence are tags, filled by `t.rich`:
+ *       "Read the <link>terms</link>."
+ *  6. The apostrophe is ’ (U+2019), never '. In ICU a ' before { hides the
+ *     placeholder, and nothing warns about it.
+ *  7. Dates, times and money are formatted in code with the visitor's
+ *     language (`dateLocale(locale)`), not written into messages.
+ *
+ * `messages/catalogue.test.mjs` checks every language against English: the
+ * same keys, the same arguments and tags, and that each message parses.
+ */
+
+export const LOCALES = ["en", "ru", "uk", "es", "pt", "fr", "de", "vi", "th", "ja", "zh-Hans"] as const
+export type AppLocale = (typeof LOCALES)[number]
+export const DEFAULT_LOCALE: AppLocale = "en"
+
+/** Each language's name, in that language: how it is offered in the switch. */
+export const LOCALE_NAMES: Record<AppLocale, string> = {
+  en: "English",
+  ru: "Русский",
+  uk: "Українська",
+  es: "Español",
+  pt: "Português",
+  fr: "Français",
+  de: "Deutsch",
+  vi: "Tiếng Việt",
+  th: "ไทย",
+  ja: "日本語",
+  "zh-Hans": "简体中文",
+}
+
+/**
+ * The languages that are switched on. A language is added here once its
+ * messages are complete; until then visitors get English.
+ */
+export const ENABLED_LOCALES: readonly AppLocale[] = ["en"]
+
+/** The files of messages each language has. A page gets all of them. */
+export const NAMESPACES = ["common", "booking", "guest", "lobby", "call", "board", "exercise", "homework"] as const
+export type Namespace = (typeof NAMESPACES)[number]
+
+/** Remembers the language someone picked with the switch. */
+export const LOCALE_COOKIE = "speakpick_locale"
+
+export function isLocale(value: unknown): value is AppLocale {
+  return typeof value === "string" && (ENABLED_LOCALES as readonly string[]).includes(value)
+}
+
+/** A browser's language tag as one of ours, or null: "pt-BR" is pt, any Chinese is zh-Hans. */
+function match(tag: string): AppLocale | null {
+  const lower = tag.trim().toLowerCase()
+  if (!lower || lower === "*") return null
+  const primary = lower.split("-")[0]
+  const found = primary === "zh" ? "zh-Hans" : LOCALES.find((locale) => locale.toLowerCase() === primary)
+  return found && isLocale(found) ? found : null
+}
+
+/** The first language of a browser's Accept-Language list that the site speaks; English otherwise. */
+export function pickLocale(acceptLanguage: string | null | undefined): AppLocale {
+  if (!acceptLanguage) return DEFAULT_LOCALE
+  const wanted = acceptLanguage
+    .split(",")
+    .map((part) => {
+      const [tag, ...params] = part.split(";")
+      const quality = params.map((param) => param.trim()).find((param) => param.startsWith("q="))
+      return { tag, q: quality ? Number(quality.slice(2)) || 0 : 1 }
+    })
+    .sort((a, b) => b.q - a.q)
+  for (const { tag } of wanted) {
+    const found = match(tag)
+    if (found) return found
+  }
+  return DEFAULT_LOCALE
+}
+
+/**
+ * The tag to format dates, times and numbers with. English keeps the form
+ * each place used before translation (day before month and a 24-hour clock in
+ * most, `en-US` where a page asks for it); Portuguese is Brazil's.
+ */
+export function dateLocale(locale: string, english: "en-GB" | "en-US" = "en-GB"): string {
+  if (locale === "en") return english
+  if (locale === "pt") return "pt-BR"
+  return locale
+}

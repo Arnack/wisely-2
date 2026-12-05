@@ -156,12 +156,13 @@ export function minutesInZone(iso: string | Date, zone: string): number {
 }
 
 /** A date or time in a time zone, in the reader's own language. */
-export function formatInZone(iso: string | Date, zone: string, options: Intl.DateTimeFormatOptions): string {
+export function formatInZone(iso: string | Date, zone: string, options: Intl.DateTimeFormatOptions, locale?: string): string {
   const date = typeof iso === "string" ? new Date(iso) : iso
+  // Without a language it is written the browser's own way; a translated page names the language it is in.
   try {
-    return new Intl.DateTimeFormat(undefined, { ...options, timeZone: zone }).format(date)
+    return new Intl.DateTimeFormat(locale, { ...options, timeZone: zone }).format(date)
   } catch {
-    return new Intl.DateTimeFormat(undefined, options).format(date)
+    return new Intl.DateTimeFormat(locale, options).format(date)
   }
 }
 

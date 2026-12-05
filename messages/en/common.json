@@ -1,0 +1,33 @@
+{
+  "language": {
+    "label": "Language",
+    "choose": "Choose a language"
+  },
+  "pro": {
+    "your": "{pro, select, tutor {your tutor} coach {your coach} consultant {your consultant} other {your expert}}",
+    "yourCapital": "{pro, select, tutor {Your tutor} coach {Your coach} consultant {Your consultant} other {Your expert}}",
+    "the": "{pro, select, tutor {the tutor} coach {the coach} consultant {the consultant} other {the expert}}"
+  },
+  "duration": {
+    "minutes": "{count} min",
+    "hours": "{count, plural, one {# hour} other {# hours}}",
+    "hoursMinutes": "{hours} h {minutes} min"
+  },
+  "place": {
+    "other": "another call service"
+  },
+  "price": {
+    "free": "Free"
+  },
+  "actions": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "tryAgain": "Try again",
+    "copyLink": "Copy link",
+    "copied": "Copied",
+    "copyFailed": "Couldn’t copy the link",
+    "copyByHand": "Select it and copy it by hand."
+  }
+}

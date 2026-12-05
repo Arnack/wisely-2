@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "title": "Your booking"
+  },
+  "status": {
+    "tookPlace": "{meeting, select, lesson {This lesson has taken place} other {This session has taken place}}",
+    "bookAgainAnytime": "Book {name} again whenever you like.",
+    "booked": "You’re booked",
+    "seeYou": "See you then, {name}.",
+    "seeYouNoName": "See you then, and good luck.",
+    "payLeft": "One step left: the payment",
+    "payLeftText": "Your time is kept for a little while. Finish paying to book it.",
+    "payUnfinished": "The payment was not finished",
+    "payUnfinishedText": "The time has been released. You can pick it, or another, again.",
+    "finishPaying": "Finish paying",
+    "waiting": "Waiting for {name} to confirm",
+    "waitingHeldEmail": "Your card is held, not charged. You get an email when they answer.",
+    "waitingHeldPage": "Your card is held, not charged. Their answer shows here: keep this page’s link.",
+    "waitingEmail": "You get an email when they answer.",
+    "waitingPage": "Their answer shows here: keep this page’s link.",
+    "declined": "{name} can’t take this one",
+    "holdDropped": "The hold on your card has been dropped. Nothing was charged.",
+    "nothingCharged": "Nothing was charged.",
+    "cancelledByPro": "{meeting, select, lesson {{name} cancelled this lesson} other {{name} cancelled this session}}",
+    "ranOut": "This request ran out",
+    "cancelled": "Cancelled",
+    "refundOnWay": "{amount} is on its way back to your card.",
+    "paymentStays": "{hours, plural, one {It was cancelled less than # hour before the start, so the payment stays.} other {It was cancelled less than # hours before the start, so the payment stays.}}"
+  },
+  "details": {
+    "label": "Details",
+    "what": "What",
+    "when": "When",
+    "timeRange": "<start></start> – <end></end>, your time",
+    "with": "With",
+    "price": "Price",
+    "priceByCard": "{price} plus a {fee} service fee, by card",
+    "paidDirectly": "Paid directly to {name}",
+    "where": "Where",
+    "room": "The {brand} room",
+    "roomText": "A live video room, opened from this page. Nothing to install.",
+    "reach": "Reach {name}"
+  },
+  "notes": {
+    "title": "Notes from {name}",
+    "words": "New words",
+    "homework": "Homework"
+  },
+  "exercises": {
+    "title": "Exercises from {name}",
+    "allDone": "{total, plural, =1 {One exercise to do on your own.} other {# exercises to do on your own.}} All done.",
+    "someDone": "{total, plural, =1 {One exercise to do on your own.} other {# exercises to do on your own.}} {done, plural, other {# done so far.}}",
+    "noneDone": "{total, plural, =1 {One exercise to do on your own.} other {# exercises to do on your own.}} Each is marked as soon as you check it.",
+    "again": "Look at them again",
+    "carryOn": "Carry on",
+    "start": "Start"
+  },
+  "calendar": {
+    "add": "Add to calendar",
+    "google": "Google Calendar"
+  },
+  "account": {
+    "claimText": "Keep this booking with the rest of your account.",
+    "claim": "Add to my account",
+    "linkEmailed": "This page’s link is your booking, and it is in the email we sent you. {meeting, select, lesson {An account, if you want one, keeps all your lessons in one place.} other {An account, if you want one, keeps all your sessions in one place.}}",
+    "linkOnly": "This page’s link is your booking, and the only way back to it: save it. {meeting, select, lesson {An account, if you want one, keeps all your lessons in one place.} other {An account, if you want one, keeps all your sessions in one place.}}",
+    "copyLink": "Copy this link",
+    "create": "Create an account",
+    "mine": "This booking is on your account. <link>{meeting, select, lesson {See all your lessons} other {See all your sessions}}</link>"
+  },
+  "claim": {
+    "failedTitle": "Couldn’t add it to your account",
+    "refused": "This booking can’t be added to your account.",
+    "tryAgain": "Try again in a moment.",
+    "doneTitle": "Added to your account",
+    "doneText": "{meeting, select, lesson {You’ll find it with your other lessons.} other {You’ll find it with your other sessions.}}"
+  },
+  "again": {
+    "another": "Book another time with {name}",
+    "again": "Book {name} again"
+  },
+  "cancel": {
+    "request": "Cancel the request",
+    "booking": "Cancel the booking",
+    "title": "{meeting, select, lesson {Cancel this lesson?} other {Cancel this session?}}",
+    "refund": "{amount} goes back to your card. The {fee} service fee is not refunded.",
+    "noRefund": "{hours, plural, one {It starts in less than # hour, so the payment is not refunded.} other {It starts in less than # hours, so the payment is not refunded.}}",
+    "holdDropped": "The hold on your card is dropped. Nothing is charged.",
+    "timeOpens": "The time opens up for someone else.",
+    "keep": "Keep it",
+    "confirm": "Cancel it",
+    "cancelling": "Cancelling…",
+    "failedTitle": "Couldn’t cancel it",
+    "nothingChanged": "Nothing changed. Try again in a moment.",
+    "notNow": "This booking can no longer be cancelled.",
+    "connection": "Check your connection and try again."
+  },
+  "join": {
+    "open": "Open {place}",
+    "call": "Join call",
+    "opensBefore": "{minutes, plural, one {The call opens # minute before the start.} other {The call opens # minutes before the start.}}"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "label": "Whiteboard",
+  "textLabel": "Text for the board",
+  "toolsLabel": "Drawing tools",
+  "tools": {
+    "pen": "Pen",
+    "marker": "Highlighter",
+    "text": "Text",
+    "eraser": "Eraser"
+  },
+  "colors": {
+    "black": "Black",
+    "green": "Green",
+    "red": "Red",
+    "amber": "Amber"
+  },
+  "undo": {
+    "label": "Undo",
+    "title": "Undo your last line"
+  },
+  "clear": {
+    "label": "Clear the board",
+    "question": "Clear it for both of you?",
+    "confirm": "Clear",
+    "keep": "Keep"
+  },
+  "note": {
+    "peerOld": "{name} has an older version of this page open and can’t see the board. Ask them to reload it.",
+    "peerOldNoName": "The other person has an older version of this page open and can’t see the board. Ask them to reload it.",
+    "alone": "Only you see this for now. {name} gets it on joining.",
+    "aloneNoName": "Only you see this for now. The other person gets it on joining.",
+    "notSaved": "The board lasts for this call. It is not saved."
+  }
+}
