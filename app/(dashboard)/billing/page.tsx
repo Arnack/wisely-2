@@ -1,12 +1,16 @@
+import type React from "react"
+import type { Metadata } from "next"
 import { redirect } from "next/navigation"
+import { getTranslations } from "next-intl/server"
 import { TriangleAlert } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { getViewer } from "@/lib/viewer"
 import { stripeLivemode } from "@/lib/stripe"
 import { billingConfigured } from "@/lib/billing-server"
-import { PLANS, PRO_FEATURES, PRO_PRICE_USD, freeFeatures, isEntitled, planForRole } from "@/lib/billing"
+import { PLANS, PRO_FEATURES, PRO_PRICE_USD, freeFeatureLines, isEntitled, planForRole } from "@/lib/billing"
 import { emailConfigured } from "@/lib/email"
 import { formatMoney } from "@/lib/format"
+import { dashboardLocale } from "@/lib/i18n-server"
 import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
 import { Check } from "lucide-react"
@@ -17,7 +21,16 @@ import { LocalTime } from "@/components/local-time"
 import { AwaitPlan, ManageButton, UpgradeButton } from "@/components/billing-actions"
 import { CreatePageButton } from "@/components/create-page-button"
 
-export const metadata = { title: "Plan and billing" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations({ locale: await dashboardLocale(), namespace: "money" })
+  return { title: t("billing.title") }
+}
+
+// The two parts of a Pro line, as the landing page's messages mark them (`landing.pricing.pro.lines.*`).
+const lead = (chunks: React.ReactNode) => <span className="font-medium">{chunks}</span>
+const rest = (chunks: React.ReactNode) => <span className="text-muted-foreground">{chunks}</span>
+// The day a subscription renews or ends, in the viewer's own time zone: fills the tag of "Renews on <date></date>".
+const day = (iso: string) => () => <LocalTime iso={iso} variant="date" className="text-foreground" />
 
 export default async function BillingPage({
   searchParams,
@@ -27,6 +40,13 @@ export default async function BillingPage({
   const supabase = await createClient()
   const user = await getViewer()
   if (!user) redirect("/login")
+
+  // What the plans include is said once, in the landing page's messages; the rest of this page has its own.
+  const locale = await dashboardLocale()
+  const [t, landing] = await Promise.all([
+    getTranslations({ locale, namespace: "money" }),
+    getTranslations({ locale, namespace: "landing" }),
+  ])
 
   const { data: profile } = await supabase.from("users").select("role").eq("id", user.id).single()
   const plan = planForRole(profile?.role)
@@ -46,20 +66,20 @@ export default async function BillingPage({
 
   const subscription = rows?.find((row) => isEntitled(row.status)) ?? null
   const { checkout } = await searchParams
-  const price = `${formatMoney(PRO_PRICE_USD)} / month`
+  const price = formatMoney(PRO_PRICE_USD)
 
   return (
     <div className="space-y-6">
       {offered && <AccountTabs />}
       <PageHeader
-        kicker="Account"
-        title="Plan and billing"
+        kicker={t("billing.kicker")}
+        title={t("billing.title")}
         description={
           subscription
-            ? `You are on ${details.name}.`
+            ? t("billing.description.subscribed", { plan: details.name })
             : offered
-              ? `You are on the free plan. ${details.name} is ${price}.`
-              : "Booking a lesson or a session costs nothing beyond its price. Plans are for people who take bookings."
+              ? t("billing.description.free", { plan: details.name, price })
+              : t("billing.description.notOffered")
         }
       />
 
@@ -71,7 +91,7 @@ export default async function BillingPage({
           className="flex items-start gap-2.5 rounded-lg bg-warning-soft p-3.5 text-sm text-warning-soft-foreground"
         >
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-          Your last payment did not go through. Update your card under Manage subscription to keep Pro.
+          {t("billing.pastDue")}
         </p>
       )}
 
@@ -80,16 +100,16 @@ export default async function BillingPage({
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <section aria-labelledby="plan-free" className={subscription ? "rounded-xl border bg-card p-6 sm:p-7 lg:self-start" : "panel-action p-6 sm:p-7 lg:self-start"}>
               <h2 id="plan-free" className="type-h2 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                Free
-                {!subscription && <Badge>Your plan</Badge>}
+                {landing("pricing.free.name")}
+                {!subscription && <Badge>{t("billing.yourPlan")}</Badge>}
               </h2>
-              <p className="mt-2.5 text-[2.5rem] font-semibold leading-[2.75rem] tracking-[-0.01em] tabular-nums">$0</p>
-              <p className="mt-1.5 text-muted-foreground">Everything you need to take bookings, for as long as you like.</p>
+              <p className="mt-2.5 text-[2.5rem] font-semibold leading-[2.75rem] tracking-[-0.01em] tabular-nums">{formatMoney(0)}</p>
+              <p className="mt-1.5 text-muted-foreground">{landing("pricing.free.text")}</p>
               <ul className="mt-5 space-y-2.5 border-t pt-5 text-sm leading-[1.375rem]">
-                {freeFeatures({ emails: emailConfigured() }).map((line) => (
-                  <li key={line} className="flex items-start gap-2.5">
+                {freeFeatureLines({ emails: emailConfigured() }).map((line) => (
+                  <li key={line.key} className="flex items-start gap-2.5">
                     <Check className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={2.5} aria-hidden />
-                    {line}
+                    {landing(`pricing.free.lines.${line.key}`)}
                   </li>
                 ))}
               </ul>
@@ -97,31 +117,31 @@ export default async function BillingPage({
 
             <section aria-labelledby="plan-pro" className="panel-action flex flex-col p-6 sm:p-7">
               <h2 id="plan-pro" className="type-h2 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                Pro
-                {subscription && <Badge>Your plan</Badge>}
+                {landing("pricing.pro.name")}
+                {subscription && <Badge>{t("billing.yourPlan")}</Badge>}
                 <span className="rounded-md bg-brand-soft px-2 py-0.5 font-sans text-xs font-medium text-brand-soft-foreground">
-                  Everything in Free, and
+                  {landing("pricing.pro.badge")}
                 </span>
               </h2>
               <p className="mt-2.5 text-[2.5rem] font-semibold leading-[2.75rem] tracking-[-0.01em] tabular-nums">
-                {formatMoney(PRO_PRICE_USD)}
-                <span className="text-[0.9375rem] font-normal leading-6 tracking-normal text-muted-foreground"> a month</span>
+                {landing.rich("pricing.pro.price", {
+                  price,
+                  per: (chunks) => <span className="text-[0.9375rem] font-normal leading-6 tracking-normal text-muted-foreground">{chunks}</span>,
+                })}
               </p>
-              <p className="mt-1.5 text-muted-foreground">More ways to sell your time, and a room made for teaching.</p>
+              <p className="mt-1.5 text-muted-foreground">{landing("pricing.pro.text")}</p>
               <div className="mb-6 mt-5 space-y-[1.125rem] border-t pt-5">
                 {PRO_FEATURES.map((group) => (
-                  <div key={group.group}>
-                    <h3 className="type-overline font-semibold tracking-[0.06em]">{group.group}</h3>
+                  <div key={group.key}>
+                    <h3 className="type-overline font-semibold tracking-[0.06em]">{landing(`pricing.pro.groups.${group.key}`)}</h3>
                     <ul className="mt-2 space-y-2 text-sm leading-[1.375rem]">
                       {group.lines.map((line) => (
-                        <li key={line.name} className="flex items-start gap-2.5">
+                        <li key={line.key} className="flex items-start gap-2.5">
                           <Check className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={2.5} aria-hidden />
-                          <span className="min-w-0 flex-1">
-                            <span className="font-medium">{line.name}</span> <span className="text-muted-foreground">{line.text}</span>
-                          </span>
+                          <span className="min-w-0 flex-1">{landing.rich(`pricing.pro.lines.${line.key}`, { b: lead, rest })}</span>
                           {line.soon && (
                             <span className="mt-0.5 shrink-0 rounded-md bg-muted px-1.5 py-px text-[0.6875rem] font-medium leading-4 text-muted-foreground">
-                              Soon
+                              {landing("pricing.pro.soon")}
                             </span>
                           )}
                         </li>
@@ -137,24 +157,25 @@ export default async function BillingPage({
                     <ManageButton />
                     {subscription.current_period_end && (
                       <p className="text-sm text-muted-foreground">
-                        {subscription.cancel_at_period_end ? "Ends on " : "Renews on "}
-                        <LocalTime iso={subscription.current_period_end} variant="date" className="text-foreground" />
+                        {subscription.cancel_at_period_end
+                          ? t.rich("billing.ends", { date: day(subscription.current_period_end) })
+                          : t.rich("billing.renews", { date: day(subscription.current_period_end) })}
                       </p>
                     )}
                   </>
                 ) : configured ? (
                   <>
-                    <UpgradeButton label={`Get Pro for ${price.replace(" / month", " a month")}`} />
-                    <p className="text-sm text-muted-foreground">Cancel any time. You pay on Stripe&apos;s secure page.</p>
+                    <UpgradeButton label={t("billing.getPro", { price })} />
+                    <p className="text-sm text-muted-foreground">{t("billing.payOnStripe")}</p>
                   </>
                 ) : (
-                  <p className="text-sm text-muted-foreground">Pro is not on sale yet.</p>
+                  <p className="text-sm text-muted-foreground">{t("billing.notOnSale")}</p>
                 )}
               </div>
 
               {configured && !livemode && (
                 <p className="mt-5 border-t pt-4 text-[0.8125rem] text-muted-foreground">
-                  Test mode: no real card is charged, and a test subscription does not change your public profile.
+                  {t("billing.testMode")}
                 </p>
               )}
             </section>
@@ -163,17 +184,16 @@ export default async function BillingPage({
           {configured && (
             <section className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-xl border bg-card p-5 sm:px-7">
               <div className="min-w-0 flex-1 basis-80">
-                <h2 className="font-semibold">Card payments are separate from your plan</h2>
+                <h2 className="font-semibold">{t("billing.card.title")}</h2>
                 <p className="mt-0.5 text-sm leading-[1.375rem] text-muted-foreground">
-                  A fee applies only to sessions paid by card through the site, on Free and on Pro alike. Anything paid to you
-                  directly has no fee.
+                  {t("billing.card.text")}
                 </p>
               </div>
               <Link
                 href="/expert/payouts"
                 className="inline-flex h-10 items-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                See payouts and your fee
+                {t("billing.card.action")}
               </Link>
             </section>
           )}
@@ -182,7 +202,7 @@ export default async function BillingPage({
       <section className="panel-action max-w-2xl p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="type-h2">{offered || subscription ? details.name : PLANS.expert_pro.name}</h2>
-            {subscription ? <Badge variant="brand">Active</Badge> : <p className="type-figure">{price}</p>}
+            {subscription ? <Badge variant="brand">{t("billing.active")}</Badge> : <p className="type-figure">{t("billing.perMonth", { price })}</p>}
           </div>
   
           <ul className="mt-5 space-y-2.5">
@@ -200,29 +220,30 @@ export default async function BillingPage({
                 <ManageButton />
                 {subscription.current_period_end && (
                   <p className="text-sm text-muted-foreground">
-                    {subscription.cancel_at_period_end ? "Ends on " : "Renews on "}
-                    <LocalTime iso={subscription.current_period_end} variant="date" className="text-foreground" />
+                    {subscription.cancel_at_period_end
+                      ? t.rich("billing.ends", { date: day(subscription.current_period_end) })
+                      : t.rich("billing.renews", { date: day(subscription.current_period_end) })}
                   </p>
                 )}
               </>
             ) : !offered ? (
               <>
                 <CreatePageButton variant="pen" />
-                <p className="text-sm text-muted-foreground">Pro is for people who take bookings. Booking others is free.</p>
+                <p className="text-sm text-muted-foreground">{t("billing.whoFor")}</p>
               </>
             ) : configured ? (
               <>
-                <UpgradeButton label={`Get ${details.name}`} />
-                <p className="text-sm text-muted-foreground">Cancel any time. You pay on Stripe&apos;s secure page.</p>
+                <UpgradeButton label={t("billing.getPlan", { plan: details.name })} />
+                <p className="text-sm text-muted-foreground">{t("billing.payOnStripe")}</p>
               </>
             ) : (
-              <p className="text-sm text-muted-foreground">Pro is not on sale yet.</p>
+              <p className="text-sm text-muted-foreground">{t("billing.notOnSale")}</p>
             )}
           </div>
   
           {configured && !livemode && (
             <p className="mt-5 border-t pt-4 text-[0.8125rem] text-muted-foreground">
-              Test mode: no real card is charged, and a test subscription does not change your public profile.
+              {t("billing.testMode")}
             </p>
           )}
         </section>

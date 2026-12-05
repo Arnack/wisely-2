@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { ArrowRight, ExternalLink, LoaderCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -14,6 +15,7 @@ import { BRAND } from "@/lib/brand"
 function useStripeLink() {
   const [pending, setPending] = useState(false)
   const { toast } = useToast()
+  const t = useTranslations("money")
 
   const go = async (path: string, body?: Record<string, unknown>) => {
     setPending(true)
@@ -29,17 +31,17 @@ function useStripeLink() {
         return
       }
       toast({
-        title: reply.error === "country-unsupported" ? "Pick your country first" : "Couldn't open Stripe",
+        title: reply.error === "country-unsupported" ? t("payoutActions.toast.country.title") : t("payoutActions.toast.failed.title"),
         description:
           reply.error === "country-unsupported"
-            ? "Payouts are available in the countries on the list."
-            : "Nothing changed. Try again in a moment.",
+            ? t("payoutActions.toast.country.text")
+            : t("payoutActions.toast.failed.text"),
         variant: "destructive",
       })
     } catch {
       toast({
-        title: "Couldn't open Stripe",
-        description: "Check your connection and try again.",
+        title: t("payoutActions.toast.failed.title"),
+        description: t("payoutActions.toast.connection.text"),
         variant: "destructive",
       })
     }
@@ -55,6 +57,7 @@ function useStripeLink() {
  */
 export function AwaitPayouts() {
   const router = useRouter()
+  const t = useTranslations("money")
 
   useEffect(() => {
     let tries = 0
@@ -69,7 +72,7 @@ export function AwaitPayouts() {
   return (
     <p role="status" className="flex items-center gap-2.5 rounded-lg bg-brand-soft p-3.5 text-sm text-brand-soft-foreground">
       <LoaderCircle className="size-4 shrink-0 animate-spin" aria-hidden />
-      Stripe is checking your details. This page updates by itself, usually within a minute.
+      {t("payoutActions.checking")}
     </p>
   )
 }
@@ -86,9 +89,10 @@ export function PayoutSetup({
 }: {
   countries: PayoutCountry[]
   feeBps: number
-  /** "lesson" or "session" */
+  /** "lesson" or "session": the word the messages choose by */
   meeting?: string
 }) {
+  const t = useTranslations("money")
   const [country, setCountry] = useState("")
   const { pending, go } = useStripeLink()
   const chosen = countries.find((option) => option.code === country)
@@ -96,10 +100,10 @@ export function PayoutSetup({
   return (
     <div className="space-y-4">
       <div className="max-w-xs space-y-2">
-        <Label htmlFor="payout-country">Country you are paid in</Label>
+        <Label htmlFor="payout-country">{t("payoutActions.setup.country.label")}</Label>
         <Select value={country} onValueChange={setCountry}>
           <SelectTrigger id="payout-country">
-            <SelectValue placeholder="Choose a country" />
+            <SelectValue placeholder={t("payoutActions.setup.country.placeholder")} />
           </SelectTrigger>
           <SelectContent>
             {countries.map((option) => (
@@ -110,16 +114,16 @@ export function PayoutSetup({
           </SelectContent>
         </Select>
         <p className="text-[0.8125rem] leading-5 text-muted-foreground">
-          Where you live or your business is registered. It can&apos;t be changed later.
+          {t("payoutActions.setup.country.hint")}
         </p>
       </div>
 
       {chosen && (
         <p role="status" className="max-w-prose rounded-lg bg-brand-soft p-3.5 text-sm text-brand-soft-foreground">
-          {BRAND.name}&apos;s fee is {formatPercent(feeBps)} of the {meeting} price.{" "}
+          {t("payoutActions.setup.fee", { meeting, brand: BRAND.name, percent: formatPercent(feeBps) })}{" "}
           {chosen.rail === "global"
-            ? `Your share is paid to your bank account once a week. Stripe charges about ${formatCents(chosen.payout_fee_cents)} for each payout to ${countryName(chosen.code)}, taken from that payout.`
-            : `Your share is sent after each ${meeting}.`}
+            ? t("payoutActions.setup.global", { cost: formatCents(chosen.payout_fee_cents), country: countryName(chosen.code) })
+            : t("payoutActions.setup.connect", { meeting })}
         </p>
       )}
 
@@ -129,7 +133,7 @@ export function PayoutSetup({
         disabled={!country || pending}
         onClick={() => go("/api/payouts/onboard", { country })}
       >
-        Set up payouts
+        {t("payoutActions.setup.action")}
         {pending ? <LoaderCircle className="animate-spin" aria-hidden /> : <ArrowRight aria-hidden />}
       </Button>
     </div>
@@ -138,10 +142,11 @@ export function PayoutSetup({
 
 /** Carry on with Stripe's questions where the expert left off. */
 export function PayoutContinue() {
+  const t = useTranslations("money")
   const { pending, go } = useStripeLink()
   return (
     <Button variant="pen" size="lg" disabled={pending} onClick={() => go("/api/payouts/onboard")}>
-      Continue on Stripe
+      {t("payoutActions.continue")}
       {pending ? <LoaderCircle className="animate-spin" aria-hidden /> : <ArrowRight aria-hidden />}
     </Button>
   )
@@ -149,22 +154,24 @@ export function PayoutContinue() {
 
 /** The expert's own Stripe dashboard: payouts made, bank account, tax forms. */
 export function PayoutDashboardButton() {
+  const t = useTranslations("money")
   const { pending, go } = useStripeLink()
   return (
     <Button variant="outline" disabled={pending} onClick={() => go("/api/payouts/dashboard")}>
       {pending ? <LoaderCircle className="animate-spin" aria-hidden /> : <ExternalLink aria-hidden />}
-      Open Stripe dashboard
+      {t("payoutActions.dashboard")}
     </Button>
   )
 }
 
 /** For an expert paid straight to their bank: Stripe's page for changing the bank account. */
 export function PayoutBankButton() {
+  const t = useTranslations("money")
   const { pending, go } = useStripeLink()
   return (
     <Button variant="outline" disabled={pending} onClick={() => go("/api/payouts/dashboard")}>
       {pending ? <LoaderCircle className="animate-spin" aria-hidden /> : <ExternalLink aria-hidden />}
-      Change bank details
+      {t("payoutActions.bank")}
     </Button>
   )
 }

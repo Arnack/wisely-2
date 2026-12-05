@@ -1,1 +1,181 @@
-{}
+{
+  "payouts": {
+    "title": "Payouts",
+    "kicker": "Account",
+    "description": {
+      "global": "You take paid bookings. Your share is paid to your bank account.",
+      "connect": "{meeting, select, lesson {You take paid bookings. Your share is sent after each lesson.} other {You take paid bookings. Your share is sent after each session.}}",
+      "off": "{meeting, select, lesson {Set up payouts to charge for your lessons.} other {Set up payouts to charge for your sessions.}} {client, select, student {Until then, students book you free.} other {Until then, clients book you free.}}"
+    },
+    "alert": {
+      "unreachable": "We couldn’t reach Stripe just now, so this may be out of date. Reload in a moment.",
+      "noRate": "Nothing you offer is paid by card yet, so nothing is charged here. <link>Set a price by card</link>"
+    },
+    "next": {
+      "title": "Next payout",
+      "share": "{meeting, select, lesson {Your share of {count, plural, one {# lesson} other {# lessons}}.} other {Your share of {count, plural, one {# session} other {# sessions}}.}}",
+      "shareLessCost": "{meeting, select, lesson {Your share of {count, plural, one {# lesson} other {# lessons}}, less about {cost} that the bank transfer costs.} other {Your share of {count, plural, one {# session} other {# sessions}}, less about {cost} that the bank transfer costs.}}",
+      "nothing": "{meeting, select, lesson {Nothing is waiting to be sent. Your share of a lesson paid by card shows here once it is over.} other {Nothing is waiting to be sent. Your share of a session paid by card shows here once it is over.}}",
+      "later": "{meeting, select, lesson {{count, plural, one {{amount} more is paid for # lesson still to come, and joins once it is over.} other {{amount} more is paid for # lessons still to come, and joins once they are over.}}} other {{count, plural, one {{amount} more is paid for # session still to come, and joins once it is over.} other {{amount} more is paid for # sessions still to come, and joins once they are over.}}}}",
+      "sentGlobal": "{meeting, select, lesson {Sent to your bank once the card payments have cleared, about a week after each lesson, and at most once every {days, plural, one {# day} other {# days}}.} other {Sent to your bank once the card payments have cleared, about a week after each session, and at most once every {days, plural, one {# day} other {# days}}.}}",
+      "sentGlobalCountry": "{meeting, select, lesson {Sent to your bank in {country} once the card payments have cleared, about a week after each lesson, and at most once every {days, plural, one {# day} other {# days}}.} other {Sent to your bank in {country} once the card payments have cleared, about a week after each session, and at most once every {days, plural, one {# day} other {# days}}.}}",
+      "notBefore": "Not before {date}.",
+      "sentConnect": "{meeting, select, lesson {Sent within a day of each lesson ending, then paid to your bank by Stripe.} other {Sent within a day of each session ending, then paid to your bank by Stripe.}}"
+    },
+    "getting": {
+      "title": "Getting paid",
+      "badge": {
+        "on": "Payouts on",
+        "unfinished": "Setup not finished"
+      },
+      "fee": {
+        "label": "{brand}’s fee",
+        "of": "{meeting, select, lesson {of each lesson} other {of each session}}"
+      },
+      "paid": {
+        "label": "Paid",
+        "weekly": "Once a week",
+        "weeklyHow": "to your bank account",
+        "each": "{meeting, select, lesson {After each lesson} other {After each session}}",
+        "eachHow": "through Stripe"
+      },
+      "country": {
+        "label": "Country"
+      },
+      "notOn": "{meeting, select, lesson {Paid lessons are not switched on yet.} other {Paid sessions are not switched on yet.}}",
+      "stripeNeeds": "Stripe still needs who you are and the bank account to pay. Checking them can take a few minutes.",
+      "testMode": "Test mode: no real money moves, and test payouts do not make your public profile paid."
+    },
+    "lower": {
+      "title": "Lower your fee",
+      "earned": "Earned",
+      "progress": "{done} of {needed}",
+      "record": {
+        "title": "{points, plural, one {# point off for a clean record} other {# points off for a clean record}}",
+        "text": "{count, plural, one {# paid session and no disputed payment in the past year} other {# paid sessions and no disputed payment in the past year}}",
+        "disputed": "A payment was disputed"
+      },
+      "rating": {
+        "title": "{points, plural, one {# point off for a high rating} other {# points off for a high rating}}",
+        "text": "{count, plural, one {{rating} or higher from # paying client} other {{rating} or higher from # paying clients}}",
+        "progress": "{rating} from {done} of {needed}"
+      }
+    },
+    "rules": {
+      "title": "How payouts work",
+      "charged": "{client, select, student {A student’s card is charged when their booking is confirmed: at once, or when you approve the request, as you set in your hours. Until then it is only held.} other {A client’s card is charged when their booking is confirmed: at once, or when you approve the request, as you set in your hours. Until then it is only held.}}",
+      "shareNoAccount": "{meeting, select, lesson {Your share is sent after the lesson. How it reaches your bank depends on your country.} other {Your share is sent after the session. How it reaches your bank depends on your country.}}",
+      "shareGlobal": "{meeting, select, lesson {Your share is paid to your bank account at most once every {days, plural, one {# day} other {# days}}, for all lessons whose payment has cleared (about a week after each lesson). Stripe’s cost for the payout is taken from it once, and a payout waits until that cost is no more than a quarter of it.} other {Your share is paid to your bank account at most once every {days, plural, one {# day} other {# days}}, for all sessions whose payment has cleared (about a week after each session). Stripe’s cost for the payout is taken from it once, and a payout waits until that cost is no more than a quarter of it.}}",
+      "shareGlobalCost": "{meeting, select, lesson {Your share is paid to your bank account at most once every {days, plural, one {# day} other {# days}}, for all lessons whose payment has cleared (about a week after each lesson). Stripe’s cost for the payout, about {cost}, is taken from it once, and a payout waits until that cost is no more than a quarter of it.} other {Your share is paid to your bank account at most once every {days, plural, one {# day} other {# days}}, for all sessions whose payment has cleared (about a week after each session). Stripe’s cost for the payout, about {cost}, is taken from it once, and a payout waits until that cost is no more than a quarter of it.}}",
+      "shareConnect": "{meeting, select, lesson {Your share is sent within a day of the lesson ending, then paid to your bank by Stripe.} other {Your share is sent within a day of the session ending, then paid to your bank by Stripe.}}",
+      "cancel": "{client, select, student {A student can cancel up to {hours, plural, one {# hour} other {# hours}} before the start and gets the price back; the service fee stays. Later than that, you are still paid. If you cancel, they get everything back.} other {A client can cancel up to {hours, plural, one {# hour} other {# hours}} before the start and gets the price back; the service fee stays. Later than that, you are still paid. If you cancel, they get everything back.}}",
+      "direct": "{meeting, select, lesson {A lesson you set to be paid directly is not charged here and carries no fee.} other {A session you set to be paid directly is not charged here and carries no fee.}}",
+      "feeSet": "{client, select, student {The fee on a booking is set when the student sends the request and does not change afterwards.} other {The fee on a booking is set when the client sends the request and does not change afterwards.}}",
+      "minPrice": "{meeting, select, lesson {A paid lesson costs at least {price}, and only lessons at that price or more count towards a lower fee.} other {A paid session costs at least {price}, and only sessions at that price or more count towards a lower fee.}}",
+      "cardFees": "{client, select, student {Card fees are not taken from your share. The student pays a {fee} service fee on top of your price, shown before they book.} other {Card fees are not taken from your share. The client pays a {fee} service fee on top of your price, shown before they book.}}",
+      "stripeSetup": "Stripe handles the setup: you enter your identity and bank details on its pages, not here."
+    },
+    "history": {
+      "title": "Payouts to your bank",
+      "sessions": "{meeting, select, lesson {{count, plural, one {# lesson} other {# lessons}}} other {{count, plural, one {# session} other {# sessions}}}}",
+      "state": {
+        "paid": {
+          "label": "Paid"
+        },
+        "sent": {
+          "label": "On its way"
+        },
+        "prepared": {
+          "label": "Being prepared",
+          "note": "Waiting for the card payments to clear."
+        },
+        "noBank": {
+          "label": "Needs a bank account",
+          "note": "Add a bank account on Stripe and it will be sent."
+        },
+        "checked": {
+          "label": "Being checked",
+          "note": "We are looking at this payout. You don’t need to do anything."
+        },
+        "refused": {
+          "label": "Not accepted by your bank",
+          "note": "Check your bank details. It is sent again once they change."
+        }
+      },
+      "currency": "Amounts are in the currency {brand} holds them in; your bank receives them in your own."
+    }
+  },
+  "payoutActions": {
+    "toast": {
+      "country": {
+        "title": "Pick your country first",
+        "text": "Payouts are available in the countries on the list."
+      },
+      "failed": {
+        "title": "Couldn’t open Stripe",
+        "text": "Nothing changed. Try again in a moment."
+      },
+      "connection": {
+        "text": "Check your connection and try again."
+      }
+    },
+    "checking": "Stripe is checking your details. This page updates by itself, usually within a minute.",
+    "setup": {
+      "country": {
+        "label": "Country you are paid in",
+        "placeholder": "Choose a country",
+        "hint": "Where you live or your business is registered. It can’t be changed later."
+      },
+      "fee": "{meeting, select, lesson {{brand}’s fee is {percent} of the lesson price.} other {{brand}’s fee is {percent} of the session price.}}",
+      "global": "Your share is paid to your bank account once a week. Stripe charges about {cost} for each payout to {country}, taken from that payout.",
+      "connect": "{meeting, select, lesson {Your share is sent after each lesson.} other {Your share is sent after each session.}}",
+      "action": "Set up payouts"
+    },
+    "continue": "Continue on Stripe",
+    "dashboard": "Open Stripe dashboard",
+    "bank": "Change bank details"
+  },
+  "billing": {
+    "title": "Plan and billing",
+    "kicker": "Account",
+    "description": {
+      "subscribed": "You are on {plan}.",
+      "free": "You are on the free plan. {plan} is {price} / month.",
+      "notOffered": "Booking a lesson or a session costs nothing beyond its price. Plans are for people who take bookings."
+    },
+    "pastDue": "Your last payment did not go through. Update your card under Manage subscription to keep Pro.",
+    "yourPlan": "Your plan",
+    "active": "Active",
+    "perMonth": "{price} / month",
+    "renews": "Renews on <date></date>",
+    "ends": "Ends on <date></date>",
+    "getPro": "Get Pro for {price} a month",
+    "getPlan": "Get {plan}",
+    "payOnStripe": "Cancel any time. You pay on Stripe’s secure page.",
+    "notOnSale": "Pro is not on sale yet.",
+    "whoFor": "Pro is for people who take bookings. Booking others is free.",
+    "testMode": "Test mode: no real card is charged, and a test subscription does not change your public profile.",
+    "card": {
+      "title": "Card payments are separate from your plan",
+      "text": "A fee applies only to sessions paid by card through the site, on Free and on Pro alike. Anything paid to you directly has no fee.",
+      "action": "See payouts and your fee"
+    }
+  },
+  "billingActions": {
+    "toast": {
+      "subscribed": {
+        "title": "You already have Pro",
+        "text": "Reload this page to see your plan."
+      },
+      "failed": {
+        "title": "Couldn’t open billing",
+        "text": "Nothing was charged. Try again in a moment."
+      },
+      "connection": {
+        "text": "Check your connection and try again. Nothing was charged."
+      }
+    },
+    "manage": "Manage subscription",
+    "received": "Payment received. Your plan will update here in a moment."
+  }
+}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { ArrowRight, LoaderCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
@@ -10,6 +11,7 @@ import { useToast } from "@/hooks/use-toast"
 function useStripeRedirect() {
   const [pending, setPending] = useState(false)
   const { toast } = useToast()
+  const t = useTranslations("money")
 
   const go = async (path: string) => {
     setPending(true)
@@ -21,17 +23,17 @@ function useStripeRedirect() {
         return
       }
       toast({
-        title: body.error === "already-subscribed" ? "You already have Pro" : "Couldn't open billing",
+        title: body.error === "already-subscribed" ? t("billingActions.toast.subscribed.title") : t("billingActions.toast.failed.title"),
         description:
           body.error === "already-subscribed"
-            ? "Reload this page to see your plan."
-            : "Nothing was charged. Try again in a moment.",
+            ? t("billingActions.toast.subscribed.text")
+            : t("billingActions.toast.failed.text"),
         variant: "destructive",
       })
     } catch {
       toast({
-        title: "Couldn't open billing",
-        description: "Check your connection and try again. Nothing was charged.",
+        title: t("billingActions.toast.failed.title"),
+        description: t("billingActions.toast.connection.text"),
         variant: "destructive",
       })
     }
@@ -52,11 +54,12 @@ export function UpgradeButton({ label }: { label: string }) {
 }
 
 export function ManageButton() {
+  const t = useTranslations("money")
   const { pending, go } = useStripeRedirect()
   return (
     <Button variant="outline" disabled={pending} onClick={() => go("/api/billing/portal")}>
       {pending && <LoaderCircle className="animate-spin" aria-hidden />}
-      Manage subscription
+      {t("billingActions.manage")}
     </Button>
   )
 }
@@ -67,6 +70,7 @@ export function ManageButton() {
  */
 export function AwaitPlan() {
   const router = useRouter()
+  const t = useTranslations("money")
 
   useEffect(() => {
     let tries = 0
@@ -81,7 +85,7 @@ export function AwaitPlan() {
   return (
     <p role="status" className="flex items-center gap-2.5 rounded-lg bg-brand-soft p-3.5 text-sm text-brand-soft-foreground">
       <LoaderCircle className="size-4 shrink-0 animate-spin" aria-hidden />
-      Payment received. Your plan will update here in a moment.
+      {t("billingActions.received")}
     </p>
   )
 }

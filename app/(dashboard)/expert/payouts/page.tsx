@@ -1,4 +1,6 @@
+import type { Metadata } from "next"
 import { redirect } from "next/navigation"
+import { getTranslations } from "next-intl/server"
 import { Check, ChevronDown, TriangleAlert } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { getViewer } from "@/lib/viewer"
@@ -23,7 +25,8 @@ import {
   type FeeTerms,
   type PayoutCountry,
 } from "@/lib/payouts"
-import { plural } from "@/lib/format"
+import { dateLocale } from "@/lib/i18n"
+import { dashboardLocale } from "@/lib/i18n-server"
 import { Badge } from "@/components/ui/badge"
 import { AccountTabs } from "@/components/account-tabs"
 import { PageHeader } from "@/components/page-header"
@@ -36,9 +39,12 @@ import {
   PayoutSetup,
 } from "@/components/payout-actions"
 import { BRAND } from "@/lib/brand"
-import { fieldWords } from "@/lib/expert-field"
+import { fieldArgs } from "@/lib/expert-field"
 
-export const metadata = { title: "Payouts" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations({ locale: await dashboardLocale(), namespace: "money" })
+  return { title: t("payouts.title") }
+}
 
 interface PayoutRow {
   id: string
@@ -50,28 +56,36 @@ interface PayoutRow {
   created_at: string
 }
 
-/** Where a payout to the expert's bank stands, in words for the expert. */
-function payoutState(row: PayoutRow): { label: string; tone: "brand" | "warning" | "muted"; note?: string } {
-  if (row.status === "paid") return { label: "Paid", tone: "brand" }
-  if (row.status === "sent") return { label: "On its way", tone: "muted" }
+/**
+ * Where a payout to the expert's bank stands: the name its words for the
+ * expert are found by (`money.payouts.history.state.*`), and whether a note
+ * goes with the label.
+ */
+function payoutState(row: PayoutRow): {
+  label: "paid" | "sent" | "prepared" | "noBank" | "checked" | "refused"
+  tone: "brand" | "warning" | "muted"
+  note?: "prepared" | "noBank" | "checked" | "refused"
+} {
+  if (row.status === "paid") return { label: "paid", tone: "brand" }
+  if (row.status === "sent") return { label: "sent", tone: "muted" }
   if (row.status === "held") {
-    return { label: "Being checked", tone: "warning", note: "We are looking at this payout. You don't need to do anything." }
+    return { label: "checked", tone: "warning", note: "checked" }
   }
   switch (row.failure) {
     case null:
     case "waiting_for_funds":
-      return { label: "Being prepared", tone: "muted", note: "Waiting for the card payments to clear." }
+      return { label: "prepared", tone: "muted", note: "prepared" }
     case "no_bank_account":
-      return { label: "Needs a bank account", tone: "warning", note: "Add a bank account on Stripe and it will be sent." }
+      return { label: "noBank", tone: "warning", note: "noBank" }
     case "needs_review":
     case "mismatch":
     case "canceled":
-      return { label: "Being checked", tone: "warning", note: "We are looking at this payout. You don't need to do anything." }
+      return { label: "checked", tone: "warning", note: "checked" }
     default:
       return {
-        label: "Not accepted by your bank",
+        label: "refused",
         tone: "warning",
-        note: "Check your bank details. It is sent again once they change.",
+        note: "refused",
       }
   }
 }
@@ -90,7 +104,9 @@ export default async function ExpertPayoutsPage({
   if (profile?.role !== "expert") redirect("/")
 
   const { data: expert } = await supabase.from("expert_profiles").select("id, field").eq("user_id", user.id).single()
-  const words = fieldWords(expert?.field)
+  const { meeting, client } = fieldArgs(expert?.field)
+  const locale = await dashboardLocale()
+  const t = await getTranslations({ locale, namespace: "money" })
 
   const stripe = getStripe()
   const server = bookingServer()
@@ -187,22 +203,24 @@ export default async function ExpertPayoutsPage({
 
   // The fine print, kept out of the way in a block the expert can open.
   const rules = [
-    `A ${words.client}'s card is charged when their booking is confirmed: at once, or when you approve the request, as you set in your hours. Until then it is only held.`,
+    t("payouts.rules.charged", { client }),
     !account
-      ? `Your share is sent after the ${words.meeting}. How it reaches your bank depends on your country.`
+      ? t("payouts.rules.shareNoAccount", { meeting })
       : global
-        ? `Your share is paid to your bank account at most once every ${GLOBAL_PAYOUT_EVERY_DAYS} days, for all ${words.meeting}s whose payment has cleared (about a week after each ${words.meeting}). Stripe's cost for the payout${terms?.payout_fee_cents ? `, about ${formatCents(terms.payout_fee_cents)},` : ""} is taken from it once, and a payout waits until that cost is no more than a quarter of it.`
-        : `Your share is sent within a day of the ${words.meeting} ending, then paid to your bank by Stripe.`,
-    `A ${words.client} can cancel up to ${FREE_CANCEL_HOURS} hours before the start and gets the price back; the service fee stays. Later than that, you are still paid. If you cancel, they get everything back.`,
-    `A ${words.meeting} you set to be paid directly is not charged here and carries no fee.`,
-    `The fee on a booking is set when the ${words.client} sends the request and does not change afterwards.`,
+        ? terms?.payout_fee_cents
+          ? t("payouts.rules.shareGlobalCost", { meeting, days: GLOBAL_PAYOUT_EVERY_DAYS, cost: formatCents(terms.payout_fee_cents) })
+          : t("payouts.rules.shareGlobal", { meeting, days: GLOBAL_PAYOUT_EVERY_DAYS })
+        : t("payouts.rules.shareConnect", { meeting }),
+    t("payouts.rules.cancel", { client, hours: FREE_CANCEL_HOURS }),
+    t("payouts.rules.direct", { meeting }),
+    t("payouts.rules.feeSet", { client }),
     ...(terms
       ? [
-          `A paid ${words.meeting} costs at least ${formatCents(terms.min_price_cents)}, and only ${words.meeting}s at that price or more count towards a lower fee.`,
+          t("payouts.rules.minPrice", { meeting, price: formatCents(terms.min_price_cents) }),
         ]
       : []),
-    `Card fees are not taken from your share. The ${words.client} pays a ${formatCents(terms?.service_fee_cents ?? SERVICE_FEE_CENTS)} service fee on top of your price, shown before they book.`,
-    ...(account ? [] : ["Stripe handles the setup: you enter your identity and bank details on its pages, not here."]),
+    t("payouts.rules.cardFees", { client, fee: formatCents(terms?.service_fee_cents ?? SERVICE_FEE_CENTS) }),
+    ...(account ? [] : [t("payouts.rules.stripeSetup")]),
   ]
 
   // The fee in a few characters: "12.5%" (older terms also had a fixed part: "12.5% + $0.62").
@@ -214,14 +232,14 @@ export default async function ExpertPayoutsPage({
     <div className="space-y-6">
       <AccountTabs />
       <PageHeader
-        kicker="Account"
-        title="Payouts"
+        kicker={t("payouts.kicker")}
+        title={t("payouts.title")}
         description={
           active
             ? global
-              ? "You take paid bookings. Your share is paid to your bank account."
-              : `You take paid bookings. Your share is sent after each ${words.meeting}.`
-            : `Set up payouts to charge for your ${words.meeting}s. Until then, ${words.client}s book you free.`
+              ? t("payouts.description.global")
+              : t("payouts.description.connect", { meeting })
+            : t("payouts.description.off", { meeting, client })
         }
       />
 
@@ -230,17 +248,20 @@ export default async function ExpertPayoutsPage({
       {unreachable && (
         <p role="alert" className="flex items-start gap-2.5 rounded-lg bg-warning-soft p-3.5 text-sm text-warning-soft-foreground">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-          We couldn&apos;t reach Stripe just now, so this may be out of date. Reload in a moment.
+          {t("payouts.alert.unreachable")}
         </p>
       )}
 
       {active && noRate && (
         <p role="alert" className="flex items-start gap-2.5 rounded-lg bg-warning-soft p-3.5 text-sm text-warning-soft-foreground">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-          Nothing you offer is paid by card yet, so nothing is charged here.{" "}
-          <a href="/#offer" className="font-medium underline underline-offset-4">
-            Set a price by card
-          </a>
+          {t.rich("payouts.alert.noRate", {
+            link: (chunks) => (
+              <a href="/#offer" className="font-medium underline underline-offset-4">
+                {chunks}
+              </a>
+            ),
+          })}
         </p>
       )}
 
@@ -248,26 +269,40 @@ export default async function ExpertPayoutsPage({
       {active && (
         <section aria-labelledby="next-payout" className="max-w-2xl rounded-xl border bg-card p-6 sm:p-8">
           <h2 id="next-payout" className="type-overline">
-            Next payout
+            {t("payouts.next.title")}
           </h2>
           <p className="mt-1.5 font-heading text-[2.25rem] leading-none tabular-nums">{formatCents(waiting.cents)}</p>
           <p className="mt-2 text-sm text-muted-foreground">
             {waiting.sessions > 0
-              ? `Your share of ${plural(waiting.sessions, words.meeting)}${bankCostCents ? `, less about ${formatCents(bankCostCents)} that the bank transfer costs` : ""}.`
-              : `Nothing is waiting to be sent. Your share of a ${words.meeting} paid by card shows here once it is over.`}
+              ? bankCostCents
+                ? t("payouts.next.shareLessCost", { meeting, count: waiting.sessions, cost: formatCents(bankCostCents) })
+                : t("payouts.next.share", { meeting, count: waiting.sessions })
+              : t("payouts.next.nothing", { meeting })}
           </p>
           {waiting.laterSessions > 0 && (
             <p className="mt-1 text-sm text-muted-foreground">
-              {formatCents(waiting.laterCents)} more is paid for {plural(waiting.laterSessions, words.meeting)} still to come, and joins once {waiting.laterSessions === 1 ? "it is" : "they are"} over.
+              {t("payouts.next.later", { meeting, count: waiting.laterSessions, amount: formatCents(waiting.laterCents) })}
             </p>
           )}
           {waiting.sessions > 0 && (
             <p className="mt-3 text-[0.8125rem] leading-5 text-muted-foreground">
-              {global
-                ? `Sent to your bank${country ? ` in ${country}` : ""} once the card payments have cleared, about a week after each ${words.meeting}, and at most once every ${GLOBAL_PAYOUT_EVERY_DAYS} days.${
-                    notBefore ? ` Not before ${notBefore.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}.` : ""
-                  }`
-                : `Sent within a day of each ${words.meeting} ending, then paid to your bank by Stripe.`}
+              {global ? (
+                <>
+                  {country
+                    ? t("payouts.next.sentGlobalCountry", { meeting, country, days: GLOBAL_PAYOUT_EVERY_DAYS })
+                    : t("payouts.next.sentGlobal", { meeting, days: GLOBAL_PAYOUT_EVERY_DAYS })}
+                  {notBefore && (
+                    <>
+                      {" "}
+                      {t("payouts.next.notBefore", {
+                        date: notBefore.toLocaleDateString(dateLocale(locale), { day: "numeric", month: "short", timeZone: "UTC" }),
+                      })}
+                    </>
+                  )}
+                </>
+              ) : (
+                t("payouts.next.sentConnect", { meeting })
+              )}
             </p>
           )}
         </section>
@@ -275,27 +310,29 @@ export default async function ExpertPayoutsPage({
 
       <section className="panel-action max-w-2xl p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="type-h2">Getting paid</h2>
-          {account && <Badge variant={active ? "brand" : "warning"}>{active ? "Payouts on" : "Setup not finished"}</Badge>}
+          <h2 className="type-h2">{t("payouts.getting.title")}</h2>
+          {account && (
+            <Badge variant={active ? "brand" : "warning"}>{active ? t("payouts.getting.badge.on") : t("payouts.getting.badge.unfinished")}</Badge>
+          )}
         </div>
 
         {/* The three facts that matter, as figures */}
         {account && feeFigure && (
           <dl className="mt-5 grid gap-x-8 gap-y-4 text-sm sm:grid-cols-3">
             <div>
-              <dt className="type-overline">{BRAND.name}&apos;s fee</dt>
+              <dt className="type-overline">{t("payouts.getting.fee.label", { brand: BRAND.name })}</dt>
               <dd className="type-figure mt-1.5">{feeFigure}</dd>
-              <dd className="text-[0.8125rem] leading-5 text-muted-foreground">of each {words.meeting}</dd>
+              <dd className="text-[0.8125rem] leading-5 text-muted-foreground">{t("payouts.getting.fee.of", { meeting })}</dd>
             </div>
             <div>
-              <dt className="type-overline">Paid</dt>
-              <dd className="mt-1.5 font-medium">{global ? "Once a week" : `After each ${words.meeting}`}</dd>
+              <dt className="type-overline">{t("payouts.getting.paid.label")}</dt>
+              <dd className="mt-1.5 font-medium">{global ? t("payouts.getting.paid.weekly") : t("payouts.getting.paid.each", { meeting })}</dd>
               <dd className="text-[0.8125rem] leading-5 text-muted-foreground">
-                {global ? "to your bank account" : "through Stripe"}
+                {global ? t("payouts.getting.paid.weeklyHow") : t("payouts.getting.paid.eachHow")}
               </dd>
             </div>
             <div>
-              <dt className="type-overline">Country</dt>
+              <dt className="type-overline">{t("payouts.getting.country.label")}</dt>
               <dd className="mt-1.5 font-medium">{country}</dd>
             </div>
           </dl>
@@ -303,9 +340,9 @@ export default async function ExpertPayoutsPage({
 
         <div className="mt-6">
           {!configured ? (
-            <p className="text-sm text-muted-foreground">Paid {words.meeting}s are not switched on yet.</p>
+            <p className="text-sm text-muted-foreground">{t("payouts.getting.notOn", { meeting })}</p>
           ) : !account ? (
-            <PayoutSetup countries={countries} feeBps={terms?.bps ?? 1250} meeting={words.meeting} />
+            <PayoutSetup countries={countries} feeBps={terms?.bps ?? 1250} meeting={meeting} />
           ) : active ? (
             global ? (
               <PayoutBankButton />
@@ -316,7 +353,7 @@ export default async function ExpertPayoutsPage({
             <div className="space-y-3">
               <PayoutContinue />
               <p className="max-w-prose text-sm text-muted-foreground">
-                Stripe still needs who you are and the bank account to pay. Checking them can take a few minutes.
+                {t("payouts.getting.stripeNeeds")}
               </p>
             </div>
           )}
@@ -324,7 +361,7 @@ export default async function ExpertPayoutsPage({
 
         {configured && !livemode && (
           <p className="mt-5 border-t pt-4 text-[0.8125rem] text-muted-foreground">
-            Test mode: no real money moves, and test payouts do not make your public profile paid.
+            {t("payouts.getting.testMode")}
           </p>
         )}
       </section>
@@ -333,48 +370,55 @@ export default async function ExpertPayoutsPage({
       {terms && (
         <section className="max-w-2xl" aria-labelledby="lower-fee">
           <h2 id="lower-fee" className="type-h3 mb-3">
-            Lower your fee
+            {t("payouts.lower.title")}
           </h2>
           <ul className="row-list">
             <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 p-4 text-sm">
               <div className="min-w-0">
-                <p className="font-medium">{terms.record.bps / 100} points off for a clean record</p>
+                <p className="font-medium">{t("payouts.lower.record.title", { points: terms.record.bps / 100 })}</p>
                 <p className="text-[0.8125rem] leading-5 text-muted-foreground">
-                  {terms.record.needed} paid sessions and no disputed payment in the past year
+                  {t("payouts.lower.record.text", { count: terms.record.needed })}
                 </p>
               </div>
               {terms.record.earned ? (
                 <Badge variant="brand">
                   <Check aria-hidden />
-                  Earned
+                  {t("payouts.lower.earned")}
                 </Badge>
               ) : (
                 <p className="tabular-nums text-muted-foreground">
                   {terms.record.disputed
-                    ? "A payment was disputed"
-                    : `${Math.min(terms.record.sessions, terms.record.needed)} of ${terms.record.needed}`}
+                    ? t("payouts.lower.record.disputed")
+                    : t("payouts.lower.progress", {
+                        done: String(Math.min(terms.record.sessions, terms.record.needed)),
+                        needed: String(terms.record.needed),
+                      })}
                 </p>
               )}
             </li>
             <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 p-4 text-sm">
               <div className="min-w-0">
                 <p className="font-medium">
-                  {terms.rating.bps / 100} {terms.rating.bps === 100 ? "point" : "points"} off for a high rating
+                  {t("payouts.lower.rating.title", { points: terms.rating.bps / 100 })}
                 </p>
                 <p className="text-[0.8125rem] leading-5 text-muted-foreground">
-                  {terms.rating.min_rating} or higher from {terms.rating.min_reviews} paying clients
+                  {t("payouts.lower.rating.text", { rating: terms.rating.min_rating, count: terms.rating.min_reviews })}
                 </p>
               </div>
               {terms.rating.earned ? (
                 <Badge variant="brand">
                   <Check aria-hidden />
-                  Earned
+                  {t("payouts.lower.earned")}
                 </Badge>
               ) : (
                 <p className="tabular-nums text-muted-foreground">
                   {terms.rating.reviews > 0
-                    ? `${Number(terms.rating.rating).toFixed(1)} from ${Math.min(terms.rating.reviews, terms.rating.min_reviews)} of ${terms.rating.min_reviews}`
-                    : `0 of ${terms.rating.min_reviews}`}
+                    ? t("payouts.lower.rating.progress", {
+                        rating: Number(terms.rating.rating).toFixed(1),
+                        done: String(Math.min(terms.rating.reviews, terms.rating.min_reviews)),
+                        needed: String(terms.rating.min_reviews),
+                      })
+                    : t("payouts.lower.progress", { done: "0", needed: String(terms.rating.min_reviews) })}
                 </p>
               )}
             </li>
@@ -384,7 +428,7 @@ export default async function ExpertPayoutsPage({
 
       <details className="group max-w-2xl rounded-xl border bg-card">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl p-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-          How payouts work
+          {t("payouts.rules.title")}
           <ChevronDown className="size-4 text-muted-foreground transition-transform duration-150 group-open:rotate-180" aria-hidden />
         </summary>
         <ul className="space-y-2.5 border-t p-4">
@@ -399,7 +443,7 @@ export default async function ExpertPayoutsPage({
 
       {global && history.length > 0 && (
         <section className="max-w-2xl rounded-xl border bg-card p-6 sm:p-8">
-          <h2 className="type-h2">Payouts to your bank</h2>
+          <h2 className="type-h2">{t("payouts.history.title")}</h2>
           <ul className="mt-4 divide-y">
             {history.map((row) => {
               const state = payoutState(row)
@@ -408,19 +452,19 @@ export default async function ExpertPayoutsPage({
                   <div>
                     <p className="font-medium tabular-nums">{formatCurrency(row.amount_cents, row.currency)}</p>
                     <p className="text-muted-foreground">
-                      {new Date(row.created_at).toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}
+                      {new Date(row.created_at).toLocaleDateString(dateLocale(locale, "en-US"), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}
                       {" · "}
-                      {plural(row.sessions, words.meeting)}
+                      {t("payouts.history.sessions", { meeting, count: row.sessions })}
                     </p>
-                    {state.note && <p className="mt-1 max-w-prose text-muted-foreground">{state.note}</p>}
+                    {state.note && <p className="mt-1 max-w-prose text-muted-foreground">{t(`payouts.history.state.${state.note}.note`)}</p>}
                   </div>
-                  <Badge variant={state.tone}>{state.label}</Badge>
+                  <Badge variant={state.tone}>{t(`payouts.history.state.${state.label}.label`)}</Badge>
                 </li>
               )
             })}
           </ul>
           <p className="mt-4 text-[0.8125rem] leading-5 text-muted-foreground">
-            Amounts are in the currency {BRAND.name} holds them in; your bank receives them in your own.
+            {t("payouts.history.currency", { brand: BRAND.name })}
           </p>
         </section>
       )}
