@@ -92,5 +92,11 @@
     "ranOutSubject": "你发给{name}的请求已过期",
     "ranOutHeading": "你发给{name}的请求已过期",
     "another": "你可以在对方的预约页面上另选时间。"
+  },
+  "message": {
+    "subject": "新消息：{name}给你发来了消息",
+    "heading": "{name}给你发来了消息",
+    "line": "打开你的预约，即可阅读并回复这条消息。",
+    "button": "查看消息"
   }
 }

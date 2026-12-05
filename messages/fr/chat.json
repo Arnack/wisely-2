@@ -1,0 +1,30 @@
+{
+  "title": "Messages",
+  "with": "Messages avec {name}",
+  "open": "Messages",
+  "openNew": "{count, plural, one {Messages · # nouveau} other {Messages · # nouveaux}}",
+  "unread": "{count, plural, one {# message non lu} other {# messages non lus}}",
+  "empty": {
+    "expert": "{client, select, student {Aucun message pour l’instant. Ce que vous écrivez ici, votre élève le lit sur la page de sa réservation.} other {Aucun message pour l’instant. Ce que vous écrivez ici, votre client le lit sur la page de sa réservation.}}",
+    "client": "Aucun message pour l’instant. Écrivez à {name} pour toute question sur votre réservation.",
+    "clientNoName": "{pro, select, tutor {Aucun message pour l’instant. Écrivez à votre professeur pour toute question sur votre réservation.} coach {Aucun message pour l’instant. Écrivez à votre coach pour toute question sur votre réservation.} consultant {Aucun message pour l’instant. Écrivez à votre consultant pour toute question sur votre réservation.} other {Aucun message pour l’instant. Écrivez à votre expert pour toute question sur votre réservation.}}"
+  },
+  "placeholder": "Écrivez un message…",
+  "send": "Envoyer",
+  "sending": "Envoi…",
+  "seen": "Vu",
+  "loading": "Chargement de la conversation…",
+  "failedLoad": "Impossible de charger la conversation.",
+  "hint": "Entrée pour envoyer, Maj+Entrée pour aller à la ligne.",
+  "linkScope": "Cette page affiche uniquement les messages liés à cette réservation.",
+  "closed": "Les messages s’ouvrent une fois la réservation faite.",
+  "noBooking": "{client, select, student {Cet élève n’a pas encore de réservation avec vous : il n’aurait nulle part où lire un message.} other {Ce client n’a pas encore de réservation avec vous : il n’aurait nulle part où lire un message.}}",
+  "error": {
+    "title": "Impossible d’envoyer le message",
+    "invalid": "Un message compte de 1 à 2 000 caractères.",
+    "limit": "Cela fait beaucoup de messages d’un coup. Réessayez dans quelques minutes.",
+    "closed": "Les messages s’ouvrent une fois la réservation faite.",
+    "forbidden": "Vous n’avez pas accès à cette conversation.",
+    "failed": "L’envoi n’a pas abouti. Réessayez dans un instant."
+  }
+}

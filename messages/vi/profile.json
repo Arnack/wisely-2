@@ -188,6 +188,27 @@
         "title": "Không lưu được trang của bạn",
         "text": "Chưa có gì thay đổi. Hãy thử lại sau giây lát."
       }
+    },
+    "reviews": {
+      "label": "Hiển thị đánh giá trên trang của bạn",
+      "on": "{client, select, student {Điểm đánh giá của bạn và những gì học viên viết hiển thị trên trang của bạn và trong danh bạ.} other {Điểm đánh giá của bạn và những gì khách hàng viết hiển thị trên trang của bạn và trong danh bạ.}}",
+      "off": "{client, select, student {Điểm đánh giá và các bài đánh giá không hiển thị trên trang của bạn cũng như trong danh bạ. Học viên vẫn có thể gửi đánh giá, và bạn vẫn thấy điểm đánh giá của mình trong lịch làm việc.} other {Điểm đánh giá và các bài đánh giá không hiển thị trên trang của bạn cũng như trong danh bạ. Khách hàng vẫn có thể gửi đánh giá, và bạn vẫn thấy điểm đánh giá của mình trong lịch làm việc.}}",
+      "needsPro": "Ẩn đánh giá thuộc gói Pro. <link>Xem Pro</link>"
+    },
+    "photo": {
+      "upload": "Tải ảnh lên",
+      "change": "Đổi ảnh",
+      "remove": "Xóa",
+      "uploading": "Đang tải lên…",
+      "hint": "Ảnh chụp rõ khuôn mặt bạn là tốt nhất. Ảnh được cắt thành hình vuông và thu nhỏ trước khi gửi đi, nên bạn cứ dùng ảnh chụp thẳng từ điện thoại.",
+      "saved": "Đã cập nhật ảnh",
+      "removed": "Đã xóa ảnh",
+      "failed": {
+        "title": "Không đổi được ảnh",
+        "unreadable": "Tệp đó không phải là ảnh mà trình duyệt này mở được. Hãy thử tệp JPEG hoặc PNG.",
+        "encode": "Không thu nhỏ được ảnh đến mức cần thiết. Hãy thử ảnh khác.",
+        "upload": "Chưa có gì thay đổi. Hãy thử lại sau giây lát."
+      }
     }
   },
   "settings": {

@@ -188,6 +188,27 @@
         "title": "Não foi possível salvar seu perfil",
         "text": "Nada mudou. Tente de novo em instantes."
       }
+    },
+    "reviews": {
+      "label": "Mostrar avaliações na sua página",
+      "on": "{client, select, student {Sua nota e o que os alunos escreveram aparecem na sua página e no diretório.} other {Sua nota e o que os clientes escreveram aparecem na sua página e no diretório.}}",
+      "off": "{client, select, student {Sua nota e suas avaliações ficam fora da sua página e do diretório. Os alunos ainda podem deixar uma avaliação, e você continua vendo sua nota na sua agenda.} other {Sua nota e suas avaliações ficam fora da sua página e do diretório. Os clientes ainda podem deixar uma avaliação, e você continua vendo sua nota na sua agenda.}}",
+      "needsPro": "Ocultar avaliações faz parte do Pro. <link>Ver o Pro</link>"
+    },
+    "photo": {
+      "upload": "Enviar foto",
+      "change": "Alterar foto",
+      "remove": "Remover",
+      "uploading": "Enviando…",
+      "hint": "Uma foto do seu rosto funciona melhor. Ela é cortada em um quadrado e reduzida antes do envio, então uma foto direto do celular serve.",
+      "saved": "Foto atualizada",
+      "removed": "Foto removida",
+      "failed": {
+        "title": "Não foi possível alterar a foto",
+        "unreadable": "Esse arquivo não é uma imagem que este navegador consiga abrir. Tente um JPEG ou um PNG.",
+        "encode": "Não foi possível reduzir a imagem o suficiente. Tente outra.",
+        "upload": "Nada mudou. Tente de novo em instantes."
+      }
     }
   },
   "settings": {

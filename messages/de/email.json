@@ -92,5 +92,11 @@
     "ranOutSubject": "Deine Anfrage ist abgelaufen, bevor {name} antworten konnte",
     "ranOutHeading": "Deine Anfrage ist abgelaufen, bevor {name} antworten konnte",
     "another": "Auf der Buchungsseite kannst du eine andere Zeit wählen."
+  },
+  "message": {
+    "subject": "Neue Nachricht: {name} hat dir geschrieben",
+    "heading": "{name} hat dir geschrieben",
+    "line": "Öffne deine Buchung, um die Nachricht zu lesen und darauf zu antworten.",
+    "button": "Nachricht lesen"
   }
 }

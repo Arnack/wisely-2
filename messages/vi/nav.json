@@ -9,7 +9,8 @@
     "find": "Tìm gia sư",
     "findShort": "Tìm",
     "bookings": "Lịch hẹn của tôi",
-    "bookingsShort": "Lịch hẹn"
+    "bookingsShort": "Lịch hẹn",
+    "unread": "{count, plural, other {# tin nhắn chưa đọc}}"
   },
   "account": {
     "menu": "Menu tài khoản",

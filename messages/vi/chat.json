@@ -1,0 +1,30 @@
+{
+  "title": "Tin nhắn",
+  "with": "Tin nhắn với {name}",
+  "open": "Tin nhắn",
+  "openNew": "{count, plural, other {Tin nhắn · # mới}}",
+  "unread": "{count, plural, other {# tin nhắn chưa đọc}}",
+  "empty": {
+    "expert": "{client, select, student {Chưa có tin nhắn nào. Những gì bạn viết ở đây, học viên của bạn sẽ đọc trên trang lịch hẹn của họ.} other {Chưa có tin nhắn nào. Những gì bạn viết ở đây, khách hàng của bạn sẽ đọc trên trang lịch hẹn của họ.}}",
+    "client": "Chưa có tin nhắn nào. Hãy hỏi {name} bất cứ điều gì về lịch hẹn của bạn.",
+    "clientNoName": "{pro, select, tutor {Chưa có tin nhắn nào. Hãy hỏi gia sư bất cứ điều gì về lịch hẹn của bạn.} coach {Chưa có tin nhắn nào. Hãy hỏi huấn luyện viên bất cứ điều gì về lịch hẹn của bạn.} consultant {Chưa có tin nhắn nào. Hãy hỏi chuyên gia tư vấn bất cứ điều gì về lịch hẹn của bạn.} other {Chưa có tin nhắn nào. Hãy hỏi chuyên gia bất cứ điều gì về lịch hẹn của bạn.}}"
+  },
+  "placeholder": "Viết tin nhắn…",
+  "send": "Gửi",
+  "sending": "Đang gửi…",
+  "seen": "Đã xem",
+  "loading": "Đang tải tin nhắn…",
+  "failedLoad": "Không tải được tin nhắn.",
+  "hint": "Enter để gửi. Shift+Enter để xuống dòng.",
+  "linkScope": "Trang này chỉ hiển thị tin nhắn về lịch hẹn này.",
+  "closed": "Tin nhắn sẽ mở khi lịch hẹn đã được đặt.",
+  "noBooking": "{client, select, student {Học viên này chưa có lịch hẹn nào với bạn, nên họ chưa có nơi nào để đọc tin nhắn.} other {Khách hàng này chưa có lịch hẹn nào với bạn, nên họ chưa có nơi nào để đọc tin nhắn.}}",
+  "error": {
+    "title": "Không gửi được tin nhắn",
+    "invalid": "Tin nhắn dài từ 1 đến 2.000 ký tự.",
+    "limit": "Bạn đã gửi quá nhiều tin nhắn cùng lúc. Hãy thử lại sau vài phút.",
+    "closed": "Tin nhắn sẽ mở khi lịch hẹn đã được đặt.",
+    "forbidden": "Bạn không có quyền xem các tin nhắn này.",
+    "failed": "Tin nhắn chưa được gửi. Hãy thử lại sau giây lát."
+  }
+}

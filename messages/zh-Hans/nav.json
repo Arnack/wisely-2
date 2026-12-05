@@ -9,7 +9,8 @@
     "find": "找老师",
     "findShort": "查找",
     "bookings": "我的预约",
-    "bookingsShort": "预约"
+    "bookingsShort": "预约",
+    "unread": "{count, plural, other {# 条未读消息}}"
   },
   "account": {
     "menu": "账号菜单",

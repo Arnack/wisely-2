@@ -188,6 +188,27 @@
         "title": "No se pudo guardar tu perfil",
         "text": "No cambió nada. Inténtalo de nuevo en un momento."
       }
+    },
+    "reviews": {
+      "label": "Mostrar reseñas en tu página",
+      "on": "{client, select, student {Tu calificación y lo que escribieron tus estudiantes se muestran en tu página y en el directorio.} other {Tu calificación y lo que escribieron tus clientes se muestran en tu página y en el directorio.}}",
+      "off": "{client, select, student {Tu calificación y tus reseñas no se muestran en tu página ni en el directorio. Tus estudiantes aún pueden dejar una reseña, y tú sigues viendo tu calificación en tu agenda.} other {Tu calificación y tus reseñas no se muestran en tu página ni en el directorio. Tus clientes aún pueden dejar una reseña, y tú sigues viendo tu calificación en tu agenda.}}",
+      "needsPro": "Ocultar las reseñas es parte de Pro. <link>Ver Pro</link>"
+    },
+    "photo": {
+      "upload": "Subir foto",
+      "change": "Cambiar foto",
+      "remove": "Quitar",
+      "uploading": "Subiendo…",
+      "hint": "Lo mejor es una foto de tu cara. Se recorta en un cuadrado y se reduce antes de enviarse, así que sirve una foto tal como sale de tu teléfono.",
+      "saved": "Foto actualizada",
+      "removed": "Foto quitada",
+      "failed": {
+        "title": "No se pudo cambiar la foto",
+        "unreadable": "Ese archivo no es una imagen que este navegador pueda abrir. Prueba con un JPEG o un PNG.",
+        "encode": "No se pudo reducir la imagen lo suficiente. Prueba con otra.",
+        "upload": "No cambió nada. Inténtalo de nuevo en un momento."
+      }
     }
   },
   "settings": {

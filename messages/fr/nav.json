@@ -9,7 +9,8 @@
     "find": "Trouver un professeur",
     "findShort": "Trouver",
     "bookings": "Mes réservations",
-    "bookingsShort": "Réservations"
+    "bookingsShort": "Réservations",
+    "unread": "{count, plural, one {# message non lu} other {# messages non lus}}"
   },
   "account": {
     "menu": "Menu du compte",

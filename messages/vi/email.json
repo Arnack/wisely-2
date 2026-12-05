@@ -92,5 +92,11 @@
     "ranOutSubject": "Yêu cầu gửi đến {name} đã hết hạn",
     "ranOutHeading": "Yêu cầu gửi đến {name} đã hết hạn",
     "another": "Bạn có thể chọn giờ khác trên trang đặt lịch của họ."
+  },
+  "message": {
+    "subject": "Tin nhắn mới từ {name}",
+    "heading": "{name} đã gửi tin nhắn cho bạn",
+    "line": "Hãy mở lịch hẹn của bạn để đọc và trả lời tin nhắn.",
+    "button": "Đọc tin nhắn"
   }
 }

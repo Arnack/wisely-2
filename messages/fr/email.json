@@ -92,5 +92,11 @@
     "ranOutSubject": "Votre demande à {name} a expiré",
     "ranOutHeading": "Votre demande à {name} a expiré",
     "another": "Vous pouvez choisir un autre créneau sur sa page de réservation."
+  },
+  "message": {
+    "subject": "Nouveau message : {name} vous a écrit",
+    "heading": "{name} vous a écrit",
+    "line": "Ouvrez votre réservation pour lire le message et y répondre.",
+    "button": "Lire le message"
   }
 }

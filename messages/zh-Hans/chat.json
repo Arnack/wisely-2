@@ -1,0 +1,30 @@
+{
+  "title": "消息",
+  "with": "与{name}的消息",
+  "open": "消息",
+  "openNew": "{count, plural, other {消息 · # 条新消息}}",
+  "unread": "{count, plural, other {# 条未读消息}}",
+  "empty": {
+    "expert": "{client, select, student {还没有消息。你在这里写的内容，学生会在自己的预约详情页上读到。} other {还没有消息。你在这里写的内容，客户会在自己的预约详情页上读到。}}",
+    "client": "还没有消息。关于这次预约，有什么想问的都可以问{name}。",
+    "clientNoName": "{pro, select, tutor {还没有消息。关于这次预约，有什么想问的都可以问你的老师。} coach {还没有消息。关于这次预约，有什么想问的都可以问你的教练。} consultant {还没有消息。关于这次预约，有什么想问的都可以问你的顾问。} other {还没有消息。关于这次预约，有什么想问的都可以问你的专家。}}"
+  },
+  "placeholder": "输入消息…",
+  "send": "发送",
+  "sending": "正在发送…",
+  "seen": "已读",
+  "loading": "正在加载对话…",
+  "failedLoad": "无法加载对话。",
+  "hint": "按 Enter 发送，按 Shift+Enter 换行。",
+  "linkScope": "这个页面只显示与这次预约有关的消息。",
+  "closed": "完成预约后，才能发消息。",
+  "noBooking": "{client, select, student {这位学生和你之间还没有预约，所以对方没有地方可以读到消息。} other {这位客户和你之间还没有预约，所以对方没有地方可以读到消息。}}",
+  "error": {
+    "title": "无法发送消息",
+    "invalid": "消息长度应为 1 到 2000 个字符。",
+    "limit": "一下子发的消息太多了。请过几分钟再试。",
+    "closed": "完成预约后，才能发消息。",
+    "forbidden": "你无法查看这段对话。",
+    "failed": "没有发送成功。请稍后再试。"
+  }
+}

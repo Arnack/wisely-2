@@ -9,7 +9,8 @@
     "find": "หาติวเตอร์",
     "findShort": "ค้นหา",
     "bookings": "การจองของฉัน",
-    "bookingsShort": "การจอง"
+    "bookingsShort": "การจอง",
+    "unread": "{count, plural, other {ยังไม่ได้อ่าน # ข้อความ}}"
   },
   "account": {
     "menu": "เมนูบัญชี",

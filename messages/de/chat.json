@@ -1,0 +1,30 @@
+{
+  "title": "Nachrichten",
+  "with": "Nachrichten: {name}",
+  "open": "Nachrichten",
+  "openNew": "{count, plural, one {Nachrichten · # neu} other {Nachrichten · # neu}}",
+  "unread": "{count, plural, one {# ungelesene Nachricht} other {# ungelesene Nachrichten}}",
+  "empty": {
+    "expert": "{client, select, student {Noch keine Nachrichten. Was du hier schreibst, liest dein Gegenüber auf der Seite der Buchung.} other {Noch keine Nachrichten. Was du hier schreibst, liest dein Gegenüber auf der Seite der Buchung.}}",
+    "client": "Noch keine Nachrichten. Hast du Fragen zu deiner Buchung? {name} liest, was du hier schreibst.",
+    "clientNoName": "{pro, select, tutor {Noch keine Nachrichten. Hast du Fragen zu deiner Buchung? Deine Lehrkraft liest, was du hier schreibst.} coach {Noch keine Nachrichten. Hast du Fragen zu deiner Buchung? Dein Coach liest, was du hier schreibst.} consultant {Noch keine Nachrichten. Hast du Fragen zu deiner Buchung? Deine Beratung liest, was du hier schreibst.} other {Noch keine Nachrichten. Hast du Fragen zu deiner Buchung? Dein Profi liest, was du hier schreibst.}}"
+  },
+  "placeholder": "Nachricht schreiben…",
+  "send": "Senden",
+  "sending": "Wird gesendet…",
+  "seen": "Gelesen",
+  "loading": "Unterhaltung wird geladen…",
+  "failedLoad": "Die Unterhaltung konnte nicht geladen werden.",
+  "hint": "Enter sendet. Umschalt+Enter beginnt eine neue Zeile.",
+  "linkScope": "Diese Seite zeigt nur die Nachrichten zu dieser Buchung.",
+  "closed": "Nachrichten sind möglich, sobald gebucht ist.",
+  "noBooking": "{client, select, student {Diese Person hat noch keine Buchung bei dir. Eine Nachricht könnte sie also nirgends lesen.} other {Diese Person hat noch keine Buchung bei dir. Eine Nachricht könnte sie also nirgends lesen.}}",
+  "error": {
+    "title": "Die Nachricht konnte nicht gesendet werden",
+    "invalid": "Eine Nachricht hat 1 bis 2000 Zeichen.",
+    "limit": "Das sind viele Nachrichten auf einmal. Versuch es in ein paar Minuten noch einmal.",
+    "closed": "Nachrichten sind möglich, sobald gebucht ist.",
+    "forbidden": "Auf diese Unterhaltung hast du keinen Zugriff.",
+    "failed": "Das hat nicht geklappt. Versuch es gleich noch einmal."
+  }
+}

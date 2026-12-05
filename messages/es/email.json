@@ -92,5 +92,11 @@
     "ranOutSubject": "Tu solicitud a {name} venció",
     "ranOutHeading": "Tu solicitud a {name} venció",
     "another": "Puedes elegir otro horario en su página de reservas."
+  },
+  "message": {
+    "subject": "Mensaje nuevo: {name} te escribió",
+    "heading": "{name} te escribió",
+    "line": "Abre tu reserva para leer el mensaje y responder.",
+    "button": "Leer el mensaje"
   }
 }

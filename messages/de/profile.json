@@ -188,6 +188,27 @@
         "title": "Dein Profil konnte nicht gespeichert werden",
         "text": "Nichts hat sich geändert. Versuch es gleich noch einmal."
       }
+    },
+    "reviews": {
+      "label": "Bewertungen auf deiner Seite zeigen",
+      "on": "{client, select, student {Deine Seite und das Verzeichnis zeigen deine Bewertung und was deine Lernenden geschrieben haben.} other {Deine Seite und das Verzeichnis zeigen deine Bewertung und was deine Kundschaft geschrieben hat.}}",
+      "off": "{client, select, student {Deine Seite und das Verzeichnis zeigen weder deine Bewertung noch was deine Lernenden geschrieben haben. Lernende können dich trotzdem bewerten, und du siehst deine Bewertung weiterhin in deinem Kalender.} other {Deine Seite und das Verzeichnis zeigen weder deine Bewertung noch was deine Kundschaft geschrieben hat. Deine Kundschaft kann dich trotzdem bewerten, und du siehst deine Bewertung weiterhin in deinem Kalender.}}",
+      "needsPro": "Bewertungen auszublenden gehört zu Pro. <link>Pro ansehen</link>"
+    },
+    "photo": {
+      "upload": "Foto hochladen",
+      "change": "Foto ändern",
+      "remove": "Entfernen",
+      "uploading": "Wird hochgeladen…",
+      "hint": "Am besten ein Foto von deinem Gesicht. Es wird vor dem Hochladen quadratisch zugeschnitten und verkleinert. Ein Foto direkt vom Handy ist also völlig in Ordnung.",
+      "saved": "Foto aktualisiert",
+      "removed": "Foto entfernt",
+      "failed": {
+        "title": "Das Foto konnte nicht geändert werden",
+        "unreadable": "Diese Datei ist kein Bild, das dieser Browser öffnen kann. Versuch es mit einem JPEG oder PNG.",
+        "encode": "Das Bild ließ sich nicht klein genug machen. Versuch es mit einem anderen.",
+        "upload": "Nichts hat sich geändert. Versuch es gleich noch einmal."
+      }
     }
   },
   "settings": {

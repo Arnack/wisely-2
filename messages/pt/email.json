@@ -92,5 +92,11 @@
     "ranOutSubject": "Sua solicitação para {name} expirou",
     "ranOutHeading": "Sua solicitação para {name} expirou",
     "another": "Você pode escolher outro horário na mesma página de reservas."
+  },
+  "message": {
+    "subject": "Nova mensagem: {name} escreveu para você",
+    "heading": "{name} escreveu para você",
+    "line": "Abra a sua reserva para ler a mensagem e responder.",
+    "button": "Ler a mensagem"
   }
 }

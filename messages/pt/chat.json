@@ -1,0 +1,30 @@
+{
+  "title": "Mensagens",
+  "with": "Mensagens com {name}",
+  "open": "Mensagens",
+  "openNew": "{count, plural, one {Mensagens · # nova} other {Mensagens · # novas}}",
+  "unread": "{count, plural, one {# mensagem não lida} other {# mensagens não lidas}}",
+  "empty": {
+    "expert": "{client, select, student {Nenhuma mensagem ainda. O que você escreve aqui, seu aluno lê na página da reserva.} other {Nenhuma mensagem ainda. O que você escreve aqui, seu cliente lê na página da reserva.}}",
+    "client": "Nenhuma mensagem ainda. Pergunte a {name} o que quiser sobre a sua reserva.",
+    "clientNoName": "{pro, select, tutor {Nenhuma mensagem ainda. Pergunte ao seu professor o que quiser sobre a sua reserva.} coach {Nenhuma mensagem ainda. Pergunte ao seu coach o que quiser sobre a sua reserva.} consultant {Nenhuma mensagem ainda. Pergunte ao seu consultor o que quiser sobre a sua reserva.} other {Nenhuma mensagem ainda. Pergunte ao seu especialista o que quiser sobre a sua reserva.}}"
+  },
+  "placeholder": "Escreva uma mensagem…",
+  "send": "Enviar",
+  "sending": "Enviando…",
+  "seen": "Lida",
+  "loading": "Carregando a conversa…",
+  "failedLoad": "Não foi possível carregar a conversa.",
+  "hint": "Enter envia a mensagem. Shift+Enter começa uma nova linha.",
+  "linkScope": "Esta página mostra apenas as mensagens desta reserva.",
+  "closed": "As mensagens ficam disponíveis assim que a reserva é feita.",
+  "noBooking": "{client, select, student {Este aluno ainda não tem uma reserva com você, então não tem onde ler uma mensagem.} other {Este cliente ainda não tem uma reserva com você, então não tem onde ler uma mensagem.}}",
+  "error": {
+    "title": "Não foi possível enviar a mensagem",
+    "invalid": "Uma mensagem tem de 1 a 2.000 caracteres.",
+    "limit": "São muitas mensagens de uma vez. Tente de novo em alguns minutos.",
+    "closed": "As mensagens ficam disponíveis assim que a reserva é feita.",
+    "forbidden": "Você não tem acesso a esta conversa.",
+    "failed": "A mensagem não foi enviada. Tente de novo em instantes."
+  }
+}

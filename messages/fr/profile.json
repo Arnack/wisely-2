@@ -188,6 +188,27 @@
         "title": "Impossible d’enregistrer votre profil",
         "text": "Rien n’a changé. Réessayez dans un instant."
       }
+    },
+    "reviews": {
+      "label": "Afficher les avis sur votre page",
+      "on": "{client, select, student {Votre note et ce que vos élèves ont écrit s’affichent sur votre page et dans l’annuaire.} other {Votre note et ce que vos clients ont écrit s’affichent sur votre page et dans l’annuaire.}}",
+      "off": "{client, select, student {Votre note et les avis reçus n’apparaissent ni sur votre page ni dans l’annuaire. Vos élèves peuvent toujours laisser un avis, et vous continuez de voir votre note dans votre planning.} other {Votre note et les avis reçus n’apparaissent ni sur votre page ni dans l’annuaire. Vos clients peuvent toujours laisser un avis, et vous continuez de voir votre note dans votre planning.}}",
+      "needsPro": "Masquer les avis fait partie de Pro. <link>Voir Pro</link>"
+    },
+    "photo": {
+      "upload": "Ajouter une photo",
+      "change": "Changer de photo",
+      "remove": "Retirer",
+      "uploading": "Envoi…",
+      "hint": "Le mieux est une photo de votre visage. Elle est recadrée en carré et réduite avant l’envoi : une photo prise directement avec votre téléphone convient très bien.",
+      "saved": "Photo mise à jour",
+      "removed": "Photo retirée",
+      "failed": {
+        "title": "Impossible de changer la photo",
+        "unreadable": "Ce fichier n’est pas une image que ce navigateur peut ouvrir. Essayez un JPEG ou un PNG.",
+        "encode": "L’image n’a pas pu être suffisamment réduite. Essayez-en une autre.",
+        "upload": "Rien n’a changé. Réessayez dans un instant."
+      }
     }
   },
   "settings": {

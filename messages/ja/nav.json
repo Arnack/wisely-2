@@ -9,7 +9,8 @@
     "find": "講師を探す",
     "findShort": "探す",
     "bookings": "自分の予約",
-    "bookingsShort": "予約"
+    "bookingsShort": "予約",
+    "unread": "{count, plural, other {未読メッセージ#件}}"
   },
   "account": {
     "menu": "アカウントメニュー",

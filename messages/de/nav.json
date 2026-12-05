@@ -9,7 +9,8 @@
     "find": "Lehrkraft finden",
     "findShort": "Suche",
     "bookings": "Meine Buchungen",
-    "bookingsShort": "Buchungen"
+    "bookingsShort": "Buchungen",
+    "unread": "{count, plural, one {# ungelesene Nachricht} other {# ungelesene Nachrichten}}"
   },
   "account": {
     "menu": "Kontomenü",

@@ -1,0 +1,30 @@
+{
+  "title": "Mensajes",
+  "with": "Mensajes con {name}",
+  "open": "Mensajes",
+  "openNew": "{count, plural, one {Mensajes · # nuevo} other {Mensajes · # nuevos}}",
+  "unread": "{count, plural, one {# mensaje sin leer} other {# mensajes sin leer}}",
+  "empty": {
+    "expert": "{client, select, student {Aún no hay mensajes. Lo que escribas aquí, tu estudiante lo lee en la página de su reserva.} other {Aún no hay mensajes. Lo que escribas aquí, tu cliente lo lee en la página de su reserva.}}",
+    "client": "Aún no hay mensajes. Pregúntale a {name} lo que quieras sobre tu reserva.",
+    "clientNoName": "{pro, select, tutor {Aún no hay mensajes. Pregúntale a tu profesor lo que quieras sobre tu reserva.} coach {Aún no hay mensajes. Pregúntale a tu coach lo que quieras sobre tu reserva.} consultant {Aún no hay mensajes. Pregúntale a tu consultor lo que quieras sobre tu reserva.} other {Aún no hay mensajes. Pregúntale a tu especialista lo que quieras sobre tu reserva.}}"
+  },
+  "placeholder": "Escribe un mensaje…",
+  "send": "Enviar",
+  "sending": "Enviando…",
+  "seen": "Visto",
+  "loading": "Cargando la conversación…",
+  "failedLoad": "No se pudo cargar la conversación.",
+  "hint": "Enter envía el mensaje. Shift+Enter empieza una línea nueva.",
+  "linkScope": "Esta página muestra solo los mensajes de esta reserva.",
+  "closed": "Los mensajes están disponibles una vez hecha la reserva.",
+  "noBooking": "{client, select, student {Tu estudiante aún no tiene una reserva contigo, así que no tiene dónde leer un mensaje.} other {Tu cliente aún no tiene una reserva contigo, así que no tiene dónde leer un mensaje.}}",
+  "error": {
+    "title": "No se pudo enviar el mensaje",
+    "invalid": "Un mensaje tiene de 1 a 2000 caracteres.",
+    "limit": "Son muchos mensajes de una vez. Inténtalo de nuevo en unos minutos.",
+    "closed": "Los mensajes están disponibles una vez hecha la reserva.",
+    "forbidden": "No tienes acceso a esta conversación.",
+    "failed": "El mensaje no se envió. Inténtalo de nuevo en un momento."
+  }
+}
