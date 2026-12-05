@@ -12,7 +12,8 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
         <ModeToggle />
       </header>
       <main className="container flex-1 pb-16 pt-8 sm:pt-12">{children}</main>
-      <SiteFooter />
+      {/* English, like the pages themselves. */}
+      <SiteFooter locale="en" />
     </div>
   )
 }

@@ -1,0 +1,81 @@
+{
+  "kicker": "For tutors, coaches and consultants",
+  "headline": "{pro, select, tutor {Your lessons, <pen>wherever</pen> your students are.} other {Your sessions, <pen>wherever</pen> your clients are.}}",
+  "pitch": "{pro, select, tutor {Booking, a live lesson room and payments, all on one link of your own.} other {Booking, a live session room and payments, all on one link of your own.}}",
+  "claim": {
+    "placeholder": "your-name",
+    "submit": "Create your page",
+    "note": "Free to start. No card needed. <link>How it works</link>"
+  },
+  "example": {
+    "label": "Try an example page for a",
+    "caption": "This is what booking you on {brand} looks like.",
+    "pickSession": "Pick a session",
+    "pickDay": "Pick a day",
+    "pickTime": "Pick a time",
+    "meta": "· {duration}",
+    "metaFirst": "· {duration} · first booking",
+    "picked": "{name} · {price}",
+    "when": "{day}, {time}",
+    "book": "Book"
+  },
+  "examples": {
+    "tutor": {
+      "tab": "Tutor",
+      "initials": "AH",
+      "name": "Amelia Hart",
+      "line": "English for IELTS and interviews",
+      "sessions": {
+        "first": {
+          "name": "Trial lesson"
+        },
+        "main": {
+          "name": "Lesson",
+          "price": "$20"
+        },
+        "extra": {
+          "name": "Conversation",
+          "price": "$12"
+        }
+      }
+    },
+    "coach": {
+      "tab": "Coach",
+      "initials": "DO",
+      "name": "Daniel Okafor",
+      "line": "Career coaching for product people",
+      "sessions": {
+        "first": {
+          "name": "Intro call"
+        },
+        "main": {
+          "name": "Coaching session",
+          "price": "$80"
+        },
+        "extra": {
+          "name": "CV review",
+          "price": "$60"
+        }
+      }
+    },
+    "consultant": {
+      "tab": "Consultant",
+      "initials": "PN",
+      "name": "Priya Nair",
+      "line": "Cloud architecture and cost reviews",
+      "sessions": {
+        "first": {
+          "name": "Discovery call"
+        },
+        "main": {
+          "name": "Consultation",
+          "price": "$150"
+        },
+        "extra": {
+          "name": "Architecture review",
+          "price": "$240"
+        }
+      }
+    }
+  }
+}

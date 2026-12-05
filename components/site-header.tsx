@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getTranslations } from "next-intl/server"
 import { getOwnExpert, getOwnProfile, getViewer } from "@/lib/viewer"
 import { Logo } from "@/components/logo"
 import { MainNav, MobileTabBar, type Role } from "@/components/main-nav"
@@ -8,8 +9,12 @@ import { ModeToggle } from "@/components/mode-toggle"
 import { Button } from "@/components/ui/button"
 import { isTutorField } from "@/lib/expert-field"
 
-/** `localeSwitch`: on pages that are translated, the header offers the language switch. */
-export async function SiteHeader({ localeSwitch = false }: { localeSwitch?: boolean } = {}) {
+/**
+ * `localeSwitch`: on pages that are translated, the header offers the language switch.
+ * `phoneKeeps`: a phone has room for the switch and one button. A student's pages keep
+ * "Sign in"; the landing keeps "Create your page", which is what it is there for.
+ */
+export async function SiteHeader({ localeSwitch = false, phoneKeeps = "signIn" }: { localeSwitch?: boolean; phoneKeeps?: "signIn" | "create" } = {}) {
   // The page below asks for the same person and the same booking page: both are read once for the request.
   const user = await getViewer()
   const [userProfile, expert] = user ? await Promise.all([getOwnProfile(), getOwnExpert()]) : [null, null]
@@ -17,6 +22,8 @@ export async function SiteHeader({ localeSwitch = false }: { localeSwitch?: bool
   // Someone with a booking page of their own gets the schedule and its setup; everyone else, their bookings.
   const field: string | null = userProfile?.role === "expert" ? (expert?.field ?? null) : null
   const role: Role = field !== null ? "expert" : "user"
+  // A visitor's links are in the page's language. Someone signed in gets the app's own tabs instead.
+  const t = userProfile ? null : await getTranslations("site.header")
   const exercises = isTutorField(field)
 
   return (
@@ -29,11 +36,11 @@ export async function SiteHeader({ localeSwitch = false }: { localeSwitch?: bool
           {userProfile ? (
             <MainNav role={role} exercises={exercises} className="hidden md:flex" />
           ) : (
-            <nav aria-label="Site" className="hidden items-center gap-1 md:flex">
+            <nav aria-label={t?.("nav")} className="hidden items-center gap-1 md:flex">
               {[
-                { href: "/#how-it-works", label: "How it works" },
-                { href: "/#who", label: "Who it's for" },
-                { href: "/#pricing", label: "Pricing" },
+                { href: "/#how-it-works", label: t?.("howItWorks") },
+                { href: "/#who", label: t?.("who") },
+                { href: "/#pricing", label: t?.("pricing") },
               ].map((link) => (
                 <Link
                   key={link.href}
@@ -55,12 +62,11 @@ export async function SiteHeader({ localeSwitch = false }: { localeSwitch?: bool
               <UserNav user={{ ...userProfile, role }} />
             ) : (
               <>
-                <Button variant="ghost" asChild>
-                  <Link href="/login">Sign in</Link>
+                <Button variant="ghost" asChild className={localeSwitch && phoneKeeps === "create" ? "max-sm:hidden" : undefined}>
+                  <Link href="/login">{t?.("signIn")}</Link>
                 </Button>
-                {/* On a phone the language switch takes this button's room on the pages students see: it is the one of the two they need. */}
-                <Button asChild className={localeSwitch ? "max-sm:hidden" : undefined}>
-                  <Link href="/signup?role=expert">Create your page</Link>
+                <Button asChild className={localeSwitch && phoneKeeps === "signIn" ? "max-sm:hidden" : undefined}>
+                  <Link href="/signup?role=expert">{t?.("createPage")}</Link>
                 </Button>
               </>
             )}

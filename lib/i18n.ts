@@ -61,9 +61,24 @@ export const LOCALE_NAMES: Record<AppLocale, string> = {
  */
 export const ENABLED_LOCALES: readonly AppLocale[] = LOCALES
 
-/** The files of messages each language has. A page gets all of them. */
-export const NAMESPACES = ["common", "booking", "guest", "lobby", "call", "board", "exercise", "homework"] as const
+/** The files of messages each language has. */
+export const NAMESPACES = ["common", "booking", "guest", "lobby", "call", "board", "exercise", "homework", "site", "landing", "hero", "auth", "email"] as const
 export type Namespace = (typeof NAMESPACES)[number]
+
+/**
+ * Which files a kind of page sends to the browser. Code on the server can use
+ * any of them; the browser is given only what the components on the page ask
+ * for, so the landing's long texts do not travel with a call room, nor the
+ * call room's with the landing.
+ */
+export const PAGE_NAMESPACES = {
+  /** What a student uses: booking, the booking's own page, the room, exercises. Also the signed-in pages, which show the same pieces. */
+  app: ["common", "booking", "guest", "lobby", "call", "board", "exercise", "homework"],
+  /** The landing page. */
+  landing: ["common", "site", "landing", "hero"],
+  /** Signing in and signing up. */
+  auth: ["common", "auth"],
+} as const satisfies Record<string, readonly Namespace[]>
 
 /** Remembers the language someone picked with the switch. */
 export const LOCALE_COOKIE = "speakpick_locale"
@@ -97,6 +112,20 @@ export function pickLocale(acceptLanguage: string | null | undefined): AppLocale
     if (found) return found
   }
   return DEFAULT_LOCALE
+}
+
+/**
+ * The language of a request, from its own headers: what the visitor picked
+ * with the switch (the cookie), or else their browser's language. For code
+ * that has the request in hand and no page around it, such as a route.
+ */
+export function requestLocale(headers: Headers): AppLocale {
+  const cookie = (headers.get("cookie") ?? "")
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${LOCALE_COOKIE}=`))
+  const saved = cookie ? decodeURIComponent(cookie.slice(LOCALE_COOKIE.length + 1)) : null
+  return isLocale(saved) ? saved : pickLocale(headers.get("accept-language"))
 }
 
 /**

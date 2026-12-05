@@ -1,0 +1,21 @@
+{
+  "header": {
+    "nav": "Site",
+    "howItWorks": "How it works",
+    "who": "Who it’s for",
+    "pricing": "Pricing",
+    "signIn": "Sign in",
+    "createPage": "Create your page"
+  },
+  "footer": {
+    "nav": "Footer",
+    "tagline": "A booking link, a schedule and your clients in one place.",
+    "howItWorks": "How it works",
+    "pricing": "Pricing",
+    "directory": "Directory",
+    "createPage": "Create your page",
+    "signIn": "Sign in",
+    "privacy": "Privacy",
+    "terms": "Terms"
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "openLink": "Or open this link:",
+  "rows": {
+    "what": "What",
+    "when": "When",
+    "price": "Price",
+    "where": "Where",
+    "reach": "Reach {name}",
+    "howToPay": "How to pay"
+  },
+  "meeting": "{meeting, select, lesson {Lesson} other {Session}}",
+  "whatWith": "{what} with {name}",
+  "when": "{date} ({zone} time), {minutes} min",
+  "price": {
+    "card": "{price} plus a {fee} service fee, by card",
+    "direct": "{price}, paid directly to {name}",
+    "free": "Free"
+  },
+  "where": {
+    "link": "{place}: {url}",
+    "room": "In the {brand} room, opened from your booking page"
+  },
+  "cancelNote": {
+    "paid": "You can cancel up to {hours} hours before the start and get the price back. The service fee is not refunded.",
+    "free": "If you can’t make it, cancel from your booking page so the time opens for someone else."
+  },
+  "buttons": {
+    "open": "Open your booking",
+    "notes": "Read the notes",
+    "exercises": "Open the exercises",
+    "another": "Pick another time",
+    "again": "Book again"
+  },
+  "requested": {
+    "subject": "Your request is with {name}",
+    "heading": "Your request is with {name}",
+    "held": "{name} confirms each request. Your card is held, and charged only if they confirm.",
+    "plain": "{name} confirms each request. You will get an email as soon as they answer."
+  },
+  "confirmed": {
+    "subject": "You’re booked with {name}",
+    "heading": "You’re booked with {name}",
+    "line": "Keep this email: the button opens your booking, where you join, add it to your calendar or cancel."
+  },
+  "reminder": {
+    "subjectSoon": "{meeting, select, lesson {Starting soon: your lesson with {name}} other {Starting soon: your session with {name}}}",
+    "subjectDay": "{meeting, select, lesson {Coming up: your lesson with {name}} other {Coming up: your session with {name}}}",
+    "headingSoon": "{meeting, select, lesson {Your lesson starts within the hour} other {Your session starts within the hour}}",
+    "headingDay": "{meeting, select, lesson {Your lesson is coming up} other {Your session is coming up}}",
+    "lineSoon": "The button opens your booking, where you join.",
+    "lineDay": "The button opens your booking, where you join, add it to your calendar, or cancel if you can’t make it."
+  },
+  "notes": {
+    "subject": "{meeting, select, lesson {Notes from your lesson with {name}} other {Notes from your session with {name}}}",
+    "heading": "{name} sent you notes",
+    "line": "What you covered, and anything to do before next time, are on your booking page."
+  },
+  "homework": {
+    "subject": "Exercises from {name}",
+    "heading": "{name} gave you exercises to do",
+    "line": "They open from your booking page. You have three tries at each, and see what is right as soon as you check."
+  },
+  "added": {
+    "subject": "{name} booked you in",
+    "heading": "{name} booked you in",
+    "line": "It is in the schedule already. The button opens your booking, where you join, add it to your calendar or cancel.",
+    "series": "This is the first of {count}, at the same time each week. Each has a link of its own; ask for them if you need one."
+  },
+  "approved": {
+    "subject": "{meeting, select, lesson {{name} confirmed your lesson} other {{name} confirmed your session}}",
+    "heading": "{meeting, select, lesson {{name} confirmed your lesson} other {{name} confirmed your session}}",
+    "charged": "Your card has been charged.",
+    "seeYou": "See you then.",
+    "line": "The button opens your booking, where you join, add it to your calendar or cancel."
+  },
+  "declined": {
+    "subject": "{meeting, select, lesson {{name} can’t take this lesson} other {{name} can’t take this session}}",
+    "heading": "{meeting, select, lesson {{name} can’t take this lesson} other {{name} can’t take this session}}",
+    "released": "The hold on your card has been dropped; nothing was charged.",
+    "nothing": "Nothing was charged.",
+    "line": "You can pick another time on their booking page."
+  },
+  "cancelled": {
+    "refunded": "{amount} is on its way back to your card.",
+    "released": "The hold on your card has been dropped; nothing was charged.",
+    "late": "It was cancelled less than {hours} hours before the start, so the payment stays.",
+    "byYouSubject": "{meeting, select, lesson {Your lesson with {name} is cancelled} other {Your session with {name} is cancelled}}",
+    "byYouHeading": "{meeting, select, lesson {Your lesson is cancelled} other {Your session is cancelled}}",
+    "bookAgain": "You can book {name} again any time.",
+    "byExpertSubject": "{meeting, select, lesson {{name} cancelled your lesson} other {{name} cancelled your session}}",
+    "byExpertHeading": "{meeting, select, lesson {{name} cancelled your lesson} other {{name} cancelled your session}}",
+    "ranOutSubject": "Your request to {name} ran out",
+    "ranOutHeading": "Your request to {name} ran out",
+    "another": "You can pick another time on their booking page."
+  }
+}

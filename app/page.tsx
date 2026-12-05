@@ -1,7 +1,7 @@
 import { getOwnExpert, getViewer } from "@/lib/viewer"
 import { SiteHeader } from "@/components/site-header"
 import { LocaleProvider } from "@/components/locale-provider"
-import { DEFAULT_LOCALE } from "@/lib/i18n"
+import { DEFAULT_LOCALE, PAGE_NAMESPACES } from "@/lib/i18n"
 import CustomerDashboard from "./(dashboard)/customer/dashboard/page"
 import ExpertDashboard from "./(dashboard)/expert/dashboard/page"
 import { MarketingPage } from "@/components/marketing-page"
@@ -19,7 +19,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   // If user is not logged in, show marketing page
   if (!user) {
-    return <MarketingPage />
+    return (
+      <LocaleProvider namespaces={PAGE_NAMESPACES.landing}>
+        <MarketingPage />
+      </LocaleProvider>
+    )
   }
 
   // Someone with a booking page of their own lands on their schedule; everyone else on their bookings.

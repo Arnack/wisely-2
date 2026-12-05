@@ -1,0 +1,272 @@
+{
+  "freedom": {
+    "kicker": "No lock-in",
+    "title": "Your clients are yours. We don’t stand in between.",
+    "text": "A marketplace takes a share of every lesson, keeps contacts to itself and makes you meet on its own video. {brand} is a tool you use. It limits none of that.",
+    "pay": {
+      "title": "Get paid any way you like",
+      "textCard": "By card through {brand}, or straight to you: bank transfer, PayPal, Wise, cash. On what is paid to you directly we charge nothing and ask nothing.",
+      "textDirect": "Bank transfer, PayPal, Wise, cash: your clients pay you the way they already do. We charge nothing and ask nothing.",
+      "mark": "{percent} on direct payments"
+    },
+    "meet": {
+      "title": "Meet wherever you like",
+      "text": "{brand} has a live video room of its own, there if you want it. Or put in your own Zoom, Google Meet or Teams link, for every session or for a single booking.",
+      "mark": "Any call link works"
+    },
+    "talk": {
+      "title": "Talk to them directly",
+      "text": "You see every client’s email and the phone or messenger they left. Write, call and arrange things your own way. Nothing is hidden or filtered.",
+      "mark": "Contacts are always visible"
+    }
+  },
+  "how": {
+    "kicker": "How it works",
+    "title": "Set it up once. After that, it runs on a link.",
+    "hours": {
+      "title": "Add your sessions and hours",
+      "text": "Give each kind of session a name, a length and a price. Then paint the hours you work onto a week, in your own time zone."
+    },
+    "link": {
+      "title": "Send your link",
+      "text": "In a message, your bio or your email signature. People see your open times in their own time zone and book in a minute.",
+      "picture": {
+        "message": "Pick any time that suits you: <b>{address}</b>",
+        "reply": "Booked Thursday at 18:00"
+      }
+    },
+    "bookings": {
+      "title": "Bookings land in your schedule",
+      "text": "Confirmed at once or after your approval, as you choose. For a time agreed by message, add the session yourself.",
+      "picture": {
+        "lesson": "Marta K. · Lesson",
+        "conversation": "Jun S. · Conversation",
+        "trial": "Ana P. · Trial lesson",
+        "confirmed": "Confirmed",
+        "toConfirm": "To confirm"
+      }
+    }
+  },
+  "room": {
+    "kicker": "The live room",
+    "title": "Every booking comes with a room of its own",
+    "text": "One click from the booking and you are face to face. Nothing to install, and no account for the person you meet.",
+    "items": {
+      "video": "<b>Video and sound</b> <rest>that start with one click, {minutes, plural, one {# minute} other {# minutes}} before the time.</rest>",
+      "screen": "<b>Screen sharing</b> <rest>for slides, a text you read together, or code.</rest>",
+      "chat": "<b>Chat beside the call</b> <rest>for a link, a word, a correction.</rest>",
+      "board": "<b>A whiteboard</b> <rest>you both draw and type on, next to the video.</rest>",
+      "exercises": "<b>Exercises</b> <rest>you write yourself or draft with AI: gaps to fill, words to drag, pairs to match. Answered live, marked at once, and given as homework. With Pro.</rest>"
+    },
+    "soonBadge": "Soon, with Pro",
+    "soonText": "Materials on screen: PDFs and slides you mark up together.",
+    "picture": {
+      "title": "Lesson with Marta",
+      "name": "Marta",
+      "initials": "MK",
+      "ownInitials": "AH",
+      "asked": "Can you send the cue card?",
+      "answered": "Here it is, page 2",
+      "write": "Write a message",
+      "leave": "Leave"
+    }
+  },
+  "features": {
+    "kicker": "What you get",
+    "title": "Bookings, clients and sessions, without the admin",
+    "page": {
+      "title": "A booking page of your own",
+      "text": "Your sessions and prices, your open times, reviews and an introduction video, on one page with your name in the address."
+    },
+    "schedule": {
+      "title": "A schedule that keeps itself",
+      "text": "Open times follow your hours and the bookings you already have. Nobody books a time you have not offered, and no two bookings overlap."
+    },
+    "clients": {
+      "title": "Your clients in one place",
+      "text": "Everyone who books has a record: their sessions, how to reach them and your own notes. Add the people you already work with."
+    },
+    "added": {
+      "title": "Add sessions yourself",
+      "text": "Agreed a time by message? Put it in your schedule in a few taps: once, or every week for a whole term."
+    },
+    "paid": {
+      "title": "Paid your way",
+      "text": "By card when booking, with your share sent to your bank every week, or directly to you with no fee. You choose for each kind of session."
+    },
+    "protected": {
+      "title": "Your time is protected",
+      "text": "A client can cancel up to {hours, plural, one {# hour} other {# hours}} before and get the price back. Later than that, a session paid by card is still paid."
+    }
+  },
+  "who": {
+    "kicker": "Who it’s for",
+    "title": "Made with tutors. Works for anyone who sells their time.",
+    "text": "Your page speaks the language of your field: lessons and students for a tutor, sessions and clients for everyone else.",
+    "language": {
+      "name": "Language tutors",
+      "line": "Lessons, conversation practice and a trial for new students.",
+      "sessions": {
+        "trial": "Trial lesson",
+        "lesson": "Lesson",
+        "conversation": "Conversation"
+      }
+    },
+    "exam": {
+      "name": "Exam and subject tutors",
+      "line": "Regular lessons through the term, and mocks before the exam.",
+      "sessions": {
+        "mock": "IELTS speaking mock",
+        "maths": "Maths, GCSE",
+        "essay": "Essay feedback"
+      }
+    },
+    "coaches": {
+      "name": "Coaches and mentors",
+      "line": "A first call for free, then sessions when it suits you both.",
+      "sessions": {
+        "intro": "Intro call",
+        "coaching": "Coaching session",
+        "cv": "CV review"
+      }
+    },
+    "consultants": {
+      "name": "Consultants",
+      "line": "Paid by the hour, by card or on your own invoice.",
+      "sessions": {
+        "discovery": "Discovery call",
+        "consultation": "Consultation",
+        "code": "Code review"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Pricing",
+    "title": "Free to run your bookings.",
+    "titlePro": "Free to run your bookings. Pro when you want more.",
+    "text": "No monthly charge for taking bookings, and no fee on anything paid to you directly.",
+    "free": {
+      "name": "Free",
+      "text": "Everything you need to take bookings, for as long as you like.",
+      "lines": {
+        "page": "Your booking page and link",
+        "types": "Any number of session types and prices",
+        "hours": "Weekly hours, days off and one-off hours",
+        "added": "Sessions you add yourself, once or every week",
+        "clients": "Client records with your notes",
+        "emails": "Booking emails with the link, to you and your client",
+        "room": "A room with video, screen sharing and chat",
+        "ownLink": "Or your own Zoom, Meet or Teams link",
+        "direct": "Payments made to you directly, with no fee"
+      },
+      "action": "Create your page"
+    },
+    "pro": {
+      "name": "Pro",
+      "badge": "Everything in Free, and",
+      "price": "{price}<per> a month</per>",
+      "text": "More ways to sell your time, and a room made for teaching.",
+      "groups": {
+        "sessions": "More kinds of sessions",
+        "room": "A room made for teaching",
+        "reminders": "Fewer missed sessions",
+        "page": "On your page"
+      },
+      "lines": {
+        "trial": "<b>Trial session</b> <rest>for new clients, free or at its own price</rest>",
+        "groups": "<b>Group sessions:</b> <rest>several people in one time</rest>",
+        "bundles": "<b>Bundles</b> <rest>of 5 or 10 sessions, paid up front</rest>",
+        "whiteboard": "<b>Whiteboard</b> <rest>you both draw and type on during the call</rest>",
+        "whiteboardOpen": "<b>Whiteboard</b> <rest>you both draw and type on during the call. Open to everyone while it is new</rest>",
+        "materials": "<b>Materials on screen:</b> <rest>PDFs and slides you mark up together</rest>",
+        "exercises": "<b>Exercises</b> <rest>you write yourself or draft with AI: gap-fills, word dragging, matching and sorting, answered live in the call and marked at once</rest>",
+        "homework": "<b>Homework from your exercises:</b> <rest>three tries, marked on the spot, and you see how each went</rest>",
+        "notes": "<b>Notes and homework</b> <rest>you write up after a session, for your client to read on their booking page</rest>",
+        "notesOpen": "<b>Notes and homework</b> <rest>you write up after a session, for your client to read on their booking page. Open to everyone while it is new</rest>",
+        "reminders": "<b>Email reminders</b> <rest>to you and your client, a day and an hour before</rest>",
+        "badge": "<b>Pro badge</b> <rest>next to your name</rest>",
+        "listedFirst": "<b>Listed first</b> <rest>in the directory, ahead of free pages</rest>"
+      },
+      "soon": "Soon",
+      "action": "Start free, add Pro later"
+    },
+    "card": {
+      "title": "Get paid from anywhere in the world",
+      "range": "{low}–{high}",
+      "text": "of the session price, when a client pays by card through {brand}. They pay from any country, in a minute; your share reaches your bank account every week, in your own currency.",
+      "textCountries": "of the session price, when a client pays by card through {brand}. They pay from any country, in a minute; your share reaches your bank account every week, in your own currency. Payouts go to banks in {count, plural, one {# country} other {# countries}}: <link>see which</link>.",
+      "steps": "It starts at {base}, drops by {recordDrop} after {sessions, plural, one {# paid session} other {# paid sessions}} and by {ratingDrop} more with good reviews. Never above {base}, never below {floor}. Anything paid to you directly has no fee at all."
+    }
+  },
+  "bookers": {
+    "kicker": "For the people who book you",
+    "title": "Easy on their side too",
+    "text": "Booking takes about a minute, mostly on a phone, and nobody is asked to sign up for anything first.",
+    "action": "See pages in the directory",
+    "price": "<b>The price comes first.</b> <rest>They see it before they pick a time.</rest>",
+    "priceWithFee": "<b>The price comes first.</b> <rest>They see it before they pick a time, with any service fee and the total.</rest>",
+    "account": "<b>No account needed.</b> <rest>A name and an email. The booking has a link of its own: to join, move it to a calendar or cancel.</rest>",
+    "accountEmail": "<b>No account needed.</b> <rest>A name and an email. The link to the booking comes by email: to join, move it to a calendar or cancel.</rest>",
+    "refund": "<b>Cancel in time, get the price back.</b> <rest>Up to {hours, plural, one {# hour} other {# hours}} before the start. The small service fee is not refunded.</rest>",
+    "install": "<b>Nothing to install.</b> <rest>The session opens straight from their booking, or wherever you already meet.</rest>"
+  },
+  "faq": {
+    "kicker": "Questions",
+    "title": "What people ask first",
+    "pay": {
+      "q": "Do my clients have to pay through the site?",
+      "a": "No. Your clients pay you directly, in whatever way you already use, and we take nothing.",
+      "aCard": "No, and we will never push you to. For each kind of session you choose: by card when booking, or directly to you in whatever way you already use. A session paid directly carries no fee; you tell the client how to pay and mark it as paid yourself."
+    },
+    "ownLink": {
+      "q": "Can I keep using Zoom or Google Meet?",
+      "a": "Yes. Add your link once and every booking carries it, or set a different link for one booking. The site’s own live room is there for when you want it, and it opens {minutes, plural, one {# minute} other {# minutes}} before the start."
+    },
+    "bring": {
+      "q": "Can I bring the students I already have?",
+      "a": "Yes, that is what it is for. Send them your link and they book themselves, with no account. Or add their sessions yourself from your schedule: a whole term of weekly lessons at once, if you like."
+    },
+    "notTutor": {
+      "q": "I am not a tutor. Is this for me?",
+      "a": "If people book your time, yes: coaches, mentors, consultants and other experts use the same pages. You say what you do on your page, and it then speaks of sessions and clients instead of lessons and students."
+    },
+    "fee": {
+      "q": "How much does {brand} take?",
+      "a": "Nothing on sessions paid to you directly. On a session paid by card through {brand}, from {floor} to {base} of its price: it starts at {base}, falls by {recordDrop} after {sessions, plural, one {# paid session} other {# paid sessions}} with no disputed payment in the past year, and by {ratingDrop} with a rating of {rating} or higher from {reviews, plural, one {# client} other {# clients}} who paid. Card costs are covered by a {serviceFee} service fee the client pays. There is no monthly charge."
+    },
+    "payout": {
+      "q": "When am I paid for card payments?",
+      "a": "Your share goes to your bank account once a week, for the sessions whose payment has cleared (about a week after each one). Prices are in US dollars, and Stripe converts your share to your bank’s currency.",
+      "aWithCost": "Your share goes to your bank account once a week, for the sessions whose payment has cleared (about a week after each one). Stripe’s cost for that payout, from {min} to {max} depending on the country, is taken from it once. Prices are in US dollars, and Stripe converts your share to your bank’s currency."
+    },
+    "where": {
+      "q": "Where do I need to live?",
+      "a": "Anywhere, to take bookings and be paid directly. To be paid out for card payments, your bank account has to be in one of {count, plural, one {# country} other {# countries}}: {countries}."
+    },
+    "late": {
+      "q": "What if a client cancels late?",
+      "a": "A client can cancel up to {hours, plural, one {# hour} other {# hours}} before the start and gets the price back. Later than that, a session paid by card is charged and you are paid."
+    },
+    "account": {
+      "q": "Does the person booking need an account?",
+      "a": "No. They leave a name and an email address and get a link to their booking. An account, if they want one, keeps their sessions in one place."
+    },
+    "found": {
+      "q": "Will new clients find me here?",
+      "a": "Mostly through you, for now. There is a directory of people who chose to be listed, and one switch adds your page to it. But {brand} is built first for the clients you already have and the ones you bring with your link; the directory will matter more as more pages join it."
+    }
+  },
+  "closing": {
+    "title": "Take your next booking on a link of your own",
+    "text": "Add a session, set your hours and send the link. It takes a few minutes.",
+    "action": "Create your booking page"
+  },
+  "calculator": {
+    "label": "Try a session price",
+    "fee": "{brand}’s fee, {floor} to {base}",
+    "range": "{from} – {to}",
+    "receive": "You receive",
+    "note": "Card costs are not taken from this: a {fee} service fee on the client’s side covers them.",
+    "noteWithPayout": "Card costs are not taken from this: a {fee} service fee on the client’s side covers them. Each weekly payout has a bank cost, from {min} to {max} by country, taken from the payout."
+  }
+}
