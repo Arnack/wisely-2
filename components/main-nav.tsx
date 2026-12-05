@@ -1,8 +1,9 @@
 "use client"
 
-import Link from "next/link"
+import type React from "react"
+import Link, { useLinkStatus } from "next/link"
 import { usePathname } from "next/navigation"
-import { CalendarCheck, CalendarDays, Clock, GraduationCap, Home, Puzzle, Search, Users, type LucideIcon } from "lucide-react"
+import { CalendarCheck, CalendarDays, Clock, Home, Puzzle, Search, Users, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export type Role = "user" | "expert"
@@ -17,23 +18,37 @@ interface NavItem {
 
 // The places people go every day. Account things (the public page, payouts,
 // the plan) are in the menu behind the avatar, so neither list repeats the other.
-// "expert" is someone with a booking page of their own; `meetings` is what they
-// call what they offer ("Lessons", "Sessions").
+// "expert" is someone with a booking page of their own. Their schedule page
+// holds both what is booked and what they offer.
 // `exercises`: tutors get a tab for their exercises; other experts find them in the menu.
-function navFor(role: Role, meetings: string, exercises: boolean): NavItem[] {
+function navFor(role: Role, exercises: boolean): NavItem[] {
   return role === "expert"
     ? [
         { href: "/", label: "Schedule", icon: CalendarDays },
         { href: "/expert/clients", label: "Clients", icon: Users },
-        { href: "/expert/lessons", label: meetings, icon: GraduationCap },
         ...(exercises ? [{ href: "/expert/exercises", label: "Exercises", icon: Puzzle }] : []),
-        { href: "/expert/hours", label: "Hours", icon: Clock },
+        // When clients can book: weekly hours, days off, notice. The address is still /expert/hours.
+        { href: "/expert/hours", label: "Availability", icon: Clock },
       ]
     : [
         { href: "/", label: "Home", icon: Home },
         { href: "/experts", label: "Find a tutor", short: "Find", icon: Search },
         { href: "/appointments", label: "My bookings", short: "Bookings", icon: CalendarCheck },
       ]
+}
+
+/**
+ * A tab's label, which pulses from the moment it is pressed until its page is
+ * there: the press is answered at once, even when the page takes a moment.
+ * Pages that open quickly never get as far as showing it.
+ */
+function Pressed({ children, className }: { children: React.ReactNode; className?: string }) {
+  const { pending } = useLinkStatus()
+  return (
+    <span aria-busy={pending || undefined} className={cn(className, pending && "animate-pulse [animation-delay:120ms]")}>
+      {children}
+    </span>
+  )
 }
 
 function isActive(pathname: string, href: string) {
@@ -43,12 +58,10 @@ function isActive(pathname: string, href: string) {
 /** Top navigation, from `md` up. */
 export function MainNav({
   role = "user",
-  meetings = "Sessions",
   exercises = false,
   className,
 }: {
   role?: Role
-  meetings?: string
   exercises?: boolean
   className?: string
 }) {
@@ -56,7 +69,7 @@ export function MainNav({
 
   return (
     <nav aria-label="Main" className={cn("items-center gap-1", className)}>
-      {navFor(role, meetings, exercises).map((item) => {
+      {navFor(role, exercises).map((item) => {
         const active = isActive(pathname, item.href)
         return (
           <Link
@@ -68,7 +81,7 @@ export function MainNav({
               active ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
             )}
           >
-            {item.label}
+            <Pressed>{item.label}</Pressed>
           </Link>
         )
       })}
@@ -77,9 +90,9 @@ export function MainNav({
 }
 
 /** Bottom tab bar on phones and small tablets: icon over a short label. */
-export function MobileTabBar({ role = "user", meetings = "Sessions", exercises = false }: { role?: Role; meetings?: string; exercises?: boolean }) {
+export function MobileTabBar({ role = "user", exercises = false }: { role?: Role; exercises?: boolean }) {
   const pathname = usePathname()
-  const items = navFor(role, meetings, exercises)
+  const items = navFor(role, exercises)
 
   return (
     <nav
@@ -100,8 +113,10 @@ export function MobileTabBar({ role = "user", meetings = "Sessions", exercises =
                   active ? "text-brand" : "text-muted-foreground",
                 )}
               >
-                <Icon className="size-5" aria-hidden />
-                {item.short ?? item.label}
+                <Pressed className="flex flex-col items-center gap-0.5">
+                  <Icon className="size-5" aria-hidden />
+                  {item.short ?? item.label}
+                </Pressed>
               </Link>
             </li>
           )

@@ -3,14 +3,19 @@ import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { Check, ExternalLink, Star } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
+import { getOwnExpert, getViewer } from "@/lib/viewer"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { AddSession } from "@/components/add-session"
 import { ExpertSchedule, type ScheduleRow } from "@/components/expert-schedule"
+import { LessonTypes } from "@/components/lesson-types"
+import { MeetingPlace } from "@/components/meeting-place"
 import { PageHeader } from "@/components/page-header"
+import { ScheduleTabs } from "@/components/schedule-tabs"
 import { ShareLink } from "@/components/share-link"
 import { StatStrip } from "@/components/stat-strip"
 import { billingConfigured } from "@/lib/billing-server"
+import { expertTakesPayment } from "@/lib/bookings-server"
 import { SETUP_LATER_COOKIE } from "@/lib/auth"
 import { BRAND } from "@/lib/brand"
 import { emailConfigured } from "@/lib/email"
@@ -18,61 +23,71 @@ import { tookPlace } from "@/lib/call-window"
 import { capitalise, fieldWords } from "@/lib/expert-field"
 import { plural } from "@/lib/format"
 import { formatCents } from "@/lib/payouts"
-import { callPlaceName, type DayOverride, type HoursRule } from "@/lib/scheduling"
+import { callPlaceName, type DayOverride, type HoursRule, type Service } from "@/lib/scheduling"
 import { stripeLivemode } from "@/lib/stripe"
 import { cn } from "@/lib/utils"
 
 /**
  * The expert's home: their schedule. Requests to answer and the lessons coming
  * up come first; setting up the booking page comes before that while it is not
- * done, because until then nobody can book.
+ * done, because until then nobody can book. Under the schedule is what can be
+ * booked (each kind of lesson, its length and price) and where lessons are
+ * held: one page for what is booked and what is on offer.
+ *
+ * Everything is read in one go. Each read is a trip to the database, and trips
+ * made one after another are what a slow page is made of.
  */
 export default async function ExpertSchedulePage() {
   const supabase = await createClient()
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getViewer()
   if (!user) return null
 
-  const { data: expert } = await supabase.from("expert_profiles").select("*").eq("user_id", user.id).maybeSingle()
+  const expert = await getOwnExpert()
   if (!expert) return null
 
   const words = fieldWords(expert.field)
   const now = Date.now()
   const since = new Date(now - 120 * 86_400_000).toISOString()
 
-  const [{ data: rows }, { data: serviceRows }, { data: ruleRows }, { data: clientRows }, { data: own }, { data: overrideRows }] = await Promise.all([
-    supabase
-      .from("appointments")
-      .select("*, clients(id, name, email, contact), reviews(rating, comment), session_notes(notes, words, homework, shared_at), homework(id)")
-      .eq("expert_id", expert.id)
-      .gte("scheduled_at", since)
-      .order("scheduled_at", { ascending: true })
-      .limit(500),
-    supabase
-      .from("services")
-      .select("id, name, duration_minutes, price_cents")
-      .eq("expert_id", expert.id)
-      .eq("is_active", true)
-      .order("position")
-      .order("created_at"),
-    supabase.from("availability_rules").select("weekday, start_minute, end_minute").eq("expert_id", expert.id),
-    // For adding a session by hand: who it can be for, and where sessions are usually held.
-    supabase.from("clients").select("id, name, email").eq("expert_id", expert.id).order("name").limit(500),
-    supabase.from("expert_private").select("call_link").eq("expert_id", expert.id).maybeSingle(),
-    // Single days that differ from the weekly hours, from a month back: the week view can be turned back that far.
-    supabase
-      .from("availability_overrides")
-      .select("day, start_minute, end_minute")
-      .eq("expert_id", expert.id)
-      .gte("day", new Date(now - 31 * 86_400_000).toISOString().slice(0, 10)),
-  ])
+  const [{ data: rows }, { data: serviceRows }, { data: ruleRows }, { data: clientRows }, { data: own }, { data: overrideRows }, { data: pastRows }, takesPayment] =
+    await Promise.all([
+      supabase
+        .from("appointments")
+        .select("*, clients(id, name, email, contact), reviews(rating, comment), session_notes(notes, words, homework, shared_at), homework(id)")
+        .eq("expert_id", expert.id)
+        .gte("scheduled_at", since)
+        .order("scheduled_at", { ascending: true })
+        .limit(500),
+      // Every kind of lesson, switched on or off: the list under the schedule shows them all.
+      supabase.from("services").select("*").eq("expert_id", expert.id).order("position").order("created_at"),
+      supabase.from("availability_rules").select("weekday, start_minute, end_minute").eq("expert_id", expert.id),
+      // For adding a session by hand: who it can be for, and where sessions are usually held.
+      supabase.from("clients").select("id, name, email").eq("expert_id", expert.id).order("name").limit(500),
+      supabase.from("expert_private").select("call_link, contact_note, pay_note").eq("expert_id", expert.id).maybeSingle(),
+      // Single days that differ from the weekly hours, from a month back: the week view can be turned back that far.
+      supabase
+        .from("availability_overrides")
+        .select("day, start_minute, end_minute")
+        .eq("expert_id", expert.id)
+        .gte("day", new Date(now - 31 * 86_400_000).toISOString().slice(0, 10)),
+      // Everything already behind us, for the figures. A confirmed lesson counts
+      // once it is over, whether or not anyone marked it completed.
+      supabase
+        .from("appointments")
+        .select("status, scheduled_at, duration_minutes, payment_status, payment_livemode, expert_cents, risk_event")
+        .eq("expert_id", expert.id)
+        .in("status", ["approved", "completed", "cancelled"])
+        .lt("scheduled_at", new Date(now).toISOString()),
+      expertTakesPayment(expert.id),
+    ])
   const rules = ((ruleRows ?? []) as { weekday: number; start_minute: number; end_minute: number }[]).map(
     (rule): HoursRule => ({ weekday: rule.weekday, start: rule.start_minute, end: rule.end_minute }),
   )
   const ruleCount = rules.length
-  const services = (serviceRows ?? []) as { id: string; name: string; duration_minutes: number; price_cents: number }[]
+  const offered = (serviceRows ?? []) as Service[]
+  // A session added by hand is one of the kinds on offer now.
+  const services = offered.filter((service) => service.is_active)
   const serviceCount = services.length
   const usualPlace = expert.call_place === "link" && own?.call_link ? callPlaceName(own.call_link) : `${BRAND.name} room`
   const clients = (clientRows ?? []) as { id: string; name: string; email: string | null }[]
@@ -83,14 +98,6 @@ export default async function ExpertSchedulePage() {
     (row) => !(row.payment_status === "released" && !row.stripe_payment_intent_id),
   )
 
-  // Everything already behind us, for the figures. A confirmed lesson counts
-  // once it is over, whether or not anyone marked it completed.
-  const { data: pastRows } = await supabase
-    .from("appointments")
-    .select("status, scheduled_at, duration_minutes, payment_status, payment_livemode, expert_cents, risk_event")
-    .eq("expert_id", expert.id)
-    .in("status", ["approved", "completed", "cancelled"])
-    .lt("scheduled_at", new Date(now).toISOString())
   const past: any[] = pastRows ?? []
   const heldCount = past.filter((row) => tookPlace(row, now)).length
 
@@ -122,7 +129,7 @@ export default async function ExpertSchedulePage() {
       done: hasLessons,
       title: `Add a ${words.meeting}`,
       text: "A name, a length and a price. You can add more later.",
-      href: "/expert/lessons",
+      href: "#offer",
       action: `Add a ${words.meeting}`,
     },
     {
@@ -194,7 +201,7 @@ export default async function ExpertSchedulePage() {
                 </div>
                 {!step.done && (
                   <Button variant={index === steps.findIndex((s) => !s.done) ? "pen" : "outline"} size="sm" asChild>
-                    <Link href={step.href}>{step.action}</Link>
+                    {step.href.startsWith("#") ? <a href={step.href}>{step.action}</a> : <Link href={step.href}>{step.action}</Link>}
                   </Button>
                 )}
               </li>
@@ -214,56 +221,84 @@ export default async function ExpertSchedulePage() {
         </section>
       )}
 
-      <ExpertSchedule
-        appointments={appointments}
-        field={expert.field}
-        pro={expert.subscription_type === "premium"}
-        week={
-          ready
-            ? {
-                timezone: expert.timezone,
-                rules,
-                overrides: (overrideRows ?? []) as DayOverride[],
-                adding: { services, clients, usualPlace, emails: emailConfigured() },
+      {/* One page, two halves: what is booked, and what can be booked. The old page of lesson types (/expert/lessons) leads to the second. */}
+      <ScheduleTabs
+        offerCount={offered.length}
+        bookings={
+          <>
+            <ExpertSchedule
+              appointments={appointments}
+              field={expert.field}
+              pro={expert.subscription_type === "premium"}
+              week={
+                ready
+                  ? {
+                      timezone: expert.timezone,
+                      rules,
+                      overrides: (overrideRows ?? []) as DayOverride[],
+                      adding: { services, clients, usualPlace, emails: emailConfigured() },
+                    }
+                  : undefined
               }
-            : undefined
+            />
+
+            {heldCount > 0 && (
+              <StatStrip
+                stats={[
+                  // Shown only where lessons are paid for here; otherwise there is nothing to add up.
+                  ...(billingConfigured()
+                    ? [
+                        {
+                          label: "Earned",
+                          value: formatCents(earnedCents),
+                          hint: (
+                            <>
+                              Your share of {plural(earning.length, `paid ${words.meeting}`)} ·{" "}
+                              <Link href="/expert/payouts" className="font-medium text-brand underline-offset-4 hover:underline">
+                                Payouts
+                              </Link>
+                            </>
+                          ),
+                        },
+                      ]
+                    : []),
+                  { label: `${capitalise(words.meeting)}s`, value: heldCount, hint: "Held so far" },
+                  {
+                    label: "Rating",
+                    value: (
+                      <span className="inline-flex items-center gap-1.5">
+                        {Number(expert.rating ?? 0).toFixed(1)}
+                        <Star className="size-5 fill-star text-star" aria-hidden />
+                      </span>
+                    ),
+                    hint: plural(expert.total_reviews || 0, "review"),
+                  },
+                ]}
+              />
+            )}
+          </>
+        }
+        offer={
+          <>
+            <LessonTypes
+              expertId={expert.id}
+              handle={expert.handle}
+              field={expert.field}
+              pro={expert.subscription_type === "premium"}
+              takesPayment={takesPayment}
+              initial={offered}
+            />
+            <MeetingPlace
+              expertId={expert.id}
+              field={expert.field}
+              initialPlace={expert.call_place}
+              initialLink={own?.call_link ?? ""}
+              initialContact={own?.contact_note ?? ""}
+              initialPay={own?.pay_note ?? ""}
+            />
+          </>
         }
       />
-
-      {heldCount > 0 && (
-        <StatStrip
-          stats={[
-            // Shown only where lessons are paid for here; otherwise there is nothing to add up.
-            ...(billingConfigured()
-              ? [
-                  {
-                    label: "Earned",
-                    value: formatCents(earnedCents),
-                    hint: (
-                      <>
-                        Your share of {plural(earning.length, `paid ${words.meeting}`)} ·{" "}
-                        <Link href="/expert/payouts" className="font-medium text-brand underline-offset-4 hover:underline">
-                          Payouts
-                        </Link>
-                      </>
-                    ),
-                  },
-                ]
-              : []),
-            { label: `${capitalise(words.meeting)}s`, value: heldCount, hint: "Held so far" },
-            {
-              label: "Rating",
-              value: (
-                <span className="inline-flex items-center gap-1.5">
-                  {Number(expert.rating ?? 0).toFixed(1)}
-                  <Star className="size-5 fill-star text-star" aria-hidden />
-                </span>
-              ),
-              hint: plural(expert.total_reviews || 0, "review"),
-            },
-          ]}
-        />
-      )}
     </div>
   )
 }

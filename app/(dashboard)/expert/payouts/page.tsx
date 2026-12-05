@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation"
 import { Check, ChevronDown, TriangleAlert } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
+import { getViewer } from "@/lib/viewer"
 import { getStripe, stripeLivemode } from "@/lib/stripe"
 import { billingConfigured } from "@/lib/billing-server"
 import { bookingServer } from "@/lib/bookings-server"
@@ -82,9 +83,7 @@ export default async function ExpertPayoutsPage({
 }) {
   const { setup } = await searchParams
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getViewer()
   if (!user) redirect("/login")
 
   const { data: profile } = await supabase.from("users").select("role").eq("id", user.id).single()
@@ -239,7 +238,7 @@ export default async function ExpertPayoutsPage({
         <p role="alert" className="flex items-start gap-2.5 rounded-lg bg-warning-soft p-3.5 text-sm text-warning-soft-foreground">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           Nothing you offer is paid by card yet, so nothing is charged here.{" "}
-          <a href="/expert/lessons" className="font-medium underline underline-offset-4">
+          <a href="/#offer" className="font-medium underline underline-offset-4">
             Set a price by card
           </a>
         </p>

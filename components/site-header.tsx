@@ -1,33 +1,20 @@
 import Link from "next/link"
-import { createClient } from "@/lib/supabase/server"
+import { getOwnExpert, getOwnProfile, getViewer } from "@/lib/viewer"
 import { Logo } from "@/components/logo"
 import { MainNav, MobileTabBar, type Role } from "@/components/main-nav"
 import { UserNav } from "@/components/user-nav"
 import { ModeToggle } from "@/components/mode-toggle"
 import { Button } from "@/components/ui/button"
-import { capitalise, fieldWords, isTutorField } from "@/lib/expert-field"
+import { isTutorField } from "@/lib/expert-field"
 
 export async function SiteHeader() {
-  const supabase = await createClient()
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  let userProfile = null
-  if (user) {
-    const { data } = await supabase.from("users").select("*").eq("id", user.id).single()
-    userProfile = data
-  }
+  // The page below asks for the same person and the same booking page: both are read once for the request.
+  const user = await getViewer()
+  const [userProfile, expert] = user ? await Promise.all([getOwnProfile(), getOwnExpert()]) : [null, null]
 
   // Someone with a booking page of their own gets the schedule and its setup; everyone else, their bookings.
-  let field: string | null = null
-  if (userProfile?.role === "expert") {
-    const { data: expert } = await supabase.from("expert_profiles").select("field").eq("user_id", userProfile.id).maybeSingle()
-    field = expert?.field ?? null
-  }
+  const field: string | null = userProfile?.role === "expert" ? (expert?.field ?? null) : null
   const role: Role = field !== null ? "expert" : "user"
-  const meetings = `${capitalise(fieldWords(field).meeting)}s`
   const exercises = isTutorField(field)
 
   return (
@@ -38,7 +25,7 @@ export async function SiteHeader() {
             <Logo />
           </div>
           {userProfile ? (
-            <MainNav role={role} meetings={meetings} exercises={exercises} className="hidden md:flex" />
+            <MainNav role={role} exercises={exercises} className="hidden md:flex" />
           ) : (
             <nav aria-label="Site" className="hidden items-center gap-1 md:flex">
               {[
@@ -76,7 +63,7 @@ export async function SiteHeader() {
           </div>
         </div>
       </header>
-      {userProfile && <MobileTabBar role={role} meetings={meetings} exercises={exercises} />}
+      {userProfile && <MobileTabBar role={role} exercises={exercises} />}
     </>
   )
 }

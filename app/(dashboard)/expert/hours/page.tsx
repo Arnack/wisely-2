@@ -4,7 +4,7 @@ import { fieldWords } from "@/lib/expert-field"
 import { requireExpert } from "@/lib/expert-server"
 import type { DayOverride, HoursRule } from "@/lib/scheduling"
 
-export const metadata = { title: "Hours" }
+export const metadata = { title: "Availability" }
 
 export default async function HoursPage() {
   const { supabase, expert } = await requireExpert()
@@ -32,7 +32,7 @@ export default async function HoursPage() {
     <div className="space-y-6">
       <PageHeader
         kicker="Booking page"
-        title="Hours"
+        title="Availability"
         description={`When ${words.client}s can book you, and what happens when they do.`}
       />
 
