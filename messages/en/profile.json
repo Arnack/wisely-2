@@ -188,6 +188,27 @@
         "title": "Couldn’t save your profile",
         "text": "Nothing changed. Try again in a moment."
       }
+    },
+    "reviews": {
+      "label": "Show reviews on your page",
+      "on": "{client, select, student {Your rating and what students wrote show on your page and in the directory.} other {Your rating and what clients wrote show on your page and in the directory.}}",
+      "off": "{client, select, student {Your rating and reviews stay off your page and the directory. Students can still leave a review, and you still see your rating on your schedule.} other {Your rating and reviews stay off your page and the directory. Clients can still leave a review, and you still see your rating on your schedule.}}",
+      "needsPro": "Hiding reviews is part of Pro. <link>See Pro</link>"
+    },
+    "photo": {
+      "upload": "Upload a photo",
+      "change": "Change photo",
+      "remove": "Remove",
+      "uploading": "Uploading…",
+      "hint": "A picture of your face works best. It is cut to a square and made small before it is sent, so a photo straight from your phone is fine.",
+      "saved": "Photo updated",
+      "removed": "Photo removed",
+      "failed": {
+        "title": "Couldn’t change the photo",
+        "unreadable": "That file is not a picture this browser can open. Try a JPEG or a PNG.",
+        "encode": "The picture could not be made small enough. Try another one.",
+        "upload": "Nothing changed. Try again in a moment."
+      }
     }
   },
   "settings": {

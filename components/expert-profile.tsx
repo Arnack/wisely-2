@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { useLocale, useTranslations } from "next-intl"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
@@ -11,7 +12,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { AvatarEditor } from "@/components/avatar-editor"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Check, Copy, ExternalLink, LoaderCircle, Plus, X } from "lucide-react"
 import { initials } from "@/lib/format"
@@ -48,6 +49,8 @@ interface ExpertProfileData {
   handle: string
   /** Shown in the public directory. */
   listed: boolean
+  /** Reviews and rating kept off the public pages. Counts only while on Pro. */
+  reviews_hidden?: boolean | null
   rating: number
   total_reviews: number
   created_at: string
@@ -250,6 +253,7 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
     is_available: expertProfile.is_available,
     handle: expertProfile.handle,
     listed: expertProfile.listed,
+    reviews_hidden: expertProfile.reviews_hidden === true,
     field: (isExpertField(expertProfile.field) ? offeredField(expertProfile.field) : "languages") as ExpertField,
     teaches: expertProfile.teaches ?? [],
     speaks: readSpeaks(expertProfile.speaks),
@@ -261,6 +265,7 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
   const supabase = createClient()
   const { toast } = useToast()
   const { pro, client } = fieldArgs(formData.field)
+  const onPro = expertProfile.subscription_type === "premium"
   const tutor = isTutorField(formData.field)
   const tagKeys: readonly TagKey[] = SUGGESTED_TAGS[formData.field]
   const suggestedTags = tagKeys.map((key) => t(key))
@@ -319,6 +324,7 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
           is_available: formData.is_available,
           handle,
           listed: formData.listed,
+          reviews_hidden: formData.reviews_hidden,
           field: formData.field,
           teaches: formData.teaches,
           speaks: formData.speaks,
@@ -480,6 +486,35 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
               onCheckedChange={(checked) => setFormData((prev) => ({ ...prev, listed: checked }))}
             />
           </div>
+
+          {/* Part of Pro: without it the switch stays on, and says where Pro is. */}
+          <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
+            <div>
+              <Label htmlFor="reviews_shown" className="flex flex-wrap items-center gap-2">
+                {t("editor.reviews.label")}
+                <Badge variant="brand">Pro</Badge>
+              </Label>
+              <p className="mt-1 text-[0.8125rem] leading-5 text-muted-foreground">
+                {!onPro
+                  ? t.rich("editor.reviews.needsPro", {
+                      link: (chunks) => (
+                        <Link href="/billing" className="font-medium text-foreground underline underline-offset-4">
+                          {chunks}
+                        </Link>
+                      ),
+                    })
+                  : formData.reviews_hidden
+                    ? t("editor.reviews.off", { client })
+                    : t("editor.reviews.on", { client })}
+              </p>
+            </div>
+            <Switch
+              id="reviews_shown"
+              checked={!(onPro && formData.reviews_hidden)}
+              disabled={!onPro}
+              onCheckedChange={(checked) => setFormData((prev) => ({ ...prev, reviews_hidden: !checked }))}
+            />
+          </div>
         </CardContent>
       </Card>
 
@@ -532,16 +567,12 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
           <CardDescription>{t("editor.about.text")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="flex items-center gap-4">
-            <Avatar className="size-16 text-lg">
-              <AvatarImage src={expertProfile.users.avatar_url || ""} alt="" />
-              <AvatarFallback>{initials(formData.full_name)}</AvatarFallback>
-            </Avatar>
-            <div className="min-w-0">
-              <p className="type-h3 truncate">{formData.full_name}</p>
-              <p className="truncate text-sm text-muted-foreground">{expertProfile.users.email}</p>
-            </div>
-          </div>
+          <AvatarEditor
+            userId={expertProfile.user_id}
+            name={formData.full_name}
+            email={expertProfile.users.email}
+            initialUrl={expertProfile.users.avatar_url}
+          />
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
