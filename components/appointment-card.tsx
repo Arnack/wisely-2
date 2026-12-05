@@ -22,6 +22,8 @@ import { StatusBadge } from "@/components/status-badge"
 import { Badge } from "@/components/ui/badge"
 import { JoinCallButton } from "@/components/join-call-button"
 import { HomeworkManager } from "@/components/homework-manager"
+import { MessageButton } from "@/components/message-thread"
+import { useUnreadMessages } from "@/hooks/use-unread-messages"
 import { SessionNotesEditor, SessionNotesView, type NotesStatus } from "@/components/session-notes"
 import { SessionReview, Stars, type Review } from "@/components/session-review"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -218,6 +220,7 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
   const mounted = now !== null
   const hidden = mounted ? undefined : ({ visibility: "hidden" } as const)
   const client = appointment.clients ?? null
+  const unreadMessages = useUnreadMessages(isExpert)
   const person = isExpert
     ? client
       ? { full_name: client.name, avatar_url: null as string | null }
@@ -404,6 +407,32 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
       </Button>
     ) : null
 
+  // Messages: the expert's side counts what is unread once for all their clients; a client's card asks for
+  // its own count while the booking is still ahead (from any card the whole conversation opens).
+  const canMessage = appointment.status !== "declined" && appointment.status !== "rejected" && !unpaid
+  const ahead = appointment.status === "pending" || appointment.status === "approved"
+  const messageButton = !canMessage ? null : isExpert ? (
+    client ? (
+      <MessageButton
+        variant="ghost"
+        access={{ client: client.id, about: appointment.id }}
+        side="expert"
+        name={firstName(client.name)}
+        field={appointment.expert_profiles?.field ?? field}
+        unread={unreadMessages.byClient[client.id] ?? 0}
+      />
+    ) : null
+  ) : (
+    <MessageButton
+      variant="ghost"
+      access={{ appointment: appointment.id }}
+      side="client"
+      name={firstName(person?.full_name)}
+      field={appointment.expert_profiles?.field ?? field}
+      unread={ahead ? undefined : 0}
+    />
+  )
+
   const cancelButton = canCancel && (
     <AlertDialog>
       <AlertDialogTrigger asChild>
@@ -560,6 +589,7 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
             />
             <div className="ml-auto flex flex-wrap items-center gap-1">
               {cancelButton}
+              {messageButton}
               {notesButton}
               {homeworkButton}
               {isExpert && (
@@ -573,8 +603,9 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
         )}
 
         {/* Past the join row: a session whose room has closed still has its notes */}
-        {!callUrl && (notesButton || homeworkButton) && (
+        {!callUrl && (messageButton || notesButton || homeworkButton) && (
           <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+            {messageButton}
             {notesButton}
             {homeworkButton}
           </div>

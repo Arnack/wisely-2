@@ -5,12 +5,15 @@ import Link, { useLinkStatus } from "next/link"
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { CalendarCheck, CalendarDays, Clock, Home, Puzzle, Search, Users, type LucideIcon } from "lucide-react"
+import { useUnreadMessages } from "@/hooks/use-unread-messages"
 import { cn } from "@/lib/utils"
 
 export type Role = "user" | "expert"
 
 interface NavItem {
   href: string
+  /** Messages nobody has read yet, said beside this tab. */
+  unread?: number
   label: string
   /** Shorter label for the bottom tab bar. */
   short?: string
@@ -24,10 +27,11 @@ interface NavItem {
 // `exercises`: tutors get a tab for their exercises; other experts find them in the menu.
 function useNav(role: Role, exercises: boolean): NavItem[] {
   const t = useTranslations("nav.main")
+  const { unread } = useUnreadMessages(role === "expert")
   return role === "expert"
     ? [
         { href: "/", label: t("schedule"), icon: CalendarDays },
-        { href: "/expert/clients", label: t("clients"), icon: Users },
+        { href: "/expert/clients", label: t("clients"), icon: Users, unread },
         ...(exercises ? [{ href: "/expert/exercises", label: t("exercises"), icon: Puzzle }] : []),
         // When clients can book: weekly hours, days off, notice. The address is still /expert/hours.
         { href: "/expert/hours", label: t("availability"), icon: Clock },
@@ -49,6 +53,18 @@ function Pressed({ children, className }: { children: React.ReactNode; className
   return (
     <span aria-busy={pending || undefined} className={cn(className, pending && "animate-pulse [animation-delay:120ms]")}>
       {children}
+    </span>
+  )
+}
+
+/** How many messages wait, as a small round number; read out in words. */
+function Unread({ count, label }: { count: number; label: string }) {
+  return (
+    <span
+      aria-label={label}
+      className="inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] font-semibold leading-none text-brand-foreground tabular-nums"
+    >
+      {count > 9 ? "9+" : count}
     </span>
   )
 }
@@ -85,7 +101,10 @@ export function MainNav({
               active ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
             )}
           >
-            <Pressed>{item.label}</Pressed>
+            <Pressed className="inline-flex items-center gap-1.5">
+              {item.label}
+              {item.unread ? <Unread count={item.unread} label={t("unread", { count: item.unread })} /> : null}
+            </Pressed>
           </Link>
         )
       })}
@@ -118,9 +137,14 @@ export function MobileTabBar({ role = "user", exercises = false }: { role?: Role
                   active ? "text-brand" : "text-muted-foreground",
                 )}
               >
-                <Pressed className="flex flex-col items-center gap-0.5">
+                <Pressed className="relative flex flex-col items-center gap-0.5">
                   <Icon className="size-5" aria-hidden />
                   {item.short ?? item.label}
+                  {item.unread ? (
+                    <span className="absolute -right-2.5 -top-1">
+                      <Unread count={item.unread} label={t("unread", { count: item.unread })} />
+                    </span>
+                  ) : null}
                 </Pressed>
               </Link>
             </li>

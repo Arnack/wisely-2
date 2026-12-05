@@ -8,6 +8,7 @@ import { AddSession } from "@/components/add-session"
 import { ClientKept } from "@/components/client-kept"
 import { ClientHomework } from "@/components/client-homework"
 import { ClientRecord } from "@/components/client-record"
+import { MessageThread } from "@/components/message-thread"
 import { PageHeader } from "@/components/page-header"
 import { ShareLink } from "@/components/share-link"
 import { isUuid } from "@/lib/bookings-http"
@@ -35,6 +36,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const locale = await dashboardLocale()
   const t = await getTranslations({ locale, namespace: "clients" })
   const common = await getTranslations({ locale, namespace: "common" })
+  const chat = await getTranslations({ locale, namespace: "chat" })
   const words = fieldArgs(expert.field)
 
   // Row level security shows an expert only their own clients.
@@ -118,6 +120,13 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         </div>
 
         <div className="space-y-8">
+          <section aria-labelledby="client-messages" className="space-y-3">
+            <h2 id="client-messages" className="type-h3">
+              {chat("title")}
+            </h2>
+            <MessageThread access={{ client: client.id }} side="expert" name={firstName(client.name)} field={expert.field} className="h-[22rem]" />
+          </section>
+
           <section aria-labelledby="client-ahead" className="space-y-3">
             <h2 id="client-ahead" className="type-h3">
               {t("clientPage.ahead.title")}

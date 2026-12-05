@@ -1,0 +1,30 @@
+{
+  "title": "Messages",
+  "with": "Messages with {name}",
+  "open": "Messages",
+  "openNew": "{count, plural, one {Messages · # new} other {Messages · # new}}",
+  "unread": "{count, plural, one {# unread message} other {# unread messages}}",
+  "empty": {
+    "expert": "{client, select, student {No messages yet. What you write here, your student reads on their booking’s page.} other {No messages yet. What you write here, your client reads on their booking’s page.}}",
+    "client": "No messages yet. Ask {name} anything about your booking.",
+    "clientNoName": "{pro, select, tutor {No messages yet. Ask your tutor anything about your booking.} coach {No messages yet. Ask your coach anything about your booking.} consultant {No messages yet. Ask your consultant anything about your booking.} other {No messages yet. Ask your expert anything about your booking.}}"
+  },
+  "placeholder": "Write a message…",
+  "send": "Send",
+  "sending": "Sending…",
+  "seen": "Seen",
+  "loading": "Loading the conversation…",
+  "failedLoad": "The conversation could not be loaded.",
+  "hint": "Enter sends. Shift+Enter starts a new line.",
+  "linkScope": "This page shows the messages about this booking only.",
+  "closed": "Messages open once the booking is made.",
+  "noBooking": "{client, select, student {This student has no booking with you yet, so there is nowhere for them to read a message.} other {This client has no booking with you yet, so there is nowhere for them to read a message.}}",
+  "error": {
+    "title": "Couldn’t send the message",
+    "invalid": "A message is 1 to 2,000 characters.",
+    "limit": "That is a lot of messages at once. Try again in a few minutes.",
+    "closed": "Messages open once the booking is made.",
+    "forbidden": "This conversation is not open to you.",
+    "failed": "That didn’t go through. Try again in a moment."
+  }
+}

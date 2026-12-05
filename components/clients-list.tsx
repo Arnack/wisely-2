@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { EmptyState } from "@/components/empty-state"
 import { LocalTime } from "@/components/local-time"
+import { useUnreadMessages } from "@/hooks/use-unread-messages"
 import { fieldArgs } from "@/lib/expert-field"
 import { initials } from "@/lib/format"
 
@@ -40,6 +41,8 @@ export function ClientsList({ expertId, field, initial }: { expertId: string; fi
   const router = useRouter()
   const { toast } = useToast()
   const t = useTranslations("clients")
+  const chat = useTranslations("chat")
+  const unread = useUnreadMessages(true)
   const words = fieldArgs(field)
   // The day inside "Next …" and "Last …", in the viewer's own time.
   const when = (iso: string) => () => <LocalTime iso={iso} variant="date" />
@@ -125,7 +128,17 @@ export function ClientsList({ expertId, field, initial }: { expertId: string; fi
                   <AvatarFallback>{initials(client.name)}</AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{client.name}</p>
+                  <p className="flex items-center gap-2 text-sm font-medium">
+                    <span className="truncate">{client.name}</span>
+                    {unread.byClient[client.id] ? (
+                      <span
+                        aria-label={chat("unread", { count: unread.byClient[client.id] })}
+                        className="inline-flex h-[1.125rem] min-w-[1.125rem] shrink-0 items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] font-semibold leading-none text-brand-foreground tabular-nums"
+                      >
+                        {unread.byClient[client.id] > 9 ? "9+" : unread.byClient[client.id]}
+                      </span>
+                    ) : null}
+                  </p>
                   <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">
                     {[client.email, client.contact].filter(Boolean).join(" · ") || t("list.row.noContact")}
                   </p>

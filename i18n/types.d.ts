@@ -16,6 +16,7 @@ import type profile from "../messages/en/profile.json"
 import type setup from "../messages/en/setup.json"
 import type money from "../messages/en/money.json"
 import type directory from "../messages/en/directory.json"
+import type chat from "../messages/en/chat.json"
 import type auth from "../messages/en/auth.json"
 import type email from "../messages/en/email.json"
 import type hero from "../messages/en/hero.json"
@@ -51,6 +52,7 @@ declare module "next-intl" {
       setup: typeof setup
       money: typeof money
       directory: typeof directory
+      chat: typeof chat
     }
   }
 }

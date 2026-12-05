@@ -90,6 +90,8 @@ export const NAMESPACES = [
   "money",
   // the public directory of experts
   "directory",
+  // messages between an expert and a client
+  "chat",
 ] as const
 export type Namespace = (typeof NAMESPACES)[number]
 
@@ -101,7 +103,7 @@ export type Namespace = (typeof NAMESPACES)[number]
  */
 export const PAGE_NAMESPACES = {
   /** What a student uses: booking, the booking's own page, the room, exercises. `nav` is for the header of someone signed in. */
-  app: ["common", "nav", "booking", "guest", "lobby", "call", "board", "exercise", "homework"],
+  app: ["common", "nav", "booking", "guest", "lobby", "call", "board", "exercise", "homework", "chat"],
   /**
    * The frame of the signed-in pages: the header, the menus, shared buttons.
    * What a page adds for its own components is named beside it (see
@@ -182,10 +184,10 @@ export function dateLocale(locale: string, english: "en-GB" | "en-US" = "en-GB")
  */
 export const PAGE_WORDS = {
   /** An expert's schedule: bookings, the week, adding a session, what they offer. */
-  schedule: ["schedule", "card", "offer", "guest", "exercise"],
+  schedule: ["schedule", "card", "offer", "guest", "exercise", "chat"],
   /** A student's own home and their bookings. */
-  bookings: ["card", "guest", "exercise"],
-  clients: ["clients", "card", "schedule", "guest", "exercise"],
+  bookings: ["card", "guest", "exercise", "chat"],
+  clients: ["clients", "card", "schedule", "guest", "exercise", "chat"],
   exercises: ["builder", "exercise"],
   availability: ["offer"],
   money: ["money"],

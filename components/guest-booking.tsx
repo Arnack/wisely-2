@@ -22,6 +22,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { JoinCallButton, useCallWindow } from "@/components/join-call-button"
+import { MessageButton } from "@/components/message-thread"
 import { LocalTime } from "@/components/local-time"
 import { SessionNotesView } from "@/components/session-notes"
 import { ShareLink } from "@/components/share-link"
@@ -373,19 +374,25 @@ export function GuestBooking({
         </section>
       )}
 
-      {(live || booking.status === "approved") && !unpaid && (
+      {/* Writing to the expert is open once the booking is made (not while its payment is unfinished, nor after a "no"). */}
+      {!unpaid && booking.status !== "declined" && (
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" asChild>
-            <a href={`/b/${booking.token}/ics`}>
-              <CalendarPlus aria-hidden />
-              {t("calendar.add")}
-            </a>
-          </Button>
-          <Button variant="ghost" asChild>
-            <a href={booking.googleUrl} target="_blank" rel="noopener noreferrer">
-              {t("calendar.google")}
-            </a>
-          </Button>
+          <MessageButton access={{ token: booking.token }} side="client" name={ownFirst} field={booking.expert.field} size="default" />
+          {(live || booking.status === "approved") && (
+            <>
+              <Button variant="outline" asChild>
+                <a href={`/b/${booking.token}/ics`}>
+                  <CalendarPlus aria-hidden />
+                  {t("calendar.add")}
+                </a>
+              </Button>
+              <Button variant="ghost" asChild>
+                <a href={booking.googleUrl} target="_blank" rel="noopener noreferrer">
+                  {t("calendar.google")}
+                </a>
+              </Button>
+            </>
+          )}
         </div>
       )}
 

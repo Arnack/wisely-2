@@ -9,7 +9,8 @@
     "find": "Find a tutor",
     "findShort": "Find",
     "bookings": "My bookings",
-    "bookingsShort": "Bookings"
+    "bookingsShort": "Bookings",
+    "unread": "{count, plural, one {# unread message} other {# unread messages}}"
   },
   "account": {
     "menu": "Account menu",
