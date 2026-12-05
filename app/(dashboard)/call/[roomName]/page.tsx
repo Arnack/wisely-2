@@ -68,7 +68,7 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
       ? await supabase.from("expert_profiles").select("subscription_type").eq("user_id", user.id).maybeSingle()
       : { data: null }
     return (
-      <LocaleProvider locale={await appLocale()} fixed={isExpert}>
+      <LocaleProvider locale={await appLocale()}>
         <VideoCall
           roomName={roomName}
           userId={user.id}
@@ -143,7 +143,7 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
     : appointment.clients?.name
 
   return (
-    <LocaleProvider locale={await appLocale()} fixed={isBookedExpert} namespaces={isBookedExpert ? ROOM_WITH_NOTES : PAGE_NAMESPACES.app}>
+    <LocaleProvider locale={await appLocale()} namespaces={isBookedExpert ? ROOM_WITH_NOTES : PAGE_NAMESPACES.app}>
       <VideoCall
         roomName={roomName}
         channelKey={appointment.room_key}

@@ -33,9 +33,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   // The same frame as the other signed-in pages (see their layout), with the words of the one page shown.
   return (
-    <LocaleProvider locale={await dashboardLocale()} fixed namespaces={PAGE_NAMESPACES.dashboard}>
+    <LocaleProvider locale={await dashboardLocale()} namespaces={PAGE_NAMESPACES.dashboard}>
       <div className="min-h-screen">
-        <SiteHeader />
+        <SiteHeader localeSwitch />
         <main className="container pb-28 pt-6 md:pb-16 md:pt-10">
           <PageWords names={expert ? PAGE_WORDS.schedule : PAGE_WORDS.bookings}>{expert ? <ExpertDashboard /> : <CustomerDashboard />}</PageWords>
         </main>

@@ -10,9 +10,9 @@ import { PAGE_NAMESPACES, type AppLocale, type Namespace } from "@/lib/i18n"
  * pages and the home page each have one); outside it, asking for a message is
  * an error.
  *
- * `locale` fixes the language (see `appLocale`); without it, it is the visitor's own.
- * `fixed`: this person cannot change it here (an expert, kept in English for now),
- * so the language switch stays out of sight wherever it would otherwise show.
+ * `locale` names the language (see `dashboardLocale`); without it, it is the visitor's own.
+ * `fixed`: the language cannot be changed here (a part of the site kept in one
+ * language), so the language switch stays out of sight wherever it would otherwise show.
  */
 export async function LocaleProvider({
   locale,
