@@ -3,15 +3,18 @@
 import type React from "react"
 import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
+import { useLocale, useTranslations } from "next-intl"
 import { Check, CircleAlert, Copy, LoaderCircle, Minus, Plus } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { Button, type ButtonProps } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { fieldWords } from "@/lib/expert-field"
+import { fieldArgs } from "@/lib/expert-field"
+import { dateLocale } from "@/lib/i18n"
+import { durationText } from "@/lib/i18n-format"
 import { formatCents } from "@/lib/payouts"
-import { addDays, dayKeyInZone, durationLabel, formatInZone, instantInZone, safeCallUrl, timeToMinutes } from "@/lib/scheduling"
+import { addDays, dayKeyInZone, formatInZone, instantInZone, safeCallUrl, timeToMinutes } from "@/lib/scheduling"
 import { cn } from "@/lib/utils"
 
 export interface AddSessionProps {
@@ -45,12 +48,11 @@ interface Added {
   emailed: boolean
 }
 
-const REASON: Record<Exclude<State, "free">, string> = {
-  past: "that time has passed",
-  far: "more than a year away",
-  taken: "you have a booking then",
-  "day-off": "one of your days off",
-}
+/** Why a time is left out, as the name of its message. */
+const REASON = { past: "past", far: "far", taken: "taken", "day-off": "dayOff" } as const satisfies Record<Exclude<State, "free">, string>
+
+/** The `error` codes /api/sessions answers with that have no words of their own here. */
+const REFUSALS = ["forbidden", "payment-unavailable", "slot-taken", "slot-invalid", "not-now", "changed", "limit", "hold-lost", "failed"]
 
 /** Two choices side by side, one picked. */
 function Switcher<T extends string>({
@@ -110,11 +112,16 @@ export function AddSession({
   trigger = true,
   variant = "pen",
   size,
-  label = "Add session",
+  label,
 }: AddSessionProps) {
   const router = useRouter()
   const { toast } = useToast()
-  const words = fieldWords(field)
+  const t = useTranslations("schedule")
+  const common = useTranslations("common")
+  const locale = useLocale()
+  // English is written the browser's own way, as before; another language, that language's way.
+  const tag = locale === "en" ? undefined : dateLocale(locale)
+  const words = fieldArgs(field)
 
   const [openInside, setOpenInside] = useState(false)
   const open = openFromOutside ?? openInside
@@ -211,7 +218,8 @@ export function AddSession({
   const left = states ? starts.filter((start) => states[start] && states[start] !== "free") : []
   const picked = clients.find((c) => c.id === client) ?? null
   const personName = who === "client" ? picked?.name ?? "" : person.name.trim()
-  const firstName = personName.split(/\s+/)[0] || `the ${words.client}`
+  /** The person's first name. Empty until there is one: the sentences then speak of "the student" or "the client". */
+  const firstName = personName.split(/\s+/)[0]
   const hasEmail = who === "client" ? Boolean(picked?.email) : /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(person.email.trim())
   const priceCents = pay === "free" ? 0 : Math.round(Number(price.replace(",", ".")) * 100)
   const priceOk = pay === "free" || (Number.isFinite(priceCents) && priceCents > 0 && priceCents <= 100_000)
@@ -226,10 +234,24 @@ export function AddSession({
     priceOk &&
     linkOk
 
-  const at = (iso: string, options: Intl.DateTimeFormatOptions) => formatInZone(iso, timezone, options)
+  const at = (iso: string, options: Intl.DateTimeFormatOptions) => formatInZone(iso, timezone, options, tag)
   const clock = (iso: string) => at(iso, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
   const dateOf = (iso: string) => at(iso, { weekday: "short", day: "numeric", month: "short" })
   const endOf = (iso: string) => new Date(new Date(iso).getTime() + minutes * 60_000).toISOString()
+  /** "Thu 10 Dec (you have a booking then)": a time that is left out, and why. */
+  const leftOut = (iso: string, reason: Exclude<State, "free">) => t(`add.times.reason.${REASON[reason]}`, { date: dateOf(iso) })
+
+  // Why the server refused. Its own words (`detail`) are in English: they stay for an English reader, and for a
+  // reason this form does not know; in another language a known reason is said in that language.
+  const refusal = (result: { error?: unknown; detail?: unknown } | null): string => {
+    const detail = typeof result?.detail === "string" ? result.detail : ""
+    if (locale === "en" && detail) return detail
+    if (result?.error === "missing") return t("add.error.missing")
+    if (result?.error === "price") return t("add.error.price", { max: "$1,000" })
+    if (result?.error === "link") return t("add.error.link")
+    if (typeof result?.error === "string" && REFUSALS.includes(result.error)) return t("add.error.failed")
+    return detail || t("add.error.failed")
+  }
 
   const reset = () => {
     setDone(null)
@@ -263,8 +285,8 @@ export function AddSession({
       const result = await response.json().catch(() => null)
       if (!response.ok) {
         toast({
-          title: "Couldn't add that",
-          description: result?.detail || "Nothing was added. Try again in a moment.",
+          title: t("add.error.title"),
+          description: refusal(result),
           variant: "destructive",
         })
         return
@@ -272,7 +294,7 @@ export function AddSession({
       setDone(result as Added)
       router.refresh()
     } catch {
-      toast({ title: "Couldn't add that", description: "Check your connection and try again.", variant: "destructive" })
+      toast({ title: t("add.error.title"), description: t("add.error.connection"), variant: "destructive" })
     } finally {
       setSaving(false)
     }
@@ -281,13 +303,13 @@ export function AddSession({
   /** The sessions and the client's link to each, as lines to paste into a message. */
   const copyLinks = async () => {
     if (!done) return
-    const lines = done.added.map((one) => `${dateOf(one.startsAt)}, ${clock(one.startsAt)}: ${one.link}`)
+    const lines = done.added.map((one) => t("add.done.copyLine", { date: dateOf(one.startsAt), time: clock(one.startsAt), link: one.link }))
     try {
       await navigator.clipboard.writeText(lines.join("\n"))
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      toast({ title: "Couldn't copy", description: "Select the links and copy them by hand.", variant: "destructive" })
+      toast({ title: t("add.error.copyTitle"), description: t("add.error.copyText"), variant: "destructive" })
     }
   }
 
@@ -303,17 +325,21 @@ export function AddSession({
         <DialogTrigger asChild>
           <Button variant={variant} size={size}>
             <Plus aria-hidden />
-            {label}
+            {label ?? t("add.open")}
           </Button>
         </DialogTrigger>
       )}
       <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-xl">
         <DialogHeader className="border-b px-5 py-4 text-left sm:px-6">
-          <DialogTitle className="type-h2">{done ? `${done.added.length === 1 ? "It is" : "They are"} in your schedule` : `Add a ${words.meeting}`}</DialogTitle>
+          <DialogTitle className="type-h2">
+            {done ? t("add.done.title", { count: done.added.length }) : t("add.title", { meeting: words.meeting })}
+          </DialogTitle>
           <DialogDescription>
             {done
-              ? `${firstName} can join, add it to a calendar or cancel from the link below.`
-              : "For a time you agreed by message. It is taken out of your open times at once."}
+              ? firstName
+                ? t("add.done.text", { name: firstName })
+                : t("add.done.textNoName", { client: words.client })
+              : t("add.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -323,7 +349,7 @@ export function AddSession({
               {done.added.map((one) => (
                 <li key={one.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3">
                   <span className="font-medium tabular-nums">
-                    {dateOf(one.startsAt)}, {clock(one.startsAt)} – {clock(endOf(one.startsAt))}
+                    {t("add.done.when", { date: dateOf(one.startsAt), start: clock(one.startsAt), end: clock(endOf(one.startsAt)) })}
                   </span>
                   <span className="max-w-full truncate text-[0.8125rem] text-muted-foreground">{one.link.replace(/^https?:\/\//, "").slice(0, 34)}…</span>
                 </li>
@@ -332,23 +358,29 @@ export function AddSession({
             {done.skipped.length > 0 && (
               <p role="status" className="flex items-start gap-2 rounded-lg bg-warning-soft p-3 text-sm text-warning-soft-foreground">
                 <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-                <span>
-                  Left out: {done.skipped.map((one) => `${dateOf(one.startsAt)} (${REASON[one.reason]})`).join("; ")}.
-                </span>
+                <span>{t("add.times.leftOut", { times: done.skipped.map((one) => leftOut(one.startsAt, one.reason)).join("; ") })}</span>
               </p>
             )}
             <p className="text-sm text-muted-foreground">
               {done.emailed
-                ? `${firstName} has an email with the link. You can send it yourself as well.`
-                : `No email went out. Send ${firstName} the link${done.added.length === 1 ? "" : "s"} yourself, in a message.`}
+                ? firstName
+                  ? t("add.done.emailed", { name: firstName })
+                  : t("add.done.emailedNoName", { client: words.client })
+                : firstName
+                  ? t("add.done.notEmailed", { count: done.added.length, name: firstName })
+                  : t("add.done.notEmailedNoName", { count: done.added.length, client: words.client })}
             </p>
             <DialogFooter className="gap-2 sm:justify-between">
               <Button type="button" variant="outline" onClick={copyLinks}>
                 {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-                {copied ? "Copied" : done.added.length === 1 ? `Copy ${firstName}'s link` : "Copy the dates and links"}
+                {copied
+                  ? common("actions.copied")
+                  : firstName
+                    ? t("add.done.copy", { count: done.added.length, name: firstName })
+                    : t("add.done.copyNoName", { count: done.added.length, client: words.client })}
               </Button>
               <Button type="button" onClick={() => setOpen(false)}>
-                Done
+                {common("actions.done")}
               </Button>
             </DialogFooter>
           </div>
@@ -358,22 +390,22 @@ export function AddSession({
               {/* Who */}
               <fieldset className="space-y-2.5">
                 <div className="flex items-center justify-between gap-3">
-                  <legend className="float-left text-sm font-semibold">Who</legend>
+                  <legend className="float-left text-sm font-semibold">{t("add.who.legend")}</legend>
                   {clients.length > 0 && (
                     <Switcher
-                      label="Who it is for"
+                      label={t("add.who.switch")}
                       value={who}
                       onChange={setWho}
                       options={[
-                        { value: "client", label: `A ${words.client}` },
-                        { value: "new", label: "Someone new" },
+                        { value: "client", label: t("add.who.client", { client: words.client }) },
+                        { value: "new", label: t("add.who.new") },
                       ]}
                     />
                   )}
                 </div>
                 {who === "client" ? (
                   <select
-                    aria-label={`Your ${words.client}`}
+                    aria-label={t("add.who.select", { client: words.client })}
                     value={client}
                     onChange={(e) => setClient(e.target.value)}
                     className="flex h-11 w-full rounded-md border border-input bg-card px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -389,12 +421,12 @@ export function AddSession({
                   <>
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div className="space-y-1.5">
-                        <Label htmlFor="add-name">Name</Label>
+                        <Label htmlFor="add-name">{t("add.who.name")}</Label>
                         <Input id="add-name" maxLength={120} value={person.name} onChange={(e) => setPerson({ ...person, name: e.target.value })} />
                       </div>
                       <div className="space-y-1.5">
                         <Label htmlFor="add-email">
-                          Email <span className="font-normal text-muted-foreground">(optional)</span>
+                          {t.rich("add.who.email", { optional: (chunks) => <span className="font-normal text-muted-foreground">{chunks}</span> })}
                         </Label>
                         <Input
                           id="add-email"
@@ -406,15 +438,15 @@ export function AddSession({
                         />
                       </div>
                     </div>
-                    <p className="text-[0.8125rem] leading-5 text-muted-foreground">They are added to your {words.client}s.</p>
+                    <p className="text-[0.8125rem] leading-5 text-muted-foreground">{t("add.who.added", { client: words.client })}</p>
                   </>
                 )}
               </fieldset>
 
               {/* What */}
               <fieldset className="space-y-2.5">
-                <legend className="text-sm font-semibold">What</legend>
-                <div role="radiogroup" aria-label={`Which ${words.meeting}`} className="grid gap-2 sm:grid-cols-2">
+                <legend className="text-sm font-semibold">{t("add.what.legend")}</legend>
+                <div role="radiogroup" aria-label={t("add.what.group", { meeting: words.meeting })} className="grid gap-2 sm:grid-cols-2">
                   {services.map((s) => (
                     <button key={s.id} type="button" role="radio" aria-checked={what === s.id} onClick={() => setWhat(s.id)} className={cardClass(what === s.id)}>
                       <span className="flex items-center justify-between gap-2">
@@ -422,23 +454,23 @@ export function AddSession({
                         <span className="type-figure shrink-0 text-sm">{s.price_cents > 0 ? formatCents(s.price_cents) : ""}</span>
                       </span>
                       <span className={cn("block text-xs leading-[1.125rem]", what !== s.id && "text-muted-foreground")}>
-                        {durationLabel(s.duration_minutes)}
+                        {durationText(common, s.duration_minutes)}
                       </span>
                     </button>
                   ))}
                   <button type="button" role="radio" aria-checked={what === ""} onClick={() => setWhat("")} className={cardClass(what === "")}>
-                    <span className="block text-sm font-medium">Something else</span>
-                    <span className={cn("block text-xs leading-[1.125rem]", what !== "" && "text-muted-foreground")}>Its own name and length</span>
+                    <span className="block text-sm font-medium">{t("add.what.other")}</span>
+                    <span className={cn("block text-xs leading-[1.125rem]", what !== "" && "text-muted-foreground")}>{t("add.what.otherHint")}</span>
                   </button>
                 </div>
                 {what === "" && (
                   <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                     <div className="space-y-1.5">
-                      <Label htmlFor="add-title">What to call it</Label>
-                      <Input id="add-title" maxLength={120} placeholder="Mock interview" value={own.title} onChange={(e) => setOwn({ ...own, title: e.target.value })} />
+                      <Label htmlFor="add-title">{t("add.what.name")}</Label>
+                      <Input id="add-title" maxLength={120} placeholder={t("add.what.namePlaceholder")} value={own.title} onChange={(e) => setOwn({ ...own, title: e.target.value })} />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="add-minutes">Length, minutes</Label>
+                      <Label htmlFor="add-minutes">{t("add.what.minutes")}</Label>
                       <Input
                         id="add-minutes"
                         inputMode="numeric"
@@ -448,54 +480,59 @@ export function AddSession({
                         className="tabular-nums"
                       />
                     </div>
-                    {!minutesOk && <p className="text-[0.8125rem] leading-5 text-destructive sm:col-span-2">From 10 minutes to 8 hours, on the five minutes.</p>}
+                    {!minutesOk && <p className="text-[0.8125rem] leading-5 text-destructive sm:col-span-2">{t("add.what.minutesError")}</p>}
                   </div>
                 )}
               </fieldset>
 
               {/* When */}
               <fieldset className="space-y-2.5">
-                <legend className="text-sm font-semibold">When</legend>
+                <legend className="text-sm font-semibold">{t("add.when.legend")}</legend>
                 <div className="flex flex-wrap items-end gap-3">
                   <div className="min-w-0 flex-[2_1_11rem] space-y-1.5">
-                    <Label htmlFor="add-day">Day</Label>
+                    <Label htmlFor="add-day">{t("add.when.day")}</Label>
                     <Input id="add-day" type="date" value={day} onChange={(e) => setDay(e.target.value)} className="tabular-nums" />
                   </div>
                   <div className="min-w-0 flex-[1_1_7rem] space-y-1.5">
-                    <Label htmlFor="add-time">Starts</Label>
+                    <Label htmlFor="add-time">{t("add.when.starts")}</Label>
                     <Input id="add-time" type="time" step={300} value={time} onChange={(e) => setTime(e.target.value)} className="tabular-nums" />
                   </div>
                   <p className="flex h-10 flex-[1_1_5rem] items-center text-sm tabular-nums text-muted-foreground">
-                    {starts[0] && minutesOk ? `ends ${clock(endOf(starts[0]))}` : ""}
+                    {starts[0] && minutesOk ? t("add.when.ends", { time: clock(endOf(starts[0])) }) : ""}
                   </p>
                 </div>
-                <p className="text-[0.8125rem] leading-5 text-muted-foreground">In your time zone, {timezone.replace(/_/g, " ")}.</p>
+                <p className="text-[0.8125rem] leading-5 text-muted-foreground">{t("add.when.zone", { zone: timezone.replace(/_/g, " ") })}</p>
 
                 <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 pt-1">
                   <Switcher
-                    label="How often"
+                    label={t("add.when.repeat.label")}
                     value={repeat}
                     onChange={setRepeat}
                     options={[
-                      { value: "once", label: "Once" },
-                      { value: "weekly", label: "Every week" },
+                      { value: "once", label: t("add.when.repeat.once") },
+                      { value: "weekly", label: t("add.when.repeat.weekly") },
                     ]}
                   />
                   {repeat === "weekly" && (
                     <div className="flex items-center gap-2 text-sm">
-                      <span className="text-muted-foreground">for</span>
-                      <div className="inline-flex items-center overflow-hidden rounded-md border border-input">
-                        <button type="button" aria-label="One week fewer" onClick={() => setWeeks((n) => Math.max(2, n - 1))} className="flex size-10 items-center justify-center bg-card hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-                          <Minus className="size-4" aria-hidden />
-                        </button>
-                        <span aria-live="polite" className="min-w-8 text-center font-semibold tabular-nums">
-                          {weeks}
-                        </span>
-                        <button type="button" aria-label="One week more" onClick={() => setWeeks((n) => Math.min(26, n + 1))} className="flex size-10 items-center justify-center bg-card hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-                          <Plus className="size-4" aria-hidden />
-                        </button>
-                      </div>
-                      <span className="text-muted-foreground">weeks</span>
+                      {/* "for [8] weeks": one sentence around the buttons, so that another language can order it its own way. */}
+                      {t.rich("add.when.weeks", {
+                        count: weeks,
+                        word: (chunks) => <span className="text-muted-foreground">{chunks}</span>,
+                        stepper: () => (
+                          <div className="inline-flex items-center overflow-hidden rounded-md border border-input">
+                            <button type="button" aria-label={t("add.when.fewer")} onClick={() => setWeeks((n) => Math.max(2, n - 1))} className="flex size-10 items-center justify-center bg-card hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+                              <Minus className="size-4" aria-hidden />
+                            </button>
+                            <span aria-live="polite" className="min-w-8 text-center font-semibold tabular-nums">
+                              {weeks}
+                            </span>
+                            <button type="button" aria-label={t("add.when.more")} onClick={() => setWeeks((n) => Math.min(26, n + 1))} className="flex size-10 items-center justify-center bg-card hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+                              <Plus className="size-4" aria-hidden />
+                            </button>
+                          </div>
+                        ),
+                      })}
                     </div>
                   )}
                 </div>
@@ -504,29 +541,30 @@ export function AddSession({
                   <div aria-live="polite" className="space-y-2 text-[0.8125rem] leading-5">
                     {repeat === "weekly" && (
                       <p className="text-sm tabular-nums">
-                        {at(starts[0], { weekday: "long" })}s at {clock(starts[0])}, until {at(starts[starts.length - 1], { day: "numeric", month: "long", year: "numeric" })}.
+                        {t("add.when.series", {
+                          weekday: at(starts[0], { weekday: "long" }),
+                          time: clock(starts[0]),
+                          date: at(starts[starts.length - 1], { day: "numeric", month: "long", year: "numeric" }),
+                        })}
                       </p>
                     )}
                     {checking && !states ? (
                       <p className="flex items-center gap-2 text-muted-foreground">
                         <LoaderCircle className="size-3.5 animate-spin" aria-hidden />
-                        Checking your schedule…
+                        {t("add.when.checking")}
                       </p>
                     ) : states && left.length === 0 ? (
                       <p className="flex items-start gap-2 text-success-soft-foreground">
                         <Check className="mt-0.5 size-3.5 shrink-0" strokeWidth={2.5} aria-hidden />
-                        {repeat === "weekly" ? "Nothing else is booked at any of these times." : "Nothing else is booked then."} It can be outside your hours: you are adding it yourself.
+                        {repeat === "weekly" ? t("add.when.freeWeekly") : t("add.when.free")}
                       </p>
                     ) : states && left.length > 0 ? (
                       <p className="flex items-start gap-2 rounded-lg bg-warning-soft p-2.5 text-warning-soft-foreground">
                         <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
                         <span>
-                          {free.length === 0
-                            ? repeat === "weekly"
-                              ? "None of these times can be taken: "
-                              : "That time can't be taken: "
-                            : "Left out: "}
-                          {left.map((start) => `${dateOf(start)} (${REASON[states[start] as Exclude<State, "free">]})`).join("; ")}.
+                          {t(free.length === 0 ? (repeat === "weekly" ? "add.times.noneWeekly" : "add.times.none") : "add.times.leftOut", {
+                            times: left.map((start) => leftOut(start, states[start] as Exclude<State, "free">)).join("; "),
+                          })}
                         </span>
                       </p>
                     ) : null}
@@ -536,24 +574,24 @@ export function AddSession({
 
               {/* Where */}
               <fieldset className="space-y-2.5">
-                <legend className="text-sm font-semibold">Where</legend>
-                <div role="radiogroup" aria-label="Where you meet" className="grid gap-2 sm:grid-cols-2">
+                <legend className="text-sm font-semibold">{t("add.where.legend")}</legend>
+                <div role="radiogroup" aria-label={t("add.where.group")} className="grid gap-2 sm:grid-cols-2">
                   <button type="button" role="radio" aria-checked={place === "usual"} onClick={() => setPlace("usual")} className={cardClass(place === "usual")}>
                     <span className="block text-sm font-medium">{usualPlace}</span>
-                    <span className={cn("block text-xs leading-[1.125rem]", place !== "usual" && "text-muted-foreground")}>As usual</span>
+                    <span className={cn("block text-xs leading-[1.125rem]", place !== "usual" && "text-muted-foreground")}>{t("add.where.usual")}</span>
                   </button>
                   <button type="button" role="radio" aria-checked={place === "link"} onClick={() => setPlace("link")} className={cardClass(place === "link")}>
-                    <span className="block text-sm font-medium">Another link</span>
-                    <span className={cn("block text-xs leading-[1.125rem]", place !== "link" && "text-muted-foreground")}>Zoom, Meet, anything</span>
+                    <span className="block text-sm font-medium">{t("add.where.link")}</span>
+                    <span className={cn("block text-xs leading-[1.125rem]", place !== "link" && "text-muted-foreground")}>{t("add.where.linkHint")}</span>
                   </button>
                 </div>
                 {place === "link" && (
                   <div className="space-y-1.5">
                     <Label htmlFor="add-link" className="sr-only">
-                      Call link
+                      {t("add.where.linkLabel")}
                     </Label>
                     <Input id="add-link" type="url" inputMode="url" placeholder="https://" value={link} onChange={(e) => setLink(e.target.value)} aria-invalid={link !== "" && !linkOk} />
-                    {link !== "" && !linkOk && <p className="text-[0.8125rem] leading-5 text-destructive">It has to start with https://</p>}
+                    {link !== "" && !linkOk && <p className="text-[0.8125rem] leading-5 text-destructive">{t("add.where.linkError")}</p>}
                   </div>
                 )}
               </fieldset>
@@ -561,14 +599,14 @@ export function AddSession({
               {/* Payment */}
               <fieldset className="space-y-2.5">
                 <div className="flex items-center justify-between gap-3">
-                  <legend className="float-left text-sm font-semibold">Payment</legend>
+                  <legend className="float-left text-sm font-semibold">{t("add.pay.legend")}</legend>
                   <Switcher
-                    label="Payment"
+                    label={t("add.pay.legend")}
                     value={pay}
                     onChange={setPay}
                     options={[
-                      { value: "direct", label: "Paid to me directly" },
-                      { value: "free", label: "No charge" },
+                      { value: "direct", label: t("add.pay.direct") },
+                      { value: "free", label: t("add.pay.free") },
                     ]}
                   />
                 </div>
@@ -587,12 +625,17 @@ export function AddSession({
                         className="h-full min-w-0 flex-1 bg-transparent pl-1.5 font-medium tabular-nums outline-none"
                       />
                     </div>
+                    {/* Carries on from the price before it: "$50 a lesson." */}
                     <p className="min-w-0 flex-1 basis-56 text-[0.8125rem] leading-5 text-muted-foreground">
-                      a {words.meeting}. No fee: {firstName} pays you directly, and you mark each one as paid.
+                      {firstName
+                        ? t("add.pay.afterPrice", { meeting: words.meeting, name: firstName })
+                        : t("add.pay.afterPriceNoName", { meeting: words.meeting, client: words.client })}
                     </p>
                   </div>
                 ) : (
-                  <p className="text-[0.8125rem] leading-5 text-muted-foreground">Nothing is shown as owed, to you or to {firstName}.</p>
+                  <p className="text-[0.8125rem] leading-5 text-muted-foreground">
+                    {firstName ? t("add.pay.freeText", { name: firstName }) : t("add.pay.freeTextNoName", { client: words.client })}
+                  </p>
                 )}
               </fieldset>
 
@@ -601,24 +644,26 @@ export function AddSession({
                 <label className="flex cursor-pointer items-start gap-3 border-t pt-4">
                   <input type="checkbox" checked={emailLink} onChange={(e) => setEmailLink(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-brand" />
                   <span>
-                    <span className="block text-sm font-medium">Email {firstName} the link to the booking</span>
-                    <span className="block text-[0.8125rem] leading-5 text-muted-foreground">From it they join, add it to a calendar, or cancel.</span>
+                    <span className="block text-sm font-medium">
+                      {firstName ? t("add.link.email", { name: firstName }) : t("add.link.emailNoName", { client: words.client })}
+                    </span>
+                    <span className="block text-[0.8125rem] leading-5 text-muted-foreground">{t("add.link.emailHint")}</span>
                   </span>
                 </label>
               ) : (
                 <p className="border-t pt-4 text-[0.8125rem] leading-5 text-muted-foreground">
-                  After adding you get {firstName}&apos;s own link to the booking, to send in a message: from it they join, add it to a calendar, or cancel.
+                  {firstName ? t("add.link.later", { name: firstName }) : t("add.link.laterNoName", { client: words.client })}
                 </p>
               )}
             </div>
 
             <DialogFooter className="gap-2 border-t bg-background px-5 py-3.5 sm:px-6">
               <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
-                Cancel
+                {common("actions.cancel")}
               </Button>
               <Button type="submit" variant="pen" disabled={!canSave}>
                 {saving && <LoaderCircle className="animate-spin" aria-hidden />}
-                {saving ? "Adding…" : free.length > 1 ? `Add ${free.length} ${words.meeting}s` : `Add ${words.meeting}`}
+                {saving ? t("add.submit.adding") : t("add.submit.add", { count: free.length, meeting: words.meeting })}
               </Button>
             </DialogFooter>
           </form>

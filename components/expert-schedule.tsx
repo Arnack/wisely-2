@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
 import { CalendarDays, Inbox } from "lucide-react"
 import { AddSession, type AddSessionProps } from "@/components/add-session"
 import { AppointmentCard } from "@/components/appointment-card"
@@ -10,7 +11,8 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { isAhead, tookPlace } from "@/lib/call-window"
-import { capitalise, fieldWords } from "@/lib/expert-field"
+import { fieldArgs } from "@/lib/expert-field"
+import { dateLocale } from "@/lib/i18n"
 import type { DayOverride, HoursRule } from "@/lib/scheduling"
 import { cn } from "@/lib/utils"
 
@@ -30,15 +32,19 @@ export interface ScheduleRow {
 
 const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
 
-/** "Today", "Tomorrow", or "Thursday 24 December", in the reader's own zone and language. */
-function dayLabel(iso: string, now: number): string {
+/**
+ * The parts of "Today · Thursday 24 December", in the reader's own zone: which day it is (today and tomorrow
+ * have a word of their own; any other is `other`, and is the date alone) and the date, written the way of `tag`.
+ * The message puts them together.
+ */
+function dayParts(iso: string, now: number, tag: string | undefined): { day: "today" | "tomorrow" | "other"; date: string } {
   const date = new Date(iso)
   const today = new Date(now)
   const tomorrow = new Date(now + 86_400_000)
-  const full = date.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })
-  if (dayKey(date) === dayKey(today)) return `Today · ${full}`
-  if (dayKey(date) === dayKey(tomorrow)) return `Tomorrow · ${full}`
-  return full
+  const full = date.toLocaleDateString(tag, { weekday: "long", day: "numeric", month: "long" })
+  if (dayKey(date) === dayKey(today)) return { day: "today", date: full }
+  if (dayKey(date) === dayKey(tomorrow)) return { day: "tomorrow", date: full }
+  return { day: "other", date: full }
 }
 
 /**
@@ -72,7 +78,11 @@ export function ExpertSchedule({
   const [adding, setAdding] = useState<{ day: string; time: string } | null>(null)
   // Days are the reader's own, which only the browser knows.
   const [now, setNow] = useState<number | null>(null)
-  const words = fieldWords(field)
+  const t = useTranslations("schedule")
+  const locale = useLocale()
+  // English is written the browser's own way, as before; another language, that language's way.
+  const tag = locale === "en" ? undefined : dateLocale(locale)
+  const { meeting, client } = fieldArgs(field)
 
   // The server sends fresh rows after each change (price, payment, call link).
   useEffect(() => setAppointments(initial), [initial])
@@ -94,7 +104,7 @@ export function ExpertSchedule({
     const confirmed = ahead.filter((row) => row.status === "approved").sort(soonest)
     const days: { label: string; rows: ScheduleRow[] }[] = []
     for (const row of confirmed) {
-      const label = dayLabel(row.scheduled_at, at)
+      const label = t("list.day", dayParts(row.scheduled_at, at, tag))
       const last = days[days.length - 1]
       if (last && last.label === label) last.rows.push(row)
       else days.push({ label, rows: [row] })
@@ -106,7 +116,7 @@ export function ExpertSchedule({
       past: appointments.filter((row) => tookPlace(row, at)).sort(latest),
       closed: appointments.filter((row) => !isAhead(row, at) && !tookPlace(row, at)).sort(latest),
     }
-  }, [appointments, now])
+  }, [appointments, now, t, tag])
 
   if (now === null) {
     return (
@@ -129,7 +139,7 @@ export function ExpertSchedule({
     <div className="space-y-5">
       {week && (
         <div className="hidden justify-end md:flex">
-          <div role="group" aria-label="View" className="inline-flex rounded-lg bg-muted p-0.5 text-sm font-medium">
+          <div role="group" aria-label={t("list.view.label")} className="inline-flex rounded-lg bg-muted p-0.5 text-sm font-medium">
             {(["week", "list"] as const).map((option) => (
               <button
                 key={option}
@@ -141,7 +151,7 @@ export function ExpertSchedule({
                   view === option ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {option}
+                {t(`list.view.${option}`)}
               </button>
             ))}
           </div>
@@ -153,7 +163,7 @@ export function ExpertSchedule({
           {groups.requests.length > 0 && (
             <section aria-labelledby="week-requests" className="space-y-3">
               <h2 id="week-requests" className="type-kicker">
-                To confirm · {groups.requests.length}
+                {t("list.toConfirm", { count: groups.requests.length })}
               </h2>
               {groups.requests.map(card)}
             </section>
@@ -173,8 +183,8 @@ export function ExpertSchedule({
       {/* A booking picked on the week, with everything that can be done with it. */}
       <Dialog open={opened !== null} onOpenChange={(next) => !next && setOpenId(null)}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-3 pt-10 sm:max-w-2xl sm:p-4 sm:pt-11">
-          <DialogTitle className="sr-only">{opened ? opened.title : "Booking"}</DialogTitle>
-          <DialogDescription className="sr-only">The booking, and what you can do with it.</DialogDescription>
+          <DialogTitle className="sr-only">{opened ? opened.title : t("list.dialog.title")}</DialogTitle>
+          <DialogDescription className="sr-only">{t("list.dialog.description")}</DialogDescription>
           {opened && card(opened)}
         </DialogContent>
       </Dialog>
@@ -195,15 +205,15 @@ export function ExpertSchedule({
       <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         <TabsList>
           <TabsTrigger value="upcoming" className="gap-1.5">
-            Upcoming
+            {t("list.tabs.upcoming")}
             <span className="tabular-nums text-muted-foreground">{groups.requests.length + groups.confirmed.length}</span>
           </TabsTrigger>
           <TabsTrigger value="past" className="gap-1.5">
-            Past
+            {t("list.tabs.past")}
             <span className="tabular-nums text-muted-foreground">{groups.past.length}</span>
           </TabsTrigger>
           <TabsTrigger value="closed" className="gap-1.5">
-            Cancelled
+            {t("list.tabs.cancelled")}
             <span className="tabular-nums text-muted-foreground">{groups.closed.length}</span>
           </TabsTrigger>
         </TabsList>
@@ -213,7 +223,7 @@ export function ExpertSchedule({
         {groups.requests.length > 0 && (
           <section aria-labelledby="schedule-requests" className="space-y-3">
             <h2 id="schedule-requests" className="type-kicker">
-              To confirm · {groups.requests.length}
+              {t("list.toConfirm", { count: groups.requests.length })}
             </h2>
             {groups.requests.map(card)}
           </section>
@@ -230,8 +240,8 @@ export function ExpertSchedule({
           <div className="rounded-xl border bg-card">
             <EmptyState
               icon={CalendarDays}
-              title={`No ${words.meeting}s coming up`}
-              description={`When a ${words.client} books a time through your link, it shows here.`}
+              title={t("list.empty.upcoming.title", { meeting })}
+              description={t("list.empty.upcoming.text", { client })}
             />
           </div>
         )}
@@ -242,7 +252,7 @@ export function ExpertSchedule({
           groups.past.map(card)
         ) : (
           <div className="rounded-xl border bg-card">
-            <EmptyState icon={Inbox} title={`No ${words.meeting}s held yet`} />
+            <EmptyState icon={Inbox} title={t("list.empty.past.title", { meeting })} />
           </div>
         )}
       </TabsContent>
@@ -252,7 +262,7 @@ export function ExpertSchedule({
           groups.closed.map(card)
         ) : (
           <div className="rounded-xl border bg-card">
-            <EmptyState icon={Inbox} title="Nothing declined, cancelled or left unanswered" description={`${capitalise(words.meeting)}s that fell through are kept here.`} />
+            <EmptyState icon={Inbox} title={t("list.empty.cancelled.title")} description={t("list.empty.cancelled.text", { meeting })} />
           </div>
         )}
       </TabsContent>

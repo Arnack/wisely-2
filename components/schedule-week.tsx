@@ -1,9 +1,11 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { tookPlace } from "@/lib/call-window"
+import { dateLocale } from "@/lib/i18n"
 import {
   addDays,
   dayKeyInZone,
@@ -56,6 +58,16 @@ function mondayOf(day: string): string {
  * making at that time. Days and times are the expert's, not the browser's.
  */
 export function ScheduleWeek({ bookings, timezone, rules, overrides, now, onOpen, onAdd }: ScheduleWeekProps) {
+  const t = useTranslations("schedule")
+  const locale = useLocale()
+  // English is written the browser's own way, as before; another language, that language's way.
+  const tag = locale === "en" ? undefined : dateLocale(locale)
+  // A time of day as "09:30", which is how English had it before; another language writes it its own way.
+  const clockFormat = useMemo(
+    () => new Intl.DateTimeFormat(dateLocale(locale), { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" }),
+    [locale],
+  )
+  const clock = (minutes: number) => clockFormat.format(new Date(Date.UTC(2000, 0, 1, 0, minutes)))
   const today = dayKeyInZone(new Date(now), timezone)
   const [monday, setMonday] = useState(() => mondayOf(today))
   const days = useMemo(() => Array.from({ length: 7 }, (_, index) => addDays(monday, index)), [monday])
@@ -92,22 +104,25 @@ export function ScheduleWeek({ bookings, timezone, rules, overrides, now, onOpen
   for (let minute = first; minute < last; minute += 60) hours.push(minute)
 
   const nowMinute = minutesInZone(new Date(now), timezone)
-  const title = `${formatInZone(`${days[0]}T12:00:00Z`, "UTC", { day: "numeric", month: days[0].slice(5, 7) === days[6].slice(5, 7) ? undefined : "short" })} to ${formatInZone(`${days[6]}T12:00:00Z`, "UTC", { day: "numeric", month: "long" })}`
+  const title = t("week.range", {
+    from: formatInZone(`${days[0]}T12:00:00Z`, "UTC", { day: "numeric", month: days[0].slice(5, 7) === days[6].slice(5, 7) ? undefined : "short" }, tag),
+    to: formatInZone(`${days[6]}T12:00:00Z`, "UTC", { day: "numeric", month: "long" }, tag),
+  })
 
   return (
-    <section aria-label="The week" className="overflow-hidden rounded-xl border bg-card">
+    <section aria-label={t("week.label")} className="overflow-hidden rounded-xl border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
         <h2 className="type-h3" aria-live="polite">
           {title}
         </h2>
         <div className="flex items-center gap-1.5">
           <Button type="button" variant="outline" size="sm" onClick={() => setMonday(mondayOf(today))} disabled={monday === mondayOf(today)}>
-            This week
+            {t("week.thisWeek")}
           </Button>
-          <Button type="button" variant="outline" size="icon" className="size-9" aria-label="The week before" onClick={() => setMonday(addDays(monday, -7))}>
+          <Button type="button" variant="outline" size="icon" className="size-9" aria-label={t("week.before")} onClick={() => setMonday(addDays(monday, -7))}>
             <ChevronLeft aria-hidden />
           </Button>
-          <Button type="button" variant="outline" size="icon" className="size-9" aria-label="The week after" onClick={() => setMonday(addDays(monday, 7))}>
+          <Button type="button" variant="outline" size="icon" className="size-9" aria-label={t("week.after")} onClick={() => setMonday(addDays(monday, 7))}>
             <ChevronRight aria-hidden />
           </Button>
         </div>
@@ -120,7 +135,7 @@ export function ScheduleWeek({ bookings, timezone, rules, overrides, now, onOpen
             const isToday = day === today
             return (
               <div key={day} className={cn("border-b border-l px-1 py-2 text-center text-xs font-medium uppercase leading-6 tracking-[0.04em]", isToday ? "text-foreground" : "text-muted-foreground")}>
-                {formatInZone(`${day}T12:00:00Z`, "UTC", { weekday: "short" })}{" "}
+                {formatInZone(`${day}T12:00:00Z`, "UTC", { weekday: "short" }, tag)}{" "}
                 <span
                   className={cn(
                     "inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-[0.8125rem] tracking-normal tabular-nums",
@@ -136,13 +151,13 @@ export function ScheduleWeek({ bookings, timezone, rules, overrides, now, onOpen
           <div aria-hidden className="relative" style={{ height: px(last) }}>
             {hours.map((minute) => (
               <span key={minute} className="absolute right-2 text-[0.6875rem] leading-4 tabular-nums text-muted-foreground" style={{ top: px(minute) + 3 }}>
-                {minutesToTime(minute)}
+                {clock(minute)}
               </span>
             ))}
           </div>
 
           {days.map((day) => {
-            const label = formatInZone(`${day}T12:00:00Z`, "UTC", { weekday: "long", day: "numeric", month: "long" })
+            const label = formatInZone(`${day}T12:00:00Z`, "UTC", { weekday: "long", day: "numeric", month: "long" }, tag)
             const past = day < today
             return (
               <div key={day} role="group" aria-label={label} className="relative border-l" style={{ height: px(last) }}>
@@ -164,7 +179,7 @@ export function ScheduleWeek({ bookings, timezone, rules, overrides, now, onOpen
                       key={row}
                       type="button"
                       disabled={gone}
-                      aria-label={`Add a session on ${label} at ${minutesToTime(minute)}`}
+                      aria-label={t("week.slot", { day: label, time: clock(minute) })}
                       onClick={() => onAdd(day, minutesToTime(minute))}
                       className={cn(
                         "relative block w-full border-t bg-transparent focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
@@ -184,13 +199,13 @@ export function ScheduleWeek({ bookings, timezone, rules, overrides, now, onOpen
                     const over = tookPlace(booking, now)
                     const request = booking.status === "pending"
                     const owed = Boolean(booking.direct_price_cents) && !booking.direct_paid_at
-                    const who = booking.clients?.name || "Client"
+                    const who = booking.clients?.name || t("week.block.noName")
                     return (
                       <button
                         key={booking.id}
                         type="button"
                         onClick={() => onOpen(booking.id)}
-                        aria-label={`${who}, ${booking.title}, ${minutesToTime(start)}${request ? ", waiting for your answer" : ""}`}
+                        aria-label={t(request ? "week.block.labelRequest" : "week.block.label", { name: who, title: booking.title, time: clock(start) })}
                         className={cn(
                           "absolute inset-x-[3px] z-[1] overflow-hidden rounded-md border-[1.5px] px-1.5 py-0.5 text-left text-xs leading-4 transition-shadow hover:shadow-md focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
                           request
@@ -206,7 +221,7 @@ export function ScheduleWeek({ bookings, timezone, rules, overrides, now, onOpen
                         <span className="block truncate font-semibold">{who}</span>
                         {height >= 34 && (
                           <span className="block truncate tabular-nums opacity-85">
-                            {minutesToTime(start)} {booking.title}
+                            {clock(start)} {booking.title}
                           </span>
                         )}
                       </button>
@@ -227,21 +242,21 @@ export function ScheduleWeek({ bookings, timezone, rules, overrides, now, onOpen
       <p className="flex flex-wrap items-center gap-x-[1.125rem] gap-y-1.5 border-t px-4 py-3 text-[0.8125rem] leading-5 text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden className="size-3 rounded-sm bg-brand-soft" />
-          Your hours
+          {t("week.legend.hours")}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden className="size-3 rounded-sm bg-brand" />
-          Confirmed
+          {t("week.legend.confirmed")}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden className="size-3 rounded-sm border-[1.5px] border-dashed border-warning-soft-foreground bg-warning-soft" />
-          To confirm
+          {t("week.legend.toConfirm")}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden className="size-3 rounded-sm border-[1.5px] border-brand bg-card" />
-          Paid directly, not marked yet
+          {t("week.legend.owed")}
         </span>
-        <span className="md:ml-auto">Pick an empty time to add a session yourself. Times are in {timezone.replace(/_/g, " ")}.</span>
+        <span className="md:ml-auto">{t("week.legend.hint", { zone: timezone.replace(/_/g, " ") })}</span>
       </p>
     </section>
   )

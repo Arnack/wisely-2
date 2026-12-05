@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
+import { getTranslations } from "next-intl/server"
 import { Check, ExternalLink, Star } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { getOwnExpert, getViewer } from "@/lib/viewer"
@@ -20,10 +21,11 @@ import { SETUP_LATER_COOKIE } from "@/lib/auth"
 import { BRAND } from "@/lib/brand"
 import { emailConfigured } from "@/lib/email"
 import { tookPlace } from "@/lib/call-window"
-import { capitalise, fieldWords } from "@/lib/expert-field"
-import { plural } from "@/lib/format"
+import { fieldArgs } from "@/lib/expert-field"
+import { callPlaceText } from "@/lib/i18n-format"
+import { dashboardLocale } from "@/lib/i18n-server"
 import { formatCents } from "@/lib/payouts"
-import { callPlaceName, type DayOverride, type HoursRule, type Service } from "@/lib/scheduling"
+import type { DayOverride, HoursRule, Service } from "@/lib/scheduling"
 import { stripeLivemode } from "@/lib/stripe"
 import { cn } from "@/lib/utils"
 
@@ -46,7 +48,12 @@ export default async function ExpertSchedulePage() {
   const expert = await getOwnExpert()
   if (!expert) return null
 
-  const words = fieldWords(expert.field)
+  const locale = await dashboardLocale()
+  const [t, common] = await Promise.all([
+    getTranslations({ locale, namespace: "schedule" }),
+    getTranslations({ locale, namespace: "common" }),
+  ])
+  const { meeting, client } = fieldArgs(expert.field)
   const now = Date.now()
   const since = new Date(now - 120 * 86_400_000).toISOString()
 
@@ -89,7 +96,8 @@ export default async function ExpertSchedulePage() {
   // A session added by hand is one of the kinds on offer now.
   const services = offered.filter((service) => service.is_active)
   const serviceCount = services.length
-  const usualPlace = expert.call_place === "link" && own?.call_link ? callPlaceName(own.call_link) : `${BRAND.name} room`
+  const usualPlace =
+    expert.call_place === "link" && own?.call_link ? callPlaceText(common, own.call_link) : t("page.place.room", { brand: BRAND.name })
   const clients = (clientRows ?? []) as { id: string; name: string; email: string | null }[]
 
   // A request the client never paid for never reached this expert; the database
@@ -127,25 +135,25 @@ export default async function ExpertSchedulePage() {
   const steps = [
     {
       done: hasLessons,
-      title: `Add a ${words.meeting}`,
-      text: "A name, a length and a price. You can add more later.",
+      title: t("page.setup.offer.title", { meeting }),
+      text: t("page.setup.offer.text"),
       href: "#offer",
-      action: `Add a ${words.meeting}`,
+      action: t("page.setup.offer.action", { meeting }),
     },
     {
       done: hasHours,
-      title: "Set your hours",
-      text: `The days and times ${words.client}s can book you.`,
+      title: t("page.setup.hours.title"),
+      text: t("page.setup.hours.text", { client }),
       href: "/expert/hours",
-      action: "Set hours",
+      action: t("page.setup.hours.action"),
     },
   ]
 
   return (
     <div className="space-y-8 md:space-y-10">
       <PageHeader
-        kicker="Schedule"
-        title={ready ? `Your ${words.meeting}s` : "Set up your booking page"}
+        kicker={t("page.kicker")}
+        title={ready ? t("page.title", { meeting }) : t("page.setupTitle")}
         description={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <Badge variant={expert.is_available && ready ? "brand" : "muted"}>
@@ -153,7 +161,7 @@ export default async function ExpertSchedulePage() {
                 aria-hidden
                 className={cn("size-1.5 rounded-full", expert.is_available && ready ? "bg-brand" : "bg-muted-foreground")}
               />
-              {!ready ? "Not open yet" : expert.is_available ? "Taking bookings" : "Not taking bookings"}
+              {!ready ? t("page.status.notOpen") : expert.is_available ? t("page.status.open") : t("page.status.closed")}
             </Badge>
             <span className="truncate text-sm tabular-nums">
               {host}
@@ -176,14 +184,14 @@ export default async function ExpertSchedulePage() {
         <Button variant="ghost" asChild>
           <a href={path} target="_blank" rel="noreferrer">
             <ExternalLink aria-hidden />
-            Open
+            {common("actions.open")}
           </a>
         </Button>
       </PageHeader>
 
       {/* Until both are done there is nothing to book */}
       {!ready && (
-        <section aria-label="Getting started" className="panel-action overflow-hidden">
+        <section aria-label={t("page.setup.label")} className="panel-action overflow-hidden">
           <ol className="divide-y">
             {steps.map((step, index) => (
               <li key={step.title} className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 sm:p-5">
@@ -211,10 +219,8 @@ export default async function ExpertSchedulePage() {
                 3
               </span>
               <div className="min-w-0 flex-1">
-                <p className="font-medium">Send your link</p>
-                <p className="text-[0.8125rem] leading-5 text-muted-foreground">
-                  {capitalise(words.client)}s pick a time and book. No account needed on their side.
-                </p>
+                <p className="font-medium">{t("page.setup.link.title")}</p>
+                <p className="text-[0.8125rem] leading-5 text-muted-foreground">{t("page.setup.link.text", { client })}</p>
               </div>
             </li>
           </ol>
@@ -249,29 +255,30 @@ export default async function ExpertSchedulePage() {
                   ...(billingConfigured()
                     ? [
                         {
-                          label: "Earned",
+                          label: t("page.stats.earned.label"),
                           value: formatCents(earnedCents),
-                          hint: (
-                            <>
-                              Your share of {plural(earning.length, `paid ${words.meeting}`)} ·{" "}
+                          hint: t.rich("page.stats.earned.hint", {
+                            count: earning.length,
+                            meeting,
+                            link: (chunks) => (
                               <Link href="/expert/payouts" className="font-medium text-brand underline-offset-4 hover:underline">
-                                Payouts
+                                {chunks}
                               </Link>
-                            </>
-                          ),
+                            ),
+                          }),
                         },
                       ]
                     : []),
-                  { label: `${capitalise(words.meeting)}s`, value: heldCount, hint: "Held so far" },
+                  { label: t("page.stats.held.label", { meeting }), value: heldCount, hint: t("page.stats.held.hint") },
                   {
-                    label: "Rating",
+                    label: t("page.stats.rating.label"),
                     value: (
                       <span className="inline-flex items-center gap-1.5">
                         {Number(expert.rating ?? 0).toFixed(1)}
                         <Star className="size-5 fill-star text-star" aria-hidden />
                       </span>
                     ),
-                    hint: plural(expert.total_reviews || 0, "review"),
+                    hint: t("page.stats.rating.hint", { count: expert.total_reviews || 0 }),
                   },
                 ]}
               />

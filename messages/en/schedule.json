@@ -1,1 +1,204 @@
-{}
+{
+  "page": {
+    "kicker": "Schedule",
+    "title": "{meeting, select, lesson {Your lessons} other {Your sessions}}",
+    "setupTitle": "Set up your booking page",
+    "status": {
+      "notOpen": "Not open yet",
+      "open": "Taking bookings",
+      "closed": "Not taking bookings"
+    },
+    "place": {
+      "room": "{brand} room"
+    },
+    "setup": {
+      "label": "Getting started",
+      "offer": {
+        "title": "{meeting, select, lesson {Add a lesson} other {Add a session}}",
+        "text": "A name, a length and a price. You can add more later.",
+        "action": "{meeting, select, lesson {Add a lesson} other {Add a session}}"
+      },
+      "hours": {
+        "title": "Set your hours",
+        "text": "{client, select, student {The days and times students can book you.} other {The days and times clients can book you.}}",
+        "action": "Set hours"
+      },
+      "link": {
+        "title": "Send your link",
+        "text": "{client, select, student {Students pick a time and book. No account needed on their side.} other {Clients pick a time and book. No account needed on their side.}}"
+      }
+    },
+    "stats": {
+      "earned": {
+        "label": "Earned",
+        "hint": "{meeting, select, lesson {{count, plural, one {Your share of # paid lesson} other {Your share of # paid lessons}}} other {{count, plural, one {Your share of # paid session} other {Your share of # paid sessions}}}} · <link>Payouts</link>"
+      },
+      "held": {
+        "label": "{meeting, select, lesson {Lessons} other {Sessions}}",
+        "hint": "Held so far"
+      },
+      "rating": {
+        "label": "Rating",
+        "hint": "{count, plural, one {# review} other {# reviews}}"
+      }
+    }
+  },
+  "list": {
+    "view": {
+      "label": "View",
+      "week": "Week",
+      "list": "List"
+    },
+    "toConfirm": "To confirm · {count}",
+    "dialog": {
+      "title": "Booking",
+      "description": "The booking, and what you can do with it."
+    },
+    "tabs": {
+      "upcoming": "Upcoming",
+      "past": "Past",
+      "cancelled": "Cancelled"
+    },
+    "day": "{day, select, today {Today · {date}} tomorrow {Tomorrow · {date}} other {{date}}}",
+    "empty": {
+      "upcoming": {
+        "title": "{meeting, select, lesson {No lessons coming up} other {No sessions coming up}}",
+        "text": "{client, select, student {When a student books a time through your link, it shows here.} other {When a client books a time through your link, it shows here.}}"
+      },
+      "past": {
+        "title": "{meeting, select, lesson {No lessons held yet} other {No sessions held yet}}"
+      },
+      "cancelled": {
+        "title": "Nothing declined, cancelled or left unanswered",
+        "text": "{meeting, select, lesson {Lessons that fell through are kept here.} other {Sessions that fell through are kept here.}}"
+      }
+    }
+  },
+  "week": {
+    "label": "The week",
+    "range": "{from} to {to}",
+    "thisWeek": "This week",
+    "before": "The week before",
+    "after": "The week after",
+    "slot": "Add a session on {day} at {time}",
+    "block": {
+      "noName": "Client",
+      "label": "{name}, {title}, {time}",
+      "labelRequest": "{name}, {title}, {time}, waiting for your answer"
+    },
+    "legend": {
+      "hours": "Your hours",
+      "confirmed": "Confirmed",
+      "toConfirm": "To confirm",
+      "owed": "Paid directly, not marked yet",
+      "hint": "Pick an empty time to add a session yourself. Times are in {zone}."
+    }
+  },
+  "add": {
+    "open": "Add session",
+    "title": "{meeting, select, lesson {Add a lesson} other {Add a session}}",
+    "description": "For a time you agreed by message. It is taken out of your open times at once.",
+    "who": {
+      "legend": "Who",
+      "switch": "Who it is for",
+      "client": "{client, select, student {A student} other {A client}}",
+      "new": "Someone new",
+      "select": "{client, select, student {Your student} other {Your client}}",
+      "name": "Name",
+      "email": "Email <optional>(optional)</optional>",
+      "added": "{client, select, student {They are added to your students.} other {They are added to your clients.}}"
+    },
+    "what": {
+      "legend": "What",
+      "group": "{meeting, select, lesson {Which lesson} other {Which session}}",
+      "other": "Something else",
+      "otherHint": "Its own name and length",
+      "name": "What to call it",
+      "namePlaceholder": "Mock interview",
+      "minutes": "Length, minutes",
+      "minutesError": "From 10 minutes to 8 hours, on the five minutes."
+    },
+    "when": {
+      "legend": "When",
+      "day": "Day",
+      "starts": "Starts",
+      "ends": "ends {time}",
+      "zone": "In your time zone, {zone}.",
+      "repeat": {
+        "label": "How often",
+        "once": "Once",
+        "weekly": "Every week"
+      },
+      "weeks": "<word>for</word><stepper></stepper><word>{count, plural, one {week} other {weeks}}</word>",
+      "fewer": "One week fewer",
+      "more": "One week more",
+      "series": "{weekday}s at {time}, until {date}.",
+      "checking": "Checking your schedule…",
+      "free": "Nothing else is booked then. It can be outside your hours: you are adding it yourself.",
+      "freeWeekly": "Nothing else is booked at any of these times. It can be outside your hours: you are adding it yourself."
+    },
+    "times": {
+      "none": "That time can’t be taken: {times}.",
+      "noneWeekly": "None of these times can be taken: {times}.",
+      "leftOut": "Left out: {times}.",
+      "reason": {
+        "past": "{date} (that time has passed)",
+        "far": "{date} (more than a year away)",
+        "taken": "{date} (you have a booking then)",
+        "dayOff": "{date} (one of your days off)"
+      }
+    },
+    "where": {
+      "legend": "Where",
+      "group": "Where you meet",
+      "usual": "As usual",
+      "link": "Another link",
+      "linkHint": "Zoom, Meet, anything",
+      "linkLabel": "Call link",
+      "linkError": "It has to start with https://"
+    },
+    "pay": {
+      "legend": "Payment",
+      "direct": "Paid to me directly",
+      "free": "No charge",
+      "afterPrice": "{meeting, select, lesson {a lesson. No fee: {name} pays you directly, and you mark each one as paid.} other {a session. No fee: {name} pays you directly, and you mark each one as paid.}}",
+      "afterPriceNoName": "{meeting, select, lesson {{client, select, student {a lesson. No fee: the student pays you directly, and you mark each one as paid.} other {a lesson. No fee: the client pays you directly, and you mark each one as paid.}}} other {{client, select, student {a session. No fee: the student pays you directly, and you mark each one as paid.} other {a session. No fee: the client pays you directly, and you mark each one as paid.}}}}",
+      "freeText": "Nothing is shown as owed, to you or to {name}.",
+      "freeTextNoName": "{client, select, student {Nothing is shown as owed, to you or to the student.} other {Nothing is shown as owed, to you or to the client.}}"
+    },
+    "link": {
+      "email": "Email {name} the link to the booking",
+      "emailNoName": "{client, select, student {Email the student the link to the booking} other {Email the client the link to the booking}}",
+      "emailHint": "From it they join, add it to a calendar, or cancel.",
+      "later": "After adding you get {name}’s own link to the booking, to send in a message: from it they join, add it to a calendar, or cancel.",
+      "laterNoName": "{client, select, student {After adding you get the student’s own link to the booking, to send in a message: from it they join, add it to a calendar, or cancel.} other {After adding you get the client’s own link to the booking, to send in a message: from it they join, add it to a calendar, or cancel.}}"
+    },
+    "submit": {
+      "adding": "Adding…",
+      "add": "{meeting, select, lesson {{count, plural, =0 {Add lesson} =1 {Add lesson} other {Add # lessons}}} other {{count, plural, =0 {Add session} =1 {Add session} other {Add # sessions}}}}"
+    },
+    "done": {
+      "title": "{count, plural, =1 {It is in your schedule} other {They are in your schedule}}",
+      "text": "{name} can join, add it to a calendar or cancel from the link below.",
+      "textNoName": "{client, select, student {The student can join, add it to a calendar or cancel from the link below.} other {The client can join, add it to a calendar or cancel from the link below.}}",
+      "when": "{date}, {start} – {end}",
+      "emailed": "{name} has an email with the link. You can send it yourself as well.",
+      "emailedNoName": "{client, select, student {The student has an email with the link. You can send it yourself as well.} other {The client has an email with the link. You can send it yourself as well.}}",
+      "notEmailed": "{count, plural, =1 {No email went out. Send {name} the link yourself, in a message.} other {No email went out. Send {name} the links yourself, in a message.}}",
+      "notEmailedNoName": "{client, select, student {{count, plural, =1 {No email went out. Send the student the link yourself, in a message.} other {No email went out. Send the student the links yourself, in a message.}}} other {{count, plural, =1 {No email went out. Send the client the link yourself, in a message.} other {No email went out. Send the client the links yourself, in a message.}}}}",
+      "copy": "{count, plural, =1 {Copy {name}’s link} other {Copy the dates and links}}",
+      "copyNoName": "{client, select, student {{count, plural, =1 {Copy the student’s link} other {Copy the dates and links}}} other {{count, plural, =1 {Copy the client’s link} other {Copy the dates and links}}}}",
+      "copyLine": "{date}, {time}: {link}"
+    },
+    "error": {
+      "title": "Couldn’t add that",
+      "failed": "Nothing was added. Try again in a moment.",
+      "connection": "Check your connection and try again.",
+      "missing": "Say who it is for, what it is and when.",
+      "price": "A price is between nothing and {max}.",
+      "link": "A call link starts with https://",
+      "copyTitle": "Couldn’t copy",
+      "copyText": "Select the links and copy them by hand."
+    }
+  }
+}
