@@ -1,28 +1,30 @@
+"use client"
+
+import { useTranslations } from "next-intl"
 import { Ban, Check, CircleCheck, CircleX, Clock, CreditCard, type LucideIcon } from "lucide-react"
 import { Badge, type BadgeProps } from "@/components/ui/badge"
 
-type StatusStyle = { label: string; variant: BadgeProps["variant"]; icon: LucideIcon }
+type StatusName = "pending" | "unpaid" | "lapsed" | "approved" | "declined" | "completed" | "cancelled"
+type StatusStyle = { label: StatusName; variant: BadgeProps["variant"]; icon: LucideIcon }
 
 // Every status the database can hold, plus the legacy "rejected" spelling.
 // Colour is never the only signal: each one has an icon and a word.
 const STATUS: Record<string, StatusStyle> = {
-  pending: { label: "Awaiting reply", variant: "warning", icon: Clock },
+  pending: { label: "pending", variant: "warning", icon: Clock },
   // Not a database status: a pending request whose card hold was never completed.
-  unpaid: { label: "Payment not finished", variant: "muted", icon: CreditCard },
+  unpaid: { label: "unpaid", variant: "muted", icon: CreditCard },
   // Not a database status: a request whose time came before the expert answered.
-  lapsed: { label: "Not answered in time", variant: "muted", icon: Clock },
-  approved: { label: "Confirmed", variant: "success", icon: CircleCheck },
-  declined: { label: "Declined", variant: "destructive", icon: CircleX },
-  rejected: { label: "Declined", variant: "destructive", icon: CircleX },
-  completed: { label: "Completed", variant: "secondary", icon: Check },
-  cancelled: { label: "Cancelled", variant: "muted", icon: Ban },
+  lapsed: { label: "lapsed", variant: "muted", icon: Clock },
+  approved: { label: "approved", variant: "success", icon: CircleCheck },
+  declined: { label: "declined", variant: "destructive", icon: CircleX },
+  rejected: { label: "declined", variant: "destructive", icon: CircleX },
+  completed: { label: "completed", variant: "secondary", icon: Check },
+  cancelled: { label: "cancelled", variant: "muted", icon: Ban },
 }
 
-export function statusLabel(status: string): string {
-  return STATUS[status]?.label ?? status
-}
-
+/** A booking's status as a badge. A component of the browser, so that it speaks the language of the page around it. */
 export function StatusBadge({ status, className }: { status: string; className?: string }) {
+  const t = useTranslations("nav.status")
   const style = STATUS[status]
   if (!style) {
     return (
@@ -35,7 +37,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
   return (
     <Badge variant={style.variant} className={className}>
       <Icon aria-hidden />
-      {style.label}
+      {t(style.label)}
     </Badge>
   )
 }

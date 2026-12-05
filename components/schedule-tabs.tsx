@@ -2,6 +2,7 @@
 
 import type React from "react"
 import { useEffect, useState } from "react"
+import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 
 type Tab = "bookings" | "offer"
@@ -15,6 +16,7 @@ type Tab = "bookings" | "offer"
  * page of lesson types and every link to it now lead.
  */
 export function ScheduleTabs({ bookings, offer, offerCount }: { bookings: React.ReactNode; offer: React.ReactNode; offerCount: number }) {
+  const t = useTranslations("nav.schedule")
   const [tab, setTab] = useState<Tab>("bookings")
 
   // The address decides which half shows: on arrival, and when a link on the page points at the other one.
@@ -36,13 +38,13 @@ export function ScheduleTabs({ bookings, offer, offerCount }: { bookings: React.
   }
 
   const tabs: { value: Tab; label: string }[] = [
-    { value: "bookings", label: "Bookings" },
-    { value: "offer", label: offerCount > 0 ? `What you offer · ${offerCount}` : "What you offer" },
+    { value: "bookings", label: t("bookings") },
+    { value: "offer", label: offerCount > 0 ? t("offerCount", { count: offerCount }) : t("offer") },
   ]
 
   return (
     <div className="space-y-6">
-      <div role="tablist" aria-label="Schedule" className="flex gap-1 border-b">
+      <div role="tablist" aria-label={t("label")} className="flex gap-1 border-b">
         {tabs.map((item) => (
           <button
             key={item.value}

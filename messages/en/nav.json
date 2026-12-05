@@ -1,1 +1,72 @@
-{}
+{
+  "main": {
+    "label": "Main",
+    "schedule": "Schedule",
+    "clients": "Clients",
+    "exercises": "Exercises",
+    "availability": "Availability",
+    "home": "Home",
+    "find": "Find a tutor",
+    "findShort": "Find",
+    "bookings": "My bookings",
+    "bookingsShort": "Bookings"
+  },
+  "account": {
+    "menu": "Account menu",
+    "tabs": "Account",
+    "page": "Your page and link",
+    "pageTab": "Your page",
+    "bookingsMade": "Bookings I made",
+    "exercises": "Exercises",
+    "payouts": "Payouts",
+    "billing": "Plan and billing",
+    "settings": "Settings",
+    "createPage": "Create a booking page",
+    "testCall": "Test a call",
+    "signOut": "Sign out",
+    "createFailed": {
+      "title": "Couldn’t create your booking page",
+      "text": "Try again in a moment."
+    },
+    "signOutFailed": {
+      "title": "Couldn’t sign you out",
+      "text": "Check your connection and try again."
+    }
+  },
+  "schedule": {
+    "label": "Schedule",
+    "bookings": "Bookings",
+    "offer": "What you offer",
+    "offerCount": "What you offer · {count}"
+  },
+  "status": {
+    "pending": "Awaiting reply",
+    "unpaid": "Payment not finished",
+    "lapsed": "Not answered in time",
+    "approved": "Confirmed",
+    "declined": "Declined",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "testCall": {
+    "kicker": "Calls",
+    "title": "Test a call",
+    "description": "Check your camera, microphone and connection before a session. Calls run right here on the site, directly between the two people on them.",
+    "steps": {
+      "start": {
+        "title": "Start a test call",
+        "text": "You’ll see yourself first, with the camera and microphone switches."
+      },
+      "open": {
+        "title": "Open the link somewhere else",
+        "text": "Copy the link from the call and open it in another browser or on your phone, signed in."
+      },
+      "check": {
+        "title": "Check both sides",
+        "text": "You should see and hear yourself on the other device. Try the chat and screen sharing too."
+      }
+    },
+    "start": "Start a test call",
+    "note": "Nothing is recorded. On a few strict networks a direct call can’t connect; mobile data usually works."
+  }
+}

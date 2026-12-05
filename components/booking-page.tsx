@@ -10,6 +10,7 @@ import { emailConfigured } from "@/lib/email"
 import { fieldArgs, isTutorField, readSpeaks, videoEmbedUrl } from "@/lib/expert-field"
 import { firstName, initials } from "@/lib/format"
 import { dateLocale } from "@/lib/i18n"
+import { languageName } from "@/lib/i18n-format"
 
 /**
  * An expert's booking page: who they are, and the one panel that books them.
@@ -55,7 +56,7 @@ export async function BookingPage({ data, serviceId }: { data: BookingPageData; 
             {teaches.length > 0 && (
               <p className="mt-1 text-sm">
                 <span className="text-muted-foreground">{t("teaches")} </span>
-                <span className="font-medium">{teaches.join(", ")}</span>
+                <span className="font-medium">{teaches.map((language) => languageName(language, locale)).join(", ")}</span>
               </p>
             )}
           </div>
@@ -132,7 +133,7 @@ export async function BookingPage({ data, serviceId }: { data: BookingPageData; 
                 {speaks.map((s) => (
                   <li key={s.language}>
                     <Badge variant="secondary" className="gap-1.5 px-2.5 py-1 text-[0.8125rem]">
-                      {s.language}
+                      {languageName(s.language, locale)}
                       {/* A level is written the same everywhere (C1); only "native" is a word. */}
                       <span className="font-normal text-muted-foreground">{s.level === "native" ? t("native") : s.level.toUpperCase()}</span>
                     </Badge>

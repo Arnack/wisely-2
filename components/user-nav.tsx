@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { CalendarCheck, CreditCard, Link2, LogOut, Puzzle, Settings, Sparkles, Video, Wallet } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
@@ -27,6 +28,7 @@ interface UserNavProps {
 }
 
 export function UserNav({ user }: UserNavProps) {
+  const t = useTranslations("nav.account")
   const router = useRouter()
   const { toast } = useToast()
   const supabase = createClient()
@@ -36,7 +38,7 @@ export function UserNav({ user }: UserNavProps) {
   const createPage = async () => {
     const { error } = await supabase.rpc("become_expert")
     if (error) {
-      toast({ title: "Couldn't create your booking page", description: "Try again in a moment.", variant: "destructive" })
+      toast({ title: t("createFailed.title"), description: t("createFailed.text"), variant: "destructive" })
       return
     }
     window.location.assign("/")
@@ -49,8 +51,8 @@ export function UserNav({ user }: UserNavProps) {
       router.refresh()
     } catch (error) {
       toast({
-        title: "Couldn't sign you out",
-        description: "Check your connection and try again.",
+        title: t("signOutFailed.title"),
+        description: t("signOutFailed.text"),
         variant: "destructive",
       })
     }
@@ -59,7 +61,7 @@ export function UserNav({ user }: UserNavProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label="Account menu"
+        aria-label={t("menu")}
         className="ml-1 rounded-full ring-offset-background transition-opacity duration-150 hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <Avatar className="size-9">
@@ -78,56 +80,56 @@ export function UserNav({ user }: UserNavProps) {
             <DropdownMenuItem asChild>
               <Link href="/expert/profile">
                 <Link2 aria-hidden />
-                Your page and link
+                {t("page")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/appointments">
                 <CalendarCheck aria-hidden />
-                Bookings I made
+                {t("bookingsMade")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/expert/exercises">
                 <Puzzle aria-hidden />
-                Exercises
+                {t("exercises")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/expert/payouts">
                 <Wallet aria-hidden />
-                Payouts
+                {t("payouts")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/billing">
                 <CreditCard aria-hidden />
-                Plan and billing
+                {t("billing")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/expert/settings">
                 <Settings aria-hidden />
-                Settings
+                {t("settings")}
               </Link>
             </DropdownMenuItem>
           </>
         ) : (
           <DropdownMenuItem onClick={createPage}>
             <Sparkles aria-hidden />
-            Create a booking page
+            {t("createPage")}
           </DropdownMenuItem>
         )}
         <DropdownMenuItem asChild>
           <Link href="/call-demo">
             <Video aria-hidden />
-            Test a call
+            {t("testCall")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleSignOut}>
           <LogOut aria-hidden />
-          Sign out
+          {t("signOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

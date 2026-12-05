@@ -2,14 +2,15 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 
 const TABS = [
-  { href: "/expert/profile", label: "Your page" },
-  { href: "/expert/payouts", label: "Payouts" },
-  { href: "/billing", label: "Plan and billing" },
-  { href: "/expert/settings", label: "Settings" },
-]
+  { href: "/expert/profile", label: "pageTab" },
+  { href: "/expert/payouts", label: "payouts" },
+  { href: "/billing", label: "billing" },
+  { href: "/expert/settings", label: "settings" },
+] as const
 
 /**
  * The pages reached from the account menu, side by side: someone on one of them
@@ -17,8 +18,9 @@ const TABS = [
  */
 export function AccountTabs() {
   const pathname = usePathname()
+  const t = useTranslations("nav.account")
   return (
-    <nav aria-label="Account" className="-mx-1 flex gap-1 overflow-x-auto border-b px-1">
+    <nav aria-label={t("tabs")} className="-mx-1 flex gap-1 overflow-x-auto border-b px-1">
       {TABS.map((tab) => {
         const current = pathname === tab.href
         return (
@@ -31,7 +33,7 @@ export function AccountTabs() {
               current ? "border-brand text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
-            {tab.label}
+            {t(tab.label)}
           </Link>
         )
       })}

@@ -3,6 +3,7 @@
 import type React from "react"
 import Link, { useLinkStatus } from "next/link"
 import { usePathname } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { CalendarCheck, CalendarDays, Clock, Home, Puzzle, Search, Users, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -21,19 +22,20 @@ interface NavItem {
 // "expert" is someone with a booking page of their own. Their schedule page
 // holds both what is booked and what they offer.
 // `exercises`: tutors get a tab for their exercises; other experts find them in the menu.
-function navFor(role: Role, exercises: boolean): NavItem[] {
+function useNav(role: Role, exercises: boolean): NavItem[] {
+  const t = useTranslations("nav.main")
   return role === "expert"
     ? [
-        { href: "/", label: "Schedule", icon: CalendarDays },
-        { href: "/expert/clients", label: "Clients", icon: Users },
-        ...(exercises ? [{ href: "/expert/exercises", label: "Exercises", icon: Puzzle }] : []),
+        { href: "/", label: t("schedule"), icon: CalendarDays },
+        { href: "/expert/clients", label: t("clients"), icon: Users },
+        ...(exercises ? [{ href: "/expert/exercises", label: t("exercises"), icon: Puzzle }] : []),
         // When clients can book: weekly hours, days off, notice. The address is still /expert/hours.
-        { href: "/expert/hours", label: "Availability", icon: Clock },
+        { href: "/expert/hours", label: t("availability"), icon: Clock },
       ]
     : [
-        { href: "/", label: "Home", icon: Home },
-        { href: "/experts", label: "Find a tutor", short: "Find", icon: Search },
-        { href: "/appointments", label: "My bookings", short: "Bookings", icon: CalendarCheck },
+        { href: "/", label: t("home"), icon: Home },
+        { href: "/experts", label: t("find"), short: t("findShort"), icon: Search },
+        { href: "/appointments", label: t("bookings"), short: t("bookingsShort"), icon: CalendarCheck },
       ]
 }
 
@@ -66,10 +68,12 @@ export function MainNav({
   className?: string
 }) {
   const pathname = usePathname()
+  const t = useTranslations("nav.main")
+  const items = useNav(role, exercises)
 
   return (
-    <nav aria-label="Main" className={cn("items-center gap-1", className)}>
-      {navFor(role, exercises).map((item) => {
+    <nav aria-label={t("label")} className={cn("items-center gap-1", className)}>
+      {items.map((item) => {
         const active = isActive(pathname, item.href)
         return (
           <Link
@@ -92,11 +96,12 @@ export function MainNav({
 /** Bottom tab bar on phones and small tablets: icon over a short label. */
 export function MobileTabBar({ role = "user", exercises = false }: { role?: Role; exercises?: boolean }) {
   const pathname = usePathname()
-  const items = navFor(role, exercises)
+  const t = useTranslations("nav.main")
+  const items = useNav(role, exercises)
 
   return (
     <nav
-      aria-label="Main"
+      aria-label={t("label")}
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-up backdrop-blur md:hidden"
     >
       <ul className="mx-auto grid max-w-lg" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
