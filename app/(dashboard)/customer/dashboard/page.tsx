@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { CalendarPlus, ChevronRight, Search, Star } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
+import { getViewer } from "@/lib/viewer"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { PageHeader } from "@/components/page-header"
@@ -15,9 +16,7 @@ import { firstName, initials } from "@/lib/format"
 export default async function CustomerDashboardPage() {
   const supabase = await createClient()
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getViewer()
 
   if (!user) return null
 

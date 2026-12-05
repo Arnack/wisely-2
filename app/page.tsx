@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server"
+import { getOwnExpert, getViewer } from "@/lib/viewer"
 import { SiteHeader } from "@/components/site-header"
 import CustomerDashboard from "./(dashboard)/customer/dashboard/page"
 import ExpertDashboard from "./(dashboard)/expert/dashboard/page"
@@ -13,11 +13,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     redirect(`/auth/callback?code=${encodeURIComponent(code)}`)
   }
 
-  const supabase = await createClient()
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getViewer()
 
   // If user is not logged in, show marketing page
   if (!user) {
@@ -25,7 +21,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   }
 
   // Someone with a booking page of their own lands on their schedule; everyone else on their bookings.
-  const { data: expert } = await supabase.from("expert_profiles").select("id").eq("user_id", user.id).maybeSingle()
+  const expert = await getOwnExpert()
 
   return (
     <div className="min-h-screen">

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation"
 import { TriangleAlert } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
+import { getViewer } from "@/lib/viewer"
 import { stripeLivemode } from "@/lib/stripe"
 import { billingConfigured } from "@/lib/billing-server"
 import { PLANS, PRO_FEATURES, PRO_PRICE_USD, freeFeatures, isEntitled, planForRole } from "@/lib/billing"
@@ -24,9 +25,7 @@ export default async function BillingPage({
   searchParams: Promise<{ checkout?: string }>
 }) {
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getViewer()
   if (!user) redirect("/login")
 
   const { data: profile } = await supabase.from("users").select("role").eq("id", user.id).single()

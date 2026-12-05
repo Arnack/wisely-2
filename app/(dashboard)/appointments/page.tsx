@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { CalendarPlus, CircleCheck, Search, TriangleAlert } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
+import { getViewer } from "@/lib/viewer"
 import { AppointmentCard } from "@/components/appointment-card"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/page-header"
@@ -28,9 +29,7 @@ export default async function AppointmentsPage({
   const { error, booking } = await searchParams
   const supabase = await createClient()
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getViewer()
 
   if (!user) return null
 

@@ -6,6 +6,7 @@ import { fieldWords } from "@/lib/expert-field"
 import { firstName } from "@/lib/format"
 import { homeworkForStudent } from "@/lib/homework-server"
 import { createClient } from "@/lib/supabase/server"
+import { getViewer } from "@/lib/viewer"
 
 export const metadata = { title: "Exercises" }
 
@@ -16,9 +17,7 @@ export default async function AppointmentHomeworkPage({ params }: { params: Prom
   if (!server || !isUuid(id)) notFound()
 
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getViewer()
   if (!user) redirect("/login")
 
   // The database checks that the booking is this account's; anyone else gets nothing.

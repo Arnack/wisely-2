@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server"
+import { getViewer } from "@/lib/viewer"
 import { redirect } from "next/navigation"
 import { ExpertSettings } from "@/components/expert-settings"
 import { AccountTabs } from "@/components/account-tabs"
@@ -10,9 +11,7 @@ export const metadata = { title: "Settings" }
 export default async function ExpertSettingsPage() {
   const supabase = await createClient()
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getViewer()
 
   if (!user) {
     redirect("/login")

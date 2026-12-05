@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
+import { getOwnExpert, getViewer } from "@/lib/viewer"
 import type { CallPlace, ConfirmMode } from "@/lib/scheduling"
 
 /** Server only: the signed-in person's own booking page, for the pages that set it up. */
@@ -24,12 +25,10 @@ export interface OwnExpert {
 /** The signed-in person and their booking page. Sends away anyone who is not signed in or has no page. */
 export async function requireExpert() {
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getViewer()
   if (!user) redirect("/login")
 
-  const { data } = await supabase.from("expert_profiles").select("*").eq("user_id", user.id).maybeSingle()
+  const data = await getOwnExpert()
   if (!data) redirect("/")
 
   return { supabase, user, expert: data as OwnExpert }

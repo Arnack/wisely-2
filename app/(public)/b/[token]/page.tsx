@@ -8,6 +8,7 @@ import { googleCalendarUrl } from "@/lib/ics"
 import { publicOrigin } from "@/lib/site"
 import { getStripe } from "@/lib/stripe"
 import { createClient } from "@/lib/supabase/server"
+import { getViewer } from "@/lib/viewer"
 
 export const metadata = { title: "Your booking", robots: { index: false, follow: false } }
 
@@ -43,9 +44,7 @@ export default async function BookingLinkPage({ params, searchParams }: Props) {
   if (!view) notFound()
 
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getViewer()
 
   // A payment that was started and not finished can be picked up while its Stripe page is open.
   let payUrl: string | null = null

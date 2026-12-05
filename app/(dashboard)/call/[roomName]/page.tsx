@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
+import { getViewer } from "@/lib/viewer"
 import { VideoCall } from "@/components/video-call"
 import { SESSION_NOTES_NEED_PRO, WHITEBOARD_NEEDS_PRO } from "@/lib/billing"
 import { fieldWords } from "@/lib/expert-field"
@@ -32,9 +33,7 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
   const supabase = await createClient()
 
   // Get the current user
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getViewer()
 
   if (!user) {
     redirect("/login")
