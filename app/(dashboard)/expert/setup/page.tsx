@@ -1,12 +1,18 @@
+import type { Metadata } from "next"
 import { cookies } from "next/headers"
+import { getTranslations } from "next-intl/server"
 import { SetupFlow } from "@/components/setup-flow"
 import { WISHED_HANDLE_COOKIE } from "@/lib/auth"
 import { billingConfigured } from "@/lib/billing-server"
 import { BRAND } from "@/lib/brand"
 import { requireExpert } from "@/lib/expert-server"
+import { dashboardLocale } from "@/lib/i18n-server"
 import { looksLikeHandle, type Service } from "@/lib/scheduling"
 
-export const metadata = { title: "Set up your page" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations({ locale: await dashboardLocale(), namespace: "setup" })
+  return { title: t("meta.title") }
+}
 
 /**
  * The first run: what you do, a first session, your hours, your link. Four

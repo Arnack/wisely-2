@@ -1,1 +1,158 @@
-{}
+{
+  "meta": {
+    "title": "Set up your page"
+  },
+  "steps": {
+    "label": "Set up your page",
+    "what": "What you do",
+    "session": "{meeting, select, lesson {First lesson} other {First session}}",
+    "hours": "Your hours",
+    "link": "Your link"
+  },
+  "what": {
+    "title": "What do you do?",
+    "text": "It sets the words on your page. You can change it whenever you like.",
+    "choice": {
+      "languages": {
+        "name": "Language tutor",
+        "hint": "English, Spanish, exam prep."
+      },
+      "tutoring": {
+        "name": "Subject tutor",
+        "hint": "Maths, sciences, music."
+      },
+      "coaching": {
+        "name": "Coach or mentor",
+        "hint": "Careers, skills, sport."
+      },
+      "consulting": {
+        "name": "Consultant",
+        "hint": "IT, business, law, money."
+      },
+      "other": {
+        "name": "Something else",
+        "hint": "Any time people book."
+      }
+    },
+    "headline": {
+      "label": "One line about what you do",
+      "example": "{field, select, languages {English for IELTS and job interviews} tutoring {Maths for GCSE and A-level} coaching {Career coaching for product people} consulting {Cloud architecture and cost reviews} other {Portfolio reviews for illustrators}}",
+      "help": "{meeting, select, lesson {Shown under your name. Your page will say <b>lessons and students</b>.} other {Shown under your name. Your page will say <b>sessions and clients</b>.}}"
+    },
+    "link": {
+      "label": "Your link",
+      "state": {
+        "empty": "Use 3 to 30 lowercase letters, numbers or hyphens.",
+        "shape": "Use 3 to 30 lowercase letters, numbers or hyphens.",
+        "own": "The address you send to people.",
+        "checking": "Checking…",
+        "free": "This link is free.",
+        "taken": "Someone has that link. Pick another one.",
+        "kept": "The site keeps that word for its own pages. Pick another one.",
+        "unknown": "The address you send to people."
+      },
+      "check": "Check your link",
+      "taken": {
+        "title": "That link is taken",
+        "text": "Pick another one."
+      },
+      "kept": {
+        "title": "That link can’t be used",
+        "text": "The site keeps that word for itself. Pick another one."
+      }
+    },
+    "failed": "Couldn’t save that"
+  },
+  "session": {
+    "title": "{meeting, select, lesson {Your first lesson} other {Your first session}}",
+    "text": "One is enough to start. Add other kinds, with their own prices, later.",
+    "name": {
+      "label": "Name",
+      "first": "{field, select, languages {Lesson} tutoring {Lesson} coaching {Coaching session} consulting {Consultation} other {Session}}"
+    },
+    "length": "Length",
+    "price": {
+      "label": "Price",
+      "check": "Check the price",
+      "cardMinimum": "A price paid by card is {price} or more.",
+      "missing": "Give a price, or make it free."
+    },
+    "pay": {
+      "label": "How it is paid",
+      "card": {
+        "name": "By card, when booking",
+        "hint": "A fee of {low} to {high}. To your bank weekly.",
+        "note": "Before the first card payment you add a bank account on Stripe, from Payouts. Until then this is paid to you directly."
+      },
+      "direct": {
+        "name": "Directly to you",
+        "hint": "No fee. Transfer, PayPal, cash: your way.",
+        "note": "The price is shown on your page. Nothing is taken from it."
+      },
+      "free": {
+        "hint": "Nothing to pay.",
+        "note": "Nothing to pay, for them or for you."
+      }
+    },
+    "failed": "{meeting, select, lesson {Couldn’t save this lesson} other {Couldn’t save this session}}"
+  },
+  "hours": {
+    "title": "When can people book you?",
+    "text": "Pick the closest fit. Open times on your page follow these hours.",
+    "keep": {
+      "name": "Keep the hours I have",
+      "hint": "Change them on the Hours page"
+    },
+    "preset": {
+      "daytime": "Weekdays, daytime",
+      "evenings": "Weekday evenings",
+      "weekends": "Weekends",
+      "hint": {
+        "range": "{firstDay} to {lastDay}, {start} – {end}",
+        "pair": "{firstDay} and {lastDay}, {start} – {end}"
+      }
+    },
+    "own": {
+      "name": "I will mark my own",
+      "hint": "Start empty and paint the hours yourself"
+    },
+    "note": "A start, not a promise: afterwards you paint the exact hours onto a week and add days off.",
+    "zone": "<label>In your time zone:</label> <b>{zone}</b>",
+    "failed": "Couldn’t save your hours"
+  },
+  "done": {
+    "live": {
+      "title": "Your page is live",
+      "text": "{client, select, student {Send the link to your students. They pick a time and book, with no account.} other {Send the link to your clients. They pick a time and book, with no account.}}"
+    },
+    "noHours": {
+      "title": "Your link is ready",
+      "text": "{client, select, student {No time is open on it yet. Mark your hours, then send it to your students.} other {No time is open on it yet. Mark your hours, then send it to your clients.}}"
+    },
+    "seePage": "See my page",
+    "message": {
+      "label": "A message you can send as it is",
+      "copy": "Copy",
+      "text": "{meeting, select, lesson {Hi! You can now book lessons with me here: {link}. Pick any time that suits you.} other {Hi! You can now book sessions with me here: {link}. Pick any time that suits you.}}"
+    },
+    "afterwards": {
+      "title": "When you have a minute",
+      "profile": "About you and a video",
+      "hours": "Hours and days off",
+      "payouts": "Payouts, to take cards",
+      "clients": "{client, select, student {The students you have} other {The clients you have}}"
+    },
+    "copyFailed": {
+      "title": "Couldn’t copy",
+      "text": "Select the text and copy it by hand."
+    }
+  },
+  "actions": {
+    "finishLater": "Finish later",
+    "continue": "Continue",
+    "later": "Later",
+    "markHours": "Mark my hours",
+    "schedule": "Go to my schedule"
+  },
+  "nothingChanged": "Nothing changed. Try again in a moment."
+}

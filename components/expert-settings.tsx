@@ -4,6 +4,7 @@ import type React from "react"
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { LoaderCircle } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
@@ -51,6 +52,7 @@ function Row({ label, value, children }: { label: string; value: React.ReactNode
  */
 export function ExpertSettings({ expertProfile, user, providers = [], emails = false }: ExpertSettingsProps) {
   const router = useRouter()
+  const t = useTranslations("profile")
   const [leaving, setLeaving] = useState(false)
   const [pending, setPending] = useState(false)
   const [emailOpen, setEmailOpen] = useState(false)
@@ -70,16 +72,16 @@ export function ExpertSettings({ expertProfile, user, providers = [], emails = f
       const { error } = await supabase.auth.updateUser({ email: next })
       if (error) throw error
       toast({
-        title: "Check your inbox",
-        description: `Confirm the change from the email we sent to ${next}. Until then you sign in as before.`,
+        title: t("settings.email.sent.title"),
+        description: t("settings.email.sent.text", { email: next }),
       })
       setEmailOpen(false)
       setEmail("")
     } catch (error) {
       console.error("Error updating email:", error)
       toast({
-        title: "Couldn't change your email",
-        description: "Nothing changed. Try again in a moment.",
+        title: t("settings.email.failed"),
+        description: t("settings.nothingChanged"),
         variant: "destructive",
       })
     } finally {
@@ -91,29 +93,29 @@ export function ExpertSettings({ expertProfile, user, providers = [], emails = f
     event.preventDefault()
     if (password !== again) {
       toast({
-        title: "The passwords don't match",
-        description: "Type the same password in both fields.",
+        title: t("settings.password.mismatch.title"),
+        description: t("settings.password.mismatch.text"),
         variant: "destructive",
       })
       return
     }
     if (password.length < 6) {
-      toast({ title: "That password is too short", description: "Use at least 6 characters.", variant: "destructive" })
+      toast({ title: t("settings.password.short.title"), description: t("settings.password.short.text"), variant: "destructive" })
       return
     }
     setPending(true)
     try {
       const { error } = await supabase.auth.updateUser({ password })
       if (error) throw error
-      toast({ title: "Password changed", description: "Use the new one next time you sign in." })
+      toast({ title: t("settings.password.changed.title"), description: t("settings.password.changed.text") })
       setPasswordOpen(false)
       setPassword("")
       setAgain("")
     } catch (error) {
       console.error("Error updating password:", error)
       toast({
-        title: "Couldn't change your password",
-        description: "Nothing changed. Try again in a moment.",
+        title: t("settings.password.failed"),
+        description: t("settings.nothingChanged"),
         variant: "destructive",
       })
     } finally {
@@ -134,19 +136,19 @@ export function ExpertSettings({ expertProfile, user, providers = [], emails = f
 
   return (
     <div className="row-list max-w-2xl">
-      <Row label="Email" value={user.email}>
+      <Row label={t("settings.email.label")} value={user.email}>
         <Dialog open={emailOpen} onOpenChange={setEmailOpen}>
           <DialogTrigger asChild>
-            <Button variant="outline">Change email</Button>
+            <Button variant="outline">{t("settings.email.change")}</Button>
           </DialogTrigger>
           <DialogContent className="max-w-sm">
             <DialogHeader>
-              <DialogTitle>Change email</DialogTitle>
-              <DialogDescription>We send a link to the new address. The change happens when you open it.</DialogDescription>
+              <DialogTitle>{t("settings.email.dialog.title")}</DialogTitle>
+              <DialogDescription>{t("settings.email.dialog.text")}</DialogDescription>
             </DialogHeader>
             <form onSubmit={changeEmail} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="new-email">New email</Label>
+                <Label htmlFor="new-email">{t("settings.email.dialog.field")}</Label>
                 <Input
                   id="new-email"
                   type="email"
@@ -158,26 +160,26 @@ export function ExpertSettings({ expertProfile, user, providers = [], emails = f
               </div>
               <Button type="submit" className="w-full" disabled={pending || !email.trim()}>
                 {pending && <LoaderCircle className="animate-spin" aria-hidden />}
-                Send confirmation link
+                {t("settings.email.dialog.submit")}
               </Button>
             </form>
           </DialogContent>
         </Dialog>
       </Row>
 
-      <Row label="Password" value="Choose one you don't use anywhere else.">
+      <Row label={t("settings.password.label")} value={t("settings.password.text")}>
         <Dialog open={passwordOpen} onOpenChange={setPasswordOpen}>
           <DialogTrigger asChild>
-            <Button variant="outline">Change password</Button>
+            <Button variant="outline">{t("settings.password.change")}</Button>
           </DialogTrigger>
           <DialogContent className="max-w-sm">
             <DialogHeader>
-              <DialogTitle>Change password</DialogTitle>
-              <DialogDescription>At least 6 characters.</DialogDescription>
+              <DialogTitle>{t("settings.password.dialog.title")}</DialogTitle>
+              <DialogDescription>{t("settings.password.dialog.text")}</DialogDescription>
             </DialogHeader>
             <form onSubmit={changePassword} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="new-password">New password</Label>
+                <Label htmlFor="new-password">{t("settings.password.dialog.field")}</Label>
                 <Input
                   id="new-password"
                   type="password"
@@ -188,7 +190,7 @@ export function ExpertSettings({ expertProfile, user, providers = [], emails = f
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="confirm-password">New password again</Label>
+                <Label htmlFor="confirm-password">{t("settings.password.dialog.again")}</Label>
                 <Input
                   id="confirm-password"
                   type="password"
@@ -200,7 +202,7 @@ export function ExpertSettings({ expertProfile, user, providers = [], emails = f
               </div>
               <Button type="submit" className="w-full" disabled={pending || !password || !again}>
                 {pending && <LoaderCircle className="animate-spin" aria-hidden />}
-                Change password
+                {t("settings.password.dialog.submit")}
               </Button>
             </form>
           </DialogContent>
@@ -211,50 +213,53 @@ export function ExpertSettings({ expertProfile, user, providers = [], emails = f
         <Row
           key={provider}
           label={PROVIDER_NAMES[provider]}
-          value={<span className="whitespace-normal">You can sign in with {PROVIDER_NAMES[provider]}.</span>}
+          value={<span className="whitespace-normal">{t("settings.provider.text", { provider: PROVIDER_NAMES[provider] })}</span>}
         >
-          <Badge variant="secondary">Connected</Badge>
+          <Badge variant="secondary">{t("settings.provider.connected")}</Badge>
         </Row>
       ))}
 
       {emails && (
         <Row
-          label="Emails about bookings"
+          label={t("settings.bookingEmails.label")}
           value={
             <span className="whitespace-normal">
-              A new booking or request, a cancellation, a change. The person who booked gets the same, with the link to their booking.
+              {t("settings.bookingEmails.text")}
             </span>
           }
         >
-          <Badge variant="secondary">Always on</Badge>
+          <Badge variant="secondary">{t("settings.bookingEmails.always")}</Badge>
         </Row>
       )}
 
-      <Row label="Plan" value={<Badge variant={pro ? "brand" : "secondary"}>{pro ? "Pro" : "Free"}</Badge>}>
+      <Row label={t("settings.plan.label")} value={<Badge variant={pro ? "brand" : "secondary"}>{pro ? "Pro" : t("settings.plan.free")}</Badge>}>
         <Button variant="outline" asChild>
-          <Link href="/billing">Plan and billing</Link>
+          <Link href="/billing">{t("settings.plan.billing")}</Link>
         </Button>
       </Row>
 
-      <Row label="Sign out" value="On this device only.">
+      <Row label={t("settings.signOut.label")} value={t("settings.signOut.text")}>
         <Button variant="outline" onClick={signOut} disabled={leaving}>
           {leaving && <LoaderCircle className="animate-spin" aria-hidden />}
-          Sign out
+          {t("settings.signOut.button")}
         </Button>
       </Row>
 
       <Row
-        label="Delete account"
+        label={t("settings.delete.label")}
         value={
           <span className="whitespace-normal">
-            We remove accounts by hand, so nothing is lost by accident. Write to{" "}
-            <a
-              href={`mailto:${BRAND.contactEmail}?subject=${encodeURIComponent("Delete my account")}`}
-              className="font-medium text-brand underline-offset-4 hover:underline"
-            >
-              {BRAND.contactEmail}
-            </a>
-            .
+            {t.rich("settings.delete.text", {
+              email: BRAND.contactEmail,
+              link: (chunks) => (
+                <a
+                  href={`mailto:${BRAND.contactEmail}?subject=${encodeURIComponent(t("settings.delete.subject"))}`}
+                  className="font-medium text-brand underline-offset-4 hover:underline"
+                >
+                  {chunks}
+                </a>
+              ),
+            })}
           </span>
         }
       />

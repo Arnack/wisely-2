@@ -1,1 +1,269 @@
-{}
+{
+  "editor": {
+    "meta": {
+      "title": "Your page"
+    },
+    "header": {
+      "kicker": "Booking page",
+      "title": "Your page",
+      "description": "{client, select, student {Your link, and what students read before they book you.} other {Your link, and what clients read before they book you.}}"
+    },
+    "chip": {
+      "remove": "Remove {label}"
+    },
+    "link": {
+      "title": "Your link",
+      "text": "{client, select, student {Give it to your students. They pick a time and book, with or without an account.} other {Give it to your clients. They pick a time and book, with or without an account.}}",
+      "label": "Link",
+      "help": {
+        "invalid": "Use 3 to 30 lowercase letters, numbers or hyphens.",
+        "changed": "Your old link stops working when you save.",
+        "rule": "Lowercase letters, numbers and hyphens."
+      }
+    },
+    "bookings": {
+      "label": "Take new bookings",
+      "on": "{client, select, student {Your page shows your open times and students can book.} other {Your page shows your open times and clients can book.}}",
+      "off": "Your page shows no times and nobody can book you."
+    },
+    "directory": {
+      "label": "Show me in the directory",
+      "on": "{pro, select, tutor {People looking for a tutor on {brand} can find you.} coach {People looking for a coach on {brand} can find you.} consultant {People looking for a consultant on {brand} can find you.} other {People looking for an expert on {brand} can find you.}}",
+      "off": "Only people who have your link reach your page."
+    },
+    "offer": {
+      "title": "What you offer",
+      "text": "This sets how your page speaks: lessons and students for tutors, sessions and clients for everyone else."
+    },
+    "about": {
+      "title": "About you",
+      "text": "Your name, headline and bio, as shown on your booking page.",
+      "name": "Full name",
+      "headline": {
+        "label": "Headline",
+        "example": "{field, select, languages {For example, English for IELTS and job interviews} tutoring {For example, Maths for GCSE and A-level} coaching {For example, Career coach for product people} consulting {For example, Cloud architecture and cost reviews} it {For example, Senior backend engineer, 10 years in fintech} other {For example, Product design lead}}"
+      },
+      "bio": {
+        "label": "About you",
+        "placeholder": "{pro, select, tutor {How you teach, who you teach best, and what a first lesson with you looks like.} other {What you have done, and what you can help someone with.}}"
+      }
+    },
+    "languages": {
+      "title": "{field, select, languages {Languages} other {What you teach}}",
+      "text": "{field, select, languages {Students search by the language they want to learn.} other {The subjects you teach, and the languages you can teach them in.}}",
+      "teaches": {
+        "title": "You teach",
+        "empty": "Add at least one, so students can find you.",
+        "add": "Add a language you teach",
+        "example": "For example, English"
+      },
+      "speaks": {
+        "title": "You speak",
+        "chip": "{language} · {level}",
+        "language": "Language",
+        "level": "Level"
+      }
+    },
+    "tags": {
+      "title": "{pro, select, tutor {What you help with} other {Expertise}}",
+      "text": "{pro, select, tutor {Exams, goals and kinds of lessons. Students filter by these.} other {Clients filter by these when they search.}}",
+      "empty": "Nothing added yet.",
+      "add": "Add a tag",
+      "example": "{field, select, languages {For example, Conversation practice} tutoring {For example, Exam preparation} coaching {For example, Career change} consulting {For example, Code review} it {For example, Code review} other {For example, Business}}",
+      "suggested": {
+        "languages": {
+          "conversationPractice": "Conversation practice",
+          "businessEnglish": "Business English",
+          "ielts": "IELTS",
+          "toefl": "TOEFL",
+          "cambridgeExams": "Cambridge exams",
+          "grammar": "Grammar",
+          "pronunciation": "Pronunciation",
+          "forBeginners": "For beginners",
+          "forChildren": "For children",
+          "jobInterviews": "Job interviews",
+          "writing": "Writing",
+          "travel": "Travel"
+        },
+        "tutoring": {
+          "examPreparation": "Exam preparation",
+          "homeworkHelp": "Homework help",
+          "forChildren": "For children",
+          "forAdults": "For adults",
+          "forBeginners": "For beginners",
+          "schoolProgramme": "School programme",
+          "universityLevel": "University level",
+          "maths": "Maths",
+          "physics": "Physics",
+          "chemistry": "Chemistry",
+          "programming": "Programming",
+          "music": "Music"
+        },
+        "coaching": {
+          "careerChange": "Career change",
+          "interviewPreparation": "Interview preparation",
+          "leadership": "Leadership",
+          "publicSpeaking": "Public speaking",
+          "productivity": "Productivity",
+          "mentoring": "Mentoring",
+          "cvReview": "CV review",
+          "portfolioReview": "Portfolio review",
+          "wellbeing": "Wellbeing",
+          "sport": "Sport"
+        },
+        "consulting": {
+          "codeReview": "Code review",
+          "systemDesign": "System design",
+          "architecture": "Architecture",
+          "cloud": "Cloud",
+          "data": "Data",
+          "security": "Security",
+          "startups": "Startups",
+          "business": "Business",
+          "marketing": "Marketing",
+          "finance": "Finance",
+          "legal": "Legal",
+          "design": "Design"
+        },
+        "it": {
+          "codeReview": "Code review",
+          "systemDesign": "System design",
+          "architecture": "Architecture",
+          "interviewPreparation": "Interview preparation",
+          "careerAdvice": "Career advice",
+          "frontend": "Frontend",
+          "backend": "Backend",
+          "devOps": "DevOps",
+          "cloud": "Cloud",
+          "data": "Data",
+          "machineLearning": "Machine learning",
+          "security": "Security",
+          "mobile": "Mobile",
+          "startups": "Startups"
+        },
+        "other": {
+          "business": "Business",
+          "design": "Design",
+          "marketing": "Marketing",
+          "finance": "Finance",
+          "legal": "Legal",
+          "careerCoaching": "Career coaching",
+          "productManagement": "Product management",
+          "writing": "Writing"
+        }
+      }
+    },
+    "video": {
+      "title": "Introduction video",
+      "text": "Optional. A minute or two on YouTube or Vimeo, shown at the top of your page.",
+      "label": "Link to the video",
+      "help": {
+        "invalid": "That is not a YouTube or Vimeo video link.",
+        "rule": "The video must be public or unlisted for it to play on your page."
+      }
+    },
+    "account": {
+      "title": "Account",
+      "plan": "Plan",
+      "free": "Free",
+      "since": "Member since"
+    },
+    "save": {
+      "hint": "Changes are saved only when you press Save."
+    },
+    "toast": {
+      "checkLink": "Check your link",
+      "checkVideo": {
+        "title": "Check the video link",
+        "text": "Paste a link to a YouTube or Vimeo video, or leave it empty."
+      },
+      "linkTaken": "That link is taken",
+      "linkKept": "That link can’t be used",
+      "linkNotSaved": "Pick another one. Nothing was saved.",
+      "saved": {
+        "title": "Profile saved",
+        "text": "{client, select, student {Students see the new version straight away.} other {Clients see the new version straight away.}}"
+      },
+      "failed": {
+        "title": "Couldn’t save your profile",
+        "text": "Nothing changed. Try again in a moment."
+      }
+    }
+  },
+  "settings": {
+    "meta": {
+      "title": "Settings"
+    },
+    "header": {
+      "kicker": "Account",
+      "title": "Settings",
+      "description": "How you sign in, the emails you get, and the account itself.",
+      "descriptionNoEmails": "How you sign in, and the account itself."
+    },
+    "nothingChanged": "Nothing changed. Try again in a moment.",
+    "email": {
+      "label": "Email",
+      "change": "Change email",
+      "dialog": {
+        "title": "Change email",
+        "text": "We send a link to the new address. The change happens when you open it.",
+        "field": "New email",
+        "submit": "Send confirmation link"
+      },
+      "sent": {
+        "title": "Check your inbox",
+        "text": "Confirm the change from the email we sent to {email}. Until then you sign in as before."
+      },
+      "failed": "Couldn’t change your email"
+    },
+    "password": {
+      "label": "Password",
+      "text": "Choose one you don’t use anywhere else.",
+      "change": "Change password",
+      "dialog": {
+        "title": "Change password",
+        "text": "At least 6 characters.",
+        "field": "New password",
+        "again": "New password again",
+        "submit": "Change password"
+      },
+      "mismatch": {
+        "title": "The passwords don’t match",
+        "text": "Type the same password in both fields."
+      },
+      "short": {
+        "title": "That password is too short",
+        "text": "Use at least 6 characters."
+      },
+      "changed": {
+        "title": "Password changed",
+        "text": "Use the new one next time you sign in."
+      },
+      "failed": "Couldn’t change your password"
+    },
+    "provider": {
+      "text": "You can sign in with {provider}.",
+      "connected": "Connected"
+    },
+    "bookingEmails": {
+      "label": "Emails about bookings",
+      "text": "A new booking or request, a cancellation, a change. The person who booked gets the same, with the link to their booking.",
+      "always": "Always on"
+    },
+    "plan": {
+      "label": "Plan",
+      "free": "Free",
+      "billing": "Plan and billing"
+    },
+    "signOut": {
+      "label": "Sign out",
+      "text": "On this device only.",
+      "button": "Sign out"
+    },
+    "delete": {
+      "label": "Delete account",
+      "text": "We remove accounts by hand, so nothing is lost by accident. Write to <link>{email}</link>.",
+      "subject": "Delete my account"
+    }
+  }
+}

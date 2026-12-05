@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { useLocale, useTranslations } from "next-intl"
 import { ArrowRight, Check, ChevronRight, Copy, LoaderCircle } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useHandleState } from "@/hooks/use-handle-state"
@@ -11,7 +12,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { SETUP_LATER_COOKIE, WISHED_HANDLE_COOKIE, handleFrom } from "@/lib/auth"
-import { fieldWords, offeredField, type ExpertField } from "@/lib/expert-field"
+import { fieldArgs, offeredField, type ExpertField } from "@/lib/expert-field"
+import { dateLocale } from "@/lib/i18n"
 import { MIN_PAID_SESSION_CENTS, formatCents } from "@/lib/payouts"
 import { WEEKDAYS, browserTimeZone, looksLikeHandle, slugify, zoneLabel, type Service } from "@/lib/scheduling"
 import { cn } from "@/lib/utils"
@@ -30,20 +32,22 @@ interface SetupFlowProps {
   cards: boolean
 }
 
-/** What a person can say they do. `first` names their first session type. */
-const CHOICES: { value: ExpertField; name: string; hint: string; example: string; first: string }[] = [
-  { value: "languages", name: "Language tutor", hint: "English, Spanish, exam prep.", example: "English for IELTS and job interviews", first: "Lesson" },
-  { value: "tutoring", name: "Subject tutor", hint: "Maths, sciences, music.", example: "Maths for GCSE and A-level", first: "Lesson" },
-  { value: "coaching", name: "Coach or mentor", hint: "Careers, skills, sport.", example: "Career coaching for product people", first: "Coaching session" },
-  { value: "consulting", name: "Consultant", hint: "IT, business, law, money.", example: "Cloud architecture and cost reviews", first: "Consultation" },
-  { value: "other", name: "Something else", hint: "Any time people book.", example: "Portfolio reviews for illustrators", first: "Session" },
-]
+/**
+ * What a person can say they do. The name and hint of each are messages by
+ * these values (`what.choice` in setup.json); so are the line it suggests and
+ * the name of its first session type (`what.headline.example`, `session.name.first`).
+ */
+const CHOICES = ["languages", "tutoring", "coaching", "consulting", "other"] as const satisfies readonly ExpertField[]
 
-/** Hours to start from. Minutes from midnight; weekdays 1 to 7. */
-const PRESETS: { name: string; hint: string; days: number[]; start: number; end: number }[] = [
-  { name: "Weekdays, daytime", hint: "Mon to Fri, 09:00 – 17:00", days: [1, 2, 3, 4, 5], start: 540, end: 1020 },
-  { name: "Weekday evenings", hint: "Mon to Fri, 18:00 – 21:00", days: [1, 2, 3, 4, 5], start: 1080, end: 1260 },
-  { name: "Weekends", hint: "Sat and Sun, 10:00 – 16:00", days: [6, 7], start: 600, end: 960 },
+/**
+ * Hours to start from. Minutes from midnight; weekdays 1 to 7. The name is a
+ * message by `key` (`hours.preset`); `span` says how its days are written
+ * under it: a range ("Mon to Fri") or a pair ("Sat and Sun").
+ */
+const PRESETS: { key: "daytime" | "evenings" | "weekends"; span: "range" | "pair"; days: number[]; start: number; end: number }[] = [
+  { key: "daytime", span: "range", days: [1, 2, 3, 4, 5], start: 540, end: 1020 },
+  { key: "evenings", span: "range", days: [1, 2, 3, 4, 5], start: 1080, end: 1260 },
+  { key: "weekends", span: "pair", days: [6, 7], start: 600, end: 960 },
 ]
 
 const LENGTHS = [25, 30, 50, 60, 90]
@@ -74,6 +78,23 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
   const supabase = createClient()
   const router = useRouter()
   const { toast } = useToast()
+  const t = useTranslations("setup")
+  const common = useTranslations("common")
+  const locale = useLocale()
+
+  // Weekdays, times of day and percentages as the page's language writes them: "Mon", "09:00", "12.5%" in English.
+  const { dayName, clock, percent } = useMemo(() => {
+    const tag = dateLocale(locale)
+    const day = new Intl.DateTimeFormat(tag, { weekday: "short", timeZone: "UTC" })
+    const time = new Intl.DateTimeFormat(tag, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" })
+    const share = new Intl.NumberFormat(tag, { style: "percent", maximumFractionDigits: 1 })
+    return {
+      // 1 January 2024 was a Monday.
+      dayName: (n: number) => day.format(new Date(Date.UTC(2024, 0, n))),
+      clock: (minutes: number) => time.format(new Date(Date.UTC(2024, 0, 1, 0, minutes))),
+      percent: (part: number) => share.format(part),
+    }
+  }, [locale])
 
   const [step, setStep] = useState(0)
   const [saving, setSaving] = useState(false)
@@ -84,8 +105,8 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
   const [headline, setHeadline] = useState(expert.title === "Expert" ? "" : expert.title)
   const [handle, setHandle] = useState(wishedHandle ?? expert.handle)
   const [savedHandle, setSavedHandle] = useState(expert.handle)
-  const choice = CHOICES.find((item) => item.value === field) ?? CHOICES[4]
-  const words = fieldWords(field)
+  const choice = CHOICES.find((item) => item === field) ?? CHOICES[4]
+  const { meeting, client } = fieldArgs(field)
 
   // 2. A first session.
   const [serviceId, setServiceId] = useState(service?.id ?? null)
@@ -105,25 +126,27 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
 
   const [copied, setCopied] = useState<"link" | "message" | null>(null)
   const address = `${site}/${savedHandle}`
-  const message = `Hi! You can now book ${words.meeting}s with me here: https://${address}. Pick any time that suits you.`
+  const message = t("done.message.text", { meeting, link: `https://${address}` })
 
   // The link as typed: its shape is checked here, whether it can be had is asked of the database.
   const linkState = useHandleState(handle, savedHandle)
   const handleOk = looksLikeHandle(handle) && linkState !== "taken" && linkState !== "kept"
-  const sessionName = name.trim() || choice.first
+  // Left blank, the first session type takes the name its field suggests, as it is read on the page.
+  const suggestedName = t("session.name.first", { field: choice })
+  const sessionName = name.trim() || suggestedName
 
-  const fail = (title: string, description = "Nothing changed. Try again in a moment.") =>
+  const fail = (title: string, description = t("nothingChanged")) =>
     toast({ title, description, variant: "destructive" })
 
   const saveWhat = async () => {
     if (!handleOk) {
       fail(
-        "Check your link",
+        t("what.link.check"),
         linkState === "taken"
-          ? "Someone has that link. Pick another one."
+          ? t("what.link.state.taken")
           : linkState === "kept"
-            ? "The site keeps that word for its own pages. Pick another one."
-            : "Use 3 to 30 lowercase letters, numbers or hyphens.",
+            ? t("what.link.state.kept")
+            : t("what.link.state.shape"),
       )
       return false
     }
@@ -134,9 +157,9 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
       .update({ field, handle, ...(title ? { title } : {}) })
       .eq("id", expert.id)
     if (error) {
-      if (error.code === "23505") fail("That link is taken", "Pick another one.")
-      else if (error.code === "23514" && error.message.includes("handle")) fail("That link can't be used", "The site keeps that word for itself. Pick another one.")
-      else fail("Couldn't save that")
+      if (error.code === "23505") fail(t("what.link.taken.title"), t("what.link.taken.text"))
+      else if (error.code === "23514" && error.message.includes("handle")) fail(t("what.link.kept.title"), t("what.link.kept.text"))
+      else fail(t("what.failed"))
       return false
     }
     setSavedHandle(handle)
@@ -147,7 +170,7 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
 
   const saveSession = async () => {
     if (!priceOk) {
-      fail("Check the price", pay === "card" ? `A price paid by card is ${formatCents(MIN_PAID_SESSION_CENTS)} or more.` : "Give a price, or make it free.")
+      fail(t("session.price.check"), pay === "card" ? t("session.price.cardMinimum", { price: formatCents(MIN_PAID_SESSION_CENTS) }) : t("session.price.missing"))
       return false
     }
     const values = {
@@ -159,7 +182,7 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
     if (serviceId) {
       const { error } = await supabase.from("services").update(values).eq("id", serviceId)
       if (error) {
-        fail(`Couldn't save this ${words.meeting}`)
+        fail(t("session.failed", { meeting }))
         return false
       }
       return true
@@ -170,7 +193,7 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
       .select("id")
       .single()
     if (error) {
-      fail(`Couldn't save this ${words.meeting}`)
+      fail(t("session.failed", { meeting }))
       return false
     }
     setServiceId(data.id as string)
@@ -186,7 +209,7 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
       p_rules: chosen.days.map((weekday) => ({ weekday, start: chosen.start, end: chosen.end })),
     })
     if (error) {
-      fail("Couldn't save your hours")
+      fail(t("hours.failed"))
       return false
     }
     return true
@@ -217,21 +240,21 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
       setCopied(what)
       setTimeout(() => setCopied(null), 2000)
     } catch {
-      fail("Couldn't copy", "Select the text and copy it by hand.")
+      fail(t("done.copyFailed.title"), t("done.copyFailed.text"))
     }
   }
 
   // "I will mark my own": the link works, but no time is open until hours are painted.
   const noHours = !hasHours && preset === 3
 
-  const steps = ["What you do", `First ${words.meeting}`, "Your hours", "Your link"]
+  const steps = [t("steps.what"), t("steps.session", { meeting }), t("steps.hours"), t("steps.link")]
   const titles: [string, string][] = [
-    ["What do you do?", "It sets the words on your page. You can change it whenever you like."],
-    [`Your first ${words.meeting}`, "One is enough to start. Add other kinds, with their own prices, later."],
-    ["When can people book you?", "Pick the closest fit. Open times on your page follow these hours."],
+    [t("what.title"), t("what.text")],
+    [t("session.title", { meeting }), t("session.text")],
+    [t("hours.title"), t("hours.text")],
     noHours
-      ? ["Your link is ready", `No time is open on it yet. Mark your hours, then send it to your ${words.client}s.`]
-      : ["Your page is live", `Send the link to your ${words.client}s. They pick a time and book, with no account.`],
+      ? [t("done.noHours.title"), t("done.noHours.text", { client })]
+      : [t("done.live.title"), t("done.live.text", { client })],
   ]
 
   // What the small week shows: the preset picked, or the hours being kept.
@@ -241,27 +264,36 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
       : (PRESETS[preset]?.days ?? []).map((weekday) => ({ weekday, start: PRESETS[preset].start, end: PRESETS[preset].end }))
 
   const hourChoices = [
-    ...(hasHours ? [{ value: -1, name: "Keep the hours I have", hint: "Change them on the Hours page" }] : []),
-    ...PRESETS.map((item, index) => ({ value: index, name: item.name, hint: item.hint })),
-    ...(hasHours ? [] : [{ value: 3, name: "I will mark my own", hint: "Start empty and paint the hours yourself" }]),
+    ...(hasHours ? [{ value: -1, name: t("hours.keep.name"), hint: t("hours.keep.hint") }] : []),
+    ...PRESETS.map((item, index) => ({
+      value: index,
+      name: t(`hours.preset.${item.key}`),
+      hint: t(`hours.preset.hint.${item.span}`, {
+        firstDay: dayName(item.days[0]),
+        lastDay: dayName(item.days[item.days.length - 1]),
+        start: clock(item.start),
+        end: clock(item.end),
+      }),
+    })),
+    ...(hasHours ? [] : [{ value: 3, name: t("hours.own.name"), hint: t("hours.own.hint") }]),
   ]
 
   const payChoices: { value: "card" | "direct" | "free"; name: string; hint: string }[] = [
-    ...(cards ? [{ value: "card" as const, name: "By card, when booking", hint: "A fee of 10% to 12.5%. To your bank weekly." }] : []),
-    { value: "direct", name: "Directly to you", hint: "No fee. Transfer, PayPal, cash: your way." },
-    { value: "free", name: "Free", hint: "Nothing to pay." },
+    ...(cards ? [{ value: "card" as const, name: t("session.pay.card.name"), hint: t("session.pay.card.hint", { low: percent(0.1), high: percent(0.125) }) }] : []),
+    { value: "direct", name: t("session.pay.direct.name"), hint: t("session.pay.direct.hint") },
+    { value: "free", name: common("price.free"), hint: t("session.pay.free.hint") },
   ]
 
   const afterwards = [
-    { href: "/expert/profile", label: "About you and a video" },
-    { href: "/expert/hours", label: "Hours and days off" },
-    ...(cards ? [{ href: "/expert/payouts", label: "Payouts, to take cards" }] : []),
-    { href: "/expert/clients", label: `The ${words.client}s you have` },
+    { href: "/expert/profile", label: t("done.afterwards.profile") },
+    { href: "/expert/hours", label: t("done.afterwards.hours") },
+    ...(cards ? [{ href: "/expert/payouts", label: t("done.afterwards.payouts") }] : []),
+    { href: "/expert/clients", label: t("done.afterwards.clients", { client }) },
   ]
 
   return (
     <div className="mx-auto max-w-4xl space-y-4">
-      <ol aria-label="Set up your page" className="grid grid-cols-4 gap-2">
+      <ol aria-label={t("steps.label")} className="grid grid-cols-4 gap-2">
         {steps.map((label, index) => (
           <li key={label} aria-current={index === step ? "step" : undefined}>
             <span aria-hidden className={cn("block h-1 rounded-full", index <= step ? "bg-brand" : "bg-border")} />
@@ -280,13 +312,13 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
 
         {step === 0 && (
           <>
-            <div role="radiogroup" aria-label="What you do" className="grid grid-cols-2 gap-2 lg:grid-cols-5">
+            <div role="radiogroup" aria-label={t("steps.what")} className="grid grid-cols-2 gap-2 lg:grid-cols-5">
               {CHOICES.map((item) => {
-                const on = field === item.value
+                const on = field === item
                 return (
-                  <button key={item.value} type="button" role="radio" aria-checked={on} onClick={() => setField(item.value)} className={cn(card(on), "flex flex-col justify-start gap-0.5 p-3")}>
-                    <span className="block text-[0.9375rem] font-semibold leading-[1.375rem]">{item.name}</span>
-                    <span className={cn("block text-[0.8125rem] leading-[1.125rem]", !on && "text-muted-foreground")}>{item.hint}</span>
+                  <button key={item} type="button" role="radio" aria-checked={on} onClick={() => setField(item)} className={cn(card(on), "flex flex-col justify-start gap-0.5 p-3")}>
+                    <span className="block text-[0.9375rem] font-semibold leading-[1.375rem]">{t(`what.choice.${item}.name`)}</span>
+                    <span className={cn("block text-[0.8125rem] leading-[1.125rem]", !on && "text-muted-foreground")}>{t(`what.choice.${item}.hint`)}</span>
                   </button>
                 )
               })}
@@ -294,19 +326,18 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="setup-headline">One line about what you do</Label>
-                <Input id="setup-headline" maxLength={120} placeholder={choice.example} value={headline} onChange={(e) => setHeadline(e.target.value)} />
+                <Label htmlFor="setup-headline">{t("what.headline.label")}</Label>
+                <Input id="setup-headline" maxLength={120} placeholder={t("what.headline.example", { field: choice })} value={headline} onChange={(e) => setHeadline(e.target.value)} />
                 <p className={cn(hint, "text-muted-foreground")}>
-                  Shown under your name. Your page will say{" "}
-                  <span className="font-medium text-foreground">
-                    {words.meeting}s and {words.client}s
-                  </span>
-                  .
+                  {t.rich("what.headline.help", {
+                    meeting,
+                    b: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+                  })}
                 </p>
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="setup-handle">Your link</Label>
+                <Label htmlFor="setup-handle">{t("what.link.label")}</Label>
                 <div
                   className={cn(
                     "flex h-10 items-center rounded-md border bg-card px-3 text-base shadow-xs focus-within:ring-2 focus-within:ring-ring md:text-sm [@media(pointer:coarse)]:h-11",
@@ -330,18 +361,7 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
                   aria-live="polite"
                   className={cn(hint, !handleOk ? "text-destructive" : linkState === "free" ? "text-success-soft-foreground" : "text-muted-foreground")}
                 >
-                  {
-                    {
-                      empty: "Use 3 to 30 lowercase letters, numbers or hyphens.",
-                      shape: "Use 3 to 30 lowercase letters, numbers or hyphens.",
-                      own: "The address you send to people.",
-                      checking: "Checking…",
-                      free: "This link is free.",
-                      taken: "Someone has that link. Pick another one.",
-                      kept: "The site keeps that word for its own pages. Pick another one.",
-                      unknown: "The address you send to people.",
-                    }[linkState]
-                  }
+                  {t(`what.link.state.${linkState}`)}
                 </p>
               </div>
             </div>
@@ -352,12 +372,12 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
           <>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_auto_7rem]">
               <div className="space-y-1.5">
-                <Label htmlFor="setup-name">Name</Label>
-                <Input id="setup-name" maxLength={60} placeholder={choice.first} value={name} onChange={(e) => setName(e.target.value)} />
+                <Label htmlFor="setup-name">{t("session.name.label")}</Label>
+                <Input id="setup-name" maxLength={60} placeholder={suggestedName} value={name} onChange={(e) => setName(e.target.value)} />
               </div>
               <div role="group" aria-labelledby="setup-length" className="min-w-0 space-y-1.5">
                 <p id="setup-length" className={label}>
-                  Length
+                  {t("session.length")}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {LENGTHS.map((length) => (
@@ -368,13 +388,13 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
                       onClick={() => setMinutes(length)}
                       className={cn(card(minutes === length), "inline-flex h-10 w-auto items-center px-3 text-sm font-medium tabular-nums [@media(pointer:coarse)]:h-11")}
                     >
-                      {length} min
+                      {common("duration.minutes", { count: length })}
                     </button>
                   ))}
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="setup-price">Price</Label>
+                <Label htmlFor="setup-price">{t("session.price.label")}</Label>
                 <div
                   className={cn(
                     "flex h-10 items-center rounded-md border bg-card px-3 text-base shadow-xs focus-within:ring-2 focus-within:ring-ring md:text-sm [@media(pointer:coarse)]:h-11",
@@ -399,7 +419,7 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
 
             <div>
               <p id="setup-pay" className="text-sm font-medium leading-none">
-                How it is paid
+                {t("session.pay.label")}
               </p>
               <div role="radiogroup" aria-labelledby="setup-pay" className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-3">
                 {payChoices.map((option) => {
@@ -414,10 +434,10 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
               </div>
               <p id="setup-pay-note" className={cn(hint, "mt-2 text-muted-foreground")}>
                 {pay === "card"
-                  ? "Before the first card payment you add a bank account on Stripe, from Payouts. Until then this is paid to you directly."
+                  ? t("session.pay.card.note")
                   : pay === "direct"
-                    ? "The price is shown on your page. Nothing is taken from it."
-                    : "Nothing to pay, for them or for you."}
+                    ? t("session.pay.direct.note")
+                    : t("session.pay.free.note")}
               </p>
             </div>
           </>
@@ -425,7 +445,7 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
 
         {step === 2 && (
           <div className="grid grid-cols-1 gap-x-7 gap-y-4 md:grid-cols-2">
-            <div role="radiogroup" aria-label="Your hours" className="space-y-2">
+            <div role="radiogroup" aria-label={t("steps.hours")} className="space-y-2">
               {hourChoices.map((item) => {
                 const on = preset === item.value
                 return (
@@ -443,9 +463,9 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
             <div>
               {/* The week from 06:00 to 22:00: six pixels to the hour. */}
               <div aria-hidden className="grid grid-cols-7 gap-1.5 rounded-lg border bg-background p-3">
-                {WEEKDAYS.map(({ n, short }) => (
+                {WEEKDAYS.map(({ n }) => (
                   <div key={n}>
-                    <span className="block text-center text-[0.625rem] font-medium uppercase leading-[0.875rem] text-muted-foreground">{short}</span>
+                    <span className="block text-center text-[0.625rem] font-medium uppercase leading-[0.875rem] text-muted-foreground">{dayName(n)}</span>
                     <span className="relative mt-1 block h-24 overflow-hidden rounded-[5px] border bg-card">
                       {shown
                         .filter((range) => range.weekday === n)
@@ -466,11 +486,15 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
                 ))}
               </div>
               <p className={cn(hint, "mt-2 text-muted-foreground")}>
-                A start, not a promise: afterwards you paint the exact hours onto a week and add days off.
+                {t("hours.note")}
               </p>
               {preset >= 0 && preset < PRESETS.length && (
                 <p className="mt-1.5 text-sm">
-                  <span className="text-muted-foreground">In your time zone:</span> <span className="font-medium">{zoneLabel(zone)}</span>
+                  {t.rich("hours.zone", {
+                    zone: zoneLabel(zone),
+                    label: (chunks) => <span className="text-muted-foreground">{chunks}</span>,
+                    b: (chunks) => <span className="font-medium">{chunks}</span>,
+                  })}
                 </p>
               )}
             </div>
@@ -483,11 +507,11 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
               <p className="min-w-0 flex-1 basis-64 select-all break-all font-heading text-[1.375rem] leading-tight text-brand-soft-foreground sm:text-[1.625rem]">{address}</p>
               <Button type="button" onClick={() => copy("link")}>
                 {copied === "link" ? <Check aria-hidden /> : <Copy aria-hidden />}
-                {copied === "link" ? "Copied" : "Copy link"}
+                {copied === "link" ? common("actions.copied") : common("actions.copyLink")}
               </Button>
               <Button variant="outline" className="bg-card" asChild>
                 <a href={`/${savedHandle}`} target="_blank" rel="noreferrer">
-                  See my page
+                  {t("done.seePage")}
                 </a>
               </Button>
             </div>
@@ -496,7 +520,7 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
               <div>
                 <div className="flex items-center justify-between gap-3">
                   <p id="setup-message" className="text-sm font-medium">
-                    A message you can send as it is
+                    {t("done.message.label")}
                   </p>
                   <button
                     type="button"
@@ -504,7 +528,7 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
                     className="inline-flex min-h-6 items-center gap-1.5 rounded-sm text-[0.8125rem] font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {copied === "message" ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
-                    {copied === "message" ? "Copied" : "Copy"}
+                    {copied === "message" ? common("actions.copied") : t("done.message.copy")}
                   </button>
                 </div>
                 <p aria-labelledby="setup-message" className="mt-1.5 select-all rounded-lg border bg-background p-3 text-sm leading-[1.375rem]">
@@ -513,7 +537,7 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
               </div>
 
               <div>
-                <p className="text-sm font-medium">When you have a minute</p>
+                <p className="text-sm font-medium">{t("done.afterwards.title")}</p>
                 <ul className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {afterwards.map((item) => (
                     <li key={item.href}>
@@ -536,36 +560,36 @@ export function SetupFlow({ expert, service, hours, wishedHandle, site, cards }:
           <div className="flex items-center gap-1">
             {step > 0 && step < 3 && (
               <Button type="button" variant="ghost" className="-ml-3" onClick={() => setStep(step - 1)} disabled={saving}>
-                Back
+                {common("actions.back")}
               </Button>
             )}
             {step < 3 && (
               <Button type="button" variant="ghost" className={cn("text-muted-foreground", step === 0 && "-ml-3")} onClick={later} disabled={saving}>
-                Finish later
+                {t("actions.finishLater")}
               </Button>
             )}
           </div>
           {step < 3 ? (
             <Button type="button" variant="pen" size="lg" onClick={next} disabled={saving}>
               {saving && <LoaderCircle className="animate-spin" aria-hidden />}
-              {saving ? "Saving…" : "Continue"}
+              {saving ? common("actions.saving") : t("actions.continue")}
               {!saving && <ArrowRight aria-hidden />}
             </Button>
           ) : noHours ? (
             <div className="flex items-center gap-1">
               <Button type="button" variant="ghost" className="text-muted-foreground" onClick={leave}>
-                Later
+                {t("actions.later")}
               </Button>
               <Button variant="pen" size="lg" asChild>
                 <Link href="/expert/hours">
-                  Mark my hours
+                  {t("actions.markHours")}
                   <ArrowRight aria-hidden />
                 </Link>
               </Button>
             </div>
           ) : (
             <Button variant="pen" size="lg" onClick={leave}>
-              Go to my schedule
+              {t("actions.schedule")}
             </Button>
           )}
         </div>

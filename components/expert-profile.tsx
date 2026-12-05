@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -15,17 +16,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Check, Copy, ExternalLink, LoaderCircle, Plus, X } from "lucide-react"
 import { initials } from "@/lib/format"
 import { BRAND } from "@/lib/brand"
+import { dateLocale } from "@/lib/i18n"
+import { languageName, levelShortText } from "@/lib/i18n-format"
 import { looksLikeHandle } from "@/lib/scheduling"
 import { cn } from "@/lib/utils"
 import {
   EXPERT_FIELDS,
   LANGUAGES,
   LEVELS,
-  LEVEL_LABELS,
-  capitalise,
-  fieldWords,
+  fieldArgs,
   isExpertField,
-  levelShort,
   parseVideoUrl,
   readSpeaks,
   videoWatchUrl,
@@ -70,15 +70,108 @@ interface ExpertProfileProps {
   expertProfile: ExpertProfileData
 }
 
+/**
+ * The tags the editor offers for each field, as the keys of their messages
+ * (`editor.tags.suggested` in profile.json). The one picked is saved as the
+ * text the person sees.
+ */
+const SUGGESTED_TAGS = {
+  languages: [
+    "editor.tags.suggested.languages.conversationPractice",
+    "editor.tags.suggested.languages.businessEnglish",
+    "editor.tags.suggested.languages.ielts",
+    "editor.tags.suggested.languages.toefl",
+    "editor.tags.suggested.languages.cambridgeExams",
+    "editor.tags.suggested.languages.grammar",
+    "editor.tags.suggested.languages.pronunciation",
+    "editor.tags.suggested.languages.forBeginners",
+    "editor.tags.suggested.languages.forChildren",
+    "editor.tags.suggested.languages.jobInterviews",
+    "editor.tags.suggested.languages.writing",
+    "editor.tags.suggested.languages.travel",
+  ],
+  tutoring: [
+    "editor.tags.suggested.tutoring.examPreparation",
+    "editor.tags.suggested.tutoring.homeworkHelp",
+    "editor.tags.suggested.tutoring.forChildren",
+    "editor.tags.suggested.tutoring.forAdults",
+    "editor.tags.suggested.tutoring.forBeginners",
+    "editor.tags.suggested.tutoring.schoolProgramme",
+    "editor.tags.suggested.tutoring.universityLevel",
+    "editor.tags.suggested.tutoring.maths",
+    "editor.tags.suggested.tutoring.physics",
+    "editor.tags.suggested.tutoring.chemistry",
+    "editor.tags.suggested.tutoring.programming",
+    "editor.tags.suggested.tutoring.music",
+  ],
+  coaching: [
+    "editor.tags.suggested.coaching.careerChange",
+    "editor.tags.suggested.coaching.interviewPreparation",
+    "editor.tags.suggested.coaching.leadership",
+    "editor.tags.suggested.coaching.publicSpeaking",
+    "editor.tags.suggested.coaching.productivity",
+    "editor.tags.suggested.coaching.mentoring",
+    "editor.tags.suggested.coaching.cvReview",
+    "editor.tags.suggested.coaching.portfolioReview",
+    "editor.tags.suggested.coaching.wellbeing",
+    "editor.tags.suggested.coaching.sport",
+  ],
+  consulting: [
+    "editor.tags.suggested.consulting.codeReview",
+    "editor.tags.suggested.consulting.systemDesign",
+    "editor.tags.suggested.consulting.architecture",
+    "editor.tags.suggested.consulting.cloud",
+    "editor.tags.suggested.consulting.data",
+    "editor.tags.suggested.consulting.security",
+    "editor.tags.suggested.consulting.startups",
+    "editor.tags.suggested.consulting.business",
+    "editor.tags.suggested.consulting.marketing",
+    "editor.tags.suggested.consulting.finance",
+    "editor.tags.suggested.consulting.legal",
+    "editor.tags.suggested.consulting.design",
+  ],
+  it: [
+    "editor.tags.suggested.it.codeReview",
+    "editor.tags.suggested.it.systemDesign",
+    "editor.tags.suggested.it.architecture",
+    "editor.tags.suggested.it.interviewPreparation",
+    "editor.tags.suggested.it.careerAdvice",
+    "editor.tags.suggested.it.frontend",
+    "editor.tags.suggested.it.backend",
+    "editor.tags.suggested.it.devOps",
+    "editor.tags.suggested.it.cloud",
+    "editor.tags.suggested.it.data",
+    "editor.tags.suggested.it.machineLearning",
+    "editor.tags.suggested.it.security",
+    "editor.tags.suggested.it.mobile",
+    "editor.tags.suggested.it.startups",
+  ],
+  other: [
+    "editor.tags.suggested.other.business",
+    "editor.tags.suggested.other.design",
+    "editor.tags.suggested.other.marketing",
+    "editor.tags.suggested.other.finance",
+    "editor.tags.suggested.other.legal",
+    "editor.tags.suggested.other.careerCoaching",
+    "editor.tags.suggested.other.productManagement",
+    "editor.tags.suggested.other.writing",
+  ],
+} as const
+type TagKey = (typeof SUGGESTED_TAGS)[ExpertField][number]
+
+/** The field as the shared messages name it (`field.<value>` in common.json): the older "it" reads as consulting. */
+const fieldKey = (field: ExpertField) => (field === "it" ? "consulting" : field)
+
 /** A removable chip. */
 function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
+  const t = useTranslations("profile")
   return (
     <Badge variant="secondary" className="gap-1 py-1 pl-2.5 pr-1 text-[0.8125rem]">
       {label}
       <button
         type="button"
         onClick={onRemove}
-        aria-label={`Remove ${label}`}
+        aria-label={t("editor.chip.remove", { label })}
         className="rounded-[4px] p-0.5 text-muted-foreground transition-colors hover:bg-destructive-soft hover:text-destructive-soft-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <X aria-hidden />
@@ -101,6 +194,7 @@ function AddField({
   placeholder: string
   onAdd: (value: string) => void
 }) {
+  const common = useTranslations("common")
   const [value, setValue] = useState("")
   const add = () => {
     const clean = value.trim().replace(/\s+/g, " ")
@@ -134,7 +228,7 @@ function AddField({
       </datalist>
       <Button type="button" variant="outline" onClick={add} disabled={!value.trim()} className="shrink-0">
         <Plus aria-hidden />
-        Add
+        {common("actions.add")}
       </Button>
     </div>
   )
@@ -143,6 +237,9 @@ function AddField({
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 
 export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
+  const t = useTranslations("profile")
+  const common = useTranslations("common")
+  const locale = useLocale()
   const [isLoading, setIsLoading] = useState(false)
 
   const [formData, setFormData] = useState({
@@ -163,8 +260,10 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
 
   const supabase = createClient()
   const { toast } = useToast()
-  const words = fieldWords(formData.field)
+  const { pro, client } = fieldArgs(formData.field)
   const tutor = isTutorField(formData.field)
+  const tagKeys: readonly TagKey[] = SUGGESTED_TAGS[formData.field]
+  const suggestedTags = tagKeys.map((key) => t(key))
   const video = videoInput.trim() ? parseVideoUrl(videoInput) : null
   const videoInvalid = videoInput.trim() !== "" && video === null
   const host = new URL(BRAND.url).hostname.replace(/^www\./, "")
@@ -178,23 +277,23 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      toast({ title: "Couldn't copy the link", description: "Select it and copy it by hand.", variant: "destructive" })
+      toast({ title: common("actions.copyFailed"), description: common("actions.copyByHand"), variant: "destructive" })
     }
   }
 
   const handleSave = async () => {
     if (handleInvalid) {
       toast({
-        title: "Check your link",
-        description: "Use 3 to 30 lowercase letters, numbers or hyphens.",
+        title: t("editor.toast.checkLink"),
+        description: t("editor.link.help.invalid"),
         variant: "destructive",
       })
       return
     }
     if (videoInvalid) {
       toast({
-        title: "Check the video link",
-        description: "Paste a link to a YouTube or Vimeo video, or leave it empty.",
+        title: t("editor.toast.checkVideo.title"),
+        description: t("editor.toast.checkVideo.text"),
         variant: "destructive",
       })
       return
@@ -232,8 +331,8 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
       // 23505: someone has that link. 23514: the site keeps that word for itself.
       if (profileError && handleChanged && (profileError.code === "23505" || profileError.code === "23514")) {
         toast({
-          title: profileError.code === "23505" ? "That link is taken" : "That link can't be used",
-          description: "Pick another one. Nothing was saved.",
+          title: profileError.code === "23505" ? t("editor.toast.linkTaken") : t("editor.toast.linkKept"),
+          description: t("editor.toast.linkNotSaved"),
           variant: "destructive",
         })
         return
@@ -241,16 +340,16 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
       if (profileError) throw profileError
 
       toast({
-        title: "Profile saved",
-        description: `${capitalise(words.client)}s see the new version straight away.`,
+        title: t("editor.toast.saved.title"),
+        description: t("editor.toast.saved.text", { client }),
       })
 
       window.location.reload()
     } catch (error) {
       console.error("Error updating profile:", error)
       toast({
-        title: "Couldn't save your profile",
-        description: "Nothing changed. Try again in a moment.",
+        title: t("editor.toast.failed.title"),
+        description: t("editor.toast.failed.text"),
         variant: "destructive",
       })
     } finally {
@@ -294,14 +393,14 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
       {/* The link, and who can find it */}
       <Card>
         <CardHeader>
-          <CardTitle>Your link</CardTitle>
+          <CardTitle>{t("editor.link.title")}</CardTitle>
           <CardDescription>
-            Give it to your {words.client}s. They pick a time and book, with or without an account.
+            {t("editor.link.text", { client })}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="handle">Link</Label>
+            <Label htmlFor="handle">{t("editor.link.label")}</Label>
             <div className="flex flex-col gap-2 sm:flex-row">
               <div
                 className={cn(
@@ -328,12 +427,12 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
               <div className="flex gap-2">
                 <Button type="button" variant="outline" onClick={copyLink} className="shrink-0">
                   {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-                  {copied ? "Copied" : "Copy link"}
+                  {copied ? common("actions.copied") : common("actions.copyLink")}
                 </Button>
                 <Button asChild variant="ghost" className="shrink-0">
                   <a href={`/${expertProfile.handle}`} target="_blank" rel="noreferrer">
                     <ExternalLink aria-hidden />
-                    Open
+                    {common("actions.open")}
                   </a>
                 </Button>
               </div>
@@ -343,20 +442,20 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
               className={cn("text-[0.8125rem] leading-5", handleInvalid ? "text-destructive" : "text-muted-foreground")}
             >
               {handleInvalid
-                ? "Use 3 to 30 lowercase letters, numbers or hyphens."
+                ? t("editor.link.help.invalid")
                 : handleChanged
-                  ? "Your old link stops working when you save."
-                  : "Lowercase letters, numbers and hyphens."}
+                  ? t("editor.link.help.changed")
+                  : t("editor.link.help.rule")}
             </p>
           </div>
 
           <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
             <div>
-              <Label htmlFor="is_available">Take new bookings</Label>
+              <Label htmlFor="is_available">{t("editor.bookings.label")}</Label>
               <p className="mt-1 text-[0.8125rem] leading-5 text-muted-foreground">
                 {formData.is_available
-                  ? `Your page shows your open times and ${words.client}s can book.`
-                  : "Your page shows no times and nobody can book you."}
+                  ? t("editor.bookings.on", { client })
+                  : t("editor.bookings.off")}
               </p>
             </div>
             <Switch
@@ -368,11 +467,11 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
 
           <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
             <div>
-              <Label htmlFor="listed">Show me in the directory</Label>
+              <Label htmlFor="listed">{t("editor.directory.label")}</Label>
               <p className="mt-1 text-[0.8125rem] leading-5 text-muted-foreground">
                 {formData.listed
-                  ? `People looking for a ${words.pro} on ${BRAND.name} can find you.`
-                  : "Only people who have your link reach your page."}
+                  ? t("editor.directory.on", { pro, brand: BRAND.name })
+                  : t("editor.directory.off")}
               </p>
             </div>
             <Switch
@@ -387,14 +486,14 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
       {/* What they do: it decides the words the site uses with their students or clients */}
       <Card>
         <CardHeader>
-          <CardTitle>What you offer</CardTitle>
+          <CardTitle>{t("editor.offer.title")}</CardTitle>
           <CardDescription>
-            This sets how your page speaks: lessons and students for tutors, sessions and clients for everyone else.
+            {t("editor.offer.text")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <fieldset>
-            <legend className="sr-only">What you offer</legend>
+            <legend className="sr-only">{t("editor.offer.title")}</legend>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {EXPERT_FIELDS.map((option) => {
                 const active = formData.field === option.value
@@ -414,9 +513,9 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
                       onChange={() => setFormData((prev) => ({ ...prev, field: option.value }))}
                       className="sr-only"
                     />
-                    <span className="font-medium">{option.label}</span>
+                    <span className="font-medium">{common(`field.${fieldKey(option.value)}.label`)}</span>
                     <span className={cn("mt-1 text-[0.8125rem] leading-5", !active && "text-muted-foreground")}>
-                      {option.hint}
+                      {common(`field.${fieldKey(option.value)}.hint`)}
                     </span>
                   </label>
                 )
@@ -429,8 +528,8 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
       {/* What students or clients read */}
       <Card>
         <CardHeader>
-          <CardTitle>About you</CardTitle>
-          <CardDescription>Your name, headline and bio, as shown on your booking page.</CardDescription>
+          <CardTitle>{t("editor.about.title")}</CardTitle>
+          <CardDescription>{t("editor.about.text")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="flex items-center gap-4">
@@ -446,7 +545,7 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="full_name">Full name</Label>
+              <Label htmlFor="full_name">{t("editor.about.name")}</Label>
               <Input
                 id="full_name"
                 autoComplete="name"
@@ -456,27 +555,23 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="title">Headline</Label>
+              <Label htmlFor="title">{t("editor.about.headline.label")}</Label>
               <Input
                 id="title"
                 value={formData.title}
                 onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
-                placeholder={words.titleExample}
+                placeholder={t("editor.about.headline.example", { field: formData.field })}
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="description">About you</Label>
+            <Label htmlFor="description">{t("editor.about.bio.label")}</Label>
             <Textarea
               id="description"
               value={formData.description}
               onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-              placeholder={
-                tutor
-                  ? "How you teach, who you teach best, and what a first lesson with you looks like."
-                  : "What you have done, and what you can help someone with."
-              }
+              placeholder={t("editor.about.bio.placeholder", { pro })}
               rows={5}
             />
           </div>
@@ -488,55 +583,56 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
       {tutor && (
         <Card>
           <CardHeader>
-            <CardTitle>{formData.field === "languages" ? "Languages" : "What you teach"}</CardTitle>
+            <CardTitle>{t("editor.languages.title", { field: formData.field })}</CardTitle>
             <CardDescription>
-              {formData.field === "languages"
-                ? "Students search by the language they want to learn."
-                : "The subjects you teach, and the languages you can teach them in."}
+              {t("editor.languages.text", { field: formData.field })}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-3">
-              <p className="text-sm font-medium">You teach</p>
+              <p className="text-sm font-medium">{t("editor.languages.teaches.title")}</p>
               {formData.teaches.length > 0 ? (
                 <ul className="flex flex-wrap gap-2">
                   {formData.teaches.map((language) => (
                     <li key={language}>
-                      <Chip label={language} onRemove={() => removeTaught(language)} />
+                      <Chip label={languageName(language, locale)} onRemove={() => removeTaught(language)} />
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-muted-foreground">Add at least one, so students can find you.</p>
+                <p className="text-sm text-muted-foreground">{t("editor.languages.teaches.empty")}</p>
               )}
               <AddField
                 id="teaches"
-                label="Add a language you teach"
-                placeholder="For example, English"
+                label={t("editor.languages.teaches.add")}
+                placeholder={t("editor.languages.teaches.example")}
                 suggestions={LANGUAGES.filter((l) => !formData.teaches.some((t) => same(t, l)))}
                 onAdd={addTaught}
               />
             </div>
 
             <div className="space-y-3 border-t pt-6">
-              <p className="text-sm font-medium">You speak</p>
+              <p className="text-sm font-medium">{t("editor.languages.speaks.title")}</p>
               {formData.speaks.length > 0 && (
                 <ul className="flex flex-wrap gap-2">
                   {formData.speaks.map((s) => (
                     <li key={s.language}>
-                      <Chip label={`${s.language} · ${levelShort(s.level)}`} onRemove={() => removeSpoken(s.language)} />
+                      <Chip
+                        label={t("editor.languages.speaks.chip", { language: languageName(s.language, locale), level: levelShortText(common, s.level) })}
+                        onRemove={() => removeSpoken(s.language)}
+                      />
                     </li>
                   ))}
                 </ul>
               )}
               <div className="flex flex-col gap-2 sm:flex-row">
                 <Label htmlFor="speaks-language" className="sr-only">
-                  Language
+                  {t("editor.languages.speaks.language")}
                 </Label>
                 <Input
                   id="speaks-language"
                   list="speaks-suggestions"
-                  placeholder="Language"
+                  placeholder={t("editor.languages.speaks.language")}
                   maxLength={40}
                   value={newSpoken.language}
                   onChange={(e) => setNewSpoken((prev) => ({ ...prev, language: e.target.value }))}
@@ -551,13 +647,13 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
                   value={newSpoken.level}
                   onValueChange={(level) => setNewSpoken((prev) => ({ ...prev, level: level as Level }))}
                 >
-                  <SelectTrigger aria-label="Level" className="sm:w-56">
-                    <SelectValue placeholder="Level" />
+                  <SelectTrigger aria-label={t("editor.languages.speaks.level")} className="sm:w-56">
+                    <SelectValue placeholder={t("editor.languages.speaks.level")} />
                   </SelectTrigger>
                   <SelectContent>
                     {LEVELS.map((level) => (
                       <SelectItem key={level} value={level}>
-                        {LEVEL_LABELS[level]}
+                        {common(`level.${level}`)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -570,7 +666,7 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
                   className="shrink-0"
                 >
                   <Plus aria-hidden />
-                  Add
+                  {common("actions.add")}
                 </Button>
               </div>
             </div>
@@ -581,11 +677,9 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
       {/* Tags */}
       <Card>
         <CardHeader>
-          <CardTitle>{tutor ? "What you help with" : "Expertise"}</CardTitle>
+          <CardTitle>{t("editor.tags.title", { pro })}</CardTitle>
           <CardDescription>
-            {tutor
-              ? "Exams, goals and kinds of lessons. Students filter by these."
-              : "Clients filter by these when they search."}
+            {t("editor.tags.text", { pro })}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -598,13 +692,13 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted-foreground">Nothing added yet.</p>
+            <p className="text-sm text-muted-foreground">{t("editor.tags.empty")}</p>
           )}
           <AddField
             id="tags"
-            label="Add a tag"
-            placeholder={`For example, ${words.tags[0]}`}
-            suggestions={words.tags.filter((t) => !formData.expertise_areas.some((a) => same(a, t)))}
+            label={t("editor.tags.add")}
+            placeholder={t("editor.tags.example", { field: formData.field })}
+            suggestions={suggestedTags.filter((tag) => !formData.expertise_areas.some((a) => same(a, tag)))}
             onAdd={addTag}
           />
         </CardContent>
@@ -613,13 +707,13 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
       {/* Video */}
       <Card>
         <CardHeader>
-          <CardTitle>Introduction video</CardTitle>
+          <CardTitle>{t("editor.video.title")}</CardTitle>
           <CardDescription>
-            Optional. A minute or two on YouTube or Vimeo, shown at the top of your page.
+            {t("editor.video.text")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
-          <Label htmlFor="video">Link to the video</Label>
+          <Label htmlFor="video">{t("editor.video.label")}</Label>
           <Input
             id="video"
             type="url"
@@ -635,8 +729,8 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
             className={cn("text-[0.8125rem] leading-5", videoInvalid ? "text-destructive" : "text-muted-foreground")}
           >
             {videoInvalid
-              ? "That is not a YouTube or Vimeo video link."
-              : "The video must be public or unlisted for it to play on your page."}
+              ? t("editor.video.help.invalid")
+              : t("editor.video.help.rule")}
           </p>
         </CardContent>
       </Card>
@@ -644,22 +738,22 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
       {/* Account facts */}
       <Card>
         <CardHeader>
-          <CardTitle>Account</CardTitle>
+          <CardTitle>{t("editor.account.title")}</CardTitle>
         </CardHeader>
         <CardContent>
           <dl className="grid gap-4 text-sm sm:grid-cols-2">
             <div>
-              <dt className="type-overline">Plan</dt>
+              <dt className="type-overline">{t("editor.account.plan")}</dt>
               <dd className="mt-1.5">
                 <Badge variant={expertProfile.subscription_type === "premium" ? "brand" : "secondary"}>
-                  {expertProfile.subscription_type === "premium" ? "Pro" : "Free"}
+                  {expertProfile.subscription_type === "premium" ? "Pro" : t("editor.account.free")}
                 </Badge>
               </dd>
             </div>
             <div>
-              <dt className="type-overline">Member since</dt>
+              <dt className="type-overline">{t("editor.account.since")}</dt>
               <dd className="mt-1.5 font-medium">
-                {new Date(expertProfile.users.created_at).toLocaleDateString("en-GB", {
+                {new Date(expertProfile.users.created_at).toLocaleDateString(dateLocale(locale), {
                   day: "numeric",
                   month: "long",
                   year: "numeric",
@@ -673,10 +767,10 @@ export function ExpertProfile({ expertProfile }: ExpertProfileProps) {
 
       {/* Save: changes above are not kept until this is pressed */}
       <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 flex items-center justify-between gap-4 rounded-xl border bg-card p-3 pl-4 shadow-up md:bottom-4">
-        <p className="text-sm text-muted-foreground">Changes are saved only when you press Save.</p>
+        <p className="text-sm text-muted-foreground">{t("editor.save.hint")}</p>
         <Button variant="pen" onClick={handleSave} disabled={isLoading} className="shrink-0">
           {isLoading && <LoaderCircle className="animate-spin" aria-hidden />}
-          {isLoading ? "Saving…" : "Save"}
+          {isLoading ? common("actions.saving") : common("actions.save")}
         </Button>
       </div>
     </div>

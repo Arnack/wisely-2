@@ -1,3 +1,5 @@
+import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { createClient } from "@/lib/supabase/server"
 import { getViewer } from "@/lib/viewer"
 import { redirect } from "next/navigation"
@@ -5,8 +7,12 @@ import { ExpertSettings } from "@/components/expert-settings"
 import { AccountTabs } from "@/components/account-tabs"
 import { PageHeader } from "@/components/page-header"
 import { emailConfigured } from "@/lib/email"
+import { dashboardLocale } from "@/lib/i18n-server"
 
-export const metadata = { title: "Settings" }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations({ locale: await dashboardLocale(), namespace: "profile" })
+  return { title: t("settings.meta.title") }
+}
 
 export default async function ExpertSettingsPage() {
   const supabase = await createClient()
@@ -48,10 +54,12 @@ export default async function ExpertSettingsPage() {
     redirect("/expert/dashboard")
   }
 
+  const t = await getTranslations({ locale: await dashboardLocale(), namespace: "profile" })
+
   return (
     <div className="space-y-6">
       <AccountTabs />
-      <PageHeader kicker="Account" title="Settings" description={emailConfigured() ? "How you sign in, the emails you get, and the account itself." : "How you sign in, and the account itself."} />
+      <PageHeader kicker={t("settings.header.kicker")} title={t("settings.header.title")} description={emailConfigured() ? t("settings.header.description") : t("settings.header.descriptionNoEmails")} />
 
       <ExpertSettings
         expertProfile={expertProfile}
