@@ -100,8 +100,8 @@ export type Namespace = (typeof NAMESPACES)[number]
  * call room's with the landing.
  */
 export const PAGE_NAMESPACES = {
-  /** What a student uses: booking, the booking's own page, the room, exercises. Also the signed-in pages, which show the same pieces. */
-  app: ["common", "booking", "guest", "lobby", "call", "board", "exercise", "homework"],
+  /** What a student uses: booking, the booking's own page, the room, exercises. `nav` is for the header of someone signed in. */
+  app: ["common", "nav", "booking", "guest", "lobby", "call", "board", "exercise", "homework"],
   /** The signed-in pages: the schedule, clients, set-up and the rest of what an expert works in, and a student's own list. */
   dashboard: [
     "common",
