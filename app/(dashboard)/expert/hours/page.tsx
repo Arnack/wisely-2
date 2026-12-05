@@ -1,14 +1,22 @@
+import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { HoursEditor } from "@/components/hours-editor"
 import { PageHeader } from "@/components/page-header"
-import { fieldWords } from "@/lib/expert-field"
+import { fieldArgs } from "@/lib/expert-field"
 import { requireExpert } from "@/lib/expert-server"
+import { dashboardLocale } from "@/lib/i18n-server"
 import type { DayOverride, HoursRule } from "@/lib/scheduling"
 
-export const metadata = { title: "Availability" }
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await dashboardLocale()
+  const t = await getTranslations({ locale, namespace: "offer.availability" })
+  return { title: t("meta.title") }
+}
 
 export default async function HoursPage() {
   const { supabase, expert } = await requireExpert()
-  const words = fieldWords(expert.field)
+  const locale = await dashboardLocale()
+  const t = await getTranslations({ locale, namespace: "offer.availability" })
   // Yesterday in UTC, so that "today" is still listed wherever the expert is.
   const since = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10)
 
@@ -31,9 +39,9 @@ export default async function HoursPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        kicker="Booking page"
-        title="Availability"
-        description={`When ${words.client}s can book you, and what happens when they do.`}
+        kicker={t("kicker")}
+        title={t("title")}
+        description={t("text", { client: fieldArgs(expert.field).client })}
       />
 
       <HoursEditor

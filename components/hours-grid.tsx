@@ -1,8 +1,10 @@
 "use client"
 
 import type React from "react"
-import { useEffect, useRef } from "react"
-import { WEEKDAYS, minutesToTime } from "@/lib/scheduling"
+import { useEffect, useMemo, useRef } from "react"
+import { useLocale, useTranslations } from "next-intl"
+import { dateLocale } from "@/lib/i18n"
+import { WEEKDAYS } from "@/lib/scheduling"
 import { cn } from "@/lib/utils"
 
 /** A stretch of open time in a day, in minutes from midnight. */
@@ -42,12 +44,43 @@ export function removeRange(ranges: Range[], cut: Range): Range[] {
 
 const covers = (ranges: Range[], piece: Range) => ranges.some((range) => range.start <= piece.start && range.end >= piece.end)
 
-/** 8.5 -> "8.5 h", 0 -> "Off". */
-export function hoursLabel(ranges: Range[]): string {
+/** How many hours a set of stretches comes to: 8.5. Nothing open is 0. */
+export function hoursOpen(ranges: Range[]): number {
   const minutes = ranges.reduce((sum, range) => sum + range.end - range.start, 0)
-  if (minutes === 0) return "Off"
-  const hours = Math.round((minutes / 60) * 100) / 100
-  return `${hours} h`
+  return Math.round((minutes / 60) * 100) / 100
+}
+
+/**
+ * The names of the weekdays, the times of day and the numbers of hours, as
+ * the page's language writes them. All of it comes from Intl; in English it
+ * is what it was: "Monday", "Mon", "09:00".
+ */
+export function useWeekWords() {
+  const locale = useLocale()
+  return useMemo(() => {
+    const tag = dateLocale(locale)
+    const long = new Intl.DateTimeFormat(tag, { weekday: "long", timeZone: "UTC" })
+    const short = new Intl.DateTimeFormat(tag, { weekday: "short", timeZone: "UTC" })
+    const time = new Intl.DateTimeFormat(tag, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" })
+    // The end of a day is "24:00", which only the clock that counts 1 to 24 writes.
+    const dayEnd = new Intl.DateTimeFormat(tag, { hour: "2-digit", minute: "2-digit", hourCycle: "h24", timeZone: "UTC" })
+    const number = new Intl.NumberFormat(tag)
+    // 1 January 2024 was a Monday.
+    const at = (weekday: number, minutes = 0) => new Date(Date.UTC(2024, 0, weekday, 0, minutes))
+    return {
+      /** 1 -> "Monday". */
+      day: (weekday: number) => long.format(at(weekday)),
+      /** 1 -> "Mon". */
+      dayShort: (weekday: number) => short.format(at(weekday)),
+      /** 570 -> "09:30", 1440 -> "24:00". */
+      clock: (minutes: number) => {
+        const m = Math.min(Math.max(minutes, 0), 1440)
+        return (m === 1440 ? dayEnd : time).format(at(1, m))
+      },
+      /** 8.5 -> "8.5". */
+      hours: (hours: number) => number.format(hours),
+    }
+  }, [locale])
 }
 
 interface HoursGridProps {
@@ -64,9 +97,24 @@ interface HoursGridProps {
  * one half hour at a time.
  */
 export function HoursGrid({ week, onChange, wholeDay }: HoursGridProps) {
+  const t = useTranslations("offer.grid")
+  const words = useWeekWords()
   const first = wholeDay ? 0 : 360
   const last = wholeDay ? 1440 : 1320
   const rows = (last - first) / STEP
+
+  // What each cell is called, open and closed, by weekday and row: worked out once, not on every step of a drag.
+  const cellNames = useMemo(
+    () =>
+      WEEKDAYS.map(({ n }) =>
+        Array.from({ length: rows }, (_, row) => {
+          const day = words.day(n)
+          const time = words.clock(first + row * STEP)
+          return { open: t("cell", { day, time, state: "open" }), closed: t("cell", { day, time, state: "closed" }) }
+        }),
+      ),
+    [t, words, first, rows],
+  )
 
   // One stroke: where it began, what it does, and the hours as they were before it.
   const stroke = useRef<{ day: number; row: number; mode: "add" | "remove"; base: Week } | null>(null)
@@ -125,12 +173,17 @@ export function HoursGrid({ week, onChange, wholeDay }: HoursGridProps) {
     <div className="select-none overflow-x-auto">
       <div className="grid min-w-[38rem] grid-cols-[3.25rem_repeat(7,minmax(0,1fr))]">
         <div className="border-b" />
-        {WEEKDAYS.map(({ n, short }) => (
-          <div key={n} className="border-b border-l px-1 py-2 text-center">
-            <span className="block text-xs font-semibold uppercase leading-4 tracking-[0.04em]">{short}</span>
-            <span className="block text-xs leading-4 tabular-nums text-muted-foreground">{hoursLabel(week[n] ?? [])}</span>
-          </div>
-        ))}
+        {WEEKDAYS.map(({ n }) => {
+          const open = hoursOpen(week[n] ?? [])
+          return (
+            <div key={n} className="border-b border-l px-1 py-2 text-center">
+              <span className="block text-xs font-semibold uppercase leading-4 tracking-[0.04em]">{words.dayShort(n)}</span>
+              <span className="block text-xs leading-4 tabular-nums text-muted-foreground">
+                {open === 0 ? t("off") : t("hours", { hours: words.hours(open) })}
+              </span>
+            </div>
+          )
+        })}
 
         <div aria-hidden className="relative" style={{ height: rows * ROW }}>
           {hours.map((minute) => (
@@ -139,15 +192,15 @@ export function HoursGrid({ week, onChange, wholeDay }: HoursGridProps) {
               className="absolute right-2 text-[0.6875rem] leading-4 tabular-nums text-muted-foreground"
               style={{ top: ((minute - first) / STEP) * ROW + 3 }}
             >
-              {minutesToTime(minute)}
+              {words.clock(minute)}
             </span>
           ))}
         </div>
 
-        {WEEKDAYS.map(({ n, label }) => {
+        {WEEKDAYS.map(({ n }, index) => {
           const ranges = week[n] ?? []
           return (
-            <div key={n} role="group" aria-label={label} className="relative border-l" style={{ height: rows * ROW }}>
+            <div key={n} role="group" aria-label={words.day(n)} className="relative border-l" style={{ height: rows * ROW }}>
               {/* The hours themselves, to the minute. They sit under the cells and take no clicks. */}
               {ranges.map((range) => {
                 const from = Math.max(range.start, first)
@@ -163,7 +216,7 @@ export function HoursGrid({ week, onChange, wholeDay }: HoursGridProps) {
                   >
                     {height >= 20 && (
                       <span className="block whitespace-nowrap pl-2.5 pt-[3px] text-[0.6875rem] font-semibold leading-4 tabular-nums text-brand-soft-foreground">
-                        {minutesToTime(range.start)} – {minutesToTime(range.end)}
+                        {t("range", { from: words.clock(range.start), to: words.clock(range.end) })}
                       </span>
                     )}
                   </div>
@@ -178,7 +231,7 @@ export function HoursGrid({ week, onChange, wholeDay }: HoursGridProps) {
                     key={row}
                     type="button"
                     aria-pressed={on}
-                    aria-label={`${label} ${minutesToTime(piece.start)}, ${on ? "open" : "closed"}`}
+                    aria-label={cellNames[index][row][on ? "open" : "closed"]}
                     onPointerDown={(event) => onPointerDown(n, row, event)}
                     onPointerEnter={(event) => {
                       if (stroke.current && event.buttons === 1) paintTo(n, row)

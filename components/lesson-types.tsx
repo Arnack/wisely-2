@@ -3,6 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { Check, Copy, LoaderCircle, Pencil, Plus, Sparkles, Trash2 } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
@@ -26,9 +27,10 @@ import {
 } from "@/components/ui/alert-dialog"
 import { EmptyState } from "@/components/empty-state"
 import { BRAND } from "@/lib/brand"
-import { capitalise, fieldWords, isTutorField } from "@/lib/expert-field"
+import { fieldArgs } from "@/lib/expert-field"
+import { durationText } from "@/lib/i18n-format"
 import { MIN_PAID_SESSION_CENTS, formatCents } from "@/lib/payouts"
-import { DURATIONS, bookingPath, durationLabel, slugify, type Service } from "@/lib/scheduling"
+import { DURATIONS, bookingPath, slugify, type Service } from "@/lib/scheduling"
 import { cn } from "@/lib/utils"
 
 interface LessonTypesProps {
@@ -68,14 +70,6 @@ function draftOf(service: Service | null, takesPayment: boolean): Draft {
     : { id: null, name: "", description: "", duration: 50, dollars: "0", payOnline: takesPayment, trial: false }
 }
 
-/** "$20 by card", "$15, paid directly", or "Free". */
-export function servicePrice(service: Pick<Service, "price_cents" | "pay_online">, takesPayment: boolean): string {
-  if (service.price_cents === 0) return "Free"
-  return service.pay_online && takesPayment
-    ? `${formatCents(service.price_cents)} by card`
-    : `${formatCents(service.price_cents)}, paid directly`
-}
-
 /** The kinds of lesson an expert offers: add, change, switch off, remove. Each has a link of its own. */
 export function LessonTypes({ expertId, handle, field, pro, takesPayment, initial }: LessonTypesProps) {
   const [services, setServices] = useState(initial)
@@ -86,7 +80,16 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
   const supabase = createClient()
   const router = useRouter()
   const { toast } = useToast()
-  const words = fieldWords(field)
+  const t = useTranslations("offer.types")
+  const common = useTranslations("common")
+  const { meeting, client } = fieldArgs(field)
+
+  /** "$20 by card", "$15, paid directly", or "Free". */
+  const servicePrice = (service: Pick<Service, "price_cents" | "pay_online">) => {
+    if (service.price_cents === 0) return common("price.free")
+    const price = formatCents(service.price_cents)
+    return service.pay_online && takesPayment ? t("row.byCard", { price }) : t("row.paidDirectly", { price })
+  }
 
   const cents = draft ? Math.round((Number(draft.dollars) || 0) * 100) : 0
   const priceInvalid =
@@ -97,7 +100,7 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
   const nameInvalid = draft !== null && draft.name.trim().length === 0
 
   const failed = (title: string) =>
-    toast({ title, description: "Nothing changed. Try again in a moment.", variant: "destructive" })
+    toast({ title, description: t("failed.text"), variant: "destructive" })
 
   const copy = async (service: Service) => {
     try {
@@ -105,7 +108,7 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
       setCopied(service.id)
       setTimeout(() => setCopied(null), 2000)
     } catch {
-      toast({ title: "Couldn't copy the link", variant: "destructive" })
+      toast({ title: t("failed.copy"), variant: "destructive" })
     }
   }
 
@@ -143,7 +146,7 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
       router.refresh()
     } catch (error) {
       console.error("Could not save a lesson type", error)
-      failed(`Couldn't save this ${words.meeting}`)
+      failed(t("failed.save", { meeting }))
     } finally {
       setPending(false)
     }
@@ -154,7 +157,7 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
     const { error } = await supabase.from("services").update({ is_active: active }).eq("id", service.id)
     if (error) {
       setServices((list) => list.map((s) => (s.id === service.id ? { ...s, is_active: !active } : s)))
-      failed("Couldn't change that")
+      failed(t("failed.toggle"))
     } else {
       router.refresh()
     }
@@ -166,7 +169,7 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
     const { error } = await supabase.from("services").delete().eq("id", removing.id)
     setPending(false)
     if (error) {
-      failed("Couldn't remove it")
+      failed(t("failed.remove"))
       return
     }
     setServices((list) => list.filter((s) => s.id !== removing.id))
@@ -178,11 +181,11 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
     <section aria-labelledby="lesson-types-heading">
       <div className="mb-3 flex items-baseline justify-between gap-4">
         <h2 id="lesson-types-heading" className="type-h3">
-          What you offer
+          {t("title")}
         </h2>
         <Button variant="pen" size="sm" onClick={() => setDraft(draftOf(null, takesPayment))}>
           <Plus aria-hidden />
-          New {words.meeting}
+          {t("new", { meeting })}
         </Button>
       </div>
 
@@ -190,12 +193,12 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
         <div className="rounded-xl border bg-card">
           <EmptyState
             icon={Sparkles}
-            title={`No ${words.meeting}s yet`}
-            description={`Add the first one: a name, how long it runs and what it costs. ${capitalise(words.client)}s pick one before they pick a time.`}
+            title={t("empty.title", { meeting })}
+            description={t("empty.text", { client })}
           >
             <Button variant="pen" onClick={() => setDraft(draftOf(null, takesPayment))}>
               <Plus aria-hidden />
-              Add a {words.meeting}
+              {t("empty.add", { meeting })}
             </Button>
           </EmptyState>
         </div>
@@ -208,31 +211,31 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
                 <div className="min-w-0 flex-1">
                   <p className={cn("flex flex-wrap items-center gap-2 font-medium", !service.is_active && "text-muted-foreground")}>
                     <span className="truncate">{service.name}</span>
-                    {service.newcomers_only && <Badge variant="brand">For new {words.client}s</Badge>}
-                    {!service.is_active && <Badge variant="muted">Off</Badge>}
-                    {hiddenTrial && service.is_active && <Badge variant="warning">Needs Pro</Badge>}
+                    {service.newcomers_only && <Badge variant="brand">{t("row.forNew", { client })}</Badge>}
+                    {!service.is_active && <Badge variant="muted">{t("row.off")}</Badge>}
+                    {hiddenTrial && service.is_active && <Badge variant="warning">{t("row.needsPro")}</Badge>}
                   </p>
                   <p className="mt-0.5 text-[0.8125rem] leading-5 text-muted-foreground">
-                    {durationLabel(service.duration_minutes)} · {servicePrice(service, takesPayment)}
+                    {durationText(common, service.duration_minutes)} · {servicePrice(service)}
                   </p>
                 </div>
                 <div className="flex items-center gap-1">
                   <Button variant="ghost" size="sm" onClick={() => copy(service)} disabled={!service.is_active || hiddenTrial}>
                     {copied === service.id ? <Check aria-hidden /> : <Copy aria-hidden />}
-                    {copied === service.id ? "Copied" : "Copy link"}
+                    {copied === service.id ? common("actions.copied") : common("actions.copyLink")}
                   </Button>
                   <Button
                     variant="ghost"
                     size="icon"
                     onClick={() => setDraft(draftOf(service, takesPayment))}
-                    aria-label={`Change ${service.name}`}
+                    aria-label={t("row.change", { name: service.name })}
                   >
                     <Pencil aria-hidden />
                   </Button>
                   <Switch
                     checked={service.is_active}
                     onCheckedChange={(checked) => toggle(service, checked)}
-                    aria-label={`Offer ${service.name}`}
+                    aria-label={t("row.offer", { name: service.name })}
                     className="ml-2"
                   />
                 </div>
@@ -248,27 +251,25 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
           {draft && (
             <>
               <DialogHeader>
-                <DialogTitle>{draft.id ? `Change this ${words.meeting}` : `New ${words.meeting}`}</DialogTitle>
-                <DialogDescription>
-                  {capitalise(words.client)}s see the name, the length and the price before they pick a time.
-                </DialogDescription>
+                <DialogTitle>{draft.id ? t("dialog.titleChange", { meeting }) : t("dialog.titleNew", { meeting })}</DialogTitle>
+                <DialogDescription>{t("dialog.text", { client })}</DialogDescription>
               </DialogHeader>
 
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="service-name">Name</Label>
+                  <Label htmlFor="service-name">{t("dialog.name")}</Label>
                   <Input
                     id="service-name"
                     value={draft.name}
                     maxLength={60}
-                    placeholder={isTutorField(field) ? "Conversation practice" : "Strategy session"}
+                    placeholder={t("dialog.nameExample", { field })}
                     onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="service-duration">Length</Label>
+                    <Label htmlFor="service-duration">{t("dialog.length")}</Label>
                     <Select value={String(draft.duration)} onValueChange={(value) => setDraft({ ...draft, duration: Number(value) })}>
                       <SelectTrigger id="service-duration">
                         <SelectValue />
@@ -278,14 +279,14 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
                           .sort((a, b) => a - b)
                           .map((minutes) => (
                             <SelectItem key={minutes} value={String(minutes)}>
-                              {durationLabel(minutes)}
+                              {durationText(common, minutes)}
                             </SelectItem>
                           ))}
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="service-price">Price (USD)</Label>
+                    <Label htmlFor="service-price">{t("dialog.price")}</Label>
                     <div className="relative">
                       <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
                         $
@@ -308,26 +309,24 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
                 >
                   {priceInvalid
                     ? draft.payOnline
-                      ? `By card: free (0) or at least ${formatCents(MIN_PAID_SESSION_CENTS)}, and no more than ${formatCents(MAX_PRICE_CENTS)}.`
-                      : `A price from 0 to ${formatCents(MAX_PRICE_CENTS)}.`
+                      ? t("dialog.priceByCardLimits", { min: formatCents(MIN_PAID_SESSION_CENTS), max: formatCents(MAX_PRICE_CENTS) })
+                      : t("dialog.priceLimits", { max: formatCents(MAX_PRICE_CENTS) })
                     : cents === 0
-                      ? "Free: nobody is asked for a card."
-                      : "The price of the whole booking."}
+                      ? t("dialog.priceFree")
+                      : t("dialog.priceWhole")}
                 </p>
 
                 {cents > 0 && (
                   <fieldset className="space-y-2">
-                    <legend className="text-sm font-medium">How it is paid</legend>
+                    <legend className="text-sm font-medium">{t("dialog.pay.legend")}</legend>
                     <div className="grid gap-2 sm:grid-cols-2">
                       {[
                         {
                           value: true,
-                          label: "By card, when booking",
-                          hint: takesPayment
-                            ? `Through ${BRAND.name}. Your share goes to your bank.`
-                            : "Starts once your payouts are set up.",
+                          label: t("dialog.pay.card"),
+                          hint: takesPayment ? t("dialog.pay.cardHint", { brand: BRAND.name }) : t("dialog.pay.cardHintLater"),
                         },
-                        { value: false, label: "Directly to me", hint: `You and your ${words.client} settle it yourselves. No fee.` },
+                        { value: false, label: t("dialog.pay.direct"), hint: t("dialog.pay.directHint", { client }) },
                       ].map((option) => {
                         const active = draft.payOnline === option.value
                         return (
@@ -353,10 +352,13 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
                     </div>
                     {draft.payOnline && !takesPayment && (
                       <p className="text-[0.8125rem] leading-5 text-muted-foreground">
-                        Until then the price is shown and settled directly.{" "}
-                        <Link href="/expert/payouts" className="font-medium text-brand underline-offset-4 hover:underline">
-                          Set up payouts
-                        </Link>
+                        {t.rich("dialog.pay.untilPayouts", {
+                          link: (chunks) => (
+                            <Link href="/expert/payouts" className="font-medium text-brand underline-offset-4 hover:underline">
+                              {chunks}
+                            </Link>
+                          ),
+                        })}
                       </p>
                     )}
                   </fieldset>
@@ -364,7 +366,9 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
 
                 <div className="space-y-2">
                   <Label htmlFor="service-description">
-                    What it is <span className="font-normal text-muted-foreground">(optional)</span>
+                    {t.rich("dialog.description", {
+                      optional: (chunks) => <span className="font-normal text-muted-foreground">{chunks}</span>,
+                    })}
                   </Label>
                   <Textarea
                     id="service-description"
@@ -378,20 +382,19 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
                 <div className="flex items-start justify-between gap-4 rounded-lg border p-3">
                   <div>
                     <Label htmlFor="service-trial" className="flex items-center gap-2">
-                      A trial, for new {words.client}s only
+                      {t("dialog.trial.label", { client })}
                       {!pro && <Badge variant="brand">Pro</Badge>}
                     </Label>
                     <p className="mt-1 text-[0.8125rem] leading-5 text-muted-foreground">
-                      {pro ? (
-                        `Offered to someone once: for their first booking with you.`
-                      ) : (
-                        <>
-                          Part of the Pro plan.{" "}
-                          <Link href="/billing" className="font-medium text-brand underline-offset-4 hover:underline">
-                            See Pro
-                          </Link>
-                        </>
-                      )}
+                      {pro
+                        ? t("dialog.trial.text")
+                        : t.rich("dialog.trial.needsPro", {
+                            link: (chunks) => (
+                              <Link href="/billing" className="font-medium text-brand underline-offset-4 hover:underline">
+                                {chunks}
+                              </Link>
+                            ),
+                          })}
                     </p>
                   </div>
                   <Switch
@@ -416,14 +419,14 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
                     }}
                   >
                     <Trash2 aria-hidden />
-                    Remove
+                    {common("actions.remove")}
                   </Button>
                 ) : (
                   <span />
                 )}
                 <Button variant="pen" onClick={save} disabled={pending || nameInvalid || priceInvalid}>
                   {pending && <LoaderCircle className="animate-spin" aria-hidden />}
-                  {pending ? "Saving…" : "Save"}
+                  {pending ? common("actions.saving") : common("actions.save")}
                 </Button>
               </DialogFooter>
             </>
@@ -434,14 +437,11 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
       <AlertDialog open={removing !== null} onOpenChange={(open) => !open && !pending && setRemoving(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove “{removing?.name}”?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Its link stops working. Bookings already made stay in your schedule. To pause it for a while, switch it off
-              instead.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{t("remove.title", { name: removing?.name ?? "" })}</AlertDialogTitle>
+            <AlertDialogDescription>{t("remove.text")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={pending}>Keep it</AlertDialogCancel>
+            <AlertDialogCancel disabled={pending}>{t("remove.keep")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={(event) => {
                 event.preventDefault()
@@ -449,7 +449,7 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
               }}
               disabled={pending}
             >
-              {pending ? "Removing…" : "Remove"}
+              {pending ? t("remove.removing") : common("actions.remove")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

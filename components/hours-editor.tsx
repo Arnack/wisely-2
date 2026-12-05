@@ -1,7 +1,8 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
+import { useLocale, useTranslations } from "next-intl"
 import { Copy, LoaderCircle, Paintbrush, Plus, X } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
@@ -11,12 +12,12 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { HoursGrid, addRange, hoursLabel, type Range, type Week } from "@/components/hours-grid"
-import { capitalise, fieldWords } from "@/lib/expert-field"
+import { HoursGrid, addRange, hoursOpen, useWeekWords, type Range, type Week } from "@/components/hours-grid"
+import { fieldArgs } from "@/lib/expert-field"
+import { dateLocale } from "@/lib/i18n"
 import {
   WEEKDAYS,
   browserTimeZone,
-  minutesLabel,
   minutesToTime,
   timeToMinutes,
   timeZones,
@@ -59,77 +60,83 @@ function weekOf(rules: HoursRule[]): Week {
 
 const countStretches = (week: Week) => WEEKDAYS.reduce((sum, { n }) => sum + (week[n]?.length ?? 0), 0)
 
+/** What can be wrong with hours as they stand. The words for each are in the messages (`hours.problem`). */
+type Problem = "fiveMinutes" | "endFirst" | "overlap" | "missing"
+
 /** Why a day's hours cannot be saved, or null when they can. */
-function dayProblem(ranges: Range[]): string | null {
+function dayProblem(ranges: Range[]): Problem | null {
   for (const range of ranges) {
-    if (range.start % 5 !== 0 || range.end % 5 !== 0) return "Use times on the five minutes: 9:00, 9:05, 9:10."
-    if (range.start >= range.end) return "The end has to be after the start."
+    if (range.start % 5 !== 0 || range.end % 5 !== 0) return "fiveMinutes"
+    if (range.start >= range.end) return "endFirst"
   }
   const sorted = [...ranges].sort((x, y) => x.start - y.start)
   for (let i = 1; i < sorted.length; i += 1) {
-    if (sorted[i].start < sorted[i - 1].end) return "These hours overlap."
+    if (sorted[i].start < sorted[i - 1].end) return "overlap"
   }
   return null
 }
 
 /** Why a single day's typed hours cannot be saved, or null when they can. */
-function problem(stretches: Stretch[]): string | null {
+function problem(stretches: Stretch[]): Problem | null {
   const ranges: [number, number][] = []
   for (const stretch of stretches) {
     const start = timeToMinutes(stretch.start)
     const end = timeToMinutes(stretch.end)
-    if (start === null || end === null) return "Fill in both times."
-    if (start % 5 !== 0 || end % 5 !== 0) return "Use times on the five minutes: 9:00, 9:05, 9:10."
-    if (start >= end) return "The end has to be after the start."
+    if (start === null || end === null) return "missing"
+    if (start % 5 !== 0 || end % 5 !== 0) return "fiveMinutes"
+    if (start >= end) return "endFirst"
     ranges.push([start, end])
   }
   ranges.sort((a, b) => a[0] - b[0])
   for (let i = 1; i < ranges.length; i += 1) {
-    if (ranges[i][0] < ranges[i - 1][1]) return "These hours overlap."
+    if (ranges[i][0] < ranges[i - 1][1]) return "overlap"
   }
   return null
 }
 
-const NOTICE: [number, string][] = [
-  [0, "No notice"],
-  [60, "1 hour"],
-  [120, "2 hours"],
-  [240, "4 hours"],
-  [720, "12 hours"],
-  [1440, "1 day"],
-  [2880, "2 days"],
-  [10080, "1 week"],
-]
-const HORIZON: [number, string][] = [
-  [14, "2 weeks"],
-  [30, "1 month"],
-  [60, "2 months"],
-  [90, "3 months"],
-  [180, "6 months"],
-]
-const BUFFER: [number, string][] = [
-  [0, "No gap"],
-  [5, "5 minutes"],
-  [10, "10 minutes"],
-  [15, "15 minutes"],
-  [30, "30 minutes"],
-]
-
-/** Adds the value in use to a list of choices, when it is not one of them. */
-function withCurrent(options: [number, string][], current: number, unit: string): [number, string][] {
-  return options.some(([value]) => value === current)
-    ? options
-    : [...options, [current, `${current} ${unit}`] as [number, string]].sort((a, b) => a[0] - b[0])
+/**
+ * A choice in one of the rules: the value that is saved, and how it is said
+ * ("2 hours ahead" is 2 of "hours"). The words are in the messages (`hours.rules`).
+ */
+interface Choice<Unit extends string> {
+  value: number
+  unit: Unit
+  count: number
 }
 
-/** "2026-12-24" as "Thu 24 December". Fixed language, so the server and the browser write it the same. */
-function dayLabel(day: string): string {
-  return new Date(`${day}T12:00:00Z`).toLocaleDateString("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  })
+/** How far ahead a booking has to be made, saved in minutes. */
+const NOTICE: Choice<"none" | "minutes" | "hours" | "days" | "weeks">[] = [
+  { value: 0, unit: "none", count: 0 },
+  { value: 60, unit: "hours", count: 1 },
+  { value: 120, unit: "hours", count: 2 },
+  { value: 240, unit: "hours", count: 4 },
+  { value: 720, unit: "hours", count: 12 },
+  { value: 1440, unit: "days", count: 1 },
+  { value: 2880, unit: "days", count: 2 },
+  { value: 10080, unit: "weeks", count: 1 },
+]
+/** How far ahead a booking can be made, saved in days. */
+const HORIZON: Choice<"days" | "weeks" | "months">[] = [
+  { value: 14, unit: "weeks", count: 2 },
+  { value: 30, unit: "months", count: 1 },
+  { value: 60, unit: "months", count: 2 },
+  { value: 90, unit: "months", count: 3 },
+  { value: 180, unit: "months", count: 6 },
+]
+/** The gap kept between two bookings, saved in minutes. */
+const BUFFER: Choice<"none" | "minutes">[] = [
+  { value: 0, unit: "none", count: 0 },
+  { value: 5, unit: "minutes", count: 5 },
+  { value: 10, unit: "minutes", count: 10 },
+  { value: 15, unit: "minutes", count: 15 },
+  { value: 30, unit: "minutes", count: 30 },
+]
+
+/** Adds the value in use to a list of choices, when it is not one of them: said as it is saved, in `unit`. */
+function withCurrent<Unit extends string>(options: Choice<Unit>[], current: number, unit: Unit): Choice<Unit>[] {
+  return options.some(({ value }) => value === current)
+    ? options
+    : [...options, { value: current, unit, count: current }].sort((a, b) => a.value - b.value)
 }
 
 /** Weekly hours, single days that differ, and the rules of booking. */
@@ -147,7 +154,38 @@ export function HoursEditor({
   const supabase = createClient()
   const router = useRouter()
   const { toast } = useToast()
-  const words = fieldWords(field)
+  const t = useTranslations("offer.hours")
+  const common = useTranslations("common")
+  const locale = useLocale()
+  const words = useWeekWords()
+  const { meeting, client } = fieldArgs(field)
+
+  // Dates and times in the page's language: the same on the server and in the browser.
+  const write = useMemo(() => {
+    const tag = dateLocale(locale)
+    const at = (minutes: number) => new Date(Date.UTC(2024, 0, 1, 0, minutes))
+    const date = new Intl.DateTimeFormat(tag, { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" })
+    const time = new Intl.DateTimeFormat(tag, { hour: "numeric", minute: "2-digit", timeZone: "UTC" })
+    const onTheHour = new Intl.DateTimeFormat(tag, { hour: "numeric", hour12: true, timeZone: "UTC" })
+    const pastTheHour = new Intl.DateTimeFormat(tag, { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "UTC" })
+    return {
+      /** "2026-12-24" as "Thu 24 December". */
+      day: (day: string) => date.format(new Date(`${day}T12:00:00Z`)),
+      /** 570 -> "9:30". */
+      time: (minutes: number) => time.format(at(minutes)),
+      /**
+       * A time of a single day's hours, for reading. English keeps the form it has always had here,
+       * "9:30 am" and "2 pm" (with a plain space, whatever the browser puts there); another language writes it its own way.
+       */
+      reading: (minutes: number) =>
+        locale === "en" ? (minutes % 60 === 0 ? onTheHour : pastTheHour).format(at(minutes)).replace(/\s/g, " ") : time.format(at(minutes)),
+      /** Several stretches of one day, in a row: "10 am to 2 pm, 4 pm to 6 pm". */
+      list: new Intl.ListFormat(tag, { style: "narrow", type: "conjunction" }),
+    }
+  }, [locale])
+
+  /** A problem in words. The times it gives as examples are written as the language writes them. */
+  const problemText = (code: Problem) => t(`problem.${code}`, { first: write.time(540), second: write.time(545), third: write.time(550) })
 
   // ---- weekly hours ----
   const fresh = rules.length === 0
@@ -176,7 +214,7 @@ export function HoursEditor({
 
   const firstProblem = WEEKDAYS.map(({ n }) => dayProblem(week[n])).find(Boolean) ?? null
   const dirty = JSON.stringify([week, zone]) !== savedKey
-  const totalHours = hoursLabel(WEEKDAYS.flatMap(({ n }) => week[n]))
+  const totalHours = hoursOpen(WEEKDAYS.flatMap(({ n }) => week[n]))
 
   /** Takes a change to the week unless it would hold more stretches than can be saved. */
   const changeWeek = (next: Week) => {
@@ -191,7 +229,7 @@ export function HoursEditor({
 
   const saveHours = async () => {
     if (firstProblem) {
-      toast({ title: "Check your hours", description: firstProblem, variant: "destructive" })
+      toast({ title: t("toast.check"), description: problemText(firstProblem), variant: "destructive" })
       return
     }
     setSavingHours(true)
@@ -202,12 +240,12 @@ export function HoursEditor({
     setSavingHours(false)
     if (error) {
       console.error("Could not save hours", error)
-      toast({ title: "Couldn't save your hours", description: "Nothing changed. Try again in a moment.", variant: "destructive" })
+      toast({ title: t("toast.hoursFailed"), description: t("toast.nothingChanged"), variant: "destructive" })
       return
     }
     setHoursSaved(true)
     setSavedKey(JSON.stringify([week, zone]))
-    toast({ title: "Hours saved", description: `Your booking page shows open times from them, in ${zone.replace(/_/g, " ")} time.` })
+    toast({ title: t("toast.hoursSaved"), description: t("toast.hoursSavedText", { zone: zone.replace(/_/g, " ") }) })
     router.refresh()
   }
 
@@ -226,7 +264,7 @@ export function HoursEditor({
     setSavingDay(false)
     if (error) {
       console.error("Could not save a special day", error)
-      toast({ title: "Couldn't save that day", description: "Nothing changed. Try again in a moment.", variant: "destructive" })
+      toast({ title: t("toast.dayFailed"), description: t("toast.nothingChanged"), variant: "destructive" })
       return false
     }
     setSpecial((rows) => [
@@ -264,10 +302,10 @@ export function HoursEditor({
     setSavingRules(false)
     if (error) {
       console.error("Could not save booking rules", error)
-      toast({ title: "Couldn't save", description: "Nothing changed. Try again in a moment.", variant: "destructive" })
+      toast({ title: t("toast.rulesFailed"), description: t("toast.nothingChanged"), variant: "destructive" })
       return
     }
-    toast({ title: "Saved" })
+    toast({ title: common("actions.saved") })
     router.refresh()
   }
 
@@ -278,9 +316,13 @@ export function HoursEditor({
       <Card className="min-w-0">
         <CardHeader className="gap-4 sm:flex-row sm:items-start sm:justify-between sm:space-y-0">
           <div className="min-w-0 space-y-1.5">
-            <CardTitle>Weekly hours</CardTitle>
+            <CardTitle>{t("weekly.title")}</CardTitle>
             <CardDescription>
-              When {words.client}s can book you, the same every week. <span className="font-medium tabular-nums text-foreground">{totalHours === "Off" ? "Nothing open yet." : `${totalHours} a week.`}</span>
+              {t.rich(totalHours === 0 ? "weekly.textNothing" : "weekly.text", {
+                client,
+                hours: words.hours(totalHours),
+                total: (chunks) => <span className="font-medium tabular-nums text-foreground">{chunks}</span>,
+              })}
             </CardDescription>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-3">
@@ -292,24 +334,24 @@ export function HoursEditor({
               )}
             >
               <span aria-hidden className="size-1.5 rounded-full bg-current" />
-              {dirty ? "Unsaved changes" : "Saved"}
+              {dirty ? t("weekly.unsaved") : common("actions.saved")}
             </p>
             <Button variant="pen" onClick={saveHours} disabled={savingHours || !dirty}>
               {savingHours && <LoaderCircle className="animate-spin" aria-hidden />}
-              {savingHours ? "Saving…" : "Save hours"}
+              {savingHours ? common("actions.saving") : t("weekly.save")}
             </Button>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
           {!hoursSaved && (
             <p role="status" className="rounded-lg bg-brand-soft p-3.5 text-sm text-brand-soft-foreground">
-              These are a place to start from. Change them to suit you, then save: nothing is open until you do.
+              {t("weekly.start")}
             </p>
           )}
 
           <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
             <div className="min-w-0 space-y-1.5 sm:w-72">
-              <Label htmlFor="timezone">Your time zone</Label>
+              <Label htmlFor="timezone">{t("weekly.zone")}</Label>
               <select
                 id="timezone"
                 value={zone}
@@ -331,9 +373,9 @@ export function HoursEditor({
                 onClick={() => changeWeek({ ...week, 2: week[1].map((r) => ({ ...r })), 3: week[1].map((r) => ({ ...r })), 4: week[1].map((r) => ({ ...r })), 5: week[1].map((r) => ({ ...r })) })}
               >
                 <Copy aria-hidden />
-                Copy Monday to Tue–Fri
+                {t("weekly.copyMonday", { monday: words.day(1), tuesday: words.dayShort(2), friday: words.dayShort(5) })}
               </Button>
-              <div role="group" aria-label="View" className="hidden rounded-lg bg-muted p-0.5 text-sm font-medium md:inline-flex">
+              <div role="group" aria-label={t("weekly.view.label")} className="hidden rounded-lg bg-muted p-0.5 text-sm font-medium md:inline-flex">
                 {(["grid", "list"] as const).map((option) => (
                   <button
                     key={option}
@@ -345,19 +387,19 @@ export function HoursEditor({
                       view === option ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
                     )}
                   >
-                    {option}
+                    {t(`weekly.view.${option}`)}
                   </button>
                 ))}
               </div>
             </div>
           </div>
           <p className="text-[0.8125rem] leading-5 text-muted-foreground">
-            Your hours are in this zone. Everyone who books sees them in their own.
+            {t("weekly.zoneText")}
           </p>
 
           {tooMany && (
             <p role="alert" className="rounded-lg bg-warning-soft p-3 text-sm text-warning-soft-foreground">
-              A week holds {MAX_STRETCHES} separate stretches at most. Join some of them up before adding more.
+              {t("weekly.tooMany", { max: MAX_STRETCHES })}
             </p>
           )}
 
@@ -366,30 +408,33 @@ export function HoursEditor({
             <p className="flex items-start gap-2 border-b bg-background px-3.5 py-2.5 text-sm">
               <Paintbrush className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
               <span>
-                <span className="font-medium">Drag over the week</span>{" "}
-                <span className="text-muted-foreground">to mark the hours you work. Start on marked hours and the drag clears them.</span>
+                {t.rich("paint.hint", {
+                  lead: (chunks) => <span className="font-medium">{chunks}</span>,
+                  rest: (chunks) => <span className="text-muted-foreground">{chunks}</span>,
+                })}
               </span>
             </p>
             <HoursGrid week={week} onChange={changeWeek} wholeDay={wholeDay} />
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t px-3.5 py-2.5 text-[0.8125rem] leading-5 text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <span aria-hidden className="size-3 rounded-sm bg-brand-soft shadow-[inset_3px_0_0_0_oklch(var(--brand))]" />
-                Open for booking
+                {t("paint.open")}
               </span>
               <button
                 type="button"
                 onClick={() => setWholeDay((value) => !value)}
                 className="rounded-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {wholeDay ? "Show 06:00 to 22:00" : "Show the whole day"}
+                {wholeDay ? t("paint.showPart", { from: words.clock(360), to: words.clock(1320) }) : t("paint.showWhole")}
               </button>
-              <span className="sm:ml-auto">Half-hour steps. For exact minutes, use the list.</span>
+              <span className="sm:ml-auto">{t("paint.steps")}</span>
             </p>
           </div>
 
           {/* The same hours as rows: always on a phone, and on wide screens when the list is picked. */}
           <ul className={cn("divide-y rounded-lg border", view === "grid" && "md:hidden")}>
-            {WEEKDAYS.map(({ n, label }) => {
+            {WEEKDAYS.map(({ n }) => {
+              const label = words.day(n)
               const ranges = week[n]
               const open = ranges.length > 0
               const issue = dayProblem(ranges)
@@ -407,14 +452,14 @@ export function HoursEditor({
                   </div>
 
                   <div className="min-w-0 flex-1 space-y-2">
-                    {!open && <p className="text-sm text-muted-foreground sm:pt-2">Closed</p>}
+                    {!open && <p className="text-sm text-muted-foreground sm:pt-2">{t("list.closed")}</p>}
                     {ranges.map((range, index) => (
                       <div key={index} className="flex items-center gap-2">
                         <Input
                           type="time"
                           step={300}
                           value={shown(range.start)}
-                          aria-label={`${label}, from`}
+                          aria-label={t("list.from", { day: label })}
                           onChange={(e) => {
                             const minutes = timeToMinutes(e.target.value)
                             if (minutes !== null) setDay(n, ranges.map((r, i) => (i === index ? { ...r, start: minutes } : r)))
@@ -428,7 +473,7 @@ export function HoursEditor({
                           type="time"
                           step={300}
                           value={shown(range.end)}
-                          aria-label={`${label}, until`}
+                          aria-label={t("list.until", { day: label })}
                           onChange={(e) => {
                             const minutes = timeToMinutes(e.target.value)
                             if (minutes !== null) setDay(n, ranges.map((r, i) => (i === index ? { ...r, end: minutes } : r)))
@@ -439,7 +484,7 @@ export function HoursEditor({
                           type="button"
                           variant="ghost"
                           size="icon"
-                          aria-label={`Remove these hours on ${label}`}
+                          aria-label={t("list.remove", { day: label })}
                           onClick={() => setDay(n, ranges.filter((_, i) => i !== index))}
                         >
                           <X aria-hidden />
@@ -449,7 +494,7 @@ export function HoursEditor({
                             type="button"
                             variant="ghost"
                             size="icon"
-                            aria-label={`Add more hours on ${label}`}
+                            aria-label={t("list.add", { day: label })}
                             onClick={() => {
                               const start = Math.min(range.end + 60, 1320)
                               setDay(n, addRange(ranges, { start, end: Math.min(start + 120, 1440) }))
@@ -460,7 +505,7 @@ export function HoursEditor({
                         )}
                       </div>
                     ))}
-                    {issue && <p className="text-[0.8125rem] leading-5 text-destructive">{issue}</p>}
+                    {issue && <p className="text-[0.8125rem] leading-5 text-destructive">{problemText(issue)}</p>}
                   </div>
                 </li>
               )
@@ -472,8 +517,8 @@ export function HoursEditor({
       <div className="min-w-0 space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Days off and one-off hours</CardTitle>
-          <CardDescription>A single day that differs from your weekly hours: a holiday, or a day with other hours.</CardDescription>
+          <CardTitle>{t("days.title")}</CardTitle>
+          <CardDescription>{t("days.text")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {specialDays.length > 0 && (
@@ -484,18 +529,19 @@ export function HoursEditor({
                 return (
                   <li key={day} className="flex items-center justify-between gap-4 p-3 pl-4">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium">{dayLabel(day)}</p>
+                      <p className="text-sm font-medium">{write.day(day)}</p>
                       <p className="text-[0.8125rem] leading-5 text-muted-foreground">
                         {closed
-                          ? "Closed"
-                          : rows
-                              .filter((row) => row.start_minute !== null)
-                              .map((row) => `${minutesLabel(row.start_minute ?? 0)} to ${minutesLabel(row.end_minute ?? 0)}`)
-                              .join(", ")}
+                          ? t("days.closed")
+                          : write.list.format(
+                              rows
+                                .filter((row) => row.start_minute !== null)
+                                .map((row) => t("days.range", { from: write.reading(row.start_minute ?? 0), to: write.reading(row.end_minute ?? 0) })),
+                            )}
                       </p>
                     </div>
                     <Button variant="ghost" size="sm" disabled={savingDay} onClick={() => saveDay(day, null)}>
-                      Remove
+                      {common("actions.remove")}
                     </Button>
                   </li>
                 )
@@ -505,7 +551,7 @@ export function HoursEditor({
 
           <div className="flex flex-col gap-3 rounded-lg border border-dashed p-3 sm:flex-row sm:flex-wrap sm:items-end">
             <div className="space-y-2">
-              <Label htmlFor="special-day">Day</Label>
+              <Label htmlFor="special-day">{t("days.day")}</Label>
               <Input
                 id="special-day"
                 type="date"
@@ -516,14 +562,14 @@ export function HoursEditor({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="special-kind">That day I am</Label>
+              <Label htmlFor="special-kind">{t("days.kind.label")}</Label>
               <Select value={newKind} onValueChange={(value) => setNewKind(value as "closed" | "hours")}>
                 <SelectTrigger id="special-kind" className="sm:w-44">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="closed">Closed</SelectItem>
-                  <SelectItem value="hours">Open at other hours</SelectItem>
+                  <SelectItem value="closed">{t("days.kind.closed")}</SelectItem>
+                  <SelectItem value="hours">{t("days.kind.hours")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -533,7 +579,7 @@ export function HoursEditor({
                   type="time"
                   step={300}
                   value={newStretch.start}
-                  aria-label="From"
+                  aria-label={t("days.from")}
                   onChange={(e) => setNewStretch((s) => ({ ...s, start: e.target.value }))}
                   className="w-[7.5rem] tabular-nums"
                 />
@@ -544,7 +590,7 @@ export function HoursEditor({
                   type="time"
                   step={300}
                   value={newStretch.end}
-                  aria-label="Until"
+                  aria-label={t("days.until")}
                   onChange={(e) => setNewStretch((s) => ({ ...s, end: e.target.value }))}
                   className="w-[7.5rem] tabular-nums"
                 />
@@ -552,36 +598,24 @@ export function HoursEditor({
             )}
             <Button variant="outline" onClick={addDay} disabled={!newDay || Boolean(newDayProblem) || savingDay}>
               {savingDay ? <LoaderCircle className="animate-spin" aria-hidden /> : <Plus aria-hidden />}
-              Add
+              {common("actions.add")}
             </Button>
-            {newDayProblem && <p className="basis-full text-[0.8125rem] leading-5 text-destructive">{newDayProblem}</p>}
+            {newDayProblem && <p className="basis-full text-[0.8125rem] leading-5 text-destructive">{problemText(newDayProblem)}</p>}
           </div>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>How booking works</CardTitle>
-          <CardDescription>What happens when someone picks a time, and which times they are offered.</CardDescription>
+          <CardTitle>{t("rules.title")}</CardTitle>
+          <CardDescription>{t("rules.text")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">A new booking is</legend>
+            <legend className="text-sm font-medium">{t("rules.mode.legend")}</legend>
             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
-              {(
-                [
-                  {
-                    value: "instant",
-                    label: "Confirmed at once",
-                    hint: `The time is theirs straight away. A ${words.meeting} paid by card is charged when it is booked.`,
-                  },
-                  {
-                    value: "approval",
-                    label: "A request I approve",
-                    hint: "You confirm or decline each one. A card is only held until you confirm.",
-                  },
-                ] as const
-              ).map((option) => {
+              {(["instant", "approval"] as const).map((value) => {
+                const option = { value, label: t(`rules.mode.${value}.label`), hint: t(`rules.mode.${value}.hint`, { meeting }) }
                 const active = mode === option.value
                 return (
                   <label
@@ -608,45 +642,45 @@ export function HoursEditor({
 
           <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-1">
             <div className="space-y-2">
-              <Label htmlFor="rule-notice">Book at least</Label>
+              <Label htmlFor="rule-notice">{t("rules.notice.label")}</Label>
               <Select value={String(notice)} onValueChange={(value) => setNotice(Number(value))}>
                 <SelectTrigger id="rule-notice">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {withCurrent(NOTICE, notice, "minutes").map(([value, label]) => (
+                  {withCurrent(NOTICE, notice, "minutes").map(({ value, unit, count }) => (
                     <SelectItem key={value} value={String(value)}>
-                      {value === 0 ? label : `${label} ahead`}
+                      {t(`rules.notice.${unit}`, { count })}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="rule-horizon">And no further than</Label>
+              <Label htmlFor="rule-horizon">{t("rules.horizon.label")}</Label>
               <Select value={String(horizon)} onValueChange={(value) => setHorizon(Number(value))}>
                 <SelectTrigger id="rule-horizon">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {withCurrent(HORIZON, horizon, "days").map(([value, label]) => (
+                  {withCurrent(HORIZON, horizon, "days").map(({ value, unit, count }) => (
                     <SelectItem key={value} value={String(value)}>
-                      {label} ahead
+                      {t(`rules.horizon.${unit}`, { count })}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="rule-buffer">Between sessions</Label>
+              <Label htmlFor="rule-buffer">{t("rules.buffer.label")}</Label>
               <Select value={String(buffer)} onValueChange={(value) => setBuffer(Number(value))}>
                 <SelectTrigger id="rule-buffer">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {withCurrent(BUFFER, buffer, "minutes").map(([value, label]) => (
+                  {withCurrent(BUFFER, buffer, "minutes").map(({ value, unit, count }) => (
                     <SelectItem key={value} value={String(value)}>
-                      {label}
+                      {t(`rules.buffer.${unit}`, { count })}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -654,13 +688,13 @@ export function HoursEditor({
             </div>
           </div>
           <p className="-mt-2 text-[0.8125rem] leading-5 text-muted-foreground">
-            {capitalise(words.meeting)}s start on the half hour within your hours.
+            {t("rules.halfHour", { meeting })}
           </p>
 
           <div className="flex justify-end">
             <Button variant="outline" onClick={saveRules} disabled={savingRules}>
               {savingRules && <LoaderCircle className="animate-spin" aria-hidden />}
-              {savingRules ? "Saving…" : "Save"}
+              {savingRules ? common("actions.saving") : common("actions.save")}
             </Button>
           </div>
         </CardContent>

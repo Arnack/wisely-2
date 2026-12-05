@@ -1,1 +1,212 @@
-{}
+{
+  "types": {
+    "title": "What you offer",
+    "new": "{meeting, select, lesson {New lesson} other {New session}}",
+    "empty": {
+      "title": "{meeting, select, lesson {No lessons yet} other {No sessions yet}}",
+      "text": "Add the first one: a name, how long it runs and what it costs. {client, select, student {Students pick one before they pick a time.} other {Clients pick one before they pick a time.}}",
+      "add": "{meeting, select, lesson {Add a lesson} other {Add a session}}"
+    },
+    "row": {
+      "forNew": "{client, select, student {For new students} other {For new clients}}",
+      "off": "Off",
+      "needsPro": "Needs Pro",
+      "byCard": "{price} by card",
+      "paidDirectly": "{price}, paid directly",
+      "change": "Change {name}",
+      "offer": "Offer {name}"
+    },
+    "dialog": {
+      "titleNew": "{meeting, select, lesson {New lesson} other {New session}}",
+      "titleChange": "{meeting, select, lesson {Change this lesson} other {Change this session}}",
+      "text": "{client, select, student {Students see the name, the length and the price before they pick a time.} other {Clients see the name, the length and the price before they pick a time.}}",
+      "name": "Name",
+      "nameExample": "{field, select, languages {Conversation practice} tutoring {Conversation practice} other {Strategy session}}",
+      "length": "Length",
+      "price": "Price (USD)",
+      "priceByCardLimits": "By card: free (0) or at least {min}, and no more than {max}.",
+      "priceLimits": "A price from 0 to {max}.",
+      "priceFree": "Free: nobody is asked for a card.",
+      "priceWhole": "The price of the whole booking.",
+      "pay": {
+        "legend": "How it is paid",
+        "card": "By card, when booking",
+        "cardHint": "Through {brand}. Your share goes to your bank.",
+        "cardHintLater": "Starts once your payouts are set up.",
+        "direct": "Directly to me",
+        "directHint": "{client, select, student {You and your student settle it yourselves. No fee.} other {You and your client settle it yourselves. No fee.}}",
+        "untilPayouts": "Until then the price is shown and settled directly. <link>Set up payouts</link>"
+      },
+      "description": "What it is <optional>(optional)</optional>",
+      "trial": {
+        "label": "{client, select, student {A trial, for new students only} other {A trial, for new clients only}}",
+        "text": "Offered to someone once: for their first booking with you.",
+        "needsPro": "Part of the Pro plan. <link>See Pro</link>"
+      }
+    },
+    "remove": {
+      "title": "Remove “{name}”?",
+      "text": "Its link stops working. Bookings already made stay in your schedule. To pause it for a while, switch it off instead.",
+      "keep": "Keep it",
+      "removing": "Removing…"
+    },
+    "failed": {
+      "text": "Nothing changed. Try again in a moment.",
+      "copy": "Couldn’t copy the link",
+      "save": "{meeting, select, lesson {Couldn’t save this lesson} other {Couldn’t save this session}}",
+      "toggle": "Couldn’t change that",
+      "remove": "Couldn’t remove it"
+    }
+  },
+  "place": {
+    "title": "Where you meet, and how to reach you",
+    "text": "{client, select, student {Students see this once their booking is confirmed, never before.} other {Clients see this once their booking is confirmed, never before.}}",
+    "held": "{meeting, select, lesson {Lessons are held} other {Sessions are held}}",
+    "options": {
+      "room": {
+        "label": "{brand} room",
+        "hint": "A live video room built into the site. Nothing to install, no account needed to join."
+      },
+      "link": {
+        "label": "My own link",
+        "hint": "Zoom, Google Meet, Teams or anything else you already use."
+      }
+    },
+    "link": {
+      "label": "Your link",
+      "invalid": "Paste a link that starts with https://",
+      "help": "The same link is used for every booking. You can give a single booking a different one from your schedule."
+    },
+    "contact": {
+      "label": "How to reach you <optional>(optional)</optional>",
+      "placeholder": "Telegram @name, WhatsApp +…, or the email you answer fastest"
+    },
+    "pay": {
+      "label": "How to pay you directly <optional>(optional)</optional>",
+      "placeholder": "For lessons paid directly: bank transfer, PayPal, when to pay"
+    },
+    "checkLink": {
+      "title": "Check the link",
+      "text": "It has to start with https://"
+    },
+    "saved": {
+      "link": "New bookings are held on {place}.",
+      "room": "New bookings are held in the {brand} room."
+    },
+    "failed": {
+      "title": "Couldn’t save",
+      "text": "Nothing changed. Try again in a moment."
+    }
+  },
+  "availability": {
+    "meta": {
+      "title": "Availability"
+    },
+    "kicker": "Booking page",
+    "title": "Availability",
+    "text": "{client, select, student {When students can book you, and what happens when they do.} other {When clients can book you, and what happens when they do.}}"
+  },
+  "hours": {
+    "weekly": {
+      "title": "Weekly hours",
+      "text": "{client, select, student {When students can book you, the same every week.} other {When clients can book you, the same every week.}} <total>{hours} h a week.</total>",
+      "textNothing": "{client, select, student {When students can book you, the same every week.} other {When clients can book you, the same every week.}} <total>Nothing open yet.</total>",
+      "unsaved": "Unsaved changes",
+      "save": "Save hours",
+      "start": "These are a place to start from. Change them to suit you, then save: nothing is open until you do.",
+      "zone": "Your time zone",
+      "zoneText": "Your hours are in this zone. Everyone who books sees them in their own.",
+      "copyMonday": "Copy {monday} to {tuesday}–{friday}",
+      "view": {
+        "label": "View",
+        "grid": "Grid",
+        "list": "List"
+      },
+      "tooMany": "{max, plural, other {A week holds # separate stretches at most.}} Join some of them up before adding more."
+    },
+    "paint": {
+      "hint": "<lead>Drag over the week</lead> <rest>to mark the hours you work. Start on marked hours and the drag clears them.</rest>",
+      "open": "Open for booking",
+      "showPart": "Show {from} to {to}",
+      "showWhole": "Show the whole day",
+      "steps": "Half-hour steps. For exact minutes, use the list."
+    },
+    "list": {
+      "closed": "Closed",
+      "from": "{day}, from",
+      "until": "{day}, until",
+      "remove": "Remove these hours on {day}",
+      "add": "Add more hours on {day}"
+    },
+    "problem": {
+      "fiveMinutes": "Use times on the five minutes: {first}, {second}, {third}.",
+      "endFirst": "The end has to be after the start.",
+      "overlap": "These hours overlap.",
+      "missing": "Fill in both times."
+    },
+    "days": {
+      "title": "Days off and one-off hours",
+      "text": "A single day that differs from your weekly hours: a holiday, or a day with other hours.",
+      "closed": "Closed",
+      "range": "{from} to {to}",
+      "day": "Day",
+      "kind": {
+        "label": "That day I am",
+        "closed": "Closed",
+        "hours": "Open at other hours"
+      },
+      "from": "From",
+      "until": "Until"
+    },
+    "rules": {
+      "title": "How booking works",
+      "text": "What happens when someone picks a time, and which times they are offered.",
+      "mode": {
+        "legend": "A new booking is",
+        "instant": {
+          "label": "Confirmed at once",
+          "hint": "{meeting, select, lesson {The time is theirs straight away. A lesson paid by card is charged when it is booked.} other {The time is theirs straight away. A session paid by card is charged when it is booked.}}"
+        },
+        "approval": {
+          "label": "A request I approve",
+          "hint": "You confirm or decline each one. A card is only held until you confirm."
+        }
+      },
+      "notice": {
+        "label": "Book at least",
+        "none": "No notice",
+        "minutes": "{count, plural, other {# minutes ahead}}",
+        "hours": "{count, plural, one {# hour ahead} other {# hours ahead}}",
+        "days": "{count, plural, one {# day ahead} other {# days ahead}}",
+        "weeks": "{count, plural, one {# week ahead} other {# weeks ahead}}"
+      },
+      "horizon": {
+        "label": "And no further than",
+        "days": "{count, plural, other {# days ahead}}",
+        "weeks": "{count, plural, one {# week ahead} other {# weeks ahead}}",
+        "months": "{count, plural, one {# month ahead} other {# months ahead}}"
+      },
+      "buffer": {
+        "label": "Between sessions",
+        "none": "No gap",
+        "minutes": "{count, plural, other {# minutes}}"
+      },
+      "halfHour": "{meeting, select, lesson {Lessons start on the half hour within your hours.} other {Sessions start on the half hour within your hours.}}"
+    },
+    "toast": {
+      "check": "Check your hours",
+      "hoursFailed": "Couldn’t save your hours",
+      "hoursSaved": "Hours saved",
+      "hoursSavedText": "Your booking page shows open times from them, in {zone} time.",
+      "dayFailed": "Couldn’t save that day",
+      "rulesFailed": "Couldn’t save",
+      "nothingChanged": "Nothing changed. Try again in a moment."
+    }
+  },
+  "grid": {
+    "off": "Off",
+    "hours": "{hours} h",
+    "range": "{from} – {to}",
+    "cell": "{state, select, open {{day} {time}, open} other {{day} {time}, closed}}"
+  }
+}

@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { LoaderCircle } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
@@ -11,8 +12,9 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { BRAND } from "@/lib/brand"
-import { capitalise, fieldWords } from "@/lib/expert-field"
-import { callPlaceName, safeCallUrl, type CallPlace } from "@/lib/scheduling"
+import { fieldArgs } from "@/lib/expert-field"
+import { callPlaceText } from "@/lib/i18n-format"
+import { safeCallUrl, type CallPlace } from "@/lib/scheduling"
 import { cn } from "@/lib/utils"
 
 interface MeetingPlaceProps {
@@ -38,14 +40,16 @@ export function MeetingPlace({ expertId, field, initialPlace, initialLink, initi
   const supabase = createClient()
   const router = useRouter()
   const { toast } = useToast()
-  const words = fieldWords(field)
+  const t = useTranslations("offer.place")
+  const common = useTranslations("common")
+  const { meeting, client } = fieldArgs(field)
 
   const cleanLink = safeCallUrl(link)
   const linkInvalid = place === "link" && cleanLink === null
 
   const save = async () => {
     if (linkInvalid) {
-      toast({ title: "Check the link", description: "It has to start with https://", variant: "destructive" })
+      toast({ title: t("checkLink.title"), description: t("checkLink.text"), variant: "destructive" })
       return
     }
     setPending(true)
@@ -70,32 +74,33 @@ export function MeetingPlace({ expertId, field, initialPlace, initialLink, initi
       const { error: placeError } = await supabase.from("expert_profiles").update({ call_place: place }).eq("id", expertId)
       if (placeError) throw placeError
 
-      toast({ title: "Saved", description: `New bookings are held ${place === "link" ? `on ${callPlaceName(cleanLink)}` : `in the ${BRAND.name} room`}.` })
+      toast({
+        title: common("actions.saved"),
+        description: place === "link" ? t("saved.link", { place: callPlaceText(common, cleanLink) }) : t("saved.room", { brand: BRAND.name }),
+      })
       router.refresh()
     } catch (error) {
       console.error("Could not save the meeting place", error)
-      toast({ title: "Couldn't save", description: "Nothing changed. Try again in a moment.", variant: "destructive" })
+      toast({ title: t("failed.title"), description: t("failed.text"), variant: "destructive" })
     } finally {
       setPending(false)
     }
   }
 
   const options: { value: CallPlace; label: string; hint: string }[] = [
-    { value: "room", label: `${BRAND.name} room`, hint: "A live video room built into the site. Nothing to install, no account needed to join." },
-    { value: "link", label: "My own link", hint: "Zoom, Google Meet, Teams or anything else you already use." },
+    { value: "room", label: t("options.room.label", { brand: BRAND.name }), hint: t("options.room.hint") },
+    { value: "link", label: t("options.link.label"), hint: t("options.link.hint") },
   ]
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Where you meet, and how to reach you</CardTitle>
-        <CardDescription>
-          {capitalise(words.client)}s see this once their booking is confirmed, never before.
-        </CardDescription>
+        <CardTitle>{t("title")}</CardTitle>
+        <CardDescription>{t("text", { client })}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">{capitalise(words.meeting)}s are held</legend>
+          <legend className="text-sm font-medium">{t("held", { meeting })}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
             {options.map((option) => {
               const active = place === option.value
@@ -124,7 +129,7 @@ export function MeetingPlace({ expertId, field, initialPlace, initialLink, initi
 
         {place === "link" && (
           <div className="space-y-2">
-            <Label htmlFor="call-link">Your link</Label>
+            <Label htmlFor="call-link">{t("link.label")}</Label>
             <Input
               id="call-link"
               type="url"
@@ -139,9 +144,7 @@ export function MeetingPlace({ expertId, field, initialPlace, initialLink, initi
               id="call-link-help"
               className={cn("text-[0.8125rem] leading-5", linkInvalid ? "text-destructive" : "text-muted-foreground")}
             >
-              {linkInvalid
-                ? "Paste a link that starts with https://"
-                : "The same link is used for every booking. You can give a single booking a different one from your schedule."}
+              {linkInvalid ? t("link.invalid") : t("link.help")}
             </p>
           </div>
         )}
@@ -149,26 +152,30 @@ export function MeetingPlace({ expertId, field, initialPlace, initialLink, initi
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="contact-note">
-              How to reach you <span className="font-normal text-muted-foreground">(optional)</span>
+              {t.rich("contact.label", {
+                optional: (chunks) => <span className="font-normal text-muted-foreground">{chunks}</span>,
+              })}
             </Label>
             <Textarea
               id="contact-note"
               rows={3}
               maxLength={300}
-              placeholder="Telegram @name, WhatsApp +…, or the email you answer fastest"
+              placeholder={t("contact.placeholder")}
               value={contact}
               onChange={(e) => setContact(e.target.value)}
             />
           </div>
           <div className="space-y-2">
             <Label htmlFor="pay-note">
-              How to pay you directly <span className="font-normal text-muted-foreground">(optional)</span>
+              {t.rich("pay.label", {
+                optional: (chunks) => <span className="font-normal text-muted-foreground">{chunks}</span>,
+              })}
             </Label>
             <Textarea
               id="pay-note"
               rows={3}
               maxLength={500}
-              placeholder="For lessons paid directly: bank transfer, PayPal, when to pay"
+              placeholder={t("pay.placeholder")}
               value={pay}
               onChange={(e) => setPay(e.target.value)}
             />
@@ -178,7 +185,7 @@ export function MeetingPlace({ expertId, field, initialPlace, initialLink, initi
         <div className="flex justify-end">
           <Button variant="outline" onClick={save} disabled={pending}>
             {pending && <LoaderCircle className="animate-spin" aria-hidden />}
-            {pending ? "Saving…" : "Save"}
+            {pending ? common("actions.saving") : common("actions.save")}
           </Button>
         </div>
       </CardContent>
