@@ -1,7 +1,8 @@
 import { getOwnExpert, getViewer } from "@/lib/viewer"
 import { SiteHeader } from "@/components/site-header"
 import { LocaleProvider } from "@/components/locale-provider"
-import { DEFAULT_LOCALE, PAGE_NAMESPACES } from "@/lib/i18n"
+import { PAGE_NAMESPACES } from "@/lib/i18n"
+import { dashboardLocale } from "@/lib/i18n-server"
 import CustomerDashboard from "./(dashboard)/customer/dashboard/page"
 import ExpertDashboard from "./(dashboard)/expert/dashboard/page"
 import { MarketingPage } from "@/components/marketing-page"
@@ -31,7 +32,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   // English for now, like the other signed-in pages (see their layout): neither dashboard is translated yet.
   return (
-    <LocaleProvider locale={DEFAULT_LOCALE} fixed>
+    <LocaleProvider locale={await dashboardLocale()} fixed namespaces={PAGE_NAMESPACES.dashboard}>
       <div className="min-h-screen">
         <SiteHeader />
         <main className="container pb-28 pt-6 md:pb-16 md:pt-10">

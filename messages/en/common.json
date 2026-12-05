@@ -28,6 +28,50 @@
     "copyLink": "Copy link",
     "copied": "Copied",
     "copyFailed": "Couldn’t copy the link",
-    "copyByHand": "Select it and copy it by hand."
+    "copyByHand": "Select it and copy it by hand.",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "done": "Done",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "remove": "Remove",
+    "open": "Open"
+  },
+  "field": {
+    "languages": {
+      "label": "Language tutoring",
+      "short": "Languages",
+      "hint": "You teach a language."
+    },
+    "tutoring": {
+      "label": "Tutoring in another subject",
+      "short": "Tutoring",
+      "hint": "Maths, sciences, music, exam preparation."
+    },
+    "coaching": {
+      "label": "Coaching or mentoring",
+      "short": "Coaching",
+      "hint": "Careers, skills, habits, sport."
+    },
+    "consulting": {
+      "label": "Consulting",
+      "short": "Consulting",
+      "hint": "IT, business, design, law, money."
+    },
+    "other": {
+      "label": "Something else",
+      "short": "Other",
+      "hint": "Anything people book your time for."
+    }
+  },
+  "level": {
+    "native": "Native",
+    "c2": "C2, proficient",
+    "c1": "C1, advanced",
+    "b2": "B2, upper intermediate",
+    "b1": "B1, intermediate",
+    "a2": "A2, elementary",
+    "a1": "A1, beginner"
   }
 }

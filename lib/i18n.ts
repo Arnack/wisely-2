@@ -62,7 +62,35 @@ export const LOCALE_NAMES: Record<AppLocale, string> = {
 export const ENABLED_LOCALES: readonly AppLocale[] = LOCALES
 
 /** The files of messages each language has. */
-export const NAMESPACES = ["common", "booking", "guest", "lobby", "call", "board", "exercise", "homework", "site", "landing", "hero", "auth", "email"] as const
+export const NAMESPACES = [
+  "common",
+  // what a student uses
+  "booking",
+  "guest",
+  "lobby",
+  "call",
+  "board",
+  "exercise",
+  "homework",
+  // the site's front
+  "site",
+  "landing",
+  "hero",
+  "auth",
+  "email",
+  // what an expert works in
+  "nav",
+  "schedule",
+  "card",
+  "offer",
+  "clients",
+  "builder",
+  "profile",
+  "setup",
+  "money",
+  // the public directory of experts
+  "directory",
+] as const
 export type Namespace = (typeof NAMESPACES)[number]
 
 /**
@@ -74,6 +102,28 @@ export type Namespace = (typeof NAMESPACES)[number]
 export const PAGE_NAMESPACES = {
   /** What a student uses: booking, the booking's own page, the room, exercises. Also the signed-in pages, which show the same pieces. */
   app: ["common", "booking", "guest", "lobby", "call", "board", "exercise", "homework"],
+  /** The signed-in pages: the schedule, clients, set-up and the rest of what an expert works in, and a student's own list. */
+  dashboard: [
+    "common",
+    "booking",
+    "guest",
+    "lobby",
+    "call",
+    "board",
+    "exercise",
+    "homework",
+    "nav",
+    "schedule",
+    "card",
+    "offer",
+    "clients",
+    "builder",
+    "profile",
+    "setup",
+    "money",
+  ],
+  /** The public directory of experts (/experts). */
+  directory: ["common", "site", "directory"],
   /** The landing page. */
   landing: ["common", "site", "landing", "hero"],
   /** Signing in and signing up. */

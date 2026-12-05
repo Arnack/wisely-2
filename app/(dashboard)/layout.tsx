@@ -2,7 +2,8 @@ import type React from "react"
 import { redirect } from "next/navigation"
 import { LocaleProvider } from "@/components/locale-provider"
 import { SiteHeader } from "@/components/site-header"
-import { DEFAULT_LOCALE } from "@/lib/i18n"
+import { PAGE_NAMESPACES } from "@/lib/i18n"
+import { dashboardLocale } from "@/lib/i18n-server"
 import { getViewer } from "@/lib/viewer"
 
 export default async function DashboardLayout({
@@ -21,7 +22,7 @@ export default async function DashboardLayout({
   // language and half in another is worse than either. The two that are
   // translated, the call room and the homework page, set their own language.
   return (
-    <LocaleProvider locale={DEFAULT_LOCALE} fixed>
+    <LocaleProvider locale={await dashboardLocale()} fixed namespaces={PAGE_NAMESPACES.dashboard}>
       <div className="min-h-screen">
         <SiteHeader />
         {/* Bottom padding clears the mobile tab bar. */}

@@ -43,12 +43,11 @@ function bracketed(messages: Catalogue): Catalogue {
  */
 export default getRequestConfig(async ({ locale: asked }) => {
   let locale: AppLocale | null = isLocale(asked) ? asked : null
-  let marked = false
-  if (!locale) {
-    const saved = (await cookies()).get(LOCALE_COOKIE)?.value
-    marked = process.env.NODE_ENV === "development" && saved === "xx"
-    locale = isLocale(saved) ? saved : marked ? DEFAULT_LOCALE : pickLocale((await headers()).get("accept-language"))
-  }
+  const development = process.env.NODE_ENV === "development"
+  // In production a tree asked for by name never reads the request: its pages can stay static.
+  const saved = !locale || development ? (await cookies()).get(LOCALE_COOKIE)?.value : undefined
+  const marked = development && saved === "xx"
+  if (!locale) locale = isLocale(saved) ? saved : marked ? DEFAULT_LOCALE : pickLocale((await headers()).get("accept-language"))
 
   const english = await load(DEFAULT_LOCALE)
   const messages = locale === DEFAULT_LOCALE ? english : over(english, await load(locale))
