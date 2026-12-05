@@ -45,13 +45,13 @@ export async function POST(request: Request) {
   const callUrl = rawLink ? safeCallUrl(rawLink) : null
 
   if (!starts || (!clientId && !name) || (!serviceId && (!title || !minutes))) {
-    return NextResponse.json({ error: "invalid", detail: "Say who it is for, what it is and when." }, { status: 400 })
+    return NextResponse.json({ error: "missing", detail: "Say who it is for, what it is and when." }, { status: 400 })
   }
   if (price !== null && (!Number.isInteger(price) || price < 0 || price > 100_000)) {
-    return NextResponse.json({ error: "invalid", detail: "A price is between nothing and $1,000." }, { status: 400 })
+    return NextResponse.json({ error: "price", detail: "A price is between nothing and $1,000." }, { status: 400 })
   }
   if (rawLink && !callUrl) {
-    return NextResponse.json({ error: "invalid", detail: "A call link starts with https://" }, { status: 400 })
+    return NextResponse.json({ error: "link", detail: "A call link starts with https://" }, { status: 400 })
   }
 
   const server = bookingServer()

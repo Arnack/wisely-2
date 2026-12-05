@@ -38,7 +38,7 @@ export async function POST(request: Request) {
   const homework = text(body?.homework, NOTES_LIMITS.homework)
   const send = body?.send === true
   if (!appointmentId || notes === null || words === null || homework === null) {
-    return NextResponse.json({ error: "invalid", detail: "That is longer than the notes can hold." }, { status: 400 })
+    return NextResponse.json({ error: "too-long", detail: "That is longer than the notes can hold." }, { status: 400 })
   }
 
   // Was it sent already? An email goes once, the first time.
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
       )
     }
     if (error.code === "23514") {
-      return NextResponse.json({ error: "invalid", detail: "That is longer than the notes can hold." }, { status: 400 })
+      return NextResponse.json({ error: "too-long", detail: "That is longer than the notes can hold." }, { status: 400 })
     }
     console.error("[notes] could not save", error)
     return NextResponse.json({ error: "failed" }, { status: 500 })

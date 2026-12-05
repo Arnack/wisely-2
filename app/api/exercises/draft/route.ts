@@ -45,7 +45,7 @@ export async function POST(request: Request) {
   const level = (DRAFT_LEVELS as readonly string[]).includes(body?.level) ? (body.level as string) : null
   const count = (DRAFT_COUNTS as readonly number[]).includes(body?.count) ? (body.count as number) : null
   if (!kind || !topic || !language || material === null || !level || !count) {
-    return NextResponse.json({ error: "invalid", detail: "Say what the exercise is about." }, { status: 400 })
+    return NextResponse.json({ error: "topic", detail: "Say what the exercise is about." }, { status: 400 })
   }
 
   // One of the month's drafts is taken first, so that asking twice at once cannot go past the cap.
@@ -53,7 +53,9 @@ export async function POST(request: Request) {
   if (claim.error) {
     const code = claim.error.code
     if (code === "PRO01") return NextResponse.json({ error: "pro", detail: "Exercises are part of Pro." }, { status: 402 })
-    if (code === "LIM01" || code === "LIM02") return NextResponse.json({ error: "limit", detail: claim.error.message }, { status: 429 })
+    // The browser words these itself in other languages: "limit-month" is the month's allowance, "limit-pace" is asking again too soon.
+    if (code === "LIM01" || code === "LIM02")
+      return NextResponse.json({ error: code === "LIM01" ? "limit-month" : "limit-pace", detail: claim.error.message }, { status: 429 })
     if (code === "42501") return NextResponse.json({ error: "forbidden" }, { status: 403 })
     console.error("[drafts] could not take a draft", code)
     return NextResponse.json({ error: "failed" }, { status: 500 })

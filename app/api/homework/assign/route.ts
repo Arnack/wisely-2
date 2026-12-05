@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   const appointmentId = isUuid(body?.appointmentId) ? (body.appointmentId as string) : null
   const exerciseIds = Array.isArray(body?.exerciseIds) && body.exerciseIds.length >= 1 && body.exerciseIds.length <= 10 && body.exerciseIds.every(isUuid) ? (body.exerciseIds as string[]) : null
   if (!appointmentId || !exerciseIds) {
-    return NextResponse.json({ error: "invalid", detail: "Choose one to ten exercises." }, { status: 400 })
+    return NextResponse.json({ error: "count", detail: "Choose one to ten exercises." }, { status: 400 })
   }
 
   const { data, error } = await supabase.rpc("homework_assign", { p_appointment_id: appointmentId, p_exercise_ids: exerciseIds })
