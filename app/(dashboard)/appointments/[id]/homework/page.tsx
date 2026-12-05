@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { HomeworkSheet } from "@/components/homework-sheet"
+import { LocaleProvider } from "@/components/locale-provider"
 import { bookingServer } from "@/lib/bookings-server"
 import { isUuid } from "@/lib/bookings-http"
 import { fieldArgs } from "@/lib/expert-field"
@@ -33,13 +34,16 @@ export default async function AppointmentHomeworkPage({ params }: { params: Prom
   const { data: booking } = await supabase.from("appointments").select("expert_profiles(field, users(full_name))").eq("id", id).maybeSingle()
   const expert = booking?.expert_profiles as { field?: string; users?: { full_name?: string } | null } | null | undefined
 
+  // This page is translated, unlike the signed-in pages around it: it is in the student's own language.
   return (
-    <HomeworkSheet
-      initial={items}
-      access={{ appointmentId: id }}
-      from={firstName(expert?.users?.full_name ?? "")}
-      pro={fieldArgs(expert?.field).pro}
-      backHref="/appointments"
-    />
+    <LocaleProvider locale={await appLocale()}>
+      <HomeworkSheet
+        initial={items}
+        access={{ appointmentId: id }}
+        from={firstName(expert?.users?.full_name ?? "")}
+        pro={fieldArgs(expert?.field).pro}
+        backHref="/appointments"
+      />
+    </LocaleProvider>
   )
 }

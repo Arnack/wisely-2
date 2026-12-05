@@ -3,6 +3,7 @@ import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { createClient } from "@/lib/supabase/server"
 import { getViewer } from "@/lib/viewer"
+import { LocaleProvider } from "@/components/locale-provider"
 import { VideoCall } from "@/components/video-call"
 import { SESSION_NOTES_NEED_PRO, WHITEBOARD_NEEDS_PRO } from "@/lib/billing"
 import { fieldArgs, fieldWords } from "@/lib/expert-field"
@@ -63,15 +64,17 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
       ? await supabase.from("expert_profiles").select("subscription_type").eq("user_id", user.id).maybeSingle()
       : { data: null }
     return (
-      <VideoCall
-        roomName={roomName}
-        userId={user.id}
-        userName={userProfile.full_name}
-        userEmail={userProfile.email}
-        returnTo="/call-demo"
-        canOpenBoard
-        canRunExercises={ownPage?.subscription_type === "premium"}
-      />
+      <LocaleProvider locale={await appLocale()} fixed={isExpert}>
+        <VideoCall
+          roomName={roomName}
+          userId={user.id}
+          userName={userProfile.full_name}
+          userEmail={userProfile.email}
+          returnTo="/call-demo"
+          canOpenBoard
+          canRunExercises={ownPage?.subscription_type === "premium"}
+        />
+      </LocaleProvider>
     )
   }
 
@@ -136,33 +139,35 @@ export default async function CallPage({ params, searchParams }: CallPageProps) 
     : appointment.clients?.name
 
   return (
-    <VideoCall
-      roomName={roomName}
-      channelKey={appointment.room_key}
-      userId={user.id}
-      userName={userProfile.full_name}
-      userEmail={userProfile.email}
-      peerName={peerName}
-      returnTo={isBookedExpert ? "/" : "/appointments"}
-      canOpenBoard={isBookedExpert && (!WHITEBOARD_NEEDS_PRO || appointment.expert_profiles?.subscription_type === "premium")}
-      // Strictly Pro. The list itself is handed out by the database, which checks the plan again.
-      canRunExercises={isBookedExpert && appointment.expert_profiles?.subscription_type === "premium"}
-      homeworkFor={isBookedExpert && appointment.expert_profiles?.subscription_type === "premium" ? appointment.id : null}
-      notesFor={
-        isBookedExpert && (!SESSION_NOTES_NEED_PRO || appointment.expert_profiles?.subscription_type === "premium")
-          ? {
-              appointmentId: appointment.id,
-              clientName: firstName(appointment.clients?.name) || t("yourClient", fieldArgs(appointment.expert_profiles?.field)),
-              meeting: words.meeting,
-            }
-          : null
-      }
-      appointment={{
-        id: appointment.id,
-        title: appointment.title,
-        scheduledAt: appointment.scheduled_at,
-        durationMinutes: appointment.duration_minutes || 60,
-      }}
-    />
+    <LocaleProvider locale={await appLocale()} fixed={isBookedExpert}>
+      <VideoCall
+        roomName={roomName}
+        channelKey={appointment.room_key}
+        userId={user.id}
+        userName={userProfile.full_name}
+        userEmail={userProfile.email}
+        peerName={peerName}
+        returnTo={isBookedExpert ? "/" : "/appointments"}
+        canOpenBoard={isBookedExpert && (!WHITEBOARD_NEEDS_PRO || appointment.expert_profiles?.subscription_type === "premium")}
+        // Strictly Pro. The list itself is handed out by the database, which checks the plan again.
+        canRunExercises={isBookedExpert && appointment.expert_profiles?.subscription_type === "premium"}
+        homeworkFor={isBookedExpert && appointment.expert_profiles?.subscription_type === "premium" ? appointment.id : null}
+        notesFor={
+          isBookedExpert && (!SESSION_NOTES_NEED_PRO || appointment.expert_profiles?.subscription_type === "premium")
+            ? {
+                appointmentId: appointment.id,
+                clientName: firstName(appointment.clients?.name) || t("yourClient", fieldArgs(appointment.expert_profiles?.field)),
+                meeting: words.meeting,
+              }
+            : null
+        }
+        appointment={{
+          id: appointment.id,
+          title: appointment.title,
+          scheduledAt: appointment.scheduled_at,
+          durationMinutes: appointment.duration_minutes || 60,
+        }}
+      />
+    </LocaleProvider>
   )
 }

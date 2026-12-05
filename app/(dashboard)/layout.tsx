@@ -2,8 +2,8 @@ import type React from "react"
 import { redirect } from "next/navigation"
 import { LocaleProvider } from "@/components/locale-provider"
 import { SiteHeader } from "@/components/site-header"
-import { appLocale } from "@/lib/i18n-server"
-import { getOwnExpert, getViewer } from "@/lib/viewer"
+import { DEFAULT_LOCALE } from "@/lib/i18n"
+import { getViewer } from "@/lib/viewer"
 
 export default async function DashboardLayout({
   children,
@@ -16,15 +16,14 @@ export default async function DashboardLayout({
     redirect("/login")
   }
 
-  // English for someone with a booking page of their own, until their side is translated; a student's own language otherwise.
-  const locale = await appLocale()
-  const expert = Boolean(await getOwnExpert())
-
+  // The pages in here (schedule, clients, a student's list of bookings) are not
+  // translated yet, so they are English for everyone: a page half in one
+  // language and half in another is worse than either. The two that are
+  // translated, the call room and the homework page, set their own language.
   return (
-    <LocaleProvider locale={locale} fixed={expert}>
+    <LocaleProvider locale={DEFAULT_LOCALE} fixed>
       <div className="min-h-screen">
-        {/* The switch is for those whose pages are translated: not yet for someone with a booking page. */}
-        <SiteHeader localeSwitch={!expert} />
+        <SiteHeader />
         {/* Bottom padding clears the mobile tab bar. */}
         <main className="container pb-28 pt-6 md:pb-16 md:pt-10">{children}</main>
       </div>

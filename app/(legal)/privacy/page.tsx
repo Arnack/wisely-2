@@ -53,8 +53,9 @@ export default function PrivacyPage() {
             email address and the time.
           </li>
           <li>
-            <strong>On your device.</strong> A cookie that keeps you signed in, and your choice of light or dark
-            theme. There are no advertising or analytics trackers.
+            <strong>On your device.</strong> A cookie that keeps you signed in, your choice of light or dark
+            theme, and, if you pick a language with the switch, a cookie that remembers it. There are no advertising
+            or analytics trackers.
           </li>
         </ul>
       </LegalSection>

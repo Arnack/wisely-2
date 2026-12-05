@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { ArrowLeft, Check, LoaderCircle } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -15,6 +15,7 @@ type Access = { token: string } | { appointmentId: string }
 
 function HomeworkCard({ initial, number, access, onChanged }: { initial: StudentHomework; number: number; access: Access; onChanged: (item: StudentHomework) => void }) {
   const t = useTranslations("homework")
+  const locale = useLocale()
   const [item, setItem] = useState(initial)
   const [answers, setAnswers] = useState<(Answer | null)[]>(initial.answers)
   const [marks, setMarks] = useState<(Mark | null)[]>(initial.marks)
@@ -57,7 +58,8 @@ function HomeworkCard({ initial, number, access, onChanged }: { initial: Student
       })
       const body = await response.json().catch(() => null)
       if (!response.ok || !body?.homework) {
-        setProblem(typeof body?.detail === "string" ? body.detail : t("card.status.failed"))
+        // What the server says is in English; in another language the translated line is clearer than that.
+        setProblem(locale === "en" && typeof body?.detail === "string" ? body.detail : t("card.status.failed"))
         return
       }
       const next = body.homework as StudentHomework
