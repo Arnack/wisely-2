@@ -7,7 +7,7 @@ import { bookingByToken, bookingServer, confirmHold, sentNotesByToken } from "@/
 import { isBookingToken } from "@/lib/bookings-http"
 import { emailConfigured, rememberClientLocale } from "@/lib/email"
 import { homeworkProgress } from "@/lib/homework-server"
-import { googleCalendarUrl } from "@/lib/ics"
+import { calendarWords, googleCalendarUrl } from "@/lib/ics"
 import { publicOrigin } from "@/lib/site"
 import { getStripe } from "@/lib/stripe"
 import { createClient } from "@/lib/supabase/server"
@@ -64,6 +64,9 @@ export default async function BookingLinkPage({ params, searchParams }: Props) {
   }
 
   const confirmed = view.status === "approved"
+  // The calendar event is worded in the visitor's language, like the page.
+  const [guest, common] = await Promise.all([getTranslations("guest"), getTranslations("common")])
+  const bookingUrl = `${publicOrigin()}/b/${token}`
   const data: GuestBookingData = {
     token,
     status: view.status,
@@ -90,7 +93,7 @@ export default async function BookingLinkPage({ params, searchParams }: Props) {
     },
     clientName: view.client.name,
     payUrl,
-    googleUrl: googleCalendarUrl(view, `${publicOrigin()}/b/${token}`),
+    googleUrl: googleCalendarUrl(view, bookingUrl, calendarWords(guest, common, view, bookingUrl)),
     account:
       view.user_id === null
         ? user

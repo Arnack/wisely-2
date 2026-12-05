@@ -57,7 +57,12 @@
   },
   "calendar": {
     "add": "Add to calendar",
-    "google": "Google Calendar"
+    "google": "Google Calendar",
+    "event": {
+      "summary": "{what} with {name}",
+      "meeting": "{meeting, select, lesson {Lesson} other {Session}}",
+      "details": "Join, change or cancel: {url}"
+    }
   },
   "account": {
     "claimText": "Keep this booking with the rest of your account.",

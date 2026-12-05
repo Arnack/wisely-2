@@ -1,8 +1,35 @@
 import type { BookingView } from "@/lib/booking-db"
 import { BRAND } from "@/lib/brand"
-import { capitalise, fieldWords } from "@/lib/expert-field"
+import { fieldArgs } from "@/lib/expert-field"
 
 /** Calendar files and links for a booking, so it can sit in the calendar a person already uses. */
+
+/** What the event says, in the language of the person who adds it to their calendar. */
+export interface CalendarWords {
+  /** "Conversation practice with Anna" */
+  summary: string
+  /** "Join, change or cancel: https://…" */
+  details: string
+}
+
+// The typed translators only accept keys that exist; here they are asked by plain name.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Words = (key: any, values?: any) => string
+
+/**
+ * The event's words for the person who booked. `guest` and `common` are the
+ * translators of those two files of messages, in that person's language.
+ */
+export function calendarWords(guest: Words, common: Words, view: BookingView, url: string): CalendarWords {
+  const field = fieldArgs(view.expert.field)
+  return {
+    summary: guest("calendar.event.summary", {
+      what: view.service?.name ?? guest("calendar.event.meeting", field),
+      name: view.expert.name || common("pro.your", field),
+    }),
+    details: guest("calendar.event.details", { url }),
+  }
+}
 
 /** 2026-12-24T09:00:00.000Z -> 20261224T090000Z */
 function stamp(iso: string | Date): string {
@@ -23,14 +50,8 @@ function fold(line: string): string {
   return parts.join("\r\n ")
 }
 
-function summary(view: BookingView, side: "client" | "expert"): string {
-  const words = fieldWords(view.expert.field)
-  const what = view.service?.name ?? capitalise(words.meeting)
-  return side === "client" ? `${what} with ${view.expert.name || `your ${words.pro}`}` : `${what}: ${view.client.name}`
-}
-
 /** A one-event calendar file. `url` is the page the person manages or joins the booking from. */
-export function bookingIcs(view: BookingView, url: string, side: "client" | "expert" = "client"): string {
+export function bookingIcs(view: BookingView, url: string, words: CalendarWords): string {
   const status = view.status === "cancelled" || view.status === "declined" ? "CANCELLED" : view.status === "pending" ? "TENTATIVE" : "CONFIRMED"
   const where = view.status === "approved" && view.external_call_url ? view.external_call_url : url
   const lines = [
@@ -44,8 +65,8 @@ export function bookingIcs(view: BookingView, url: string, side: "client" | "exp
     `DTSTAMP:${stamp(new Date())}`,
     `DTSTART:${stamp(view.scheduled_at)}`,
     `DTEND:${stamp(view.ends_at)}`,
-    `SUMMARY:${escapeText(summary(view, side))}`,
-    `DESCRIPTION:${escapeText(`Join, change or cancel: ${url}`)}`,
+    `SUMMARY:${escapeText(words.summary)}`,
+    `DESCRIPTION:${escapeText(words.details)}`,
     `LOCATION:${escapeText(where)}`,
     `URL:${url}`,
     `STATUS:${status}`,
@@ -56,12 +77,12 @@ export function bookingIcs(view: BookingView, url: string, side: "client" | "exp
 }
 
 /** A link that opens Google Calendar with the booking filled in. */
-export function googleCalendarUrl(view: BookingView, url: string, side: "client" | "expert" = "client"): string {
+export function googleCalendarUrl(view: BookingView, url: string, words: CalendarWords): string {
   const params = new URLSearchParams({
     action: "TEMPLATE",
-    text: summary(view, side),
+    text: words.summary,
     dates: `${stamp(view.scheduled_at)}/${stamp(view.ends_at)}`,
-    details: `Join, change or cancel: ${url}`,
+    details: words.details,
     location: view.status === "approved" && view.external_call_url ? view.external_call_url : url,
   })
   return `https://calendar.google.com/calendar/render?${params.toString()}`
