@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "title": "Llamada"
+  },
+  "testCall": "Llamada de prueba",
+  "yourClient": "{client, select, student {tu estudiante} other {tu cliente}}",
+  "leaving": "Saliendo de la llamada…",
+  "tapToStart": "Toca para iniciar el video y el sonido",
+  "toast": {
+    "boardOpenedBy": "{name} abrió la pizarra",
+    "boardOpened": "La otra persona abrió la pizarra",
+    "exerciseOpenedBy": "{name} abrió un ejercicio",
+    "exerciseOpened": "La otra persona abrió un ejercicio",
+    "completedTitle": "Sesión completada",
+    "completedDescription": "Pasó a tu historial.",
+    "notesSavedTitle": "Tus notas se guardaron, pero no se enviaron",
+    "notesSavedDescription": "Envíalas desde la tarjeta de esta sesión cuando quieras.",
+    "linkCopiedTitle": "Enlace copiado",
+    "linkCopiedDescription": "Ábrelo en otro navegador o en otro dispositivo.",
+    "linkNotCopied": "No se pudo copiar el enlace"
+  },
+  "stage": {
+    "label": "Llamada",
+    "choose": "Qué se muestra en pantalla",
+    "video": "Video",
+    "board": "Pizarra",
+    "exercise": "Ejercicio",
+    "timeConnected": "Tiempo de conexión"
+  },
+  "tile": {
+    "waiting": "Aún no llegó",
+    "connecting": "Conectando…",
+    "failed": "No se pudo conectar",
+    "cameraOff": "Cámara apagada"
+  },
+  "waiting": {
+    "titleNamed": "Esperando a que {name} entre",
+    "title": "Esperando a la otra persona",
+    "hint": "La llamada empieza en cuanto llegue.",
+    "hintTest": "Abre este enlace en otro lugar para conectarte."
+  },
+  "connecting": {
+    "titleNamed": "Conectando con {name}…",
+    "title": "Conectando con la otra persona…"
+  },
+  "failed": {
+    "title": "No se pudo conectar",
+    "description": "La llamada va directamente entre tú y la otra persona, y una de las redes lo está bloqueando. Inténtalo de nuevo o cambia a otra red, como los datos móviles."
+  },
+  "them": {
+    "cameraOffNamed": "{name} tiene la cámara apagada",
+    "cameraOff": "Su cámara está apagada",
+    "mutedNamed": "{name} tiene el micrófono silenciado",
+    "muted": "Micrófono silenciado"
+  },
+  "you": {
+    "muted": "Tu micrófono está silenciado",
+    "sharing": "Compartiendo tu pantalla"
+  },
+  "trouble": {
+    "reconnecting": "Se cortó la conexión. Reconectando…",
+    "server": "Conectando con el servidor…"
+  },
+  "notes": {
+    "label": "Notas",
+    "title": "Notas para {name}",
+    "open": "Abrir notas",
+    "close": "Cerrar notas"
+  },
+  "chat": {
+    "title": "Chat",
+    "open": "Abrir chat",
+    "openUnread": "{count, plural, one {Abrir chat, # nuevo} other {Abrir chat, # nuevos}}",
+    "close": "Cerrar chat",
+    "empty": "Los mensajes van directo a la otra persona y no se guardan.",
+    "notReady": "El chat se abre cuando se establezca la conexión.",
+    "message": "Mensaje",
+    "placeholder": "Escribe un mensaje",
+    "placeholderNotReady": "Aún sin conexión",
+    "send": "Enviar mensaje"
+  },
+  "controls": {
+    "mute": "Silenciar micrófono",
+    "unmute": "Activar micrófono",
+    "cameraOff": "Apagar cámara",
+    "cameraOn": "Encender cámara",
+    "share": "Compartir pantalla",
+    "stopSharing": "Dejar de compartir pantalla",
+    "leave": "Salir"
+  }
+}

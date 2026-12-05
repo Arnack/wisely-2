@@ -1,0 +1,80 @@
+{
+  "mark": {
+    "right": "正确",
+    "wrong": "错误"
+  },
+  "player": {
+    "notAnswered": "尚未作答",
+    "gap": "第 {number} 空",
+    "gapChoose": "第 {number} 空：选 {count} 项",
+    "choose": "选 {count} 项",
+    "matchFor": "与“{item}”配对的一项",
+    "order": {
+      "empty": "这里还没有内容",
+      "hintWords": "按顺序点按单词，或把它们拖到这里",
+      "hintLines": "按顺序点按各行，或把它们拖到这里",
+      "answer": "答案："
+    },
+    "groups": {
+      "allSorted": "已全部分好类。",
+      "putHere": "把“{word}”放到这里"
+    },
+    "dragInstructions": "按 Enter 键拿起这个单词，然后在要放置的位置再按一次 Enter 键。"
+  },
+  "progress": {
+    "label": "共 {total} 项，答对 {right} 项",
+    "labelWithWrong": "共 {total} 项，答对 {right} 项，答错 {wrong} 项"
+  },
+  "intro": {
+    "videoTitle": "本练习的视频"
+  },
+  "live": {
+    "none": "目前没有正在进行的练习。",
+    "exercise": "练习",
+    "exerciseOf": "练习 {number}（共 {total} 个）",
+    "previous": "上一个练习",
+    "next": "下一个",
+    "end": "关闭练习",
+    "tooLarge": "这个练习太大，无法在通话中显示，所以{name}没有收到。请缩短它，或拆成两个。",
+    "tooLargeNoName": "这个练习太大，无法在通话中显示，所以对方没有收到。请缩短它，或拆成两个。",
+    "peerOld": "{name}是在练习功能上线之前打开这次通话的。请让对方刷新页面，练习就会出现。",
+    "peerOldNoName": "对方是在练习功能上线之前打开这次通话的。请让对方刷新页面，练习就会出现。",
+    "view": {
+      "label": "当前查看的内容",
+      "key": "标准答案",
+      "answers": "{name}的作答",
+      "answersNoName": "对方的作答"
+    },
+    "clear": "清空作答",
+    "reveal": "显示答案",
+    "revealed": "答案已显示",
+    "homework": {
+      "give": "布置为作业",
+      "given": "已布置为作业",
+      "failed": "布置失败，请重试"
+    },
+    "status": {
+      "alone": "通话中还没有其他人。对方加入后就会看到这个练习。",
+      "shown": "{name}现在能看到正确答案了。",
+      "shownNoName": "对方现在能看到正确答案了。",
+      "showing": "{name}的屏幕上正在显示这个练习。标准答案只有你能看到。",
+      "showingNoName": "对方的屏幕上正在显示这个练习。标准答案只有你能看到。",
+      "studentShown": "这些是正确答案。",
+      "studentMarked": "每答一处，都会立即判定对错。"
+    },
+    "picker": {
+      "proTitle": "练习是 Pro 的功能",
+      "proBody": "你的套餐已变更。练习库会保留，重新开通 Pro 后即可继续使用。",
+      "failedTitle": "无法打开你的练习",
+      "loading": "正在打开你的练习…",
+      "emptyTitle": "还没有练习",
+      "emptyBody": "请在通话前到“练习”页面编写。之后就可以在这里展示，可以逐个展示，也可以按课程整组展示。",
+      "title": "展示练习",
+      "intro": "练习会显示在{name}的屏幕上，对方每答一处你都能看到。",
+      "introNoName": "练习会显示在对方的屏幕上，对方每答一处你都能看到。",
+      "noLesson": "未归入课程",
+      "allExercises": "全部练习",
+      "startLesson": "开始课程"
+    }
+  }
+}

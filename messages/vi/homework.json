@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "title": "Bài tập"
+  },
+  "sheet": {
+    "back": "Lịch hẹn của bạn",
+    "title": "Bài tập từ {name}",
+    "titleNoName": "{pro, select, tutor {Bài tập từ gia sư của bạn} coach {Bài tập từ huấn luyện viên của bạn} consultant {Bài tập từ chuyên gia tư vấn của bạn} other {Bài tập từ chuyên gia của bạn}}",
+    "allDone": "Đã làm xong hết. {name} sẽ thấy bạn làm bài thế nào.",
+    "allDoneNoName": "{pro, select, tutor {Đã làm xong hết. Gia sư của bạn sẽ thấy bạn làm bài thế nào.} coach {Đã làm xong hết. Huấn luyện viên của bạn sẽ thấy bạn làm bài thế nào.} consultant {Đã làm xong hết. Chuyên gia tư vấn của bạn sẽ thấy bạn làm bài thế nào.} other {Đã làm xong hết. Chuyên gia của bạn sẽ thấy bạn làm bài thế nào.}}",
+    "someDone": "Đã xong {done} trên {total} bài. {name} sẽ thấy bạn làm bài thế nào.",
+    "someDoneNoName": "{pro, select, tutor {Đã xong {done} trên {total} bài. Gia sư của bạn sẽ thấy bạn làm bài thế nào.} coach {Đã xong {done} trên {total} bài. Huấn luyện viên của bạn sẽ thấy bạn làm bài thế nào.} consultant {Đã xong {done} trên {total} bài. Chuyên gia tư vấn của bạn sẽ thấy bạn làm bài thế nào.} other {Đã xong {done} trên {total} bài. Chuyên gia của bạn sẽ thấy bạn làm bài thế nào.}}"
+  },
+  "card": {
+    "number": "Bài tập {number}",
+    "perfect": "Đúng hết",
+    "finished": "Đã xong · {score} trên {total}",
+    "triesLeft": "{count, plural, other {Còn # lần thử}}",
+    "check": {
+      "first": "Kiểm tra câu trả lời",
+      "again": "Kiểm tra lại",
+      "pending": "Đang kiểm tra…"
+    },
+    "status": {
+      "failed": "Chưa gửi được. Hãy thử lại sau giây lát.",
+      "perfectFirst": "Đúng hết ngay lần thử đầu tiên.",
+      "perfectLater": "Đúng hết ở lần thử thứ {tries}.",
+      "lastTry": "Đó là lần thử cuối cùng. Đáp án đúng đã được hiển thị.",
+      "start": "Bạn có ba lần thử. Sau mỗi lần, bạn sẽ thấy chỗ nào đúng, chỗ nào chưa.",
+      "score": "Đúng {score} trên {total}. Hãy sửa chỗ sai rồi kiểm tra lại."
+    }
+  }
+}

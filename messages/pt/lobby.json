@@ -1,0 +1,47 @@
+{
+  "preview": {
+    "asking": "Pedindo acesso à sua câmera e ao seu microfone…",
+    "cameraOff": "Sua câmera está desligada",
+    "you": "Você",
+    "youSeenBy": "Você, como {name} vai ver"
+  },
+  "mic": {
+    "none": "Nenhum microfone encontrado",
+    "muted": "Seu microfone está desligado",
+    "heard": "Estamos ouvindo você",
+    "sayToMove": "Diga algo: a barra deve se mexer",
+    "sayToTest": "Diga algo para testar seu microfone"
+  },
+  "session": {
+    "eyebrow": "Sua sessão",
+    "startsIn": "Sua sessão · começa em {minutes} min",
+    "started": "Sua sessão · já começou",
+    "when": "{day, select, today {Hoje, {start} – {end}.} tomorrow {Amanhã, {start} – {end}.} yesterday {Ontem, {start} – {end}.} other {{date}, {start} – {end}.}}",
+    "whenWith": "{day, select, today {Hoje, {start} – {end}. Com {name}.} tomorrow {Amanhã, {start} – {end}. Com {name}.} yesterday {Ontem, {start} – {end}. Com {name}.} other {{date}, {start} – {end}. Com {name}.}}",
+    "with": "Com {name}.",
+    "check": "Confira sua câmera e seu som e depois entre."
+  },
+  "test": {
+    "eyebrow": "Chamada de teste",
+    "title": "Confira se tudo funciona",
+    "hint": "Abra esta página em outro navegador ou no celular para ver os dois lados."
+  },
+  "full": "Já há duas pessoas nesta chamada. Se uma delas for você, feche a outra aba primeiro.",
+  "media": {
+    "blocked": "Seu navegador está bloqueando a câmera e o microfone. Libere o acesso na barra de endereço e tente de novo.",
+    "unavailable": "Nenhuma câmera ou microfone encontrado. Você ainda pode entrar para ver e ouvir.",
+    "audioOnly": "Nenhuma câmera encontrada, então você vai entrar só com som."
+  },
+  "devices": {
+    "camera": "Câmera",
+    "microphone": "Microfone",
+    "sound": "Som",
+    "computerChoice": "Padrão do sistema",
+    "inUse": "Em uso agora"
+  },
+  "join": "Entrar na chamada",
+  "joinAgain": "Tentar entrar de novo",
+  "testSound": "Testar o som",
+  "testSoundPlaying": "Tocando…",
+  "notRecorded": "A chamada não é gravada. O som e o vídeo vão direto entre você e a outra pessoa."
+}

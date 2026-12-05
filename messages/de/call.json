@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "title": "Anruf"
+  },
+  "testCall": "Testanruf",
+  "yourClient": "{client, select, student {dein Gegenüber} other {dein Gegenüber}}",
+  "leaving": "Du verlässt den Anruf…",
+  "tapToStart": "Tippe, um Video und Ton zu starten",
+  "toast": {
+    "boardOpenedBy": "{name} hat das Whiteboard geöffnet",
+    "boardOpened": "Die andere Person hat das Whiteboard geöffnet",
+    "exerciseOpenedBy": "{name} hat eine Übung geöffnet",
+    "exerciseOpened": "Die andere Person hat eine Übung geöffnet",
+    "completedTitle": "Termin abgeschlossen",
+    "completedDescription": "Er ist jetzt in deinem Verlauf.",
+    "notesSavedTitle": "Deine Notizen sind gespeichert, nicht gesendet",
+    "notesSavedDescription": "Sende sie über die Karte dieses Termins, wenn du so weit bist.",
+    "linkCopiedTitle": "Link kopiert",
+    "linkCopiedDescription": "Öffne ihn in einem anderen Browser oder auf einem anderen Gerät.",
+    "linkNotCopied": "Link konnte nicht kopiert werden"
+  },
+  "stage": {
+    "label": "Anruf",
+    "choose": "Was gerade gezeigt wird",
+    "video": "Video",
+    "board": "Whiteboard",
+    "exercise": "Übung",
+    "timeConnected": "Verbindungsdauer"
+  },
+  "tile": {
+    "waiting": "Noch nicht da",
+    "connecting": "Verbinde…",
+    "failed": "Keine Verbindung",
+    "cameraOff": "Kamera aus"
+  },
+  "waiting": {
+    "titleNamed": "Warten auf {name}",
+    "title": "Warten auf die andere Person",
+    "hint": "Der Anruf beginnt, sobald ihr zu zweit seid.",
+    "hintTest": "Öffne diesen Link woanders, um dich zu verbinden."
+  },
+  "connecting": {
+    "titleNamed": "Verbinde mit {name}…",
+    "title": "Verbinde mit der anderen Person…"
+  },
+  "failed": {
+    "title": "Keine Verbindung",
+    "description": "Der Anruf läuft direkt zwischen euch beiden, und eines der Netzwerke blockiert das. Versuch es noch einmal oder wechsle das Netzwerk, zum Beispiel auf mobile Daten."
+  },
+  "them": {
+    "cameraOffNamed": "{name} hat die Kamera aus",
+    "cameraOff": "Die andere Kamera ist aus",
+    "mutedNamed": "{name} ist stumm",
+    "muted": "Stumm"
+  },
+  "you": {
+    "muted": "Du bist stumm",
+    "sharing": "Du teilst deinen Bildschirm"
+  },
+  "trouble": {
+    "reconnecting": "Verbindung unterbrochen. Verbinde neu…",
+    "server": "Verbinde mit dem Server…"
+  },
+  "notes": {
+    "label": "Notizen",
+    "title": "Notizen für {name}",
+    "open": "Notizen öffnen",
+    "close": "Notizen schließen"
+  },
+  "chat": {
+    "title": "Chat",
+    "open": "Chat öffnen",
+    "openUnread": "{count, plural, one {Chat öffnen, # neue Nachricht} other {Chat öffnen, # neue Nachrichten}}",
+    "close": "Chat schließen",
+    "empty": "Nachrichten gehen direkt an die andere Person und werden nicht gespeichert.",
+    "notReady": "Der Chat öffnet sich, sobald ihr beide verbunden seid.",
+    "message": "Nachricht",
+    "placeholder": "Nachricht schreiben",
+    "placeholderNotReady": "Noch nicht verbunden",
+    "send": "Nachricht senden"
+  },
+  "controls": {
+    "mute": "Mikrofon stummschalten",
+    "unmute": "Mikrofon einschalten",
+    "cameraOff": "Kamera ausschalten",
+    "cameraOn": "Kamera einschalten",
+    "share": "Bildschirm teilen",
+    "stopSharing": "Teilen beenden",
+    "leave": "Verlassen"
+  }
+}

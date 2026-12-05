@@ -1,0 +1,34 @@
+{
+  "label": "Pizarra",
+  "textLabel": "Texto para la pizarra",
+  "toolsLabel": "Herramientas de dibujo",
+  "tools": {
+    "pen": "Lápiz",
+    "marker": "Resaltador",
+    "text": "Texto",
+    "eraser": "Borrador"
+  },
+  "colors": {
+    "black": "Negro",
+    "green": "Verde",
+    "red": "Rojo",
+    "amber": "Ámbar"
+  },
+  "undo": {
+    "label": "Deshacer",
+    "title": "Deshacer tu último trazo"
+  },
+  "clear": {
+    "label": "Borrar la pizarra",
+    "question": "¿Borrarla en ambas pantallas?",
+    "confirm": "Borrar",
+    "keep": "Mantener"
+  },
+  "note": {
+    "peerOld": "{name} tiene abierta una versión anterior de esta página y no puede ver la pizarra. Pídele que la recargue.",
+    "peerOldNoName": "La otra persona tiene abierta una versión anterior de esta página y no puede ver la pizarra. Pídele que la recargue.",
+    "alone": "Por ahora solo tú ves esto. {name} lo verá al entrar.",
+    "aloneNoName": "Por ahora solo tú ves esto. La otra persona lo verá al entrar.",
+    "notSaved": "La pizarra solo dura esta llamada. No se guarda."
+  }
+}

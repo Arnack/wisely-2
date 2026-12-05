@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "title": "Chamada"
+  },
+  "testCall": "Chamada de teste",
+  "yourClient": "{client, select, student {seu aluno} other {seu cliente}}",
+  "leaving": "Saindo da chamada…",
+  "tapToStart": "Toque para iniciar o vídeo e o som",
+  "toast": {
+    "boardOpenedBy": "{name} abriu o quadro",
+    "boardOpened": "A outra pessoa abriu o quadro",
+    "exerciseOpenedBy": "{name} abriu um exercício",
+    "exerciseOpened": "A outra pessoa abriu um exercício",
+    "completedTitle": "Sessão concluída",
+    "completedDescription": "Foi para o seu histórico.",
+    "notesSavedTitle": "Suas anotações foram salvas, mas não enviadas",
+    "notesSavedDescription": "Envie pelo cartão desta sessão quando quiser.",
+    "linkCopiedTitle": "Link copiado",
+    "linkCopiedDescription": "Abra em outro navegador ou em outro aparelho.",
+    "linkNotCopied": "Não foi possível copiar o link"
+  },
+  "stage": {
+    "label": "Chamada",
+    "choose": "O que aparece na tela",
+    "video": "Vídeo",
+    "board": "Quadro",
+    "exercise": "Exercício",
+    "timeConnected": "Tempo de conexão"
+  },
+  "tile": {
+    "waiting": "Ainda não chegou",
+    "connecting": "Conectando…",
+    "failed": "Falha na conexão",
+    "cameraOff": "Câmera desligada"
+  },
+  "waiting": {
+    "titleNamed": "Aguardando {name} entrar",
+    "title": "Aguardando a outra pessoa",
+    "hint": "A chamada começa assim que a outra pessoa chegar.",
+    "hintTest": "Abra este link em outro lugar para conectar."
+  },
+  "connecting": {
+    "titleNamed": "Conectando com {name}…",
+    "title": "Conectando com a outra pessoa…"
+  },
+  "failed": {
+    "title": "Não foi possível conectar",
+    "description": "A chamada vai direto entre você e a outra pessoa, e uma das redes está bloqueando isso. Tente de novo ou mude para outra rede, como os dados móveis."
+  },
+  "them": {
+    "cameraOffNamed": "{name} está com a câmera desligada",
+    "cameraOff": "A câmera da outra pessoa está desligada",
+    "mutedNamed": "{name} está com o microfone desligado",
+    "muted": "Microfone desligado"
+  },
+  "you": {
+    "muted": "Seu microfone está desligado",
+    "sharing": "Compartilhando sua tela"
+  },
+  "trouble": {
+    "reconnecting": "A conexão caiu. Reconectando…",
+    "server": "Conectando ao servidor…"
+  },
+  "notes": {
+    "label": "Anotações",
+    "title": "Anotações para {name}",
+    "open": "Abrir anotações",
+    "close": "Fechar anotações"
+  },
+  "chat": {
+    "title": "Chat",
+    "open": "Abrir chat",
+    "openUnread": "{count, plural, one {Abrir chat, # nova} other {Abrir chat, # novas}}",
+    "close": "Fechar chat",
+    "empty": "As mensagens vão direto para a outra pessoa e não ficam salvas.",
+    "notReady": "O chat abre quando a conexão for estabelecida.",
+    "message": "Mensagem",
+    "placeholder": "Escreva uma mensagem",
+    "placeholderNotReady": "Ainda sem conexão",
+    "send": "Enviar mensagem"
+  },
+  "controls": {
+    "mute": "Desligar microfone",
+    "unmute": "Ligar microfone",
+    "cameraOff": "Desligar câmera",
+    "cameraOn": "Ligar câmera",
+    "share": "Compartilhar tela",
+    "stopSharing": "Parar de compartilhar a tela",
+    "leave": "Sair"
+  }
+}

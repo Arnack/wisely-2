@@ -1,0 +1,34 @@
+{
+  "label": "Whiteboard",
+  "textLabel": "Text fürs Whiteboard",
+  "toolsLabel": "Zeichenwerkzeuge",
+  "tools": {
+    "pen": "Stift",
+    "marker": "Textmarker",
+    "text": "Text",
+    "eraser": "Radierer"
+  },
+  "colors": {
+    "black": "Schwarz",
+    "green": "Grün",
+    "red": "Rot",
+    "amber": "Bernstein"
+  },
+  "undo": {
+    "label": "Rückgängig",
+    "title": "Letzten Strich rückgängig machen"
+  },
+  "clear": {
+    "label": "Whiteboard leeren",
+    "question": "Für euch beide leeren?",
+    "confirm": "Leeren",
+    "keep": "Behalten"
+  },
+  "note": {
+    "peerOld": "{name} hat eine ältere Version dieser Seite offen und sieht das Whiteboard nicht. Bitte um ein Neuladen der Seite.",
+    "peerOldNoName": "Die andere Person hat eine ältere Version dieser Seite offen und sieht das Whiteboard nicht. Bitte um ein Neuladen der Seite.",
+    "alone": "Das siehst vorerst nur du. {name} bekommt es beim Beitreten.",
+    "aloneNoName": "Das siehst vorerst nur du. Die andere Person bekommt es beim Beitreten.",
+    "notSaved": "Das Whiteboard gibt es nur für diesen Anruf. Es wird nicht gespeichert."
+  }
+}

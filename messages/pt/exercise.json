@@ -1,0 +1,80 @@
+{
+  "mark": {
+    "right": "certo",
+    "wrong": "errado"
+  },
+  "player": {
+    "notAnswered": "sem resposta",
+    "gap": "Lacuna {number}",
+    "gapChoose": "Lacuna {number}: escolha {count}",
+    "choose": "escolha {count}",
+    "matchFor": "O par de {item}",
+    "order": {
+      "empty": "Nada aqui ainda",
+      "hintWords": "Toque nas palavras na ordem ou arraste para cá",
+      "hintLines": "Toque nas linhas na ordem ou arraste para cá",
+      "answer": "Resposta:"
+    },
+    "groups": {
+      "allSorted": "Tudo foi classificado.",
+      "putHere": "Colocar “{word}” aqui"
+    },
+    "dragInstructions": "Pressione Enter para pegar esta palavra e, depois, Enter no lugar de destino."
+  },
+  "progress": {
+    "label": "Acertos: {right} de {total}",
+    "labelWithWrong": "Acertos: {right} de {total}, erros: {wrong}"
+  },
+  "intro": {
+    "videoTitle": "Vídeo deste exercício"
+  },
+  "live": {
+    "none": "Nenhum exercício aberto no momento.",
+    "exercise": "Exercício",
+    "exerciseOf": "Exercício {number} de {total}",
+    "previous": "Exercício anterior",
+    "next": "Próximo",
+    "end": "Tirar o exercício",
+    "tooLarge": "Este exercício é grande demais para aparecer em uma chamada, então {name} não recebeu. Encurte ou divida em dois.",
+    "tooLargeNoName": "Este exercício é grande demais para aparecer em uma chamada, então a outra pessoa não recebeu. Encurte ou divida em dois.",
+    "peerOld": "{name} abriu esta chamada antes de os exercícios existirem. Peça para recarregar a página, e o exercício vai aparecer.",
+    "peerOldNoName": "A outra pessoa abriu esta chamada antes de os exercícios existirem. Peça para recarregar a página, e o exercício vai aparecer.",
+    "view": {
+      "label": "O que você está vendo",
+      "key": "Gabarito",
+      "answers": "Respostas de {name}",
+      "answersNoName": "Respostas dadas"
+    },
+    "clear": "Limpar respostas",
+    "reveal": "Mostrar respostas",
+    "revealed": "Respostas à mostra",
+    "homework": {
+      "give": "Dar como tarefa",
+      "given": "Dado como tarefa",
+      "failed": "Falhou. Tente de novo"
+    },
+    "status": {
+      "alone": "Ainda não há mais ninguém na chamada. A outra pessoa recebe este exercício ao entrar.",
+      "shown": "{name} está vendo as respostas certas agora.",
+      "shownNoName": "A outra pessoa está vendo as respostas certas agora.",
+      "showing": "{name} está com isto na tela. Só você vê o gabarito.",
+      "showingNoName": "A outra pessoa está com isto na tela. Só você vê o gabarito.",
+      "studentShown": "Estas são as respostas certas.",
+      "studentMarked": "Cada resposta é corrigida assim que você responde."
+    },
+    "picker": {
+      "proTitle": "Os exercícios fazem parte do Pro",
+      "proBody": "Seu plano mudou. A biblioteca fica guardada para quando o Pro voltar.",
+      "failedTitle": "Não foi possível abrir seus exercícios",
+      "loading": "Abrindo seus exercícios…",
+      "emptyTitle": "Nenhum exercício ainda",
+      "emptyBody": "Escreva os exercícios em Exercícios antes da chamada. Depois eles ficam aqui para mostrar, um por um ou uma aula inteira.",
+      "title": "Mostrar um exercício",
+      "intro": "{name} recebe na própria tela, e você vê cada resposta assim que é dada.",
+      "introNoName": "A outra pessoa recebe na própria tela, e você vê cada resposta assim que é dada.",
+      "noLesson": "Sem aula",
+      "allExercises": "Todos os exercícios",
+      "startLesson": "Começar a aula"
+    }
+  }
+}

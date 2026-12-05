@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "title": "你的预约"
+  },
+  "status": {
+    "tookPlace": "{meeting, select, lesson {本次课程已结束} other {本次会面已结束}}",
+    "bookAgainAnytime": "随时可以再次预约{name}。",
+    "booked": "预约成功",
+    "seeYou": "{name}，到时见。",
+    "seeYouNoName": "到时见，祝你一切顺利。",
+    "payLeft": "只差一步：付款",
+    "payLeftText": "这个时间会为你保留一小会儿。完成付款即可预约成功。",
+    "payUnfinished": "付款未完成",
+    "payUnfinishedText": "这个时间已被释放。你可以重新选择它，或另选一个时间。",
+    "finishPaying": "完成付款",
+    "waiting": "正在等待{name}确认",
+    "waitingHeldEmail": "你的银行卡目前只是预授权，尚未扣款。对方答复后，你会收到邮件。",
+    "waitingHeldPage": "你的银行卡目前只是预授权，尚未扣款。对方的答复会显示在这里，请保存好本页链接。",
+    "waitingEmail": "对方答复后，你会收到邮件。",
+    "waitingPage": "对方的答复会显示在这里，请保存好本页链接。",
+    "declined": "{name}无法接受这次预约",
+    "holdDropped": "银行卡的预授权已解除，没有产生任何扣款。",
+    "nothingCharged": "没有产生任何扣款。",
+    "cancelledByPro": "{meeting, select, lesson {{name}取消了本次课程} other {{name}取消了本次会面}}",
+    "ranOut": "此请求已过期",
+    "cancelled": "已取消",
+    "refundOnWay": "{amount} 正在退回你的银行卡。",
+    "paymentStays": "{hours, plural, other {取消时距离开始已不足 # 小时，因此款项不予退还。}}"
+  },
+  "details": {
+    "label": "详情",
+    "what": "内容",
+    "when": "时间",
+    "timeRange": "<start></start> – <end></end>（你的当地时间）",
+    "with": "预约对象",
+    "price": "价格",
+    "priceByCard": "{price}，另加 {fee} 服务费，银行卡支付",
+    "paidDirectly": "直接付给{name}",
+    "where": "地点",
+    "room": "{brand} 房间",
+    "roomText": "视频通话房间，从本页直接进入，无需安装任何软件。",
+    "reach": "联系{name}"
+  },
+  "notes": {
+    "title": "来自{name}的笔记",
+    "words": "生词",
+    "homework": "作业"
+  },
+  "exercises": {
+    "title": "{name}布置的练习",
+    "allDone": "{total, plural, =1 {有 1 个练习需要你自己完成。} other {有 # 个练习需要你自己完成。}}已全部完成。",
+    "someDone": "{total, plural, =1 {有 1 个练习需要你自己完成。} other {有 # 个练习需要你自己完成。}}{done, plural, other {目前已完成 # 个。}}",
+    "noneDone": "{total, plural, =1 {有 1 个练习需要你自己完成。} other {有 # 个练习需要你自己完成。}}每个练习一经检查，就会立即判定对错。",
+    "again": "再看一遍",
+    "carryOn": "继续",
+    "start": "开始"
+  },
+  "calendar": {
+    "add": "添加到日历",
+    "google": "Google Calendar"
+  },
+  "account": {
+    "claimText": "把这次预约保存到你的账号中，方便统一查看。",
+    "claim": "添加到我的账号",
+    "linkEmailed": "本页链接就是你的预约，我们发给你的邮件里也有这个链接。{meeting, select, lesson {如果愿意，可以注册一个账号，把所有课程集中在一处。} other {如果愿意，可以注册一个账号，把所有会面集中在一处。}}",
+    "linkOnly": "本页链接就是你的预约，也是回到这里的唯一途径，请务必保存。{meeting, select, lesson {如果愿意，可以注册一个账号，把所有课程集中在一处。} other {如果愿意，可以注册一个账号，把所有会面集中在一处。}}",
+    "copyLink": "复制此链接",
+    "create": "注册账号",
+    "mine": "这次预约已保存在你的账号中。<link>{meeting, select, lesson {查看全部课程} other {查看全部会面}}</link>"
+  },
+  "claim": {
+    "failedTitle": "无法添加到你的账号",
+    "refused": "这次预约无法添加到你的账号。",
+    "tryAgain": "请稍后再试。",
+    "doneTitle": "已添加到你的账号",
+    "doneText": "{meeting, select, lesson {可以在你的其他课程中找到它。} other {可以在你的其他会面中找到它。}}"
+  },
+  "again": {
+    "another": "再预约{name}的其他时间",
+    "again": "再次预约{name}"
+  },
+  "cancel": {
+    "request": "取消请求",
+    "booking": "取消预约",
+    "title": "{meeting, select, lesson {要取消本次课程吗？} other {要取消本次会面吗？}}",
+    "refund": "{amount} 将退回你的银行卡。{fee} 的服务费不予退还。",
+    "noRefund": "{hours, plural, other {距离开始已不足 # 小时，因此款项不予退还。}}",
+    "holdDropped": "银行卡的预授权将被解除，不会产生任何扣款。",
+    "timeOpens": "这个时间将开放给其他人预约。",
+    "keep": "暂不取消",
+    "confirm": "确认取消",
+    "cancelling": "正在取消…",
+    "failedTitle": "无法取消",
+    "nothingChanged": "没有任何更改。请稍后再试。",
+    "notNow": "这次预约已无法取消。",
+    "connection": "请检查网络连接后重试。"
+  },
+  "join": {
+    "open": "打开{place}",
+    "call": "加入通话",
+    "opensBefore": "{minutes, plural, other {通话将在开始前 # 分钟开放。}}"
+  }
+}

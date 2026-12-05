@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "title": "Votre réservation"
+  },
+  "status": {
+    "tookPlace": "{meeting, select, lesson {Ce cours a eu lieu} other {Cette séance a eu lieu}}",
+    "bookAgainAnytime": "Réservez à nouveau avec {name} quand vous voulez.",
+    "booked": "C’est réservé",
+    "seeYou": "À bientôt, {name} !",
+    "seeYouNoName": "À bientôt, et bon courage !",
+    "payLeft": "Plus qu’une étape : le paiement",
+    "payLeftText": "Votre créneau est gardé un petit moment. Terminez le paiement pour le réserver.",
+    "payUnfinished": "Le paiement n’a pas été terminé",
+    "payUnfinishedText": "Le créneau a été libéré. Vous pouvez le choisir à nouveau, ou en prendre un autre.",
+    "finishPaying": "Finir de payer",
+    "waiting": "En attente de confirmation par {name}",
+    "waitingHeldEmail": "Le montant est bloqué sur votre carte, pas débité. Vous recevrez un e-mail dès la réponse.",
+    "waitingHeldPage": "Le montant est bloqué sur votre carte, pas débité. La réponse s’affichera ici : gardez le lien de cette page.",
+    "waitingEmail": "Vous recevrez un e-mail dès la réponse.",
+    "waitingPage": "La réponse s’affichera ici : gardez le lien de cette page.",
+    "declined": "{name} ne peut pas prendre cette réservation",
+    "holdDropped": "Le blocage sur votre carte a été levé. Rien n’a été débité.",
+    "nothingCharged": "Rien n’a été débité.",
+    "cancelledByPro": "{meeting, select, lesson {{name} a annulé ce cours} other {{name} a annulé cette séance}}",
+    "ranOut": "Cette demande a expiré",
+    "cancelled": "Réservation annulée",
+    "refundOnWay": "Le remboursement de {amount} est en route vers votre carte.",
+    "paymentStays": "{hours, plural, one {L’annulation a eu lieu moins de # heure avant le début : le paiement est conservé.} other {L’annulation a eu lieu moins de # heures avant le début : le paiement est conservé.}}"
+  },
+  "details": {
+    "label": "Détails",
+    "what": "Quoi",
+    "when": "Quand",
+    "timeRange": "<start></start> – <end></end>, à votre heure locale",
+    "with": "Avec",
+    "price": "Prix",
+    "priceByCard": "{price} plus {fee} de frais de service, par carte",
+    "paidDirectly": "Paiement direct à {name}",
+    "where": "Où",
+    "room": "La salle {brand}",
+    "roomText": "Une salle vidéo en direct, qui s’ouvre depuis cette page. Rien à installer.",
+    "reach": "Contacter {name}"
+  },
+  "notes": {
+    "title": "Notes prises par {name}",
+    "words": "Nouveaux mots",
+    "homework": "Devoirs"
+  },
+  "exercises": {
+    "title": "Exercices donnés par {name}",
+    "allDone": "{total, plural, =1 {Un exercice à faire en autonomie.} other {# exercices à faire en autonomie.}} Tout est fait.",
+    "someDone": "{total, plural, =1 {Un exercice à faire en autonomie.} other {# exercices à faire en autonomie.}} {done, plural, one {# fait pour l’instant.} other {# faits pour l’instant.}}",
+    "noneDone": "{total, plural, =1 {Un exercice à faire en autonomie.} other {# exercices à faire en autonomie.}} Chacun est corrigé dès que vous vérifiez vos réponses.",
+    "again": "Les revoir",
+    "carryOn": "Continuer",
+    "start": "Commencer"
+  },
+  "calendar": {
+    "add": "Ajouter à l’agenda",
+    "google": "Google Calendar"
+  },
+  "account": {
+    "claimText": "Gardez cette réservation avec le reste de votre compte.",
+    "claim": "Ajouter à mon compte",
+    "linkEmailed": "Le lien de cette page est votre réservation, et il se trouve dans l’e-mail que nous vous avons envoyé. {meeting, select, lesson {Un compte, si vous en voulez un, regroupe tous vos cours au même endroit.} other {Un compte, si vous en voulez un, regroupe toutes vos séances au même endroit.}}",
+    "linkOnly": "Le lien de cette page est votre réservation, et le seul moyen d’y revenir : enregistrez-le. {meeting, select, lesson {Un compte, si vous en voulez un, regroupe tous vos cours au même endroit.} other {Un compte, si vous en voulez un, regroupe toutes vos séances au même endroit.}}",
+    "copyLink": "Copier ce lien",
+    "create": "Créer un compte",
+    "mine": "Cette réservation est sur votre compte. <link>{meeting, select, lesson {Voir tous vos cours} other {Voir toutes vos séances}}</link>"
+  },
+  "claim": {
+    "failedTitle": "Impossible de l’ajouter à votre compte",
+    "refused": "Cette réservation ne peut pas être ajoutée à votre compte.",
+    "tryAgain": "Réessayez dans un instant.",
+    "doneTitle": "Ajoutée à votre compte",
+    "doneText": "{meeting, select, lesson {Vous la retrouverez avec vos autres cours.} other {Vous la retrouverez avec vos autres séances.}}"
+  },
+  "again": {
+    "another": "Réserver un autre créneau avec {name}",
+    "again": "Réserver à nouveau avec {name}"
+  },
+  "cancel": {
+    "request": "Annuler la demande",
+    "booking": "Annuler la réservation",
+    "title": "{meeting, select, lesson {Annuler ce cours ?} other {Annuler cette séance ?}}",
+    "refund": "Vous récupérez {amount} sur votre carte. Les {fee} de frais de service ne sont pas remboursés.",
+    "noRefund": "{hours, plural, one {Le début est dans moins de # heure : le paiement n’est pas remboursé.} other {Le début est dans moins de # heures : le paiement n’est pas remboursé.}}",
+    "holdDropped": "Le blocage sur votre carte est levé. Rien n’est débité.",
+    "timeOpens": "Le créneau se libère pour quelqu’un d’autre.",
+    "keep": "Garder",
+    "confirm": "Oui, annuler",
+    "cancelling": "Annulation…",
+    "failedTitle": "Annulation impossible",
+    "nothingChanged": "Rien n’a changé. Réessayez dans un instant.",
+    "notNow": "Cette réservation ne peut plus être annulée.",
+    "connection": "Vérifiez votre connexion et réessayez."
+  },
+  "join": {
+    "open": "Ouvrir {place}",
+    "call": "Rejoindre",
+    "opensBefore": "{minutes, plural, one {L’appel ouvre # minute avant le début.} other {L’appel ouvre # minutes avant le début.}}"
+  }
+}

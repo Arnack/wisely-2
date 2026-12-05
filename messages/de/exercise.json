@@ -1,0 +1,80 @@
+{
+  "mark": {
+    "right": "richtig",
+    "wrong": "falsch"
+  },
+  "player": {
+    "notAnswered": "noch nicht beantwortet",
+    "gap": "Lücke {number}",
+    "gapChoose": "Lücke {number}: wähle {count}",
+    "choose": "wähle {count}",
+    "matchFor": "Was zu {item} passt",
+    "order": {
+      "empty": "Noch nichts hier",
+      "hintWords": "Tippe die Wörter der Reihe nach an oder zieh sie hierher",
+      "hintLines": "Tippe die Zeilen der Reihe nach an oder zieh sie hierher",
+      "answer": "Antwort:"
+    },
+    "groups": {
+      "allSorted": "Alles ist einsortiert.",
+      "putHere": "„{word}“ hier ablegen"
+    },
+    "dragInstructions": "Drück die Eingabetaste, um dieses Wort aufzunehmen, und dann noch einmal an der Stelle, an die es soll."
+  },
+  "progress": {
+    "label": "{right} von {total} richtig",
+    "labelWithWrong": "{right} von {total} richtig, {wrong} falsch"
+  },
+  "intro": {
+    "videoTitle": "Video zu dieser Übung"
+  },
+  "live": {
+    "none": "Gerade ist keine Übung offen.",
+    "exercise": "Übung",
+    "exerciseOf": "Übung {number} von {total}",
+    "previous": "Vorherige Übung",
+    "next": "Weiter",
+    "end": "Übung schließen",
+    "tooLarge": "Diese Übung ist zu groß, um sie im Anruf zu zeigen, deshalb hat {name} sie nicht bekommen. Kürze sie oder teile sie in zwei.",
+    "tooLargeNoName": "Diese Übung ist zu groß, um sie im Anruf zu zeigen, deshalb hat die andere Person sie nicht bekommen. Kürze sie oder teile sie in zwei.",
+    "peerOld": "{name} hat diesen Anruf geöffnet, bevor es Übungen gab. Bitte um ein Neuladen der Seite, dann erscheint die Übung.",
+    "peerOldNoName": "Die andere Person hat diesen Anruf geöffnet, bevor es Übungen gab. Bitte um ein Neuladen der Seite, dann erscheint die Übung.",
+    "view": {
+      "label": "Was du gerade ansiehst",
+      "key": "Lösung",
+      "answers": "Antworten von {name}",
+      "answersNoName": "Antworten"
+    },
+    "clear": "Antworten löschen",
+    "reveal": "Lösung zeigen",
+    "revealed": "Lösung gezeigt",
+    "homework": {
+      "give": "Als Hausaufgabe geben",
+      "given": "Als Hausaufgabe gegeben",
+      "failed": "Nicht geklappt. Nochmal"
+    },
+    "status": {
+      "alone": "Noch ist niemand sonst im Anruf. Wer beitritt, bekommt diese Übung.",
+      "shown": "{name} sieht jetzt die Lösung.",
+      "shownNoName": "Die andere Person sieht jetzt die Lösung.",
+      "showing": "{name} hat das auf dem Bildschirm. Die Lösung siehst nur du.",
+      "showingNoName": "Die andere Person hat das auf dem Bildschirm. Die Lösung siehst nur du.",
+      "studentShown": "Das sind die richtigen Antworten.",
+      "studentMarked": "Jede Antwort wird sofort ausgewertet."
+    },
+    "picker": {
+      "proTitle": "Übungen gehören zu Pro",
+      "proBody": "Dein Tarif hat sich geändert. Die Bibliothek bleibt erhalten, bis Pro wieder da ist.",
+      "failedTitle": "Deine Übungen konnten nicht geöffnet werden",
+      "loading": "Deine Übungen werden geöffnet…",
+      "emptyTitle": "Noch keine Übungen",
+      "emptyBody": "Schreib sie vor dem Anruf unter Übungen. Dann kannst du sie hier zeigen, einzeln oder einen ganzen Unterricht am Stück.",
+      "title": "Übung zeigen",
+      "intro": "{name} bekommt sie auf den Bildschirm, und du siehst jede Antwort, sobald sie gegeben wird.",
+      "introNoName": "Die andere Person bekommt sie auf den Bildschirm, und du siehst jede Antwort, sobald sie gegeben wird.",
+      "noLesson": "Ohne Unterricht",
+      "allExercises": "Alle Übungen",
+      "startLesson": "Unterricht starten"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "title": "Exercícios"
+  },
+  "sheet": {
+    "back": "Sua reserva",
+    "title": "Exercícios de {name}",
+    "titleNoName": "{pro, select, tutor {Exercícios do seu professor} coach {Exercícios do seu coach} consultant {Exercícios do seu consultor} other {Exercícios do seu especialista}}",
+    "allDone": "Tudo feito. {name} vê como você está indo.",
+    "allDoneNoName": "{pro, select, tutor {Tudo feito. Seu professor vê como você está indo.} coach {Tudo feito. Seu coach vê como você está indo.} consultant {Tudo feito. Seu consultor vê como você está indo.} other {Tudo feito. Seu especialista vê como você está indo.}}",
+    "someDone": "Você fez {done} de {total}. {name} vê como você está indo.",
+    "someDoneNoName": "{pro, select, tutor {Você fez {done} de {total}. Seu professor vê como você está indo.} coach {Você fez {done} de {total}. Seu coach vê como você está indo.} consultant {Você fez {done} de {total}. Seu consultor vê como você está indo.} other {Você fez {done} de {total}. Seu especialista vê como você está indo.}}"
+  },
+  "card": {
+    "number": "Exercício {number}",
+    "perfect": "Tudo certo",
+    "finished": "Concluído · {score} de {total}",
+    "triesLeft": "{count, plural, one {Resta # tentativa} other {Restam # tentativas}}",
+    "check": {
+      "first": "Conferir respostas",
+      "again": "Conferir de novo",
+      "pending": "Conferindo…"
+    },
+    "status": {
+      "failed": "Não deu certo. Tente de novo em instantes.",
+      "perfectFirst": "Tudo certo na primeira tentativa.",
+      "perfectLater": "Tudo certo na tentativa {tries}.",
+      "lastTry": "Essa foi a última tentativa. As respostas certas estão à mostra.",
+      "start": "Três tentativas. Depois de cada uma, você vê o que está certo e o que não está.",
+      "score": "Acertos: {score} de {total}. Mude o que está errado e confira de novo."
+    }
+  }
+}

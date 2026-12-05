@@ -1,0 +1,34 @@
+{
+  "label": "白板",
+  "textLabel": "白板上的文字",
+  "toolsLabel": "绘图工具",
+  "tools": {
+    "pen": "画笔",
+    "marker": "荧光笔",
+    "text": "文字",
+    "eraser": "橡皮擦"
+  },
+  "colors": {
+    "black": "黑色",
+    "green": "绿色",
+    "red": "红色",
+    "amber": "琥珀色"
+  },
+  "undo": {
+    "label": "撤销",
+    "title": "撤销你画的上一笔"
+  },
+  "clear": {
+    "label": "清空白板",
+    "question": "要为双方都清空吗？",
+    "confirm": "清空",
+    "keep": "保留"
+  },
+  "note": {
+    "peerOld": "{name}打开的是此页面的旧版本，看不到白板。请让对方刷新页面。",
+    "peerOldNoName": "对方打开的是此页面的旧版本，看不到白板。请让对方刷新页面。",
+    "alone": "目前只有你能看到。{name}加入后就能看到。",
+    "aloneNoName": "目前只有你能看到。对方加入后就能看到。",
+    "notSaved": "白板仅在本次通话中有效，不会保存。"
+  }
+}

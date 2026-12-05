@@ -1,0 +1,34 @@
+{
+  "label": "Bảng trắng",
+  "textLabel": "Văn bản cho bảng",
+  "toolsLabel": "Công cụ vẽ",
+  "tools": {
+    "pen": "Bút",
+    "marker": "Bút dạ quang",
+    "text": "Văn bản",
+    "eraser": "Tẩy"
+  },
+  "colors": {
+    "black": "Đen",
+    "green": "Xanh lá",
+    "red": "Đỏ",
+    "amber": "Hổ phách"
+  },
+  "undo": {
+    "label": "Hoàn tác",
+    "title": "Hoàn tác nét vẽ gần nhất của bạn"
+  },
+  "clear": {
+    "label": "Xóa bảng",
+    "question": "Xóa bảng cho cả hai người?",
+    "confirm": "Xóa",
+    "keep": "Giữ lại"
+  },
+  "note": {
+    "peerOld": "{name} đang mở phiên bản cũ của trang này nên không thấy bảng. Hãy nhờ họ tải lại trang.",
+    "peerOldNoName": "Người kia đang mở phiên bản cũ của trang này nên không thấy bảng. Hãy nhờ họ tải lại trang.",
+    "alone": "Hiện chỉ có bạn thấy bảng này. {name} sẽ thấy khi tham gia.",
+    "aloneNoName": "Hiện chỉ có bạn thấy bảng này. Người kia sẽ thấy khi tham gia.",
+    "notSaved": "Bảng chỉ dùng trong cuộc gọi này và không được lưu lại."
+  }
+}

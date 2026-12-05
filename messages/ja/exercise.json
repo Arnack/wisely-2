@@ -1,0 +1,80 @@
+{
+  "mark": {
+    "right": "正解",
+    "wrong": "不正解"
+  },
+  "player": {
+    "notAnswered": "未解答",
+    "gap": "空欄{number}",
+    "gapChoose": "空欄{number}：{count}つ選択",
+    "choose": "{count}つ選択",
+    "matchFor": "「{item}」に合うもの",
+    "order": {
+      "empty": "まだ何もありません",
+      "hintWords": "単語を順番にタップするか、ここにドラッグしてください",
+      "hintLines": "行を順番にタップするか、ここにドラッグしてください",
+      "answer": "正解："
+    },
+    "groups": {
+      "allSorted": "すべて分類できました。",
+      "putHere": "「{word}」をここに入れる"
+    },
+    "dragInstructions": "Enterキーでこの単語を選び、入れたい場所でもう一度Enterキーを押してください。"
+  },
+  "progress": {
+    "label": "{total}問中{right}問正解",
+    "labelWithWrong": "{total}問中{right}問正解、{wrong}問不正解"
+  },
+  "intro": {
+    "videoTitle": "この練習問題の動画"
+  },
+  "live": {
+    "none": "現在表示中の練習問題はありません。",
+    "exercise": "練習問題",
+    "exerciseOf": "練習問題{number}（全{total}件）",
+    "previous": "前の練習問題",
+    "next": "次へ",
+    "end": "練習問題を閉じる",
+    "tooLarge": "この練習問題は通話で表示するには大きすぎるため、{name}さんには届いていません。短くするか、2つに分けてください。",
+    "tooLargeNoName": "この練習問題は通話で表示するには大きすぎるため、相手には届いていません。短くするか、2つに分けてください。",
+    "peerOld": "{name}さんは、練習問題の機能が追加される前にこの通話を開いています。ページを再読み込みしてもらうと表示されます。",
+    "peerOldNoName": "相手は、練習問題の機能が追加される前にこの通話を開いています。ページを再読み込みしてもらうと表示されます。",
+    "view": {
+      "label": "表示する内容",
+      "key": "模範解答",
+      "answers": "{name}さんの解答",
+      "answersNoName": "相手の解答"
+    },
+    "clear": "解答をリセット",
+    "reveal": "正解を表示",
+    "revealed": "正解を表示済み",
+    "homework": {
+      "give": "宿題に出す",
+      "given": "宿題に出しました",
+      "failed": "出せませんでした。もう一度試す"
+    },
+    "status": {
+      "alone": "通話にはまだ誰も参加していません。相手が参加すると、この練習問題が表示されます。",
+      "shown": "{name}さんに正解が表示されています。",
+      "shownNoName": "相手に正解が表示されています。",
+      "showing": "{name}さんの画面にこの練習問題が表示されています。模範解答はあなたにだけ表示されます。",
+      "showingNoName": "相手の画面にこの練習問題が表示されています。模範解答はあなたにだけ表示されます。",
+      "studentShown": "これが正解です。",
+      "studentMarked": "答えるたびに、その場で正誤がわかります。"
+    },
+    "picker": {
+      "proTitle": "練習問題はProの機能です",
+      "proBody": "プランが変更されました。ライブラリは保存されているので、Proに戻るとまた使えます。",
+      "failedTitle": "練習問題を開けませんでした",
+      "loading": "練習問題を開いています…",
+      "emptyTitle": "練習問題はまだありません",
+      "emptyBody": "通話の前に「練習問題」ページで作成しておきましょう。作成すると、ここから1件ずつ、またはレッスン単位でまとめて表示できます。",
+      "title": "練習問題を表示",
+      "intro": "{name}さんの画面に表示され、解答はその都度あなたにも見えます。",
+      "introNoName": "相手の画面に表示され、解答はその都度あなたにも見えます。",
+      "noLesson": "レッスン未設定",
+      "allExercises": "すべての練習問題",
+      "startLesson": "レッスンを開始"
+    }
+  }
+}

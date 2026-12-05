@@ -1,0 +1,47 @@
+{
+  "preview": {
+    "asking": "カメラとマイクの使用許可を求めています…",
+    "cameraOff": "カメラはオフです",
+    "you": "あなた",
+    "youSeenBy": "{name}さんから見たあなた"
+  },
+  "mic": {
+    "none": "マイクが見つかりません",
+    "muted": "マイクはミュート中です",
+    "heard": "声が届いています",
+    "sayToMove": "何か話してみてください。バーが動けば大丈夫です",
+    "sayToTest": "何か話して、マイクをテストしてください"
+  },
+  "session": {
+    "eyebrow": "あなたのセッション",
+    "startsIn": "あなたのセッション · {minutes}分後に開始",
+    "started": "あなたのセッション · 開始済み",
+    "when": "{day, select, today {今日 {start}〜{end}} tomorrow {明日 {start}〜{end}} yesterday {昨日 {start}〜{end}} other {{date} {start}〜{end}}}",
+    "whenWith": "{day, select, today {今日 {start}〜{end}、相手は{name}さんです。} tomorrow {明日 {start}〜{end}、相手は{name}さんです。} yesterday {昨日 {start}〜{end}、相手は{name}さんです。} other {{date} {start}〜{end}、相手は{name}さんです。}}",
+    "with": "相手は{name}さんです。",
+    "check": "カメラと音声を確認してから参加しましょう。"
+  },
+  "test": {
+    "eyebrow": "テスト通話",
+    "title": "通話の準備を確認しましょう",
+    "hint": "このページを別のブラウザかスマートフォンで開くと、両方の画面を確認できます。"
+  },
+  "full": "この通話にはすでに2人が参加しています。そのうちの1人があなたの場合は、先にもう一方のタブを閉じてください。",
+  "media": {
+    "blocked": "ブラウザがカメラとマイクをブロックしています。アドレスバーから許可して、もう一度お試しください。",
+    "unavailable": "カメラもマイクも見つかりませんでした。それでも参加して、見たり聞いたりすることはできます。",
+    "audioOnly": "カメラが見つからないため、音声のみで参加します。"
+  },
+  "devices": {
+    "camera": "カメラ",
+    "microphone": "マイク",
+    "sound": "スピーカー",
+    "computerChoice": "システムの既定",
+    "inUse": "現在使用中"
+  },
+  "join": "通話に参加",
+  "joinAgain": "もう一度参加を試す",
+  "testSound": "テスト音を再生",
+  "testSoundPlaying": "再生中…",
+  "notRecorded": "通話は記録されません。音声と映像は2人の間で直接やり取りされます。"
+}

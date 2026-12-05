@@ -1,0 +1,80 @@
+{
+  "mark": {
+    "right": "juste",
+    "wrong": "faux"
+  },
+  "player": {
+    "notAnswered": "pas encore de réponse",
+    "gap": "Trou {number}",
+    "gapChoose": "Trou {number} : {count} à choisir",
+    "choose": "{count} à choisir",
+    "matchFor": "Ce qui va avec {item}",
+    "order": {
+      "empty": "Rien ici pour l’instant",
+      "hintWords": "Touchez les mots dans l’ordre, ou faites-les glisser ici",
+      "hintLines": "Touchez les lignes dans l’ordre, ou faites-les glisser ici",
+      "answer": "Réponse :"
+    },
+    "groups": {
+      "allSorted": "Tout est classé.",
+      "putHere": "Mettez « {word} » ici"
+    },
+    "dragInstructions": "Appuyez sur Entrée pour saisir ce mot, puis sur Entrée à l’endroit où le placer."
+  },
+  "progress": {
+    "label": "{right} sur {total} justes",
+    "labelWithWrong": "{right} sur {total} justes, {wrong} faux"
+  },
+  "intro": {
+    "videoTitle": "Vidéo de cet exercice"
+  },
+  "live": {
+    "none": "Aucun exercice n’est affiché pour le moment.",
+    "exercise": "Exercice",
+    "exerciseOf": "Exercice {number} sur {total}",
+    "previous": "Exercice précédent",
+    "next": "Suivant",
+    "end": "Retirer l’exercice",
+    "tooLarge": "Cet exercice est trop volumineux pour être affiché pendant un appel : {name} ne l’a pas reçu. Raccourcissez-le ou coupez-le en deux.",
+    "tooLargeNoName": "Cet exercice est trop volumineux pour être affiché pendant un appel : l’autre personne ne l’a pas reçu. Raccourcissez-le ou coupez-le en deux.",
+    "peerOld": "{name} a ouvert cet appel avant l’arrivée des exercices. Demandez-lui de recharger la page, et l’exercice apparaîtra.",
+    "peerOldNoName": "L’autre personne a ouvert cet appel avant l’arrivée des exercices. Demandez-lui de recharger la page, et l’exercice apparaîtra.",
+    "view": {
+      "label": "Ce que vous regardez",
+      "key": "Corrigé",
+      "answers": "Ce que répond {name}",
+      "answersNoName": "Ses réponses"
+    },
+    "clear": "Tout effacer",
+    "reveal": "Montrer le corrigé",
+    "revealed": "Corrigé montré",
+    "homework": {
+      "give": "Donner en devoir",
+      "given": "Donné en devoir",
+      "failed": "Non donné. Réessayez"
+    },
+    "status": {
+      "alone": "Personne d’autre n’est encore dans l’appel. L’autre personne recevra cet exercice en rejoignant l’appel.",
+      "shown": "{name} voit maintenant les bonnes réponses.",
+      "shownNoName": "L’autre personne voit maintenant les bonnes réponses.",
+      "showing": "{name} a cet exercice à l’écran. Le corrigé n’est visible que pour vous.",
+      "showingNoName": "L’autre personne a cet exercice à l’écran. Le corrigé n’est visible que pour vous.",
+      "studentShown": "Voici les bonnes réponses.",
+      "studentMarked": "Chaque réponse est corrigée dès que vous la donnez."
+    },
+    "picker": {
+      "proTitle": "Les exercices font partie de Pro",
+      "proBody": "Votre formule a changé. La bibliothèque est conservée en attendant le retour de Pro.",
+      "failedTitle": "Impossible d’ouvrir vos exercices",
+      "loading": "Ouverture de vos exercices…",
+      "emptyTitle": "Pas encore d’exercices",
+      "emptyBody": "Rédigez-les dans Exercices avant l’appel. Vous pourrez alors les montrer ici, un par un ou cours par cours.",
+      "title": "Montrer un exercice",
+      "intro": "{name} le reçoit à l’écran, et vous voyez chaque réponse dès qu’elle est donnée.",
+      "introNoName": "L’autre personne le reçoit à l’écran, et vous voyez chaque réponse dès qu’elle est donnée.",
+      "noLesson": "Sans cours",
+      "allExercises": "Tous les exercices",
+      "startLesson": "Lancer le cours"
+    }
+  }
+}

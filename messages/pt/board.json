@@ -1,0 +1,34 @@
+{
+  "label": "Quadro",
+  "textLabel": "Texto para o quadro",
+  "toolsLabel": "Ferramentas de desenho",
+  "tools": {
+    "pen": "Caneta",
+    "marker": "Marca-texto",
+    "text": "Texto",
+    "eraser": "Borracha"
+  },
+  "colors": {
+    "black": "Preto",
+    "green": "Verde",
+    "red": "Vermelho",
+    "amber": "Âmbar"
+  },
+  "undo": {
+    "label": "Desfazer",
+    "title": "Desfazer seu último traço"
+  },
+  "clear": {
+    "label": "Limpar o quadro",
+    "question": "Limpar nas duas telas?",
+    "confirm": "Limpar",
+    "keep": "Manter"
+  },
+  "note": {
+    "peerOld": "{name} está com uma versão antiga desta página aberta e não consegue ver o quadro. Peça para recarregar a página.",
+    "peerOldNoName": "A outra pessoa está com uma versão antiga desta página aberta e não consegue ver o quadro. Peça para recarregar a página.",
+    "alone": "Por enquanto, só você vê isto. {name} vai ver ao entrar.",
+    "aloneNoName": "Por enquanto, só você vê isto. A outra pessoa vai ver ao entrar.",
+    "notSaved": "O quadro dura só esta chamada. Não fica salvo."
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "language": {
+    "label": "言語",
+    "choose": "言語を選択"
+  },
+  "pro": {
+    "your": "{pro, select, tutor {担当の講師} coach {担当のコーチ} consultant {担当のコンサルタント} other {担当の専門家}}",
+    "yourCapital": "{pro, select, tutor {担当の講師} coach {担当のコーチ} consultant {担当のコンサルタント} other {担当の専門家}}",
+    "the": "{pro, select, tutor {講師} coach {コーチ} consultant {コンサルタント} other {専門家}}"
+  },
+  "duration": {
+    "minutes": "{count}分",
+    "hours": "{count, plural, other {#時間}}",
+    "hoursMinutes": "{hours}時間{minutes}分"
+  },
+  "place": {
+    "other": "別の通話サービス"
+  },
+  "price": {
+    "free": "無料"
+  },
+  "actions": {
+    "back": "戻る",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "save": "保存",
+    "tryAgain": "もう一度試す",
+    "copyLink": "リンクをコピー",
+    "copied": "コピーしました",
+    "copyFailed": "リンクをコピーできませんでした",
+    "copyByHand": "リンクを選択して、手動でコピーしてください。"
+  }
+}

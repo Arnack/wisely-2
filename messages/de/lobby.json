@@ -1,0 +1,47 @@
+{
+  "preview": {
+    "asking": "Kamera und Mikrofon werden angefragt…",
+    "cameraOff": "Deine Kamera ist aus",
+    "you": "Du",
+    "youSeenBy": "Du, so wie {name} dich sehen wird"
+  },
+  "mic": {
+    "none": "Kein Mikrofon gefunden",
+    "muted": "Dein Mikrofon ist stumm",
+    "heard": "Wir hören dich",
+    "sayToMove": "Sag etwas: Der Balken sollte sich bewegen",
+    "sayToTest": "Sag etwas, um dein Mikrofon zu testen"
+  },
+  "session": {
+    "eyebrow": "Dein Termin",
+    "startsIn": "Dein Termin · beginnt in {minutes} Min.",
+    "started": "Dein Termin · hat begonnen",
+    "when": "{day, select, today {Heute, {start} bis {end}.} tomorrow {Morgen, {start} bis {end}.} yesterday {Gestern, {start} bis {end}.} other {{date}, {start} bis {end}.}}",
+    "whenWith": "{day, select, today {Heute, {start} bis {end}. Mit {name}.} tomorrow {Morgen, {start} bis {end}. Mit {name}.} yesterday {Gestern, {start} bis {end}. Mit {name}.} other {{date}, {start} bis {end}. Mit {name}.}}",
+    "with": "Mit {name}.",
+    "check": "Prüfe Kamera und Ton, dann tritt bei."
+  },
+  "test": {
+    "eyebrow": "Testanruf",
+    "title": "Prüfe deine Technik",
+    "hint": "Öffne diese Seite in einem zweiten Browser oder auf deinem Handy, um beide Seiten zu sehen."
+  },
+  "full": "In diesem Anruf sind schon zwei Personen. Wenn du eine davon bist, schließ zuerst den anderen Tab.",
+  "media": {
+    "blocked": "Dein Browser blockiert Kamera und Mikrofon. Erlaube sie in der Adressleiste und versuch es dann noch einmal.",
+    "unavailable": "Es wurde weder Kamera noch Mikrofon gefunden. Du kannst trotzdem beitreten, um zuzusehen und zuzuhören.",
+    "audioOnly": "Keine Kamera gefunden, du trittst also nur mit Ton bei."
+  },
+  "devices": {
+    "camera": "Kamera",
+    "microphone": "Mikrofon",
+    "sound": "Ton",
+    "computerChoice": "Standard deines Computers",
+    "inUse": "Gerade in Gebrauch"
+  },
+  "join": "Beitreten",
+  "joinAgain": "Erneut beitreten",
+  "testSound": "Testton abspielen",
+  "testSoundPlaying": "Läuft…",
+  "notRecorded": "Der Anruf wird nicht aufgezeichnet. Ton und Video gehen direkt zwischen euch beiden hin und her."
+}

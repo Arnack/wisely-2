@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "title": "練習問題"
+  },
+  "sheet": {
+    "back": "あなたの予約",
+    "title": "{name}さんからの練習問題",
+    "titleNoName": "{pro, select, tutor {担当の講師からの練習問題} coach {担当のコーチからの練習問題} consultant {担当のコンサルタントからの練習問題} other {担当の専門家からの練習問題}}",
+    "allDone": "すべて完了しました。進み具合は{name}さんに共有されます。",
+    "allDoneNoName": "{pro, select, tutor {すべて完了しました。進み具合は担当の講師に共有されます。} coach {すべて完了しました。進み具合は担当のコーチに共有されます。} consultant {すべて完了しました。進み具合は担当のコンサルタントに共有されます。} other {すべて完了しました。進み具合は担当の専門家に共有されます。}}",
+    "someDone": "{total}件中{done}件が完了しました。進み具合は{name}さんに共有されます。",
+    "someDoneNoName": "{pro, select, tutor {{total}件中{done}件が完了しました。進み具合は担当の講師に共有されます。} coach {{total}件中{done}件が完了しました。進み具合は担当のコーチに共有されます。} consultant {{total}件中{done}件が完了しました。進み具合は担当のコンサルタントに共有されます。} other {{total}件中{done}件が完了しました。進み具合は担当の専門家に共有されます。}}"
+  },
+  "card": {
+    "number": "練習問題{number}",
+    "perfect": "全問正解",
+    "finished": "完了 · {score}/{total}",
+    "triesLeft": "{count, plural, other {残り#回}}",
+    "check": {
+      "first": "答え合わせをする",
+      "again": "もう一度答え合わせ",
+      "pending": "確認中…"
+    },
+    "status": {
+      "failed": "うまく送信できませんでした。少し待ってからもう一度お試しください。",
+      "perfectFirst": "1回目で全問正解です。",
+      "perfectLater": "{tries}回目で全問正解です。",
+      "lastTry": "これが最後の1回でした。正解を表示しています。",
+      "start": "3回まで挑戦できます。答え合わせのたびに、どこが正解でどこが違うかがわかります。",
+      "score": "{total}問中{score}問正解です。間違えたところを直して、もう一度答え合わせをしましょう。"
+    }
+  }
+}

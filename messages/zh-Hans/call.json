@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "title": "通话"
+  },
+  "testCall": "测试通话",
+  "yourClient": "{client, select, student {你的学生} other {你的客户}}",
+  "leaving": "正在离开通话…",
+  "tapToStart": "点按以开启视频和声音",
+  "toast": {
+    "boardOpenedBy": "{name}打开了白板",
+    "boardOpened": "对方打开了白板",
+    "exerciseOpenedBy": "{name}打开了练习",
+    "exerciseOpened": "对方打开了练习",
+    "completedTitle": "会面已完成",
+    "completedDescription": "已移入你的历史记录。",
+    "notesSavedTitle": "笔记已保存，尚未发送",
+    "notesSavedDescription": "准备好后，可以从这次会面的卡片上发送。",
+    "linkCopiedTitle": "链接已复制",
+    "linkCopiedDescription": "请在另一个浏览器或另一台设备上打开。",
+    "linkNotCopied": "无法复制链接"
+  },
+  "stage": {
+    "label": "通话",
+    "choose": "主画面显示的内容",
+    "video": "视频",
+    "board": "白板",
+    "exercise": "练习",
+    "timeConnected": "通话时长"
+  },
+  "tile": {
+    "waiting": "尚未加入",
+    "connecting": "正在连接…",
+    "failed": "无法连接",
+    "cameraOff": "摄像头已关闭"
+  },
+  "waiting": {
+    "titleNamed": "正在等待{name}加入",
+    "title": "正在等待对方加入",
+    "hint": "对方一到，通话就会开始。",
+    "hintTest": "在其他浏览器或设备上打开此链接即可连接。"
+  },
+  "connecting": {
+    "titleNamed": "正在连接{name}…",
+    "title": "正在连接对方…"
+  },
+  "failed": {
+    "title": "无法连接",
+    "description": "通话是在你们两人之间直接连接的，但其中一方的网络阻止了这种连接。请重试，或换用其他网络，例如移动数据。"
+  },
+  "them": {
+    "cameraOffNamed": "{name}的摄像头已关闭",
+    "cameraOff": "对方的摄像头已关闭",
+    "mutedNamed": "{name}已静音",
+    "muted": "已静音"
+  },
+  "you": {
+    "muted": "你已静音",
+    "sharing": "正在共享你的屏幕"
+  },
+  "trouble": {
+    "reconnecting": "连接已断开，正在重新连接…",
+    "server": "正在连接服务器…"
+  },
+  "notes": {
+    "label": "笔记",
+    "title": "给{name}的笔记",
+    "open": "打开笔记",
+    "close": "关闭笔记"
+  },
+  "chat": {
+    "title": "聊天",
+    "open": "打开聊天",
+    "openUnread": "{count, plural, other {打开聊天，# 条新消息}}",
+    "close": "关闭聊天",
+    "empty": "消息会直接发给对方，不会保存。",
+    "notReady": "双方都连接后即可聊天。",
+    "message": "消息",
+    "placeholder": "输入消息",
+    "placeholderNotReady": "尚未连接",
+    "send": "发送消息"
+  },
+  "controls": {
+    "mute": "将麦克风静音",
+    "unmute": "取消麦克风静音",
+    "cameraOff": "关闭摄像头",
+    "cameraOn": "开启摄像头",
+    "share": "共享屏幕",
+    "stopSharing": "停止共享屏幕",
+    "leave": "离开"
+  }
+}

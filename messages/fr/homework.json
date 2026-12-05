@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "title": "Exercices"
+  },
+  "sheet": {
+    "back": "Votre réservation",
+    "title": "Exercices donnés par {name}",
+    "titleNoName": "{pro, select, tutor {Exercices donnés par votre professeur} coach {Exercices donnés par votre coach} consultant {Exercices donnés par votre consultant} other {Exercices donnés par votre expert}}",
+    "allDone": "Tout est fait. {name} voit comment vous avancez.",
+    "allDoneNoName": "{pro, select, tutor {Tout est fait. Votre professeur voit comment vous avancez.} coach {Tout est fait. Votre coach voit comment vous avancez.} consultant {Tout est fait. Votre consultant voit comment vous avancez.} other {Tout est fait. Votre expert voit comment vous avancez.}}",
+    "someDone": "{done} sur {total} faits. {name} voit comment vous avancez.",
+    "someDoneNoName": "{pro, select, tutor {{done} sur {total} faits. Votre professeur voit comment vous avancez.} coach {{done} sur {total} faits. Votre coach voit comment vous avancez.} consultant {{done} sur {total} faits. Votre consultant voit comment vous avancez.} other {{done} sur {total} faits. Votre expert voit comment vous avancez.}}"
+  },
+  "card": {
+    "number": "Exercice {number}",
+    "perfect": "Tout juste",
+    "finished": "Terminé · {score} sur {total}",
+    "triesLeft": "{count, plural, one {# essai restant} other {# essais restants}}",
+    "check": {
+      "first": "Vérifier mes réponses",
+      "again": "Revérifier",
+      "pending": "Vérification…"
+    },
+    "status": {
+      "failed": "L’envoi n’a pas abouti. Réessayez dans un instant.",
+      "perfectFirst": "Tout juste dès le premier essai.",
+      "perfectLater": "Tout juste au bout de {tries} essais.",
+      "lastTry": "C’était le dernier essai. Les bonnes réponses sont affichées.",
+      "start": "Trois essais. Après chacun, vous voyez ce qui est juste et ce qui ne l’est pas.",
+      "score": "{score} sur {total} justes. Corrigez ce qui est faux et vérifiez à nouveau."
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "title": "练习"
+  },
+  "sheet": {
+    "back": "你的预约",
+    "title": "{name}布置的练习",
+    "titleNoName": "{pro, select, tutor {你的老师布置的练习} coach {你的教练布置的练习} consultant {你的顾问布置的练习} other {你的专家布置的练习}}",
+    "allDone": "已全部完成。{name}可以看到你的完成情况。",
+    "allDoneNoName": "{pro, select, tutor {已全部完成。你的老师可以看到你的完成情况。} coach {已全部完成。你的教练可以看到你的完成情况。} consultant {已全部完成。你的顾问可以看到你的完成情况。} other {已全部完成。你的专家可以看到你的完成情况。}}",
+    "someDone": "共 {total} 个，已完成 {done} 个。{name}可以看到你的完成情况。",
+    "someDoneNoName": "{pro, select, tutor {共 {total} 个，已完成 {done} 个。你的老师可以看到你的完成情况。} coach {共 {total} 个，已完成 {done} 个。你的教练可以看到你的完成情况。} consultant {共 {total} 个，已完成 {done} 个。你的顾问可以看到你的完成情况。} other {共 {total} 个，已完成 {done} 个。你的专家可以看到你的完成情况。}}"
+  },
+  "card": {
+    "number": "练习 {number}",
+    "perfect": "全部正确",
+    "finished": "已完成 · {score}/{total}",
+    "triesLeft": "{count, plural, other {还可尝试 # 次}}",
+    "check": {
+      "first": "检查答案",
+      "again": "再次检查",
+      "pending": "正在检查…"
+    },
+    "status": {
+      "failed": "提交未成功。请稍后再试。",
+      "perfectFirst": "第 1 次尝试就全部正确。",
+      "perfectLater": "第 {tries} 次尝试全部正确。",
+      "lastTry": "这是最后一次尝试。正确答案已显示。",
+      "start": "共可尝试 3 次。每次检查后，都能看到哪些对、哪些错。",
+      "score": "共 {total} 项，答对 {score} 项。改正错误后再检查一次。"
+    }
+  }
+}

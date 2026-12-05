@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "title": "通話"
+  },
+  "testCall": "テスト通話",
+  "yourClient": "{client, select, student {生徒} other {クライアント}}",
+  "leaving": "通話から退出しています…",
+  "tapToStart": "タップして映像と音声を開始",
+  "toast": {
+    "boardOpenedBy": "{name}さんがホワイトボードを開きました",
+    "boardOpened": "相手がホワイトボードを開きました",
+    "exerciseOpenedBy": "{name}さんが練習問題を開きました",
+    "exerciseOpened": "相手が練習問題を開きました",
+    "completedTitle": "セッションが完了しました",
+    "completedDescription": "履歴に移動しました。",
+    "notesSavedTitle": "メモは保存済みで、まだ送信されていません",
+    "notesSavedDescription": "準備ができたら、このセッションのカードから送信してください。",
+    "linkCopiedTitle": "リンクをコピーしました",
+    "linkCopiedDescription": "別のブラウザか別のデバイスで開いてください。",
+    "linkNotCopied": "リンクをコピーできませんでした"
+  },
+  "stage": {
+    "label": "通話",
+    "choose": "メイン画面に表示する内容",
+    "video": "ビデオ",
+    "board": "ホワイトボード",
+    "exercise": "練習問題",
+    "timeConnected": "通話時間"
+  },
+  "tile": {
+    "waiting": "まだ参加していません",
+    "connecting": "接続中…",
+    "failed": "接続できませんでした",
+    "cameraOff": "カメラオフ"
+  },
+  "waiting": {
+    "titleNamed": "{name}さんの参加を待っています",
+    "title": "相手の参加を待っています",
+    "hint": "相手が参加すると、すぐに通話が始まります。",
+    "hintTest": "別のブラウザやデバイスでこのリンクを開くと、接続されます。"
+  },
+  "connecting": {
+    "titleNamed": "{name}さんに接続しています…",
+    "title": "相手に接続しています…"
+  },
+  "failed": {
+    "title": "接続できませんでした",
+    "description": "通話は2人の間で直接つながる仕組みですが、どちらかのネットワークがそれをブロックしています。もう一度試すか、モバイルデータ通信など別のネットワークに切り替えてください。"
+  },
+  "them": {
+    "cameraOffNamed": "{name}さんのカメラはオフです",
+    "cameraOff": "相手のカメラはオフです",
+    "mutedNamed": "{name}さんはミュート中です",
+    "muted": "ミュート中"
+  },
+  "you": {
+    "muted": "あなたはミュート中です",
+    "sharing": "画面を共有中"
+  },
+  "trouble": {
+    "reconnecting": "接続が切れました。再接続しています…",
+    "server": "サーバーに接続しています…"
+  },
+  "notes": {
+    "label": "メモ",
+    "title": "{name}さんへのメモ",
+    "open": "メモを開く",
+    "close": "メモを閉じる"
+  },
+  "chat": {
+    "title": "チャット",
+    "open": "チャットを開く",
+    "openUnread": "{count, plural, other {チャットを開く（新着#件）}}",
+    "close": "チャットを閉じる",
+    "empty": "メッセージは相手に直接届き、保存されません。",
+    "notReady": "2人とも接続すると、チャットが使えるようになります。",
+    "message": "メッセージ",
+    "placeholder": "メッセージを入力",
+    "placeholderNotReady": "まだ接続されていません",
+    "send": "メッセージを送信"
+  },
+  "controls": {
+    "mute": "マイクをミュート",
+    "unmute": "マイクのミュートを解除",
+    "cameraOff": "カメラをオフにする",
+    "cameraOn": "カメラをオンにする",
+    "share": "画面を共有",
+    "stopSharing": "画面共有を停止",
+    "leave": "退出"
+  }
+}

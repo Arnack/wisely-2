@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "title": "Übungen"
+  },
+  "sheet": {
+    "back": "Deine Buchung",
+    "title": "Übungen von {name}",
+    "titleNoName": "{pro, select, tutor {Übungen von deiner Lehrkraft} coach {Übungen von deinem Coach} consultant {Übungen von deiner Beratung} other {Übungen von deinem Profi}}",
+    "allDone": "Alles erledigt. {name} sieht, wie du vorankommst.",
+    "allDoneNoName": "{pro, select, tutor {Alles erledigt. Deine Lehrkraft sieht, wie du vorankommst.} coach {Alles erledigt. Dein Coach sieht, wie du vorankommst.} consultant {Alles erledigt. Deine Beratung sieht, wie du vorankommst.} other {Alles erledigt. Dein Profi sieht, wie du vorankommst.}}",
+    "someDone": "{done} von {total} erledigt. {name} sieht, wie du vorankommst.",
+    "someDoneNoName": "{pro, select, tutor {{done} von {total} erledigt. Deine Lehrkraft sieht, wie du vorankommst.} coach {{done} von {total} erledigt. Dein Coach sieht, wie du vorankommst.} consultant {{done} von {total} erledigt. Deine Beratung sieht, wie du vorankommst.} other {{done} von {total} erledigt. Dein Profi sieht, wie du vorankommst.}}"
+  },
+  "card": {
+    "number": "Übung {number}",
+    "perfect": "Alles richtig",
+    "finished": "Fertig · {score} von {total}",
+    "triesLeft": "{count, plural, one {Noch # Versuch} other {Noch # Versuche}}",
+    "check": {
+      "first": "Antworten prüfen",
+      "again": "Erneut prüfen",
+      "pending": "Prüfe…"
+    },
+    "status": {
+      "failed": "Das hat nicht geklappt. Versuch es gleich noch einmal.",
+      "perfectFirst": "Alles richtig im ersten Versuch.",
+      "perfectLater": "Alles richtig im {tries}. Versuch.",
+      "lastTry": "Das war der letzte Versuch. Die richtigen Antworten werden angezeigt.",
+      "start": "Drei Versuche. Nach jedem siehst du, was richtig ist und was nicht.",
+      "score": "{score} von {total} richtig. Ändere, was falsch ist, und prüfe erneut."
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "title": "Lịch hẹn của bạn"
+  },
+  "status": {
+    "tookPlace": "{meeting, select, lesson {Buổi học này đã diễn ra} other {Buổi hẹn này đã diễn ra}}",
+    "bookAgainAnytime": "Đặt lịch lại với {name} bất cứ khi nào bạn muốn.",
+    "booked": "Đặt lịch thành công",
+    "seeYou": "Hẹn gặp bạn nhé, {name}.",
+    "seeYouNoName": "Hẹn gặp bạn nhé, chúc bạn may mắn.",
+    "payLeft": "Còn một bước nữa: thanh toán",
+    "payLeftText": "Giờ của bạn được giữ trong ít phút. Hãy hoàn tất thanh toán để đặt lịch.",
+    "payUnfinished": "Thanh toán chưa hoàn tất",
+    "payUnfinishedText": "Giờ đó đã được mở lại. Bạn có thể chọn lại giờ đó hoặc một giờ khác.",
+    "finishPaying": "Hoàn tất thanh toán",
+    "waiting": "Đang chờ {name} xác nhận",
+    "waitingHeldEmail": "Tiền trên thẻ của bạn mới được tạm giữ, chưa bị trừ. Bạn sẽ nhận email khi có câu trả lời.",
+    "waitingHeldPage": "Tiền trên thẻ của bạn mới được tạm giữ, chưa bị trừ. Câu trả lời sẽ hiện ở đây: hãy lưu liên kết của trang này.",
+    "waitingEmail": "Bạn sẽ nhận email khi có câu trả lời.",
+    "waitingPage": "Câu trả lời sẽ hiện ở đây: hãy lưu liên kết của trang này.",
+    "declined": "{name} không thể nhận lịch hẹn này",
+    "holdDropped": "Khoản tạm giữ trên thẻ của bạn đã được hủy. Bạn không bị trừ tiền.",
+    "nothingCharged": "Bạn không bị trừ tiền.",
+    "cancelledByPro": "{meeting, select, lesson {{name} đã hủy buổi học này} other {{name} đã hủy buổi hẹn này}}",
+    "ranOut": "Yêu cầu này đã hết hạn",
+    "cancelled": "Đã hủy",
+    "refundOnWay": "{amount} đang được hoàn về thẻ của bạn.",
+    "paymentStays": "{hours, plural, other {Lịch bị hủy khi còn chưa đầy # giờ trước giờ bắt đầu, nên khoản thanh toán không được hoàn lại.}}"
+  },
+  "details": {
+    "label": "Chi tiết",
+    "what": "Nội dung",
+    "when": "Thời gian",
+    "timeRange": "<start></start> – <end></end>, theo giờ của bạn",
+    "with": "Với",
+    "price": "Giá",
+    "priceByCard": "{price} cộng {fee} phí dịch vụ, trả bằng thẻ",
+    "paidDirectly": "Trả trực tiếp cho {name}",
+    "where": "Địa điểm",
+    "room": "Phòng {brand}",
+    "roomText": "Phòng video trực tuyến, mở ngay từ trang này. Không cần cài đặt gì.",
+    "reach": "Liên hệ {name}"
+  },
+  "notes": {
+    "title": "Ghi chú từ {name}",
+    "words": "Từ mới",
+    "homework": "Bài tập về nhà"
+  },
+  "exercises": {
+    "title": "Bài tập từ {name}",
+    "allDone": "{total, plural, =1 {Một bài tập để bạn tự làm.} other {# bài tập để bạn tự làm.}} Đã làm xong hết.",
+    "someDone": "{total, plural, =1 {Một bài tập để bạn tự làm.} other {# bài tập để bạn tự làm.}} {done, plural, other {Đã làm xong # bài.}}",
+    "noneDone": "{total, plural, =1 {Một bài tập để bạn tự làm.} other {# bài tập để bạn tự làm.}} Mỗi bài được chấm ngay khi bạn bấm kiểm tra.",
+    "again": "Xem lại",
+    "carryOn": "Làm tiếp",
+    "start": "Bắt đầu"
+  },
+  "calendar": {
+    "add": "Thêm vào lịch",
+    "google": "Google Calendar"
+  },
+  "account": {
+    "claimText": "Lưu lịch hẹn này cùng những lịch khác trong tài khoản của bạn.",
+    "claim": "Thêm vào tài khoản của tôi",
+    "linkEmailed": "Liên kết của trang này chính là lịch hẹn của bạn, và nó có trong email chúng tôi đã gửi cho bạn. {meeting, select, lesson {Nếu muốn, bạn có thể tạo tài khoản để giữ mọi buổi học ở một nơi.} other {Nếu muốn, bạn có thể tạo tài khoản để giữ mọi buổi hẹn ở một nơi.}}",
+    "linkOnly": "Liên kết của trang này chính là lịch hẹn của bạn, và là cách duy nhất để quay lại đây: hãy lưu lại. {meeting, select, lesson {Nếu muốn, bạn có thể tạo tài khoản để giữ mọi buổi học ở một nơi.} other {Nếu muốn, bạn có thể tạo tài khoản để giữ mọi buổi hẹn ở một nơi.}}",
+    "copyLink": "Sao chép liên kết này",
+    "create": "Tạo tài khoản",
+    "mine": "Lịch hẹn này đã nằm trong tài khoản của bạn. <link>{meeting, select, lesson {Xem tất cả buổi học} other {Xem tất cả buổi hẹn}}</link>"
+  },
+  "claim": {
+    "failedTitle": "Không thêm được vào tài khoản của bạn",
+    "refused": "Không thể thêm lịch hẹn này vào tài khoản của bạn.",
+    "tryAgain": "Hãy thử lại sau giây lát.",
+    "doneTitle": "Đã thêm vào tài khoản của bạn",
+    "doneText": "{meeting, select, lesson {Bạn sẽ thấy nó cùng các buổi học khác của mình.} other {Bạn sẽ thấy nó cùng các buổi hẹn khác của mình.}}"
+  },
+  "again": {
+    "another": "Đặt giờ khác với {name}",
+    "again": "Đặt lịch lại với {name}"
+  },
+  "cancel": {
+    "request": "Hủy yêu cầu",
+    "booking": "Hủy lịch hẹn",
+    "title": "{meeting, select, lesson {Hủy buổi học này?} other {Hủy buổi hẹn này?}}",
+    "refund": "{amount} sẽ được hoàn về thẻ của bạn. Phí dịch vụ {fee} không được hoàn.",
+    "noRefund": "{hours, plural, other {Còn chưa đầy # giờ nữa là bắt đầu, nên khoản thanh toán không được hoàn lại.}}",
+    "holdDropped": "Khoản tạm giữ trên thẻ của bạn sẽ được hủy. Bạn không bị trừ tiền.",
+    "timeOpens": "Giờ này sẽ được mở cho người khác.",
+    "keep": "Giữ lại",
+    "confirm": "Xác nhận hủy",
+    "cancelling": "Đang hủy…",
+    "failedTitle": "Không hủy được",
+    "nothingChanged": "Chưa có gì thay đổi. Hãy thử lại sau giây lát.",
+    "notNow": "Lịch hẹn này không còn hủy được nữa.",
+    "connection": "Hãy kiểm tra kết nối rồi thử lại."
+  },
+  "join": {
+    "open": "Mở {place}",
+    "call": "Vào cuộc gọi",
+    "opensBefore": "{minutes, plural, other {Cuộc gọi mở trước giờ bắt đầu # phút.}}"
+  }
+}

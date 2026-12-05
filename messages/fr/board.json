@@ -1,0 +1,34 @@
+{
+  "label": "Tableau blanc",
+  "textLabel": "Texte pour le tableau",
+  "toolsLabel": "Outils de dessin",
+  "tools": {
+    "pen": "Stylo",
+    "marker": "Surligneur",
+    "text": "Texte",
+    "eraser": "Gomme"
+  },
+  "colors": {
+    "black": "Noir",
+    "green": "Vert",
+    "red": "Rouge",
+    "amber": "Ambre"
+  },
+  "undo": {
+    "label": "Annuler",
+    "title": "Annuler votre dernier trait"
+  },
+  "clear": {
+    "label": "Effacer le tableau",
+    "question": "L’effacer pour vous deux ?",
+    "confirm": "Effacer",
+    "keep": "Garder"
+  },
+  "note": {
+    "peerOld": "{name} a ouvert une ancienne version de cette page et ne voit pas le tableau. Demandez-lui de la recharger.",
+    "peerOldNoName": "L’autre personne a ouvert une ancienne version de cette page et ne voit pas le tableau. Demandez-lui de la recharger.",
+    "alone": "Pour l’instant, vous êtes la seule personne à voir ceci. {name} le verra en rejoignant l’appel.",
+    "aloneNoName": "Pour l’instant, vous êtes la seule personne à voir ceci. L’autre personne le verra en rejoignant l’appel.",
+    "notSaved": "Le tableau dure le temps de cet appel. Il n’est pas enregistré."
+  }
+}

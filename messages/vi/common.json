@@ -1,0 +1,33 @@
+{
+  "language": {
+    "label": "Ngôn ngữ",
+    "choose": "Chọn ngôn ngữ"
+  },
+  "pro": {
+    "your": "{pro, select, tutor {gia sư của bạn} coach {huấn luyện viên của bạn} consultant {chuyên gia tư vấn của bạn} other {chuyên gia của bạn}}",
+    "yourCapital": "{pro, select, tutor {Gia sư của bạn} coach {Huấn luyện viên của bạn} consultant {Chuyên gia tư vấn của bạn} other {Chuyên gia của bạn}}",
+    "the": "{pro, select, tutor {gia sư} coach {huấn luyện viên} consultant {chuyên gia tư vấn} other {chuyên gia}}"
+  },
+  "duration": {
+    "minutes": "{count} phút",
+    "hours": "{count, plural, other {# giờ}}",
+    "hoursMinutes": "{hours} giờ {minutes} phút"
+  },
+  "place": {
+    "other": "dịch vụ gọi khác"
+  },
+  "price": {
+    "free": "Miễn phí"
+  },
+  "actions": {
+    "back": "Quay lại",
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "save": "Lưu",
+    "tryAgain": "Thử lại",
+    "copyLink": "Sao chép liên kết",
+    "copied": "Đã sao chép",
+    "copyFailed": "Không sao chép được liên kết",
+    "copyByHand": "Hãy chọn liên kết và sao chép thủ công."
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "title": "Deine Buchung"
+  },
+  "status": {
+    "tookPlace": "{meeting, select, lesson {Dieser Unterricht hat stattgefunden} other {Dieser Termin hat stattgefunden}}",
+    "bookAgainAnytime": "Wann immer du magst, lässt sich {name} wieder buchen.",
+    "booked": "Deine Buchung steht",
+    "seeYou": "Bis dann, {name}.",
+    "seeYouNoName": "Bis dann, und viel Erfolg.",
+    "payLeft": "Noch ein Schritt: die Zahlung",
+    "payLeftText": "Deine Zeit wird kurz für dich freigehalten. Schließ die Zahlung ab, um sie zu buchen.",
+    "payUnfinished": "Die Zahlung wurde nicht abgeschlossen",
+    "payUnfinishedText": "Die Zeit ist wieder frei. Du kannst sie oder eine andere erneut wählen.",
+    "finishPaying": "Jetzt bezahlen",
+    "waiting": "Warten, bis {name} bestätigt",
+    "waitingHeldEmail": "Der Betrag ist auf deiner Karte reserviert, nicht abgebucht. Du bekommst eine E-Mail, sobald die Antwort da ist.",
+    "waitingHeldPage": "Der Betrag ist auf deiner Karte reserviert, nicht abgebucht. Die Antwort erscheint hier: Heb den Link zu dieser Seite gut auf.",
+    "waitingEmail": "Du bekommst eine E-Mail, sobald die Antwort da ist.",
+    "waitingPage": "Die Antwort erscheint hier: Heb den Link zu dieser Seite gut auf.",
+    "declined": "{name} kann diese Buchung nicht annehmen",
+    "holdDropped": "Der reservierte Betrag auf deiner Karte wurde freigegeben. Es wurde nichts abgebucht.",
+    "nothingCharged": "Es wurde nichts abgebucht.",
+    "cancelledByPro": "{meeting, select, lesson {{name} hat diesen Unterricht abgesagt} other {{name} hat diesen Termin abgesagt}}",
+    "ranOut": "Diese Anfrage ist abgelaufen",
+    "cancelled": "Abgesagt",
+    "refundOnWay": "Die Erstattung von {amount} ist auf dem Weg zurück auf deine Karte.",
+    "paymentStays": "{hours, plural, one {Die Absage kam weniger als # Stunde vor Beginn, daher bleibt die Zahlung bestehen.} other {Die Absage kam weniger als # Stunden vor Beginn, daher bleibt die Zahlung bestehen.}}"
+  },
+  "details": {
+    "label": "Details",
+    "what": "Was",
+    "when": "Wann",
+    "timeRange": "<start></start> – <end></end>, deine Ortszeit",
+    "with": "Mit wem",
+    "price": "Preis",
+    "priceByCard": "{price} plus {fee} Servicegebühr, per Karte",
+    "paidDirectly": "Die Zahlung bekommt {name} direkt",
+    "where": "Wo",
+    "room": "Der Videoraum von {brand}",
+    "roomText": "Ein Live-Videoraum, direkt von dieser Seite aus geöffnet. Nichts zu installieren.",
+    "reach": "Kontakt: {name}"
+  },
+  "notes": {
+    "title": "Was {name} notiert hat",
+    "words": "Neue Wörter",
+    "homework": "Hausaufgaben"
+  },
+  "exercises": {
+    "title": "Übungen, die {name} dir aufgibt",
+    "allDone": "{total, plural, =1 {Eine Übung für dich allein.} other {# Übungen für dich allein.}} Alles erledigt.",
+    "someDone": "{total, plural, =1 {Eine Übung für dich allein.} other {# Übungen für dich allein.}} {done, plural, one {# bisher erledigt.} other {# bisher erledigt.}}",
+    "noneDone": "{total, plural, =1 {Eine Übung für dich allein.} other {# Übungen für dich allein.}} Jede wird ausgewertet, sobald du sie prüfst.",
+    "again": "Noch einmal ansehen",
+    "carryOn": "Weiter",
+    "start": "Starten"
+  },
+  "calendar": {
+    "add": "In den Kalender",
+    "google": "Google Calendar"
+  },
+  "account": {
+    "claimText": "Leg diese Buchung zu allem anderen in deinem Konto.",
+    "claim": "Zum Konto hinzufügen",
+    "linkEmailed": "Der Link zu dieser Seite ist deine Buchung, und er steht in der E-Mail, die wir dir geschickt haben. {meeting, select, lesson {Mit einem Konto, wenn du eins möchtest, hast du deinen ganzen Unterricht an einem Ort.} other {Mit einem Konto, wenn du eins möchtest, hast du alle deine Termine an einem Ort.}}",
+    "linkOnly": "Der Link zu dieser Seite ist deine Buchung und der einzige Weg zurück zu ihr: Speichere ihn. {meeting, select, lesson {Mit einem Konto, wenn du eins möchtest, hast du deinen ganzen Unterricht an einem Ort.} other {Mit einem Konto, wenn du eins möchtest, hast du alle deine Termine an einem Ort.}}",
+    "copyLink": "Link kopieren",
+    "create": "Konto erstellen",
+    "mine": "Diese Buchung ist in deinem Konto. <link>{meeting, select, lesson {Deinen ganzen Unterricht ansehen} other {Alle deine Termine ansehen}}</link>"
+  },
+  "claim": {
+    "failedTitle": "Hinzufügen zum Konto hat nicht geklappt",
+    "refused": "Diese Buchung kann nicht zu deinem Konto hinzugefügt werden.",
+    "tryAgain": "Versuch es gleich noch einmal.",
+    "doneTitle": "Zu deinem Konto hinzugefügt",
+    "doneText": "{meeting, select, lesson {Du findest sie bei deinem übrigen Unterricht.} other {Du findest sie bei deinen anderen Terminen.}}"
+  },
+  "again": {
+    "another": "Schau, wann {name} noch Zeit hat",
+    "again": "Schau, wann {name} wieder Zeit hat"
+  },
+  "cancel": {
+    "request": "Anfrage zurückziehen",
+    "booking": "Buchung stornieren",
+    "title": "{meeting, select, lesson {Diesen Unterricht absagen?} other {Diesen Termin absagen?}}",
+    "refund": "Du bekommst {amount} zurück auf deine Karte. Die Servicegebühr von {fee} wird nicht erstattet.",
+    "noRefund": "{hours, plural, one {Das beginnt in weniger als # Stunde, daher wird die Zahlung nicht erstattet.} other {Das beginnt in weniger als # Stunden, daher wird die Zahlung nicht erstattet.}}",
+    "holdDropped": "Der reservierte Betrag auf deiner Karte wird freigegeben. Es wird nichts abgebucht.",
+    "timeOpens": "Die Zeit wird für jemand anderen frei.",
+    "keep": "Behalten",
+    "confirm": "Absagen",
+    "cancelling": "Wird abgesagt…",
+    "failedTitle": "Absagen hat nicht geklappt",
+    "nothingChanged": "Nichts hat sich geändert. Versuch es gleich noch einmal.",
+    "notNow": "Diese Buchung lässt sich nicht mehr stornieren.",
+    "connection": "Prüfe deine Verbindung und versuch es noch einmal."
+  },
+  "join": {
+    "open": "{place} öffnen",
+    "call": "Beitreten",
+    "opensBefore": "{minutes, plural, one {Der Anruf öffnet # Minute vor Beginn.} other {Der Anruf öffnet # Minuten vor Beginn.}}"
+  }
+}

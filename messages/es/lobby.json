@@ -1,0 +1,47 @@
+{
+  "preview": {
+    "asking": "Pidiendo acceso a tu cámara y micrófono…",
+    "cameraOff": "Tu cámara está apagada",
+    "you": "Tú",
+    "youSeenBy": "Tú, como te verá {name}"
+  },
+  "mic": {
+    "none": "No se encontró ningún micrófono",
+    "muted": "Tu micrófono está silenciado",
+    "heard": "Te escuchamos",
+    "sayToMove": "Di algo: la barra debería moverse",
+    "sayToTest": "Di algo para probar tu micrófono"
+  },
+  "session": {
+    "eyebrow": "Tu sesión",
+    "startsIn": "Tu sesión · empieza en {minutes} min",
+    "started": "Tu sesión · ya empezó",
+    "when": "{day, select, today {Hoy, de {start} a {end}.} tomorrow {Mañana, de {start} a {end}.} yesterday {Ayer, de {start} a {end}.} other {El {date}, de {start} a {end}.}}",
+    "whenWith": "{day, select, today {Hoy, de {start} a {end}. Con {name}.} tomorrow {Mañana, de {start} a {end}. Con {name}.} yesterday {Ayer, de {start} a {end}. Con {name}.} other {El {date}, de {start} a {end}. Con {name}.}}",
+    "with": "Con {name}.",
+    "check": "Revisa tu cámara y tu sonido, y luego entra."
+  },
+  "test": {
+    "eyebrow": "Llamada de prueba",
+    "title": "Comprueba que todo funcione",
+    "hint": "Abre esta página en otro navegador o en tu teléfono para ver ambos lados."
+  },
+  "full": "Ya hay dos personas en esta llamada. Si una de ellas eres tú, cierra primero la otra pestaña.",
+  "media": {
+    "blocked": "Tu navegador está bloqueando la cámara y el micrófono. Permítelos desde la barra de direcciones y vuelve a intentarlo.",
+    "unavailable": "No se encontró cámara ni micrófono. Aun así puedes entrar para ver y escuchar.",
+    "audioOnly": "No se encontró ninguna cámara, así que entrarás solo con sonido."
+  },
+  "devices": {
+    "camera": "Cámara",
+    "microphone": "Micrófono",
+    "sound": "Sonido",
+    "computerChoice": "Predeterminado del sistema",
+    "inUse": "En uso ahora"
+  },
+  "join": "Entrar a la llamada",
+  "joinAgain": "Intentar de nuevo",
+  "testSound": "Probar el sonido",
+  "testSoundPlaying": "Sonando…",
+  "notRecorded": "La llamada no se graba. El sonido y el video van directamente entre tú y la otra persona."
+}

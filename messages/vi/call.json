@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "title": "Cuộc gọi"
+  },
+  "testCall": "Cuộc gọi thử",
+  "yourClient": "{client, select, student {học viên của bạn} other {khách hàng của bạn}}",
+  "leaving": "Đang rời cuộc gọi…",
+  "tapToStart": "Chạm để bật video và âm thanh",
+  "toast": {
+    "boardOpenedBy": "{name} đã mở bảng trắng",
+    "boardOpened": "Người kia đã mở bảng trắng",
+    "exerciseOpenedBy": "{name} đã mở một bài tập",
+    "exerciseOpened": "Người kia đã mở một bài tập",
+    "completedTitle": "Buổi hẹn đã hoàn thành",
+    "completedDescription": "Buổi hẹn đã được chuyển vào lịch sử của bạn.",
+    "notesSavedTitle": "Ghi chú đã được lưu, chưa gửi đi",
+    "notesSavedDescription": "Khi sẵn sàng, hãy gửi ghi chú từ thẻ của buổi hẹn này.",
+    "linkCopiedTitle": "Đã sao chép liên kết",
+    "linkCopiedDescription": "Hãy mở liên kết trong trình duyệt khác hoặc trên thiết bị khác.",
+    "linkNotCopied": "Không sao chép được liên kết"
+  },
+  "stage": {
+    "label": "Cuộc gọi",
+    "choose": "Nội dung trên màn hình chính",
+    "video": "Video",
+    "board": "Bảng trắng",
+    "exercise": "Bài tập",
+    "timeConnected": "Thời gian đã kết nối"
+  },
+  "tile": {
+    "waiting": "Chưa có mặt",
+    "connecting": "Đang kết nối…",
+    "failed": "Không kết nối được",
+    "cameraOff": "Camera đang tắt"
+  },
+  "waiting": {
+    "titleNamed": "Đang chờ {name} tham gia",
+    "title": "Đang chờ người kia",
+    "hint": "Cuộc gọi sẽ bắt đầu ngay khi họ vào.",
+    "hintTest": "Hãy mở liên kết này ở nơi khác để kết nối."
+  },
+  "connecting": {
+    "titleNamed": "Đang kết nối với {name}…",
+    "title": "Đang kết nối với người kia…"
+  },
+  "failed": {
+    "title": "Không kết nối được",
+    "description": "Cuộc gọi kết nối trực tiếp giữa hai người, và một trong hai mạng đang chặn kết nối này. Hãy thử lại hoặc chuyển sang mạng khác, chẳng hạn dữ liệu di động."
+  },
+  "them": {
+    "cameraOffNamed": "Camera của {name} đang tắt",
+    "cameraOff": "Camera của người kia đang tắt",
+    "mutedNamed": "{name} đang tắt tiếng",
+    "muted": "Đang tắt tiếng"
+  },
+  "you": {
+    "muted": "Bạn đang tắt tiếng",
+    "sharing": "Đang chia sẻ màn hình của bạn"
+  },
+  "trouble": {
+    "reconnecting": "Mất kết nối. Đang kết nối lại…",
+    "server": "Đang kết nối tới máy chủ…"
+  },
+  "notes": {
+    "label": "Ghi chú",
+    "title": "Ghi chú cho {name}",
+    "open": "Mở ghi chú",
+    "close": "Đóng ghi chú"
+  },
+  "chat": {
+    "title": "Trò chuyện",
+    "open": "Mở trò chuyện",
+    "openUnread": "{count, plural, other {Mở trò chuyện, # tin mới}}",
+    "close": "Đóng trò chuyện",
+    "empty": "Tin nhắn được gửi thẳng đến người kia và không được lưu lại.",
+    "notReady": "Trò chuyện sẽ mở khi cả hai đã kết nối.",
+    "message": "Tin nhắn",
+    "placeholder": "Viết tin nhắn",
+    "placeholderNotReady": "Chưa kết nối",
+    "send": "Gửi tin nhắn"
+  },
+  "controls": {
+    "mute": "Tắt micrô",
+    "unmute": "Bật micrô",
+    "cameraOff": "Tắt camera",
+    "cameraOn": "Bật camera",
+    "share": "Chia sẻ màn hình",
+    "stopSharing": "Dừng chia sẻ màn hình",
+    "leave": "Rời đi"
+  }
+}

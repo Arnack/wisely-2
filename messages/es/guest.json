@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "title": "Tu reserva"
+  },
+  "status": {
+    "tookPlace": "{meeting, select, lesson {Esta clase ya tuvo lugar} other {Esta sesión ya tuvo lugar}}",
+    "bookAgainAnytime": "Reserva otra vez con {name} cuando quieras.",
+    "booked": "Reserva confirmada",
+    "seeYou": "Nos vemos entonces, {name}.",
+    "seeYouNoName": "Nos vemos entonces, y mucha suerte.",
+    "payLeft": "Solo falta un paso: el pago",
+    "payLeftText": "Guardamos tu horario por un rato. Termina de pagar para reservarlo.",
+    "payUnfinished": "El pago no se completó",
+    "payUnfinishedText": "El horario quedó libre. Puedes volver a elegirlo, o elegir otro.",
+    "finishPaying": "Terminar el pago",
+    "waiting": "Esperando la confirmación de {name}",
+    "waitingHeldEmail": "El monto está retenido en tu tarjeta, no cobrado. Recibirás un correo electrónico cuando haya respuesta.",
+    "waitingHeldPage": "El monto está retenido en tu tarjeta, no cobrado. La respuesta aparecerá aquí: guarda el enlace de esta página.",
+    "waitingEmail": "Recibirás un correo electrónico cuando haya respuesta.",
+    "waitingPage": "La respuesta aparecerá aquí: guarda el enlace de esta página.",
+    "declined": "{name} no puede aceptar esta solicitud",
+    "holdDropped": "Se liberó la retención en tu tarjeta. No se cobró nada.",
+    "nothingCharged": "No se cobró nada.",
+    "cancelledByPro": "{meeting, select, lesson {{name} canceló esta clase} other {{name} canceló esta sesión}}",
+    "ranOut": "Esta solicitud venció",
+    "cancelled": "Reserva cancelada",
+    "refundOnWay": "{amount} está en camino de vuelta a tu tarjeta.",
+    "paymentStays": "{hours, plural, one {Se canceló menos de # hora antes del inicio, así que el pago no se devuelve.} other {Se canceló menos de # horas antes del inicio, así que el pago no se devuelve.}}"
+  },
+  "details": {
+    "label": "Detalles",
+    "what": "Qué",
+    "when": "Cuándo",
+    "timeRange": "<start></start> – <end></end>, tu hora local",
+    "with": "Con",
+    "price": "Precio",
+    "priceByCard": "{price} más {fee} de tarifa de servicio, con tarjeta",
+    "paidDirectly": "Se paga directamente a {name}",
+    "where": "Dónde",
+    "room": "La sala de {brand}",
+    "roomText": "Una sala de video en vivo que se abre desde esta página. No hay que instalar nada.",
+    "reach": "Contactar a {name}"
+  },
+  "notes": {
+    "title": "Notas de {name}",
+    "words": "Palabras nuevas",
+    "homework": "Tarea"
+  },
+  "exercises": {
+    "title": "Ejercicios de {name}",
+    "allDone": "{total, plural, =1 {Un ejercicio para hacer por tu cuenta.} other {# ejercicios para hacer por tu cuenta.}} Todo hecho.",
+    "someDone": "{total, plural, =1 {Un ejercicio para hacer por tu cuenta.} other {# ejercicios para hacer por tu cuenta.}} {done, plural, one {Llevas # hecho.} other {Llevas # hechos.}}",
+    "noneDone": "{total, plural, =1 {Un ejercicio para hacer por tu cuenta.} other {# ejercicios para hacer por tu cuenta.}} Cada uno se corrige en cuanto lo compruebas.",
+    "again": "Verlos de nuevo",
+    "carryOn": "Continuar",
+    "start": "Empezar"
+  },
+  "calendar": {
+    "add": "Agregar al calendario",
+    "google": "Google Calendar"
+  },
+  "account": {
+    "claimText": "Guarda esta reserva junto con el resto de tu cuenta.",
+    "claim": "Agregar a mi cuenta",
+    "linkEmailed": "El enlace de esta página es tu reserva, y está en el correo electrónico que te enviamos. {meeting, select, lesson {Una cuenta, si la quieres, reúne todas tus clases en un solo lugar.} other {Una cuenta, si la quieres, reúne todas tus sesiones en un solo lugar.}}",
+    "linkOnly": "El enlace de esta página es tu reserva, y la única forma de volver a ella: guárdalo. {meeting, select, lesson {Una cuenta, si la quieres, reúne todas tus clases en un solo lugar.} other {Una cuenta, si la quieres, reúne todas tus sesiones en un solo lugar.}}",
+    "copyLink": "Copiar este enlace",
+    "create": "Crear una cuenta",
+    "mine": "Esta reserva está en tu cuenta. <link>{meeting, select, lesson {Ver todas tus clases} other {Ver todas tus sesiones}}</link>"
+  },
+  "claim": {
+    "failedTitle": "No se pudo agregar a tu cuenta",
+    "refused": "Esta reserva no se puede agregar a tu cuenta.",
+    "tryAgain": "Inténtalo de nuevo en un momento.",
+    "doneTitle": "Agregada a tu cuenta",
+    "doneText": "{meeting, select, lesson {La encontrarás con tus otras clases.} other {La encontrarás con tus otras sesiones.}}"
+  },
+  "again": {
+    "another": "Reservar otro horario con {name}",
+    "again": "Reservar otra vez con {name}"
+  },
+  "cancel": {
+    "request": "Cancelar solicitud",
+    "booking": "Cancelar reserva",
+    "title": "{meeting, select, lesson {¿Cancelar esta clase?} other {¿Cancelar esta sesión?}}",
+    "refund": "{amount} vuelve a tu tarjeta. La tarifa de servicio de {fee} no se reembolsa.",
+    "noRefund": "{hours, plural, one {Empieza en menos de # hora, así que el pago no se reembolsa.} other {Empieza en menos de # horas, así que el pago no se reembolsa.}}",
+    "holdDropped": "Se libera la retención en tu tarjeta. No se cobra nada.",
+    "timeOpens": "El horario queda libre para otra persona.",
+    "keep": "Mantener",
+    "confirm": "Sí, cancelar",
+    "cancelling": "Cancelando…",
+    "failedTitle": "No se pudo cancelar",
+    "nothingChanged": "No cambió nada. Inténtalo de nuevo en un momento.",
+    "notNow": "Esta reserva ya no se puede cancelar.",
+    "connection": "Revisa tu conexión e inténtalo de nuevo."
+  },
+  "join": {
+    "open": "Abrir {place}",
+    "call": "Entrar a la llamada",
+    "opensBefore": "{minutes, plural, one {La llamada se abre # minuto antes del inicio.} other {La llamada se abre # minutos antes del inicio.}}"
+  }
+}

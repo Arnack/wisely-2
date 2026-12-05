@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "title": "あなたの予約"
+  },
+  "status": {
+    "tookPlace": "{meeting, select, lesson {このレッスンは終了しました} other {このセッションは終了しました}}",
+    "bookAgainAnytime": "いつでもまた{name}さんを予約できます。",
+    "booked": "予約が確定しました",
+    "seeYou": "{name}さん、当日をお楽しみに。",
+    "seeYouNoName": "当日をお楽しみに。応援しています。",
+    "payLeft": "あと1ステップ：お支払い",
+    "payLeftText": "この時間はしばらくの間確保されています。支払いを完了すると予約が確定します。",
+    "payUnfinished": "支払いが完了しませんでした",
+    "payUnfinishedText": "確保していた時間は解放されました。同じ時間か別の時間を、もう一度選べます。",
+    "finishPaying": "支払いを完了する",
+    "waiting": "{name}さんの承認待ちです",
+    "waitingHeldEmail": "カードは仮押さえの状態で、まだ請求されていません。返事が届いたらメールでお知らせします。",
+    "waitingHeldPage": "カードは仮押さえの状態で、まだ請求されていません。返事はこのページに表示されるので、リンクを保存しておいてください。",
+    "waitingEmail": "返事が届いたらメールでお知らせします。",
+    "waitingPage": "返事はこのページに表示されるので、リンクを保存しておいてください。",
+    "declined": "{name}さんはこの予約を受けられません",
+    "holdDropped": "カードの仮押さえは解除されました。請求は発生していません。",
+    "nothingCharged": "請求は発生していません。",
+    "cancelledByPro": "{meeting, select, lesson {{name}さんがこのレッスンをキャンセルしました} other {{name}さんがこのセッションをキャンセルしました}}",
+    "ranOut": "このリクエストは期限切れになりました",
+    "cancelled": "キャンセル済み",
+    "refundOnWay": "{amount}をカードに返金中です。",
+    "paymentStays": "{hours, plural, other {開始まで#時間を切ってからのキャンセルのため、返金はありません。}}"
+  },
+  "details": {
+    "label": "詳細",
+    "what": "内容",
+    "when": "日時",
+    "timeRange": "<start></start>〜<end></end>（あなたの現地時間）",
+    "with": "担当",
+    "price": "料金",
+    "priceByCard": "{price} + サービス料{fee}（カード払い）",
+    "paidDirectly": "{name}さんに直接支払い",
+    "where": "場所",
+    "room": "{brand}のルーム",
+    "roomText": "このページから開けるビデオ通話ルームです。インストールは不要です。",
+    "reach": "{name}さんの連絡先"
+  },
+  "notes": {
+    "title": "{name}さんからのメモ",
+    "words": "新しい単語",
+    "homework": "宿題"
+  },
+  "exercises": {
+    "title": "{name}さんからの練習問題",
+    "allDone": "{total, plural, =1 {自習用の練習問題が1件あります。} other {自習用の練習問題が#件あります。}}すべて完了しました。",
+    "someDone": "{total, plural, =1 {自習用の練習問題が1件あります。} other {自習用の練習問題が#件あります。}}{done, plural, other {これまでに#件完了しました。}}",
+    "noneDone": "{total, plural, =1 {自習用の練習問題が1件あります。} other {自習用の練習問題が#件あります。}}答え合わせをすると、その場で正誤がわかります。",
+    "again": "もう一度見る",
+    "carryOn": "続ける",
+    "start": "始める"
+  },
+  "calendar": {
+    "add": "カレンダーに追加",
+    "google": "Google Calendar"
+  },
+  "account": {
+    "claimText": "この予約を、アカウントのほかの予約とまとめて管理できます。",
+    "claim": "アカウントに追加",
+    "linkEmailed": "このページのリンクがあなたの予約です。リンクはお送りしたメールにも記載しています。{meeting, select, lesson {アカウントは必須ではありませんが、作成するとすべてのレッスンを1か所で管理できます。} other {アカウントは必須ではありませんが、作成するとすべてのセッションを1か所で管理できます。}}",
+    "linkOnly": "このページのリンクがあなたの予約です。ここに戻る方法はこのリンクだけなので、必ず保存してください。{meeting, select, lesson {アカウントは必須ではありませんが、作成するとすべてのレッスンを1か所で管理できます。} other {アカウントは必須ではありませんが、作成するとすべてのセッションを1か所で管理できます。}}",
+    "copyLink": "このリンクをコピー",
+    "create": "アカウントを作成",
+    "mine": "この予約はあなたのアカウントに保存されています。<link>{meeting, select, lesson {すべてのレッスンを見る} other {すべてのセッションを見る}}</link>"
+  },
+  "claim": {
+    "failedTitle": "アカウントに追加できませんでした",
+    "refused": "この予約はアカウントに追加できません。",
+    "tryAgain": "少し待ってからもう一度お試しください。",
+    "doneTitle": "アカウントに追加しました",
+    "doneText": "{meeting, select, lesson {ほかのレッスンと一緒に確認できます。} other {ほかのセッションと一緒に確認できます。}}"
+  },
+  "again": {
+    "another": "{name}さんの別の時間を予約",
+    "again": "{name}さんをもう一度予約"
+  },
+  "cancel": {
+    "request": "リクエストをキャンセル",
+    "booking": "予約をキャンセル",
+    "title": "{meeting, select, lesson {このレッスンをキャンセルしますか？} other {このセッションをキャンセルしますか？}}",
+    "refund": "{amount}がカードに返金されます。サービス料{fee}は返金されません。",
+    "noRefund": "{hours, plural, other {開始まで#時間を切っているため、返金されません。}}",
+    "holdDropped": "カードの仮押さえは解除され、請求は発生しません。",
+    "timeOpens": "この時間は、ほかの人が予約できるようになります。",
+    "keep": "キャンセルしない",
+    "confirm": "キャンセルする",
+    "cancelling": "キャンセルしています…",
+    "failedTitle": "キャンセルできませんでした",
+    "nothingChanged": "何も変更されていません。少し待ってからもう一度お試しください。",
+    "notNow": "この予約はもうキャンセルできません。",
+    "connection": "インターネット接続を確認して、もう一度お試しください。"
+  },
+  "join": {
+    "open": "{place}を開く",
+    "call": "通話に参加",
+    "opensBefore": "{minutes, plural, other {通話には開始#分前から入れます。}}"
+  }
+}

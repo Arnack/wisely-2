@@ -1,0 +1,80 @@
+{
+  "mark": {
+    "right": "correcto",
+    "wrong": "incorrecto"
+  },
+  "player": {
+    "notAnswered": "sin responder",
+    "gap": "Espacio {number}",
+    "gapChoose": "Espacio {number}: elige {count}",
+    "choose": "elige {count}",
+    "matchFor": "La pareja de {item}",
+    "order": {
+      "empty": "Aún no hay nada aquí",
+      "hintWords": "Toca las palabras en orden o arrástralas aquí",
+      "hintLines": "Toca las líneas en orden o arrástralas aquí",
+      "answer": "Respuesta:"
+    },
+    "groups": {
+      "allSorted": "Todo está clasificado.",
+      "putHere": "Poner “{word}” aquí"
+    },
+    "dragInstructions": "Presiona Enter para tomar esta palabra y, después, Enter en el lugar donde va."
+  },
+  "progress": {
+    "label": "Aciertos: {right} de {total}",
+    "labelWithWrong": "Aciertos: {right} de {total}, errores: {wrong}"
+  },
+  "intro": {
+    "videoTitle": "Video de este ejercicio"
+  },
+  "live": {
+    "none": "No hay ningún ejercicio abierto en este momento.",
+    "exercise": "Ejercicio",
+    "exerciseOf": "Ejercicio {number} de {total}",
+    "previous": "Ejercicio anterior",
+    "next": "Siguiente",
+    "end": "Quitar el ejercicio",
+    "tooLarge": "Este ejercicio es demasiado grande para mostrarlo en una llamada, así que {name} no lo recibió. Acórtalo o divídelo en dos.",
+    "tooLargeNoName": "Este ejercicio es demasiado grande para mostrarlo en una llamada, así que la otra persona no lo recibió. Acórtalo o divídelo en dos.",
+    "peerOld": "{name} abrió esta llamada antes de que existieran los ejercicios. Pídele que recargue la página y aparecerá.",
+    "peerOldNoName": "La otra persona abrió esta llamada antes de que existieran los ejercicios. Pídele que recargue la página y aparecerá.",
+    "view": {
+      "label": "Qué estás viendo",
+      "key": "Soluciones",
+      "answers": "Respuestas de {name}",
+      "answersNoName": "Sus respuestas"
+    },
+    "clear": "Borrar respuestas",
+    "reveal": "Mostrar respuestas",
+    "revealed": "Respuestas visibles",
+    "homework": {
+      "give": "Asignar como tarea",
+      "given": "Asignado como tarea",
+      "failed": "No se asignó. Reintentar"
+    },
+    "status": {
+      "alone": "Aún no hay nadie más en la llamada. La otra persona recibirá este ejercicio al entrar.",
+      "shown": "{name} ya ve las respuestas correctas.",
+      "shownNoName": "La otra persona ya ve las respuestas correctas.",
+      "showing": "{name} tiene esto en pantalla. Solo tú ves las soluciones.",
+      "showingNoName": "La otra persona tiene esto en pantalla. Solo tú ves las soluciones.",
+      "studentShown": "Estas son las respuestas correctas.",
+      "studentMarked": "Cada respuesta se corrige en cuanto la das."
+    },
+    "picker": {
+      "proTitle": "Los ejercicios son parte de Pro",
+      "proBody": "Tu plan cambió. La biblioteca se conserva para cuando vuelva Pro.",
+      "failedTitle": "No se pudieron abrir tus ejercicios",
+      "loading": "Abriendo tus ejercicios…",
+      "emptyTitle": "Aún no hay ejercicios",
+      "emptyBody": "Escríbelos en Ejercicios antes de la llamada. Así estarán aquí para mostrarlos, uno por uno o una clase completa.",
+      "title": "Mostrar un ejercicio",
+      "intro": "{name} lo recibe en su pantalla y tú ves cada respuesta en cuanto la da.",
+      "introNoName": "La otra persona lo recibe en su pantalla y tú ves cada respuesta en cuanto la da.",
+      "noLesson": "Sin clase",
+      "allExercises": "Todos los ejercicios",
+      "startLesson": "Empezar la clase"
+    }
+  }
+}

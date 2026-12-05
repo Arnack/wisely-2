@@ -1,0 +1,33 @@
+{
+  "language": {
+    "label": "语言",
+    "choose": "选择语言"
+  },
+  "pro": {
+    "your": "{pro, select, tutor {你的老师} coach {你的教练} consultant {你的顾问} other {你的专家}}",
+    "yourCapital": "{pro, select, tutor {你的老师} coach {你的教练} consultant {你的顾问} other {你的专家}}",
+    "the": "{pro, select, tutor {老师} coach {教练} consultant {顾问} other {专家}}"
+  },
+  "duration": {
+    "minutes": "{count} 分钟",
+    "hours": "{count, plural, other {# 小时}}",
+    "hoursMinutes": "{hours} 小时 {minutes} 分钟"
+  },
+  "place": {
+    "other": "其他通话服务"
+  },
+  "price": {
+    "free": "免费"
+  },
+  "actions": {
+    "back": "返回",
+    "cancel": "取消",
+    "close": "关闭",
+    "save": "保存",
+    "tryAgain": "重试",
+    "copyLink": "复制链接",
+    "copied": "已复制",
+    "copyFailed": "无法复制链接",
+    "copyByHand": "请选中链接后手动复制。"
+  }
+}

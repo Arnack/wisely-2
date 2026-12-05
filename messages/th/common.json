@@ -1,0 +1,33 @@
+{
+  "language": {
+    "label": "ภาษา",
+    "choose": "เลือกภาษา"
+  },
+  "pro": {
+    "your": "{pro, select, tutor {ติวเตอร์ของคุณ} coach {โค้ชของคุณ} consultant {ที่ปรึกษาของคุณ} other {ผู้เชี่ยวชาญของคุณ}}",
+    "yourCapital": "{pro, select, tutor {ติวเตอร์ของคุณ} coach {โค้ชของคุณ} consultant {ที่ปรึกษาของคุณ} other {ผู้เชี่ยวชาญของคุณ}}",
+    "the": "{pro, select, tutor {ติวเตอร์} coach {โค้ช} consultant {ที่ปรึกษา} other {ผู้เชี่ยวชาญ}}"
+  },
+  "duration": {
+    "minutes": "{count} นาที",
+    "hours": "{count, plural, other {# ชั่วโมง}}",
+    "hoursMinutes": "{hours} ชม. {minutes} นาที"
+  },
+  "place": {
+    "other": "บริการโทรอื่น"
+  },
+  "price": {
+    "free": "ฟรี"
+  },
+  "actions": {
+    "back": "ย้อนกลับ",
+    "cancel": "ยกเลิก",
+    "close": "ปิด",
+    "save": "บันทึก",
+    "tryAgain": "ลองอีกครั้ง",
+    "copyLink": "คัดลอกลิงก์",
+    "copied": "คัดลอกแล้ว",
+    "copyFailed": "คัดลอกลิงก์ไม่สำเร็จ",
+    "copyByHand": "เลือกลิงก์แล้วคัดลอกด้วยตัวเอง"
+  }
+}

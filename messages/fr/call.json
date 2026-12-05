@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "title": "Appel"
+  },
+  "testCall": "Appel test",
+  "yourClient": "{client, select, student {votre élève} other {votre client}}",
+  "leaving": "Vous quittez l’appel…",
+  "tapToStart": "Touchez pour lancer la vidéo et le son",
+  "toast": {
+    "boardOpenedBy": "{name} a ouvert le tableau blanc",
+    "boardOpened": "L’autre personne a ouvert le tableau blanc",
+    "exerciseOpenedBy": "{name} a ouvert un exercice",
+    "exerciseOpened": "L’autre personne a ouvert un exercice",
+    "completedTitle": "Séance terminée",
+    "completedDescription": "Elle est maintenant dans votre historique.",
+    "notesSavedTitle": "Vos notes sont enregistrées, pas envoyées",
+    "notesSavedDescription": "Envoyez-les depuis la fiche de cette séance quand vous voulez.",
+    "linkCopiedTitle": "Lien copié",
+    "linkCopiedDescription": "Ouvrez-le dans un autre navigateur ou sur un autre appareil.",
+    "linkNotCopied": "Impossible de copier le lien"
+  },
+  "stage": {
+    "label": "Appel",
+    "choose": "Ce qui est affiché",
+    "video": "Vidéo",
+    "board": "Tableau blanc",
+    "exercise": "Exercice",
+    "timeConnected": "Durée de connexion"
+  },
+  "tile": {
+    "waiting": "Pas encore là",
+    "connecting": "Connexion…",
+    "failed": "Connexion impossible",
+    "cameraOff": "Caméra coupée"
+  },
+  "waiting": {
+    "titleNamed": "On attend {name}",
+    "title": "On attend l’autre personne",
+    "hint": "L’appel commence dès son arrivée.",
+    "hintTest": "Ouvrez ce lien ailleurs pour vous connecter."
+  },
+  "connecting": {
+    "titleNamed": "Connexion avec {name}…",
+    "title": "Connexion avec l’autre personne…"
+  },
+  "failed": {
+    "title": "Connexion impossible",
+    "description": "L’appel passe directement entre vous deux, et l’un des réseaux le bloque. Réessayez, ou changez de réseau, par exemple en passant aux données mobiles."
+  },
+  "them": {
+    "cameraOffNamed": "{name} a coupé sa caméra",
+    "cameraOff": "Sa caméra est coupée",
+    "mutedNamed": "{name} a coupé son micro",
+    "muted": "Micro coupé"
+  },
+  "you": {
+    "muted": "Votre micro est coupé",
+    "sharing": "Vous partagez votre écran"
+  },
+  "trouble": {
+    "reconnecting": "Connexion perdue. Reconnexion…",
+    "server": "Connexion au serveur…"
+  },
+  "notes": {
+    "label": "Notes",
+    "title": "Notes pour {name}",
+    "open": "Ouvrir les notes",
+    "close": "Fermer les notes"
+  },
+  "chat": {
+    "title": "Chat",
+    "open": "Ouvrir le chat",
+    "openUnread": "{count, plural, one {Ouvrir le chat, # nouveau message} other {Ouvrir le chat, # nouveaux messages}}",
+    "close": "Fermer le chat",
+    "empty": "Les messages vont directement à l’autre personne et ne sont pas enregistrés.",
+    "notReady": "Le chat s’ouvre une fois la connexion établie entre vous deux.",
+    "message": "Message",
+    "placeholder": "Écrivez un message",
+    "placeholderNotReady": "Pas encore de connexion",
+    "send": "Envoyer le message"
+  },
+  "controls": {
+    "mute": "Couper le micro",
+    "unmute": "Activer le micro",
+    "cameraOff": "Couper la caméra",
+    "cameraOn": "Activer la caméra",
+    "share": "Partager votre écran",
+    "stopSharing": "Arrêter le partage d’écran",
+    "leave": "Quitter"
+  }
+}

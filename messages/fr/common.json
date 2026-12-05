@@ -1,0 +1,33 @@
+{
+  "language": {
+    "label": "Langue",
+    "choose": "Choisir une langue"
+  },
+  "pro": {
+    "your": "{pro, select, tutor {votre professeur} coach {votre coach} consultant {votre consultant} other {votre expert}}",
+    "yourCapital": "{pro, select, tutor {Votre professeur} coach {Votre coach} consultant {Votre consultant} other {Votre expert}}",
+    "the": "{pro, select, tutor {ce professeur} coach {ce coach} consultant {ce consultant} other {cet expert}}"
+  },
+  "duration": {
+    "minutes": "{count} min",
+    "hours": "{count, plural, one {# heure} other {# heures}}",
+    "hoursMinutes": "{hours} h {minutes} min"
+  },
+  "place": {
+    "other": "un autre service d’appel"
+  },
+  "price": {
+    "free": "Gratuit"
+  },
+  "actions": {
+    "back": "Retour",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "save": "Enregistrer",
+    "tryAgain": "Réessayer",
+    "copyLink": "Copier le lien",
+    "copied": "Copié",
+    "copyFailed": "Impossible de copier le lien",
+    "copyByHand": "Sélectionnez-le et copiez-le à la main."
+  }
+}

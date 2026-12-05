@@ -1,0 +1,80 @@
+{
+  "mark": {
+    "right": "đúng",
+    "wrong": "sai"
+  },
+  "player": {
+    "notAnswered": "chưa trả lời",
+    "gap": "Chỗ trống {number}",
+    "gapChoose": "Chỗ trống {number}: chọn {count} đáp án",
+    "choose": "chọn {count} đáp án",
+    "matchFor": "Phần ghép với {item}",
+    "order": {
+      "empty": "Chưa có gì ở đây",
+      "hintWords": "Chạm vào các từ theo thứ tự, hoặc kéo vào đây",
+      "hintLines": "Chạm vào các dòng theo thứ tự, hoặc kéo vào đây",
+      "answer": "Đáp án:"
+    },
+    "groups": {
+      "allSorted": "Đã xếp xong tất cả.",
+      "putHere": "Đặt “{word}” vào đây"
+    },
+    "dragInstructions": "Nhấn Enter để nhấc từ này lên, rồi nhấn Enter ở vị trí muốn đặt."
+  },
+  "progress": {
+    "label": "Đúng {right} trên {total}",
+    "labelWithWrong": "Đúng {right} trên {total}, sai {wrong}"
+  },
+  "intro": {
+    "videoTitle": "Video cho bài tập này"
+  },
+  "live": {
+    "none": "Hiện không có bài tập nào đang mở.",
+    "exercise": "Bài tập",
+    "exerciseOf": "Bài tập {number} trên {total}",
+    "previous": "Bài tập trước",
+    "next": "Tiếp theo",
+    "end": "Ngừng hiển thị bài tập",
+    "tooLarge": "Bài tập này quá lớn để hiển thị trong cuộc gọi, nên {name} chưa nhận được. Hãy rút ngắn hoặc tách làm hai.",
+    "tooLargeNoName": "Bài tập này quá lớn để hiển thị trong cuộc gọi, nên người kia chưa nhận được. Hãy rút ngắn hoặc tách làm hai.",
+    "peerOld": "{name} đã mở cuộc gọi này trước khi có tính năng bài tập. Hãy nhờ họ tải lại trang, bài tập sẽ hiện ra.",
+    "peerOldNoName": "Người kia đã mở cuộc gọi này trước khi có tính năng bài tập. Hãy nhờ họ tải lại trang, bài tập sẽ hiện ra.",
+    "view": {
+      "label": "Nội dung bạn đang xem",
+      "key": "Đáp án",
+      "answers": "Câu trả lời của {name}",
+      "answersNoName": "Câu trả lời của người kia"
+    },
+    "clear": "Xóa câu trả lời",
+    "reveal": "Hiện đáp án",
+    "revealed": "Đã hiện đáp án",
+    "homework": {
+      "give": "Giao về nhà",
+      "given": "Đã giao về nhà",
+      "failed": "Chưa giao được. Thử lại"
+    },
+    "status": {
+      "alone": "Chưa có ai khác trong cuộc gọi. Họ sẽ nhận bài tập này khi tham gia.",
+      "shown": "{name} hiện đã thấy đáp án đúng.",
+      "shownNoName": "Người kia hiện đã thấy đáp án đúng.",
+      "showing": "{name} đang thấy bài tập này trên màn hình. Chỉ có bạn thấy đáp án.",
+      "showingNoName": "Người kia đang thấy bài tập này trên màn hình. Chỉ có bạn thấy đáp án.",
+      "studentShown": "Đây là các đáp án đúng.",
+      "studentMarked": "Mỗi câu trả lời được chấm ngay khi bạn trả lời."
+    },
+    "picker": {
+      "proTitle": "Bài tập thuộc gói Pro",
+      "proBody": "Gói của bạn đã thay đổi. Thư viện vẫn được giữ lại cho đến khi bạn dùng lại Pro.",
+      "failedTitle": "Không mở được bài tập của bạn",
+      "loading": "Đang mở bài tập của bạn…",
+      "emptyTitle": "Chưa có bài tập nào",
+      "emptyBody": "Hãy soạn bài tập trong mục Bài tập trước cuộc gọi. Khi đó bạn có thể hiển thị ở đây, từng bài tập một hoặc cả một bài học.",
+      "title": "Hiển thị bài tập",
+      "intro": "{name} sẽ thấy bài tập trên màn hình, còn bạn thấy từng câu trả lời ngay khi được đưa ra.",
+      "introNoName": "Người kia sẽ thấy bài tập trên màn hình, còn bạn thấy từng câu trả lời ngay khi được đưa ra.",
+      "noLesson": "Không thuộc bài học nào",
+      "allExercises": "Tất cả bài tập",
+      "startLesson": "Bắt đầu bài học"
+    }
+  }
+}

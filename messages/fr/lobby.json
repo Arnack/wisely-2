@@ -1,0 +1,47 @@
+{
+  "preview": {
+    "asking": "Demande d’accès à votre caméra et à votre micro…",
+    "cameraOff": "Votre caméra est coupée",
+    "you": "Vous",
+    "youSeenBy": "Vous, comme {name} vous verra"
+  },
+  "mic": {
+    "none": "Aucun micro détecté",
+    "muted": "Votre micro est coupé",
+    "heard": "On vous entend",
+    "sayToMove": "Dites quelque chose : la barre doit bouger",
+    "sayToTest": "Dites quelque chose pour tester votre micro"
+  },
+  "session": {
+    "eyebrow": "Votre séance",
+    "startsIn": "Votre séance · commence dans {minutes} min",
+    "started": "Votre séance · a commencé",
+    "when": "{day, select, today {Aujourd’hui, de {start} à {end}.} tomorrow {Demain, de {start} à {end}.} yesterday {Hier, de {start} à {end}.} other {Le {date}, de {start} à {end}.}}",
+    "whenWith": "{day, select, today {Aujourd’hui, de {start} à {end}. Avec {name}.} tomorrow {Demain, de {start} à {end}. Avec {name}.} yesterday {Hier, de {start} à {end}. Avec {name}.} other {Le {date}, de {start} à {end}. Avec {name}.}}",
+    "with": "Avec {name}.",
+    "check": "Vérifiez votre caméra et le son, puis rejoignez l’appel."
+  },
+  "test": {
+    "eyebrow": "Appel test",
+    "title": "Testez votre matériel",
+    "hint": "Ouvrez cette page dans un second navigateur ou sur votre téléphone pour voir les deux côtés."
+  },
+  "full": "Deux personnes sont déjà dans cet appel. Si vous êtes l’une d’elles, fermez d’abord l’autre onglet.",
+  "media": {
+    "blocked": "Votre navigateur bloque la caméra et le micro. Autorisez-les depuis la barre d’adresse, puis réessayez.",
+    "unavailable": "Aucune caméra ni aucun micro détecté. Vous pouvez quand même rejoindre l’appel pour regarder et écouter.",
+    "audioOnly": "Aucune caméra détectée : vous rejoindrez l’appel avec le son seulement."
+  },
+  "devices": {
+    "camera": "Caméra",
+    "microphone": "Micro",
+    "sound": "Son",
+    "computerChoice": "Choix de votre ordinateur",
+    "inUse": "En cours d’utilisation"
+  },
+  "join": "Rejoindre",
+  "joinAgain": "Réessayer de rejoindre",
+  "testSound": "Tester le son",
+  "testSoundPlaying": "Lecture…",
+  "notRecorded": "L’appel n’est pas enregistré. Le son et la vidéo passent directement entre vous deux."
+}

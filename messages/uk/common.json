@@ -1,0 +1,33 @@
+{
+  "language": {
+    "label": "Мова",
+    "choose": "Виберіть мову"
+  },
+  "pro": {
+    "your": "{pro, select, tutor {ваш репетитор} coach {ваш коуч} consultant {ваш консультант} other {ваш експерт}}",
+    "yourCapital": "{pro, select, tutor {Ваш репетитор} coach {Ваш коуч} consultant {Ваш консультант} other {Ваш експерт}}",
+    "the": "{pro, select, tutor {репетитор} coach {коуч} consultant {консультант} other {експерт}}"
+  },
+  "duration": {
+    "minutes": "{count} хв",
+    "hours": "{count, plural, one {# година} few {# години} many {# годин} other {# години}}",
+    "hoursMinutes": "{hours} год {minutes} хв"
+  },
+  "place": {
+    "other": "інший сервіс для дзвінків"
+  },
+  "price": {
+    "free": "Безкоштовно"
+  },
+  "actions": {
+    "back": "Назад",
+    "cancel": "Скасувати",
+    "close": "Закрити",
+    "save": "Зберегти",
+    "tryAgain": "Повторити",
+    "copyLink": "Копіювати посилання",
+    "copied": "Скопійовано",
+    "copyFailed": "Не вдалося скопіювати посилання",
+    "copyByHand": "Виділіть його та скопіюйте вручну."
+  }
+}

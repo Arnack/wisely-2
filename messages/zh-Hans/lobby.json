@@ -1,0 +1,47 @@
+{
+  "preview": {
+    "asking": "正在请求使用你的摄像头和麦克风…",
+    "cameraOff": "你的摄像头已关闭",
+    "you": "你",
+    "youSeenBy": "{name}看到的你"
+  },
+  "mic": {
+    "none": "未找到麦克风",
+    "muted": "你的麦克风已静音",
+    "heard": "我们能听到你的声音",
+    "sayToMove": "说句话试试：音量条应该会动",
+    "sayToTest": "说句话，测试一下麦克风"
+  },
+  "session": {
+    "eyebrow": "你的会面",
+    "startsIn": "你的会面 · {minutes} 分钟后开始",
+    "started": "你的会面 · 已开始",
+    "when": "{day, select, today {今天 {start} – {end}。} tomorrow {明天 {start} – {end}。} yesterday {昨天 {start} – {end}。} other {{date} {start} – {end}。}}",
+    "whenWith": "{day, select, today {今天 {start} – {end}。对方是{name}。} tomorrow {明天 {start} – {end}。对方是{name}。} yesterday {昨天 {start} – {end}。对方是{name}。} other {{date} {start} – {end}。对方是{name}。}}",
+    "with": "对方是{name}。",
+    "check": "先检查摄像头和声音，然后加入。"
+  },
+  "test": {
+    "eyebrow": "测试通话",
+    "title": "检查你的设备",
+    "hint": "在另一个浏览器或手机上打开此页面，就能看到双方的画面。"
+  },
+  "full": "这次通话中已有两个人。如果其中一个是你，请先关闭另一个标签页。",
+  "media": {
+    "blocked": "浏览器阻止了摄像头和麦克风。请在地址栏中允许使用，然后重试。",
+    "unavailable": "未找到摄像头和麦克风。你仍然可以加入，只是只能看和听。",
+    "audioOnly": "未找到摄像头，你将仅以语音加入。"
+  },
+  "devices": {
+    "camera": "摄像头",
+    "microphone": "麦克风",
+    "sound": "扬声器",
+    "computerChoice": "系统默认",
+    "inUse": "正在使用"
+  },
+  "join": "加入通话",
+  "joinAgain": "再次尝试加入",
+  "testSound": "播放测试音",
+  "testSoundPlaying": "正在播放…",
+  "notRecorded": "通话不会被录制。声音和视频在你们两人之间直接传输。"
+}

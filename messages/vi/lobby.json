@@ -1,0 +1,47 @@
+{
+  "preview": {
+    "asking": "Đang xin quyền dùng camera và micrô…",
+    "cameraOff": "Camera của bạn đang tắt",
+    "you": "Bạn",
+    "youSeenBy": "Bạn, như {name} sẽ thấy"
+  },
+  "mic": {
+    "none": "Không tìm thấy micrô",
+    "muted": "Micrô của bạn đang tắt",
+    "heard": "Đã nghe thấy tiếng của bạn",
+    "sayToMove": "Hãy nói gì đó: thanh âm lượng sẽ chuyển động",
+    "sayToTest": "Hãy nói gì đó để thử micrô"
+  },
+  "session": {
+    "eyebrow": "Buổi hẹn của bạn",
+    "startsIn": "Buổi hẹn của bạn · bắt đầu sau {minutes} phút",
+    "started": "Buổi hẹn của bạn · đã bắt đầu",
+    "when": "{day, select, today {Hôm nay, {start} đến {end}.} tomorrow {Ngày mai, {start} đến {end}.} yesterday {Hôm qua, {start} đến {end}.} other {{date}, {start} đến {end}.}}",
+    "whenWith": "{day, select, today {Hôm nay, {start} đến {end}. Với {name}.} tomorrow {Ngày mai, {start} đến {end}. Với {name}.} yesterday {Hôm qua, {start} đến {end}. Với {name}.} other {{date}, {start} đến {end}. Với {name}.}}",
+    "with": "Với {name}.",
+    "check": "Hãy kiểm tra camera và âm thanh rồi tham gia."
+  },
+  "test": {
+    "eyebrow": "Cuộc gọi thử",
+    "title": "Kiểm tra thiết bị của bạn",
+    "hint": "Hãy mở trang này trong một trình duyệt khác hoặc trên điện thoại để xem cả hai phía."
+  },
+  "full": "Đã có hai người trong cuộc gọi này. Nếu một trong hai là bạn, hãy đóng tab kia trước.",
+  "media": {
+    "blocked": "Trình duyệt của bạn đang chặn camera và micrô. Hãy cấp quyền từ thanh địa chỉ rồi thử lại.",
+    "unavailable": "Không tìm thấy camera hay micrô. Bạn vẫn có thể tham gia để xem và nghe.",
+    "audioOnly": "Không tìm thấy camera, nên bạn sẽ tham gia chỉ với âm thanh."
+  },
+  "devices": {
+    "camera": "Camera",
+    "microphone": "Micrô",
+    "sound": "Âm thanh",
+    "computerChoice": "Mặc định của máy",
+    "inUse": "Đang dùng"
+  },
+  "join": "Vào cuộc gọi",
+  "joinAgain": "Thử vào lại",
+  "testSound": "Phát âm thanh thử",
+  "testSoundPlaying": "Đang phát…",
+  "notRecorded": "Cuộc gọi không được ghi lại. Âm thanh và video truyền trực tiếp giữa hai người."
+}

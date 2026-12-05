@@ -1,0 +1,33 @@
+{
+  "language": {
+    "label": "Язык",
+    "choose": "Выберите язык"
+  },
+  "pro": {
+    "your": "{pro, select, tutor {ваш репетитор} coach {ваш коуч} consultant {ваш консультант} other {ваш эксперт}}",
+    "yourCapital": "{pro, select, tutor {Ваш репетитор} coach {Ваш коуч} consultant {Ваш консультант} other {Ваш эксперт}}",
+    "the": "{pro, select, tutor {репетитор} coach {коуч} consultant {консультант} other {эксперт}}"
+  },
+  "duration": {
+    "minutes": "{count} мин",
+    "hours": "{count, plural, one {# час} few {# часа} many {# часов} other {# часа}}",
+    "hoursMinutes": "{hours} ч {minutes} мин"
+  },
+  "place": {
+    "other": "другой сервис для звонков"
+  },
+  "price": {
+    "free": "Бесплатно"
+  },
+  "actions": {
+    "back": "Назад",
+    "cancel": "Отмена",
+    "close": "Закрыть",
+    "save": "Сохранить",
+    "tryAgain": "Повторить",
+    "copyLink": "Копировать ссылку",
+    "copied": "Скопировано",
+    "copyFailed": "Не удалось скопировать ссылку",
+    "copyByHand": "Выделите её и скопируйте вручную."
+  }
+}
