@@ -4,6 +4,7 @@ import type React from "react"
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { useLocale, useTranslations } from "next-intl"
 import { CalendarPlus, Check, CircleX, Clock, CreditCard, LoaderCircle, UserPlus } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
@@ -25,10 +26,10 @@ import { LocalTime } from "@/components/local-time"
 import { SessionNotesView } from "@/components/session-notes"
 import { ShareLink } from "@/components/share-link"
 import { BRAND } from "@/lib/brand"
-import { capitalise, fieldWords } from "@/lib/expert-field"
+import { capitalise, fieldArgs } from "@/lib/expert-field"
 import { firstName, initials } from "@/lib/format"
+import { callPlaceText, durationText } from "@/lib/i18n-format"
 import { FREE_CANCEL_HOURS, formatCents } from "@/lib/payouts"
-import { callPlaceName, durationLabel } from "@/lib/scheduling"
 import { hasNotes, type SessionNotes } from "@/lib/session-notes"
 import { cn } from "@/lib/utils"
 
@@ -65,6 +66,9 @@ export interface GuestBookingData {
 
 type Tone = "good" | "wait" | "off"
 
+/** The `error` codes /api/bookings/guest answers with when it refuses. */
+const REFUSALS = ["forbidden", "invalid", "payment-unavailable", "not-now", "changed", "hold-lost", "failed"]
+
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 py-3">
@@ -88,13 +92,21 @@ export function GuestBooking({
 }) {
   const router = useRouter()
   const { toast } = useToast()
+  const t = useTranslations("guest")
+  const common = useTranslations("common")
+  const locale = useLocale()
   const [pending, setPending] = useState<"cancel" | "claim" | null>(null)
   const [cancelOpen, setCancelOpen] = useState(false)
   const callState = useCallWindow(booking.scheduledAt, booking.durationMinutes)
 
-  const words = fieldWords(booking.expert.field)
-  const tutor = booking.expert.name || `your ${words.pro}`
-  const first = firstName(booking.expert.name) || `your ${words.pro}`
+  const field = fieldArgs(booking.expert.field)
+  const { meeting } = field
+  const tutor = booking.expert.name || common("pro.your", field)
+  const ownFirst = firstName(booking.expert.name)
+  const first = ownFirst || common("pro.your", field)
+  // The same, where it opens a sentence.
+  const firstCapital = ownFirst ? capitalise(ownFirst) : common("pro.yourCapital", field)
+  const clientFirst = firstName(booking.clientName)
   const page = `/${booking.expert.handle}`
   const over = callState === "over"
   const unpaid = booking.status === "pending" && booking.paymentStatus === "awaiting"
@@ -107,38 +119,49 @@ export function GuestBooking({
   let line = ""
   if (booking.status === "approved") {
     tone = "good"
-    heading = over ? `This ${words.meeting} has taken place` : "You're booked"
-    line = over ? `Book ${first} again whenever you like.` : `See you then, ${firstName(booking.clientName) || "and good luck"}.`
+    heading = over ? t("status.tookPlace", { meeting }) : t("status.booked")
+    line = over
+      ? t("status.bookAgainAnytime", { name: first })
+      : clientFirst
+        ? t("status.seeYou", { name: clientFirst })
+        : t("status.seeYouNoName")
   } else if (booking.status === "completed") {
     tone = "good"
-    heading = `This ${words.meeting} has taken place`
-    line = `Book ${first} again whenever you like.`
+    heading = t("status.tookPlace", { meeting })
+    line = t("status.bookAgainAnytime", { name: first })
   } else if (unpaid) {
-    heading = booking.payUrl ? "One step left: the payment" : "The payment was not finished"
-    line = booking.payUrl
-      ? "Your time is kept for a little while. Finish paying to book it."
-      : "The time has been released. You can pick it, or another, again."
+    heading = booking.payUrl ? t("status.payLeft") : t("status.payUnfinished")
+    line = booking.payUrl ? t("status.payLeftText") : t("status.payUnfinishedText")
     if (!booking.payUrl) tone = "off"
   } else if (booking.status === "pending") {
-    heading = `Waiting for ${first} to confirm`
+    heading = t("status.waiting", { name: first })
     line =
-      (booking.paymentStatus === "authorized" ? "Your card is held, not charged. " : "") +
-      (emails ? "You get an email when they answer." : "Their answer shows here: keep this page's link.")
+      booking.paymentStatus === "authorized"
+        ? emails
+          ? t("status.waitingHeldEmail")
+          : t("status.waitingHeldPage")
+        : emails
+          ? t("status.waitingEmail")
+          : t("status.waitingPage")
   } else if (booking.status === "declined") {
     tone = "off"
-    heading = `${capitalise(first)} can't take this one`
-    line = booking.paymentStatus === "released" ? "The hold on your card has been dropped. Nothing was charged." : "Nothing was charged."
+    heading = t("status.declined", { name: firstCapital })
+    line = booking.paymentStatus === "released" ? t("status.holdDropped") : t("status.nothingCharged")
   } else {
     tone = "off"
     heading =
-      booking.cancelledBy === "expert" ? `${capitalise(first)} cancelled this ${words.meeting}` : booking.cancelledBy === "system" ? "This request ran out" : "Cancelled"
+      booking.cancelledBy === "expert"
+        ? t("status.cancelledByPro", { name: firstCapital, meeting })
+        : booking.cancelledBy === "system"
+          ? t("status.ranOut")
+          : t("status.cancelled")
     line =
       booking.paymentStatus === "refunded" && booking.refundedCents
-        ? `${formatCents(booking.refundedCents)} is on its way back to your card.`
+        ? t("status.refundOnWay", { amount: formatCents(booking.refundedCents) })
         : booking.paymentStatus === "released"
-          ? "Nothing was charged."
+          ? t("status.nothingCharged")
           : booking.paymentStatus === "captured"
-            ? `It was cancelled less than ${FREE_CANCEL_HOURS} hours before the start, so the payment stays.`
+            ? t("status.paymentStays", { hours: FREE_CANCEL_HOURS })
             : ""
   }
 
@@ -149,11 +172,21 @@ export function GuestBooking({
   const cancelEffect =
     booking.paymentStatus === "captured"
       ? hoursLeft >= FREE_CANCEL_HOURS
-        ? `${formatCents(booking.priceCents)} goes back to your card. The ${formatCents(booking.serviceFeeCents)} service fee is not refunded.`
-        : `It starts in less than ${FREE_CANCEL_HOURS} hours, so the payment is not refunded.`
+        ? t("cancel.refund", { amount: formatCents(booking.priceCents), fee: formatCents(booking.serviceFeeCents) })
+        : t("cancel.noRefund", { hours: FREE_CANCEL_HOURS })
       : booking.paymentStatus === "authorized"
-        ? "The hold on your card is dropped. Nothing is charged."
-        : `The time opens up for someone else.`
+        ? t("cancel.holdDropped")
+        : t("cancel.timeOpens")
+
+  // Why the server refused. Its own words (`detail`) are in English: they stay for an English reader, and for a
+  // reason this page does not know; in another language a known reason is said in that language.
+  const refusal = (result: { error?: unknown; detail?: unknown } | null): string => {
+    const detail = typeof result?.detail === "string" ? result.detail : ""
+    if (locale === "en" && detail) return detail
+    if (result?.error === "not-now") return t("cancel.notNow")
+    if (typeof result?.error === "string" && REFUSALS.includes(result.error)) return t("cancel.nothingChanged")
+    return detail || t("cancel.nothingChanged")
+  }
 
   const cancel = async () => {
     setPending("cancel")
@@ -166,17 +199,13 @@ export function GuestBooking({
       })
       const result = await response.json().catch(() => null)
       if (!response.ok) {
-        toast({
-          title: "Couldn't cancel it",
-          description: result?.detail || "Nothing changed. Try again in a moment.",
-          variant: "destructive",
-        })
+        toast({ title: t("cancel.failedTitle"), description: refusal(result), variant: "destructive" })
         return
       }
       setCancelOpen(false)
       router.refresh()
     } catch {
-      toast({ title: "Couldn't cancel it", description: "Check your connection and try again.", variant: "destructive" })
+      toast({ title: t("cancel.failedTitle"), description: t("cancel.connection"), variant: "destructive" })
     } finally {
       setPending(null)
     }
@@ -188,13 +217,14 @@ export function GuestBooking({
     setPending(null)
     if (error) {
       toast({
-        title: "Couldn't add it to your account",
-        description: error.code === "42501" ? error.message : "Try again in a moment.",
+        title: t("claim.failedTitle"),
+        // A refusal comes with the database's own words, in English; in another language it is said plainly.
+        description: error.code === "42501" ? (locale === "en" ? error.message : t("claim.refused")) : t("claim.tryAgain"),
         variant: "destructive",
       })
       return
     }
-    toast({ title: "Added to your account", description: `You'll find it with your other ${words.meeting}s.` })
+    toast({ title: t("claim.doneTitle"), description: t("claim.doneText", { meeting }) })
     router.refresh()
   }
 
@@ -220,7 +250,7 @@ export function GuestBooking({
 
         {unpaid && booking.payUrl && (
           <Button variant="pen" size="lg" asChild className="mt-4 w-full">
-            <a href={booking.payUrl}>Finish paying</a>
+            <a href={booking.payUrl}>{t("status.finishPaying")}</a>
           </Button>
         )}
         {booking.status === "approved" && !over && (
@@ -238,22 +268,24 @@ export function GuestBooking({
         )}
       </div>
 
-      <section aria-label="Details" className="rounded-xl border bg-card px-5 sm:px-6">
+      <section aria-label={t("details.label")} className="rounded-xl border bg-card px-5 sm:px-6">
         <dl className="divide-y">
-          <Row label="What">
+          <Row label={t("details.what")}>
             <p className="font-medium">{booking.title}</p>
-            <p className="text-muted-foreground">{durationLabel(booking.durationMinutes)}</p>
+            <p className="text-muted-foreground">{durationText(common, booking.durationMinutes)}</p>
           </Row>
-          <Row label="When">
+          <Row label={t("details.when")}>
             <p className="font-medium">
               <LocalTime iso={booking.scheduledAt} variant="weekday" />
             </p>
             <p className="tabular-nums text-muted-foreground">
-              <LocalTime iso={booking.scheduledAt} variant="time" /> – <LocalTime iso={booking.endsAt} variant="time" />, your
-              time
+              {t.rich("details.timeRange", {
+                start: () => <LocalTime iso={booking.scheduledAt} variant="time" />,
+                end: () => <LocalTime iso={booking.endsAt} variant="time" />,
+              })}
             </p>
           </Row>
-          <Row label="With">
+          <Row label={t("details.with")}>
             <Link href={page} className="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
               <Avatar className="size-6 text-[0.625rem]">
                 <AvatarImage src={booking.expert.avatarUrl || ""} alt="" />
@@ -262,29 +294,29 @@ export function GuestBooking({
               {tutor}
             </Link>
           </Row>
-          <Row label="Price">
+          <Row label={t("details.price")}>
             {booking.priceCents > 0 ? (
               <>
                 <p className="type-figure">{formatCents(booking.priceCents + booking.serviceFeeCents)}</p>
                 <p className="text-muted-foreground">
-                  {formatCents(booking.priceCents)} plus a {formatCents(booking.serviceFeeCents)} service fee, by card
+                  {t("details.priceByCard", { price: formatCents(booking.priceCents), fee: formatCents(booking.serviceFeeCents) })}
                 </p>
               </>
             ) : booking.directPriceCents ? (
               <>
                 <p className="type-figure">{formatCents(booking.directPriceCents)}</p>
-                <p className="text-muted-foreground">Paid directly to {first}</p>
+                <p className="text-muted-foreground">{t("details.paidDirectly", { name: first })}</p>
                 {booking.payNote && <p className="mt-1 whitespace-pre-line">{booking.payNote}</p>}
               </>
             ) : (
-              <p className="font-medium">Free</p>
+              <p className="font-medium">{common("price.free")}</p>
             )}
           </Row>
           {booking.status === "approved" && (
-            <Row label="Where">
+            <Row label={t("details.where")}>
               {booking.externalCallUrl ? (
                 <>
-                  <p className="font-medium">{callPlaceName(booking.externalCallUrl)}</p>
+                  <p className="font-medium">{callPlaceText(common, booking.externalCallUrl)}</p>
                   <a
                     href={booking.externalCallUrl}
                     target="_blank"
@@ -296,14 +328,14 @@ export function GuestBooking({
                 </>
               ) : (
                 <>
-                  <p className="font-medium">The {BRAND.name} room</p>
-                  <p className="text-muted-foreground">A live video room, opened from this page. Nothing to install.</p>
+                  <p className="font-medium">{t("details.room", { brand: BRAND.name })}</p>
+                  <p className="text-muted-foreground">{t("details.roomText")}</p>
                 </>
               )}
             </Row>
           )}
           {booking.contactNote && (
-            <Row label={`Reach ${first}`}>
+            <Row label={t("details.reach", { name: first })}>
               <p className="whitespace-pre-line">{booking.contactNote}</p>
             </Row>
           )}
@@ -313,7 +345,7 @@ export function GuestBooking({
       {notes && hasNotes(notes) && (
         <section aria-labelledby="session-notes-title" className="rounded-xl border bg-card p-5 sm:p-6">
           <h2 id="session-notes-title" className="type-h3">
-            Notes from {first}
+            {t("notes.title", { name: first })}
           </h2>
           <SessionNotesView notes={notes} className="mt-3" />
         </section>
@@ -323,15 +355,20 @@ export function GuestBooking({
         <section aria-labelledby="exercises-title" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-xl border bg-card p-5 sm:p-6">
           <div className="min-w-0">
             <h2 id="exercises-title" className="type-h3">
-              Exercises from {first}
+              {t("exercises.title", { name: first })}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              {exercises.total === 1 ? "One exercise" : `${exercises.total} exercises`} to do on your own.{" "}
-              {exercises.done === exercises.total ? "All done." : exercises.done > 0 ? `${exercises.done} done so far.` : "Each is marked as soon as you check it."}
+              {exercises.done === exercises.total
+                ? t("exercises.allDone", { total: exercises.total })
+                : exercises.done > 0
+                  ? t("exercises.someDone", { total: exercises.total, done: exercises.done })
+                  : t("exercises.noneDone", { total: exercises.total })}
             </p>
           </div>
           <Button variant={exercises.done === exercises.total ? "outline" : "pen"} asChild>
-            <Link href={`/b/${booking.token}/homework`}>{exercises.done === exercises.total ? "Look at them again" : exercises.done > 0 ? "Carry on" : "Start"}</Link>
+            <Link href={`/b/${booking.token}/homework`}>
+              {exercises.done === exercises.total ? t("exercises.again") : exercises.done > 0 ? t("exercises.carryOn") : t("exercises.start")}
+            </Link>
           </Button>
         </section>
       )}
@@ -341,12 +378,12 @@ export function GuestBooking({
           <Button variant="outline" asChild>
             <a href={`/b/${booking.token}/ics`}>
               <CalendarPlus aria-hidden />
-              Add to calendar
+              {t("calendar.add")}
             </a>
           </Button>
           <Button variant="ghost" asChild>
             <a href={booking.googleUrl} target="_blank" rel="noopener noreferrer">
-              Google Calendar
+              {t("calendar.google")}
             </a>
           </Button>
         </div>
@@ -355,57 +392,58 @@ export function GuestBooking({
       {/* An account is never needed; it only keeps bookings in one place. */}
       {booking.account === "can-claim" && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed p-4">
-          <p className="min-w-0 text-sm text-muted-foreground">Keep this booking with the rest of your account.</p>
+          <p className="min-w-0 text-sm text-muted-foreground">{t("account.claimText")}</p>
           <Button variant="outline" onClick={claim} disabled={pending !== null}>
             {pending === "claim" ? <LoaderCircle className="animate-spin" aria-hidden /> : <UserPlus aria-hidden />}
-            Add to my account
+            {t("account.claim")}
           </Button>
         </div>
       )}
       {booking.account === "none" && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed p-4">
           <p className="min-w-0 flex-1 text-sm text-muted-foreground">
-            {emails
-              ? "This page's link is your booking, and it is in the email we sent you."
-              : "This page's link is your booking, and the only way back to it: save it."}{" "}
-            An account, if you want one, keeps all your {words.meeting}s in one place.
+            {emails ? t("account.linkEmailed", { meeting }) : t("account.linkOnly", { meeting })}
           </p>
           <div className="flex flex-wrap gap-2">
-            <ShareLink path={`/b/${booking.token}`} label="Copy this link" variant={emails ? "ghost" : "pen"} />
+            <ShareLink path={`/b/${booking.token}`} label={t("account.copyLink")} variant={emails ? "ghost" : "pen"} />
             <Button variant="outline" asChild>
-              <Link href={`/signup?next=${encodeURIComponent(`/b/${booking.token}`)}`}>Create an account</Link>
+              <Link href={`/signup?next=${encodeURIComponent(`/b/${booking.token}`)}`}>{t("account.create")}</Link>
             </Button>
           </div>
         </div>
       )}
       {booking.account === "mine" && (
         <p className="text-sm text-muted-foreground">
-          This booking is on your account.{" "}
-          <Link href="/appointments" className="font-medium text-brand underline-offset-4 hover:underline">
-            See all your {words.meeting}s
-          </Link>
+          {t.rich("account.mine", {
+            meeting,
+            link: (chunks) => (
+              <Link href="/appointments" className="font-medium text-brand underline-offset-4 hover:underline">
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-5">
         <Link href={page} className="text-sm font-medium text-brand underline-offset-4 hover:underline">
-          {live ? `Book another time with ${first}` : `Book ${first} again`}
+          {live ? t("again.another", { name: first }) : t("again.again", { name: first })}
         </Link>
 
         {canCancel && (
           <AlertDialog open={cancelOpen} onOpenChange={(open) => pending === null && setCancelOpen(open)}>
             <AlertDialogTrigger asChild>
               <Button variant="ghost" className="text-destructive hover:text-destructive">
-                {booking.status === "pending" ? "Cancel the request" : "Cancel the booking"}
+                {booking.status === "pending" ? t("cancel.request") : t("cancel.booking")}
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Cancel this {words.meeting}?</AlertDialogTitle>
+                <AlertDialogTitle>{t("cancel.title", { meeting })}</AlertDialogTitle>
                 <AlertDialogDescription>{cancelEffect}</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel disabled={pending !== null}>Keep it</AlertDialogCancel>
+                <AlertDialogCancel disabled={pending !== null}>{t("cancel.keep")}</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={(event) => {
                     event.preventDefault()
@@ -413,7 +451,7 @@ export function GuestBooking({
                   }}
                   disabled={pending !== null}
                 >
-                  {pending === "cancel" ? "Cancelling…" : "Cancel it"}
+                  {pending === "cancel" ? t("cancel.cancelling") : t("cancel.confirm")}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

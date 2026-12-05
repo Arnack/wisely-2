@@ -1,4 +1,6 @@
+import type { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { getTranslations } from "next-intl/server"
 import { GuestBooking, type GuestBookingData } from "@/components/guest-booking"
 import { bookingByToken, bookingServer, confirmHold, sentNotesByToken } from "@/lib/bookings-server"
 import { isBookingToken } from "@/lib/bookings-http"
@@ -10,7 +12,10 @@ import { getStripe } from "@/lib/stripe"
 import { createClient } from "@/lib/supabase/server"
 import { getViewer } from "@/lib/viewer"
 
-export const metadata = { title: "Your booking", robots: { index: false, follow: false } }
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("guest.meta")
+  return { title: t("title"), robots: { index: false, follow: false } }
+}
 
 interface Props {
   params: Promise<{ token: string }>

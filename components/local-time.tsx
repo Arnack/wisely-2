@@ -1,6 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useLocale } from "next-intl"
+import { dateLocale } from "@/lib/i18n"
 
 type Variant = "date" | "time" | "datetime" | "weekday" | "long"
 
@@ -21,10 +23,11 @@ const PLACEHOLDER: Record<Variant, string> = {
   long: "Monday 00 Month 0000, 00:00",
 }
 
-function format(iso: string, variant: Variant) {
+function format(iso: string, variant: Variant, locale: string) {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return ""
-  return new Intl.DateTimeFormat(undefined, OPTIONS[variant]).format(date)
+  // In English the browser's own form of it (day and month order, 12 or 24 hours); otherwise the page's language.
+  return new Intl.DateTimeFormat(locale === "en" ? undefined : dateLocale(locale), OPTIONS[variant]).format(date)
 }
 
 /**
@@ -42,11 +45,12 @@ export function LocalTime({
   variant?: Variant
   className?: string
 }) {
+  const locale = useLocale()
   const [text, setText] = useState<string | null>(null)
 
   useEffect(() => {
-    setText(format(iso, variant))
-  }, [iso, variant])
+    setText(format(iso, variant, locale))
+  }, [iso, variant, locale])
 
   return (
     <time dateTime={iso} className={className} style={text === null ? { visibility: "hidden" } : undefined}>

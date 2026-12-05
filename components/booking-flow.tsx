@@ -3,6 +3,7 @@
 import type React from "react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
+import { useLocale, useTranslations } from "next-intl"
 import { ArrowRight, CalendarDays, ChevronLeft, Globe, LoaderCircle, RotateCcw, Video } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
@@ -14,13 +15,15 @@ import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { BRAND } from "@/lib/brand"
-import { fieldWords } from "@/lib/expert-field"
+import { fieldArgs } from "@/lib/expert-field"
+import { dateLocale } from "@/lib/i18n"
+import { useCalendarLocale } from "@/lib/i18n-calendar"
+import { durationText } from "@/lib/i18n-format"
 import { FREE_CANCEL_HOURS, SERVICE_FEE_CENTS, formatCents } from "@/lib/payouts"
 import {
   addDays,
   browserTimeZone,
   dayKeyInZone,
-  durationLabel,
   formatInZone,
   timeZones,
   zoneLabel,
@@ -90,7 +93,13 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
   const router = useRouter()
   const { toast } = useToast()
   const supabase = useMemo(() => createClient(), [])
-  const words = fieldWords(expert.field)
+  const t = useTranslations("booking.flow")
+  const common = useTranslations("common")
+  const locale = useLocale()
+  const field = fieldArgs(expert.field)
+  // English is written the browser's own way, as before; another language, that language's way.
+  const written = locale === "en" ? undefined : dateLocale(locale)
+  const calendarLocale = useCalendarLocale(locale)
 
   const [mounted, setMounted] = useState(false)
   const [zone, setZone] = useState("UTC")
@@ -119,18 +128,23 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
     setZone(own)
     setZones([...new Set([own, ...timeZones()])].sort())
     try {
-      setTwelveHour(new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12 === true)
+      setTwelveHour(new Intl.DateTimeFormat(written, { hour: "numeric" }).resolvedOptions().hour12 === true)
     } catch {
       // The default stays.
     }
     setMounted(true)
+    // Once, on arrival: the language of a page does not change under it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const clock = useCallback(
     (iso: string) =>
-      formatInZone(iso, zone, twelveHour ? { hour: "numeric", minute: "2-digit", hour12: true } : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
-    [twelveHour, zone],
+      formatInZone(iso, zone, twelveHour ? { hour: "numeric", minute: "2-digit", hour12: true } : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }, written),
+    [twelveHour, zone, written],
   )
+  /** A day, written out: "Monday, 7 December" or "Mon, 7 Dec". */
+  const dayText = (iso: string, inZone: string, length: "long" | "short") =>
+    formatInZone(iso, inZone, { weekday: length, day: "numeric", month: length }, written)
 
   // The furthest month worth showing: nothing is offered past the expert's horizon.
   const lastMonth = useMemo(() => {
@@ -240,10 +254,10 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
 
   const priceText = (s: Service) =>
     s.price_cents === 0
-      ? "Free"
+      ? common("price.free")
       : s.pay_online && takesPayment
         ? formatCents(s.price_cents)
-        : `${formatCents(s.price_cents)}, paid directly`
+        : t("paidDirectly", { price: formatCents(s.price_cents) })
 
   const guest = viewer === null
   const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())
@@ -272,24 +286,21 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
 
       if (!response.ok) {
         if (result?.error === "slot-taken") {
-          toast({ title: "That time has just been taken", description: "Pick another one.", variant: "destructive" })
+          toast({ title: t("toast.takenTitle"), description: t("toast.takenText"), variant: "destructive" })
           setStart(null)
           setStep("pick")
           void load(service.id, month, true)
         } else if (result?.error === "limit" || result?.error === "slot-invalid" || result?.error === "invalid") {
           toast({
-            title: "Couldn't book that",
-            description: result.detail || "Check what you entered and try again.",
+            title: t("toast.failedTitle"),
+            // What the server says is in English; in another language the plain advice is clearer than that.
+            description: (locale === "en" && result.detail) || t("toast.checkEntered"),
             variant: "destructive",
           })
         } else if (result?.error === "payment-unavailable") {
-          toast({
-            title: "Card payments are not available right now",
-            description: "Nothing was booked. Try again in a few minutes.",
-            variant: "destructive",
-          })
+          toast({ title: t("toast.cardsTitle"), description: t("toast.cardsText"), variant: "destructive" })
         } else {
-          toast({ title: "Couldn't book that", description: "Nothing was booked. Try again in a moment.", variant: "destructive" })
+          toast({ title: t("toast.failedTitle"), description: t("toast.nothingBooked"), variant: "destructive" })
         }
         setSubmitting(false)
         return
@@ -299,7 +310,7 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
       if (result.checkoutUrl) window.location.href = result.checkoutUrl
       else router.push(`/b/${result.token}`)
     } catch {
-      toast({ title: "Couldn't book that", description: "Check your connection and try again.", variant: "destructive" })
+      toast({ title: t("toast.failedTitle"), description: t("toast.connection"), variant: "destructive" })
       setSubmitting(false)
     }
   }
@@ -308,7 +319,7 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
   if (!expert.isAvailable || services.length === 0) {
     return (
       <p className="p-5 text-sm text-muted-foreground sm:p-6">
-        {expert.name} is not taking bookings right now. Check back later.
+        {t("closed", { name: expert.name })}
       </p>
     )
   }
@@ -341,42 +352,40 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
             className="-ml-1 inline-flex min-h-9 items-center gap-0.5 rounded-sm text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ChevronLeft className="size-4" aria-hidden />
-            Change the {words.meeting} or the time
+            {t("change", { meeting: field.meeting })}
           </button>
 
-          <p className="mt-4 text-[0.8125rem] leading-5 text-muted-foreground">You are booking {expert.fullName || expert.name}</p>
+          <p className="mt-4 text-[0.8125rem] leading-5 text-muted-foreground">{t("youAreBooking", { name: expert.fullName || expert.name })}</p>
           <h3 className="type-h2 mt-1">
-            {service.name}, {durationLabel(service.duration_minutes)}
+            {t("serviceLine", { service: service.name, duration: durationText(common, service.duration_minutes) })}
           </h3>
 
           <dl className="mt-4 space-y-3.5 text-sm">
             <div className="flex gap-3">
               <dt className="mt-0.5 shrink-0 text-brand">
                 <CalendarDays className="size-4" aria-hidden />
-                <span className="sr-only">When</span>
+                <span className="sr-only">{t("when")}</span>
               </dt>
               <dd>
-                <span className="block font-medium">{formatInZone(start, zone, { weekday: "long", day: "numeric", month: "long" })}</span>
-                <span className="block tabular-nums text-muted-foreground">
-                  {clock(start)} to {clock(end)}, {zoneName} time
-                </span>
+                <span className="block font-medium">{dayText(start, zone, "long")}</span>
+                <span className="block tabular-nums text-muted-foreground">{t("timeRange", { start: clock(start), end: clock(end), zone: zoneName })}</span>
               </dd>
             </div>
             <div className="flex gap-3">
               <dt className="mt-0.5 shrink-0 text-brand">
                 <Video className="size-4" aria-hidden />
-                <span className="sr-only">Where</span>
+                <span className="sr-only">{t("where")}</span>
               </dt>
               <dd>
                 {expert.callPlace === "room" ? (
                   <>
-                    <span className="block font-medium">{BRAND.name} room</span>
-                    <span className="block text-muted-foreground">A live video room, opened from your booking. Nothing to install.</span>
+                    <span className="block font-medium">{t("room", { brand: BRAND.name })}</span>
+                    <span className="block text-muted-foreground">{t("roomText")}</span>
                   </>
                 ) : (
                   <>
-                    <span className="block font-medium">Online, on {expert.name}&apos;s own call link</span>
-                    <span className="block text-muted-foreground">The link is on your booking once it is confirmed.</span>
+                    <span className="block font-medium">{t("ownLink", { name: expert.name })}</span>
+                    <span className="block text-muted-foreground">{t("ownLinkText")}</span>
                   </>
                 )}
               </dd>
@@ -392,23 +401,23 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
               {online ? (
                 <>
                   <div className="flex items-baseline justify-between gap-4">
-                    <dt className="text-muted-foreground">Service fee</dt>
+                    <dt className="text-muted-foreground">{t("serviceFee")}</dt>
                     <dd className="type-figure">{formatCents(SERVICE_FEE_CENTS)}</dd>
                   </div>
                   <div className="flex items-baseline justify-between gap-4 border-t pt-2.5">
-                    <dt className="font-medium">Total</dt>
+                    <dt className="font-medium">{t("total")}</dt>
                     <dd className="type-figure text-[1.375rem] leading-7">{formatCents(total)}</dd>
                   </div>
                 </>
               ) : (
                 <p className="text-[0.8125rem] leading-5 text-muted-foreground">
-                  You pay {expert.name} directly, not here. They tell you how once you are booked.
+                  {t("payDirect", { name: expert.name })}
                 </p>
               )}
             </dl>
           ) : (
             <p className="mt-5 border-t pt-4 text-sm">
-              <span className="type-figure">Free</span>
+              <span className="type-figure">{common("price.free")}</span>
             </p>
           )}
 
@@ -417,24 +426,24 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
               <RotateCcw className="mt-0.5 size-3.5 shrink-0" aria-hidden />
               <span>
                 {refundOpen
-                  ? `Cancel by ${formatInZone(refundBy, zone, { weekday: "long", day: "numeric", month: "long" })}, ${clock(refundBy)} and you get ${formatCents(service.price_cents)} back. The service fee is not refunded.`
-                  : `This starts in less than ${FREE_CANCEL_HOURS} hours, so it can't be refunded if you cancel.`}
+                  ? t("refund", { day: dayText(refundBy, zone, "long"), time: clock(refundBy), amount: formatCents(service.price_cents) })
+                  : t("noRefund", { hours: FREE_CANCEL_HOURS })}
               </span>
             </p>
           )}
         </div>
 
         <form onSubmit={submit} className="min-w-0 space-y-4 bg-card p-5 sm:p-6">
-          <h3 className="type-h2">Your details</h3>
+          <h3 className="type-h2">{t("details")}</h3>
 
           {viewer?.owner ? (
             <p role="status" className="rounded-lg bg-warning-soft p-3.5 text-sm text-warning-soft-foreground">
-              This is your own page, as your {words.client}s see it. You can&apos;t book yourself: send them the link instead.
+              {t("ownPage", { client: field.client })}
             </p>
           ) : guest ? (
             <div className="space-y-3">
               <div className="space-y-2">
-                <Label htmlFor="booking-name">Name</Label>
+                <Label htmlFor="booking-name">{t("name")}</Label>
                 <Input
                   id="booking-name"
                   autoComplete="name"
@@ -445,7 +454,7 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="booking-email">Email</Label>
+                <Label htmlFor="booking-email">{t("email")}</Label>
                 <Input
                   id="booking-email"
                   type="email"
@@ -458,15 +467,13 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
                   aria-describedby="booking-email-help"
                 />
                 <p id="booking-email-help" className="text-[0.8125rem] leading-5 text-muted-foreground">
-                  {emails
-                    ? "The link to your booking is sent here. No account is needed."
-                    : "No account is needed. The next page is your booking: keep its link."}
+                  {emails ? t("emailHelpSent") : t("emailHelpKeep")}
                 </p>
               </div>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Booking as <span className="font-medium text-foreground">{viewer.name || viewer.email}</span>
+              {t.rich("bookingAs", { who: () => <span className="font-medium text-foreground">{viewer.name || viewer.email}</span> })}
             </p>
           )}
 
@@ -474,25 +481,25 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
             <>
               <div className="space-y-2">
                 <Label htmlFor="booking-contact">
-                  Phone or messenger <span className="font-normal text-muted-foreground">(optional)</span>
+                  {t.rich("contact", { optional: (chunks) => <span className="font-normal text-muted-foreground">{chunks}</span> })}
                 </Label>
                 <Input
                   id="booking-contact"
                   maxLength={120}
-                  placeholder="Telegram, WhatsApp…"
+                  placeholder={t("contactPlaceholder")}
                   value={form.contact}
                   onChange={(e) => setForm({ ...form, contact: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="booking-note">
-                  Anything {expert.name} should know <span className="font-normal text-muted-foreground">(optional)</span>
+                  {t.rich("note", { name: expert.name, optional: (chunks) => <span className="font-normal text-muted-foreground">{chunks}</span> })}
                 </Label>
                 <Textarea
                   id="booking-note"
                   rows={3}
                   maxLength={2000}
-                  placeholder={words.topicExample}
+                  placeholder={t("notePlaceholder", { field: expert.field })}
                   value={form.note}
                   onChange={(e) => setForm({ ...form, note: e.target.value })}
                 />
@@ -512,24 +519,26 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
               <Button type="submit" variant="pen" size="lg" className="w-full" disabled={!canSubmit}>
                 {submitting && <LoaderCircle className="animate-spin" aria-hidden />}
                 {submitting
-                  ? "One moment…"
+                  ? t("wait")
                   : online
                     ? instant
-                      ? `Pay ${formatCents(total)} and book`
-                      : `Hold ${formatCents(total)} and send the request`
+                      ? t("payAndBook", { amount: formatCents(total) })
+                      : t("holdAndRequest", { amount: formatCents(total) })
                     : instant
-                      ? "Book"
-                      : "Send the request"}
+                      ? t("book")
+                      : t("sendRequest")}
               </Button>
 
               <p className="text-[0.8125rem] leading-5 text-muted-foreground">
                 {online
                   ? instant
-                    ? "You pay on Stripe's page, and your time is confirmed as soon as you have."
-                    : `Your card is held on Stripe's page and charged only if ${expert.name} confirms.`
+                    ? t("afterPayInstant")
+                    : t("afterPayRequest", { name: expert.name })
                   : instant
-                    ? "Your time is confirmed as soon as you book."
-                    : `${expert.name} confirms each request. ${emails ? "You hear back by email." : "Their answer shows on your booking's page."}`}
+                    ? t("afterInstant")
+                    : emails
+                      ? t("afterRequestEmail", { name: expert.name })
+                      : t("afterRequestPage", { name: expert.name })}
               </p>
             </>
           )}
@@ -547,8 +556,8 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
       <div className="grid grid-cols-1 gap-px md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,0.9fr)]">
         {/* What */}
         <div className="min-w-0 bg-card p-5 md:col-span-2 lg:col-span-1">
-          <StepHeading n={1}>Pick a {words.meeting}</StepHeading>
-          <div role="radiogroup" aria-label={`Pick a ${words.meeting}`} className="mt-3 grid gap-2 md:grid-cols-2 lg:grid-cols-1">
+          <StepHeading n={1}>{t("pickMeeting", { meeting: field.meeting })}</StepHeading>
+          <div role="radiogroup" aria-label={t("pickMeeting", { meeting: field.meeting })} className="mt-3 grid gap-2 md:grid-cols-2 lg:grid-cols-1">
             {services.map((s) => {
               const on = s.id === serviceId
               return (
@@ -573,20 +582,20 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-medium leading-[1.375rem]">
                       {s.name}
-                      {s.newcomers_only && <Badge variant="brand">First booking</Badge>}
+                      {s.newcomers_only && <Badge variant="brand">{t("firstBooking")}</Badge>}
                     </span>
                     <span className={cn("block text-[0.8125rem] leading-[1.125rem]", !on && "text-muted-foreground")}>
-                      {durationLabel(s.duration_minutes)}
+                      {durationText(common, s.duration_minutes)}
                       {s.description ? ` · ${s.description}` : ""}
                     </span>
                   </span>
                   <span className="shrink-0 text-right">
                     <span className="type-figure block leading-[1.375rem]">
-                      {s.price_cents === 0 ? "Free" : formatCents(s.price_cents)}
+                      {s.price_cents === 0 ? common("price.free") : formatCents(s.price_cents)}
                     </span>
                     {s.price_cents > 0 && (
                       <span className={cn("block text-xs leading-[1.125rem]", !on && "text-muted-foreground")}>
-                        {s.pay_online && takesPayment ? "by card" : `paid to ${expert.name}`}
+                        {s.pay_online && takesPayment ? t("byCard") : t("paidTo", { name: expert.name })}
                       </span>
                     )}
                   </span>
@@ -598,9 +607,11 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
 
         {/* Which day */}
         <div className="min-w-0 bg-card p-5">
-          <StepHeading n={2}>Pick a day</StepHeading>
+          <StepHeading n={2}>{t("pickDay")}</StepHeading>
           <Calendar
             mode="single"
+            locale={calendarLocale}
+            labels={{ labelPrevious: () => t("prevMonth"), labelNext: () => t("nextMonth") }}
             month={month}
             onMonthChange={setMonth}
             fromMonth={new Date()}
@@ -627,11 +638,11 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
           <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8125rem] leading-5 text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden className="size-3 rounded bg-brand-soft" />
-              Has open times
+              {t("hasOpenTimes")}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden className="size-3 rounded bg-brand" />
-              Picked
+              {t("picked")}
             </span>
           </p>
         </div>
@@ -641,7 +652,7 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
           <StepHeading
             n={3}
             aside={
-              <div role="group" aria-label="How times are written" className="inline-flex rounded-lg bg-muted p-0.5 text-xs font-medium">
+              <div role="group" aria-label={t("timesWritten")} className="inline-flex rounded-lg bg-muted p-0.5 text-xs font-medium">
                 {[
                   { label: "12h", value: true },
                   { label: "24h", value: false },
@@ -662,11 +673,11 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
               </div>
             }
           >
-            Pick a time
+            {t("pickTime")}
           </StepHeading>
 
           <p className="type-h3 mt-3 flex items-center gap-2" aria-live="polite">
-            {day ? formatInZone(`${day}T12:00:00Z`, "UTC", { weekday: "long", day: "numeric", month: "long" }) : "Open times"}
+            {day ? dayText(`${day}T12:00:00Z`, "UTC", "long") : t("openTimes")}
             {loading && <LoaderCircle className="size-3.5 animate-spin text-muted-foreground" aria-hidden />}
           </p>
 
@@ -694,22 +705,23 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
           ) : (
             <p className="mt-2.5 text-sm text-muted-foreground">
               {loadFailed ? (
-                <>
-                  The times didn&apos;t load.{" "}
-                  <button
-                    type="button"
-                    onClick={() => service && load(service.id, month, true)}
-                    className="font-medium text-brand underline-offset-4 hover:underline"
-                  >
-                    Try again
-                  </button>
-                </>
+                t.rich("notLoaded", {
+                  retry: (chunks) => (
+                    <button
+                      type="button"
+                      onClick={() => service && load(service.id, month, true)}
+                      className="font-medium text-brand underline-offset-4 hover:underline"
+                    >
+                      {chunks}
+                    </button>
+                  ),
+                })
               ) : loading || monthLoaded === undefined ? (
-                "Looking for open times…"
+                t("looking")
               ) : nothingAtAll ? (
-                `${expert.name} has no open times for this right now. Check back later.`
+                t("noneAtAll", { name: expert.name })
               ) : (
-                "Nothing open this month. Try the next one."
+                t("noneThisMonth")
               )}
             </p>
           )}
@@ -717,7 +729,7 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
           <div className="mt-auto flex items-center gap-2 pt-4 text-[0.8125rem] leading-5 text-brand-soft-foreground">
             <Globe className="size-3.5 shrink-0" aria-hidden />
             <label htmlFor="booking-zone" className="shrink-0">
-              Times in
+              {t("timesIn")}
             </label>
             <select
               id="booking-zone"
@@ -746,21 +758,19 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
           {service ? (
             <>
               <p className="font-medium">
-                {service.name} · {durationLabel(service.duration_minutes)}
+                {service.name} · {durationText(common, service.duration_minutes)}
               </p>
               <p className="text-sm tabular-nums text-muted-foreground" aria-live="polite">
-                {start && end
-                  ? `${formatInZone(start, zone, { weekday: "short", day: "numeric", month: "short" })}, ${clock(start)} to ${clock(end)}`
-                  : "Pick a day and a time"}{" "}
-                · {online ? `${formatCents(service.price_cents)} + ${formatCents(SERVICE_FEE_CENTS)} service fee` : priceText(service)}
+                {start && end ? t("pickedLine", { day: dayText(start, zone, "short"), start: clock(start), end: clock(end) }) : t("pickDayTime")} ·{" "}
+                {online ? t("priceWithFee", { price: formatCents(service.price_cents), fee: formatCents(SERVICE_FEE_CENTS) }) : priceText(service)}
               </p>
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">Pick a {words.meeting} to see the open times.</p>
+            <p className="text-sm text-muted-foreground">{t("pickToSee", { meeting: field.meeting })}</p>
           )}
         </div>
         <Button type="button" size="lg" className="w-full sm:w-auto" disabled={!service || !start} onClick={() => setStep("details")}>
-          Continue
+          {t("continue")}
           <ArrowRight aria-hidden />
         </Button>
       </div>

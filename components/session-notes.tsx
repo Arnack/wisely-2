@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useTranslations } from "next-intl"
 import { Check, LoaderCircle, RotateCcw, Send } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { EMPTY_NOTES, NOTES_LIMITS, hasNotes, listLines, readNotes, wordPair, type SessionNotes } from "@/lib/session-notes"
@@ -263,6 +264,7 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 /** The notes as the client reads them. */
 export function SessionNotesView({ notes, className }: { notes: Pick<SessionNotes, "notes" | "words" | "homework">; className?: string }) {
+  const t = useTranslations("guest.notes")
   const words = listLines(notes.words).map(wordPair)
   const homework = listLines(notes.homework)
   const text = notes.notes.trim()
@@ -272,7 +274,7 @@ export function SessionNotesView({ notes, className }: { notes: Pick<SessionNote
       {text && <p className="max-w-prose whitespace-pre-line leading-7">{text}</p>}
       {words.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold">New words</h3>
+          <h3 className="text-sm font-semibold">{t("words")}</h3>
           <dl className="mt-2 grid gap-x-6 gap-y-2 sm:grid-cols-2">
             {words.map((word, index) => (
               <div key={`${word.term}-${index}`} className="min-w-0">
@@ -285,7 +287,7 @@ export function SessionNotesView({ notes, className }: { notes: Pick<SessionNote
       )}
       {homework.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold">Homework</h3>
+          <h3 className="text-sm font-semibold">{t("homework")}</h3>
           <ul className="mt-2 space-y-1.5">
             {homework.map((task, index) => (
               <li key={`${task}-${index}`} className="flex items-start gap-2.5">

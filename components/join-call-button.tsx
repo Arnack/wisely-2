@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import { ExternalLink, Video } from "lucide-react"
 import { Button, type ButtonProps } from "@/components/ui/button"
 import { CALL_OPENS_BEFORE_MIN, callWindowState, type CallWindowState } from "@/lib/call-window"
-import { callPlaceName, safeCallUrl } from "@/lib/scheduling"
+import { callPlaceText } from "@/lib/i18n-format"
+import { safeCallUrl } from "@/lib/scheduling"
 
 /** Where a call stands right now. `null` until mounted, so server and client agree. */
 export function useCallWindow(scheduledAt: string, durationMinutes?: number | null): CallWindowState | null {
@@ -46,6 +48,8 @@ export function JoinCallButton({
   className,
   showHint = true,
 }: JoinCallButtonProps) {
+  const t = useTranslations("guest.join")
+  const common = useTranslations("common")
   const state = useCallWindow(scheduledAt, durationMinutes)
   const outside = safeCallUrl(externalUrl)
 
@@ -56,7 +60,7 @@ export function JoinCallButton({
       <Button variant={variant} size={size} className={className} asChild>
         <a href={outside} target="_blank" rel="noopener noreferrer">
           <ExternalLink aria-hidden />
-          Open {callPlaceName(outside)}
+          {t("open", { place: callPlaceText(common, outside) })}
         </a>
       </Button>
     )
@@ -67,7 +71,7 @@ export function JoinCallButton({
       <Button variant={variant} size={size} className={className} asChild>
         <Link href={href}>
           <Video aria-hidden />
-          Join call
+          {t("call")}
         </Link>
       </Button>
     )
@@ -76,7 +80,7 @@ export function JoinCallButton({
   if (state === "early" && showHint) {
     return (
       <p className="text-[0.8125rem] leading-5 text-muted-foreground">
-        The call opens {CALL_OPENS_BEFORE_MIN} minutes before the start.
+        {t("opensBefore", { minutes: CALL_OPENS_BEFORE_MIN })}
       </p>
     )
   }

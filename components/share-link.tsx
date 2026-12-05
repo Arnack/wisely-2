@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useTranslations } from "next-intl"
 import { Check, Copy } from "lucide-react"
 import { Button, type ButtonProps } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
@@ -8,7 +9,7 @@ import { useToast } from "@/hooks/use-toast"
 /** Copies the address of a page on this site: an expert's booking page, or one lesson type on it. */
 export function ShareLink({
   path,
-  label = "Copy link",
+  label,
   variant = "outline",
   size,
   className,
@@ -22,6 +23,7 @@ export function ShareLink({
 }) {
   const [copied, setCopied] = useState(false)
   const { toast } = useToast()
+  const t = useTranslations("common.actions")
 
   const copy = async () => {
     try {
@@ -29,14 +31,14 @@ export function ShareLink({
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      toast({ title: "Couldn't copy the link", description: "Select it and copy it by hand.", variant: "destructive" })
+      toast({ title: t("copyFailed"), description: t("copyByHand"), variant: "destructive" })
     }
   }
 
   return (
     <Button type="button" variant={variant} size={size} className={className} onClick={copy}>
       {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-      {copied ? "Copied" : label}
+      {copied ? t("copied") : (label ?? t("copyLink"))}
     </Button>
   )
 }

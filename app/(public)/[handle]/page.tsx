@@ -1,8 +1,9 @@
 import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { BookingPage } from "@/components/booking-page"
 import { loadBookingPage } from "@/lib/booking-page-server"
 import { BRAND } from "@/lib/brand"
-import { fieldWords } from "@/lib/expert-field"
+import { fieldArgs } from "@/lib/expert-field"
 
 interface Props {
   params: Promise<{ handle: string }>
@@ -11,12 +12,13 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { handle } = await params
   const { expert } = await loadBookingPage(handle)
-  const words = fieldWords(expert.field)
+  const t = await getTranslations("booking.meta")
+  const { meeting } = fieldArgs(expert.field)
   return {
-    title: `Book ${expert.name || `a ${words.meeting}`}`,
+    title: expert.name ? t("title", { name: expert.name }) : t("titleNoName", { meeting }),
     description: expert.title
-      ? `${expert.title}. Pick a time and book a ${words.meeting} on ${BRAND.name}.`
-      : `Pick a time and book a ${words.meeting} on ${BRAND.name}.`,
+      ? t("descriptionWithTitle", { title: expert.title, meeting, brand: BRAND.name })
+      : t("description", { meeting, brand: BRAND.name }),
   }
 }
 

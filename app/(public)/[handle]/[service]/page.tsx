@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { notFound } from "next/navigation"
 import { BookingPage } from "@/components/booking-page"
 import { loadBookingPage } from "@/lib/booking-page-server"
@@ -18,9 +19,10 @@ async function load(params: Props["params"]) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { data, service } = await load(params)
+  const t = await getTranslations("booking.meta")
   return {
-    title: `${service.name} with ${data.expert.name}`,
-    description: `Pick a time and book ${service.name} with ${data.expert.name} on ${BRAND.name}.`,
+    title: t("serviceTitle", { service: service.name, name: data.expert.name }),
+    description: t("serviceDescription", { service: service.name, name: data.expert.name, brand: BRAND.name }),
   }
 }
 
