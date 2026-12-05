@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server"
+import { after, NextResponse } from "next/server"
 import { bookingServer } from "@/lib/booking-db"
 import { isBookingToken, isUuid } from "@/lib/bookings-http"
+import { notifyMessage } from "@/lib/email"
 import { markSeen, readThread, sendMessage, unreadForExpert, type MessageAccess, type SendFailure } from "@/lib/messages-server"
 import { siteOrigin } from "@/lib/site"
 import { createClient } from "@/lib/supabase/server"
@@ -100,7 +101,10 @@ export async function POST(request: Request) {
 
   const result = await sendMessage(server, access, body.body)
   if (!result.ok) return refuse(result.reason, STATUS[result.reason], DETAIL[result.reason])
-  return NextResponse.json({ message: result.message }, { headers: NO_STORE })
+  // Once the reply has gone: an email to the other side, when one is due (see notifyMessage). Never holds up the sender.
+  const sent = result.message
+  after(() => notifyMessage(server, sent.id).catch((error) => console.error("[messages] the email about a message failed", error)))
+  return NextResponse.json({ message: sent }, { headers: NO_STORE })
 }
 
 export async function PUT(request: Request) {

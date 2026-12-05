@@ -92,5 +92,11 @@
     "ranOutSubject": "Your request to {name} ran out",
     "ranOutHeading": "Your request to {name} ran out",
     "another": "You can pick another time on their booking page."
+  },
+  "message": {
+    "subject": "New message: {name} wrote to you",
+    "heading": "{name} wrote to you",
+    "line": "Open your booking to read the message and answer it.",
+    "button": "Read the message"
   }
 }

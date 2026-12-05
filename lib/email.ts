@@ -449,6 +449,77 @@ export async function bookingEmails(view: BookingView, event: BookingEvent, loca
   return messages
 }
 
+/** What `message_nudge_claim` hands over when an email about a new message is due. Never the message itself. */
+export interface MessageNudge {
+  to: "expert" | "client"
+  client_id: string
+  client_name: string
+  client_email: string | null
+  expert_name: string
+  expert_email: string | null
+  expert_field: string | null
+  appointment_id: string | null
+  token: string | null
+}
+
+/**
+ * Tells the other side that a message is waiting for them: at most one email
+ * per side of a conversation in half an hour, and none for a message already
+ * read (the database keeps count). The email says who wrote and where to read
+ * it; what was written stays on the site.
+ *
+ * Without a mail service nothing is asked of the database, so the half hour
+ * is not used up by emails that never went out.
+ */
+export async function notifyMessage(server: BookingServer, messageId: string): Promise<void> {
+  if (!emailConfigured()) return
+  let due: MessageNudge | null
+  try {
+    due = await call<MessageNudge | null>(server, "message_nudge_claim", { p_message_id: messageId })
+  } catch (error) {
+    console.error("[email] could not see whether a message is worth an email", error)
+    return
+  }
+  if (!due) return
+  const locale = due.to === "client" && due.appointment_id ? await clientLocale(server, due.appointment_id) : DEFAULT_LOCALE
+  const message = await messageEmail(due, messageId, locale, publicOrigin())
+  if (message) await send(message)
+}
+
+/** The email about a new message: to the client in their language, to the expert in English. Null: nowhere to send it. */
+export async function messageEmail(due: MessageNudge, messageId: string, locale: AppLocale, origin: string): Promise<Message | null> {
+  const key = `message-${messageId}-${due.to}`
+  if (due.to === "client") {
+    if (!due.client_email) return null
+    const { t, common } = await clientWords(locale)
+    const field = fieldArgs(due.expert_field)
+    return {
+      to: due.client_email,
+      subject: t("message.subject", { name: due.expert_name || common("pro.your", { pro: field.pro }) }),
+      heading: t("message.heading", { name: firstName(due.expert_name) || common("pro.yourCapital", { pro: field.pro }) }),
+      lines: [t("message.line")],
+      rows: [],
+      // A guest reads it on the booking's own page; someone with an account, among their bookings.
+      button: { label: t("message.button"), url: due.token ? `${origin}/b/${due.token}` : `${origin}/appointments` },
+      openLink: t("openLink"),
+      replyTo: null,
+      key,
+    }
+  }
+  if (!due.expert_email) return null
+  const words = fieldWords(due.expert_field)
+  return {
+    to: due.expert_email,
+    subject: `New message from ${due.client_name || `your ${words.client}`}`,
+    heading: `${firstName(due.client_name) || `Your ${words.client}`} wrote to you`,
+    lines: ["Open their record to read the message and answer it."],
+    rows: [],
+    button: { label: "Open the conversation", url: `${origin}/expert/clients/${due.client_id}` },
+    replyTo: null,
+    key,
+  }
+}
+
 /** One email as it would be sent: for looking at, in tests and previews. */
 export function renderEmail(message: Message): { subject: string; html: string; text: string } {
   return { subject: message.subject, ...render(message) }
