@@ -6,7 +6,8 @@
     "price": "Price",
     "where": "Where",
     "reach": "Reach {name}",
-    "howToPay": "How to pay"
+    "howToPay": "How to pay",
+    "package": "Your package"
   },
   "meeting": "{meeting, select, lesson {Lesson} other {Session}}",
   "whatWith": "{what} with {name}",
@@ -14,7 +15,8 @@
   "price": {
     "card": "{price} plus a {fee} service fee, by card",
     "direct": "{price}, paid directly to {name}",
-    "free": "Free"
+    "free": "Free",
+    "package": "Part of a package of {lessons}: {price} plus a {fee} service fee, by card"
   },
   "where": {
     "link": "{place}: {url}",
@@ -22,7 +24,8 @@
   },
   "cancelNote": {
     "paid": "You can cancel up to {hours} hours before the start and get the price back. The service fee is not refunded.",
-    "free": "If you can’t make it, cancel from your booking page so the time opens for someone else."
+    "free": "If you can’t make it, cancel from your booking page so the time opens for someone else.",
+    "package": "{meeting, select, lesson {Cancel up to {hours} hours before the start and the lesson goes back to your package. Unused lessons can be refunded from the package’s page.} other {Cancel up to {hours} hours before the start and the session goes back to your package. Unused sessions can be refunded from the package’s page.}}"
   },
   "buttons": {
     "open": "Open your booking",
@@ -35,12 +38,15 @@
     "subject": "Your request is with {name}",
     "heading": "Your request is with {name}",
     "held": "{name} confirms each request. Your card is held, and charged only if they confirm.",
-    "plain": "{name} confirms each request. You will get an email as soon as they answer."
+    "plain": "{name} confirms each request. You will get an email as soon as they answer.",
+    "package": "{name} confirms each request. It is from your package, so nothing more is charged.",
+    "packageHeld": "{name} confirms each request. Your card is held for the whole package, and charged only if they confirm."
   },
   "confirmed": {
     "subject": "You’re booked with {name}",
     "heading": "You’re booked with {name}",
-    "line": "Keep this email: the button opens your booking, where you join, add it to your calendar or cancel."
+    "line": "Keep this email: the button opens your booking, where you join, add it to your calendar or cancel.",
+    "packageLink": "{meeting, select, lesson {Your package has a page of its own: book the rest of your lessons from it, and keep its link.} other {Your package has a page of its own: book the rest of your sessions from it, and keep its link.}}"
   },
   "reminder": {
     "subjectSoon": "{meeting, select, lesson {Starting soon: your lesson with {name}} other {Starting soon: your session with {name}}}",
@@ -71,14 +77,17 @@
     "heading": "{meeting, select, lesson {{name} confirmed your lesson} other {{name} confirmed your session}}",
     "charged": "Your card has been charged.",
     "seeYou": "See you then.",
-    "line": "The button opens your booking, where you join, add it to your calendar or cancel."
+    "line": "The button opens your booking, where you join, add it to your calendar or cancel.",
+    "packageCharged": "Your card has been charged for the package.",
+    "package": "It is from your package, so nothing more is charged."
   },
   "declined": {
     "subject": "{meeting, select, lesson {{name} can’t take this lesson} other {{name} can’t take this session}}",
     "heading": "{meeting, select, lesson {{name} can’t take this lesson} other {{name} can’t take this session}}",
     "released": "The hold on your card has been dropped; nothing was charged.",
     "nothing": "Nothing was charged.",
-    "line": "You can pick another time on their booking page."
+    "line": "You can pick another time on their booking page.",
+    "package": "{meeting, select, lesson {The lesson goes back to your package.} other {The session goes back to your package.}}"
   },
   "cancelled": {
     "refunded": "{amount} is on its way back to your card.",
@@ -91,7 +100,9 @@
     "byExpertHeading": "{meeting, select, lesson {{name} cancelled your lesson} other {{name} cancelled your session}}",
     "ranOutSubject": "Your request to {name} ran out",
     "ranOutHeading": "Your request to {name} ran out",
-    "another": "You can pick another time on their booking page."
+    "another": "You can pick another time on their booking page.",
+    "packageBack": "{meeting, select, lesson {The lesson went back to your package.} other {The session went back to your package.}}",
+    "packageUsed": "{meeting, select, lesson {It was cancelled less than {hours} hours before the start, so the lesson is used.} other {It was cancelled less than {hours} hours before the start, so the session is used.}}"
   },
   "message": {
     "subject": "New message: {name} wrote to you",

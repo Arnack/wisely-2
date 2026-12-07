@@ -10,6 +10,11 @@
   },
   "submit": {
     "charged": "Thẻ của bạn bị trừ tiền ngay khi đặt. Hủy trước giờ bắt đầu ít nhất {hours} giờ thì bạn được hoàn lại giá buổi học; phí dịch vụ thì không.",
-    "held": "Hiện số tiền chỉ được tạm giữ trên thẻ. Bạn chỉ bị trừ tiền nếu {name} xác nhận."
+    "held": "Hiện số tiền chỉ được tạm giữ trên thẻ. Bạn chỉ bị trừ tiền nếu {name} xác nhận.",
+    "packageCharged": "Thẻ của bạn bị trừ tiền cho cả gói ngay bây giờ. Các {meeting, select, lesson {buổi học} other {buổi hẹn}} chưa dùng có thể được hoàn tiền bất cứ lúc nào, và sẽ được hoàn tự động sau {months} tháng; phí dịch vụ thì không.",
+    "packageHeld": "Hiện số tiền cho cả gói chỉ được tạm giữ trên thẻ. Bạn chỉ bị trừ tiền nếu {name} xác nhận {meeting, select, lesson {buổi học} other {buổi hẹn}} đầu tiên. Các {meeting, select, lesson {buổi học} other {buổi hẹn}} chưa dùng có thể được hoàn tiền bất cứ lúc nào."
+  },
+  "package": {
+    "description": "{meeting, select, lesson {{lessons, plural, other {# buổi học}}} other {{lessons, plural, other {# buổi hẹn}}}}, mỗi buổi {minutes} phút{discounted, select, yes {, giảm {off}%} other {}}. Giờ bạn đã chọn là buổi đầu tiên; hãy đặt các buổi còn lại trong vòng {months} tháng."
   }
 }

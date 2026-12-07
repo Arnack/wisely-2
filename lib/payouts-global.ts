@@ -2,6 +2,7 @@ import type Stripe from "stripe"
 import { call, type BookingServer } from "@/lib/booking-db"
 import { payoutMethodFor } from "@/lib/payouts-server"
 import { BRAND } from "@/lib/brand"
+import { paymentRisk } from "@/lib/packages"
 
 /**
  * Server only: paying experts Stripe Connect does not reach, from Speak Pick's own
@@ -22,8 +23,20 @@ import { BRAND } from "@/lib/brand"
 export interface GlobalDue {
   user_id: string
   account: string
-  /** charged_cents: what the card was charged, the price plus the service fee. */
-  sessions: { id: string; payment_intent: string; price_cents: number; charged_cents: number; expert_cents: number }[]
+  /**
+   * charged_cents: what the card was charged, the price plus the service fee
+   * (for a lesson of a package, the whole package's payment); refunded_cents:
+   * what this site has given back of it.
+   */
+  sessions: {
+    id: string
+    payment_intent: string
+    price_cents: number
+    charged_cents: number
+    refunded_cents: number
+    package: boolean
+    expert_cents: number
+  }[]
 }
 
 export interface PayoutBatch {
@@ -279,11 +292,9 @@ async function reserve(stripe: Stripe, server: BookingServer, group: GlobalDue):
     if (!charge || typeof charge === "string") continue
 
     // Money that went back to the client, or is being contested, is not paid on.
-    if (charge.disputed || charge.amount_refunded > 0) {
-      await call(server, "booking_record_risk", {
-        p_payment_intent_id: intent.id,
-        p_kind: charge.disputed ? "charge.dispute.created" : "charge.refunded",
-      })
+    const risk = paymentRisk(charge, session)
+    if (risk) {
+      await call(server, "booking_record_risk", { p_payment_intent_id: intent.id, p_kind: risk })
       continue
     }
 

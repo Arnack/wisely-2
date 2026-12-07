@@ -13,9 +13,10 @@ function text(value: unknown, max: number): string {
 }
 
 /**
- * Book a lesson type at one of its open times, signed in or as a guest.
- * Replies with the booking, the secret part of its own link, and, when it is
- * paid by card, the Stripe page to pay on.
+ * Book a lesson type at one of its open times, signed in or as a guest, or buy
+ * a package of its lessons with this time as the first (`lessons`). Replies
+ * with the booking, the secret part of its own link (and the package's), and,
+ * when it is paid by card, the Stripe page to pay on.
  */
 export async function POST(request: Request) {
   const origin = siteOrigin(request)
@@ -53,6 +54,12 @@ export async function POST(request: Request) {
     person = { id: user.id, email: user.email, name: profile?.full_name }
   }
 
+  // A package of lessons, bought with this first one: one of the sizes the lesson type offers (the database checks which).
+  const lessons = body.lessons == null ? null : Number(body.lessons)
+  if (lessons !== null && (!Number.isInteger(lessons) || lessons < 2 || lessons > 20)) {
+    return NextResponse.json({ error: "invalid" }, { status: 400 })
+  }
+
   const name = text(body.name, 120)
   const email = text(body.email, 254)
   if (!person && (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) {
@@ -75,6 +82,7 @@ export async function POST(request: Request) {
         email: email || null,
         contact: text(body.contact, 120) || null,
         note: text(body.note, 2000) || null,
+        lessons,
       },
       origin,
       locale,

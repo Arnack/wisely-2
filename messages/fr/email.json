@@ -6,7 +6,8 @@
     "price": "Prix",
     "where": "Où",
     "reach": "Contacter {name}",
-    "howToPay": "Comment payer"
+    "howToPay": "Comment payer",
+    "package": "Votre forfait"
   },
   "meeting": "{meeting, select, lesson {Cours} other {Séance}}",
   "whatWith": "{what} avec {name}",
@@ -14,7 +15,8 @@
   "price": {
     "card": "{price} plus {fee} de frais de service, par carte",
     "direct": "{price}, à régler directement à {name}",
-    "free": "Gratuit"
+    "free": "Gratuit",
+    "package": "Fait partie d’un forfait de {lessons} : {price} plus {fee} de frais de service, par carte"
   },
   "where": {
     "link": "{place} : {url}",
@@ -22,7 +24,8 @@
   },
   "cancelNote": {
     "paid": "Annulez jusqu’à {hours} heures avant le début et vous récupérez le prix. Les frais de service ne sont pas remboursés.",
-    "free": "En cas d’empêchement, annulez depuis la page de votre réservation : le créneau se libère pour quelqu’un d’autre."
+    "free": "En cas d’empêchement, annulez depuis la page de votre réservation : le créneau se libère pour quelqu’un d’autre.",
+    "package": "{meeting, select, lesson {Annulez jusqu’à {hours} heures avant le début et le cours revient dans votre forfait. Les cours non utilisés peuvent être remboursés depuis la page du forfait.} other {Annulez jusqu’à {hours} heures avant le début et la séance revient dans votre forfait. Les séances non utilisées peuvent être remboursées depuis la page du forfait.}}"
   },
   "buttons": {
     "open": "Ouvrir ma réservation",
@@ -35,12 +38,15 @@
     "subject": "Votre demande a été envoyée à {name}",
     "heading": "Votre demande a été envoyée à {name}",
     "held": "{name} confirme chaque demande. Le montant est bloqué sur votre carte, et débité seulement en cas de confirmation.",
-    "plain": "{name} confirme chaque demande. Vous recevrez un e-mail dès la réponse."
+    "plain": "{name} confirme chaque demande. Vous recevrez un e-mail dès la réponse.",
+    "package": "{name} confirme chaque demande. C’est décompté de votre forfait : rien de plus n’est débité.",
+    "packageHeld": "{name} confirme chaque demande. Le montant de tout le forfait est bloqué sur votre carte, et débité seulement en cas de confirmation."
   },
   "confirmed": {
     "subject": "C’est réservé avec {name}",
     "heading": "C’est réservé avec {name}",
-    "line": "Gardez cet e-mail : le bouton ouvre votre réservation, où vous pouvez rejoindre l’appel, ajouter la date à votre agenda ou annuler."
+    "line": "Gardez cet e-mail : le bouton ouvre votre réservation, où vous pouvez rejoindre l’appel, ajouter la date à votre agenda ou annuler.",
+    "packageLink": "{meeting, select, lesson {Votre forfait a sa propre page : réservez-y vos autres cours, et gardez-en le lien.} other {Votre forfait a sa propre page : réservez-y vos autres séances, et gardez-en le lien.}}"
   },
   "reminder": {
     "subjectSoon": "{meeting, select, lesson {Ça commence bientôt : votre cours avec {name}} other {Ça commence bientôt : votre séance avec {name}}}",
@@ -71,14 +77,17 @@
     "heading": "{meeting, select, lesson {{name} a confirmé votre cours} other {{name} a confirmé votre séance}}",
     "charged": "Votre carte a été débitée.",
     "seeYou": "À bientôt !",
-    "line": "Le bouton ouvre votre réservation, où vous pouvez rejoindre l’appel, ajouter la date à votre agenda ou annuler."
+    "line": "Le bouton ouvre votre réservation, où vous pouvez rejoindre l’appel, ajouter la date à votre agenda ou annuler.",
+    "packageCharged": "Votre carte a été débitée pour le forfait.",
+    "package": "C’est décompté de votre forfait : rien de plus n’est débité."
   },
   "declined": {
     "subject": "{meeting, select, lesson {{name} ne peut pas assurer ce cours} other {{name} ne peut pas assurer cette séance}}",
     "heading": "{meeting, select, lesson {{name} ne peut pas assurer ce cours} other {{name} ne peut pas assurer cette séance}}",
     "released": "Le blocage sur votre carte a été levé. Rien n’a été débité.",
     "nothing": "Rien n’a été débité.",
-    "line": "Vous pouvez choisir un autre créneau sur sa page de réservation."
+    "line": "Vous pouvez choisir un autre créneau sur sa page de réservation.",
+    "package": "{meeting, select, lesson {Le cours revient dans votre forfait.} other {La séance revient dans votre forfait.}}"
   },
   "cancelled": {
     "refunded": "Le remboursement de {amount} est en route vers votre carte.",
@@ -91,7 +100,9 @@
     "byExpertHeading": "{meeting, select, lesson {{name} a annulé votre cours} other {{name} a annulé votre séance}}",
     "ranOutSubject": "Votre demande à {name} a expiré",
     "ranOutHeading": "Votre demande à {name} a expiré",
-    "another": "Vous pouvez choisir un autre créneau sur sa page de réservation."
+    "another": "Vous pouvez choisir un autre créneau sur sa page de réservation.",
+    "packageBack": "{meeting, select, lesson {Le cours est revenu dans votre forfait.} other {La séance est revenue dans votre forfait.}}",
+    "packageUsed": "{meeting, select, lesson {L’annulation a eu lieu moins de {hours} heures avant le début : le cours est décompté.} other {L’annulation a eu lieu moins de {hours} heures avant le début : la séance est décomptée.}}"
   },
   "message": {
     "subject": "Nouveau message : {name} vous a écrit",

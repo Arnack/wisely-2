@@ -10,6 +10,11 @@
   },
   "submit": {
     "charged": "Deine Karte wird bei der Buchung belastet. Sagst du bis {hours, plural, one {# Stunde} other {# Stunden}} vor Beginn ab, bekommst du den Preis zurück, die Servicegebühr nicht.",
-    "held": "Der Betrag wird auf deiner Karte vorerst nur reserviert. Belastet wird er erst, wenn {name} bestätigt."
+    "held": "Der Betrag wird auf deiner Karte vorerst nur reserviert. Belastet wird er erst, wenn {name} bestätigt.",
+    "packageCharged": "Deine Karte wird jetzt für das ganze Paket belastet. Ungenutzte {meeting, select, lesson {Unterrichtsstunden} other {Termine}} lassen sich jederzeit erstatten und werden nach {months} Monaten automatisch erstattet, die Servicegebühr nicht.",
+    "packageHeld": "Der Betrag für das ganze Paket wird auf deiner Karte vorerst nur reserviert. Belastet wird er erst, wenn {name} {meeting, select, lesson {die erste Unterrichtsstunde} other {den ersten Termin}} bestätigt. Ungenutzte {meeting, select, lesson {Unterrichtsstunden} other {Termine}} lassen sich jederzeit erstatten."
+  },
+  "package": {
+    "description": "{meeting, select, lesson {{lessons, plural, one {# Unterrichtsstunde} other {# Unterrichtsstunden}}} other {{lessons, plural, one {# Termin} other {# Termine}}}} à {minutes} Minuten{discounted, select, yes {, {off} % Rabatt} other {}}. Die gewählte Zeit ist die erste, den Rest buchst du innerhalb von {months} Monaten."
   }
 }

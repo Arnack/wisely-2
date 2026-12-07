@@ -10,6 +10,11 @@
   },
   "submit": {
     "charged": "Seu cartão é cobrado quando você reserva. Cancele até {hours, plural, one {# hora} other {# horas}} antes do início e o valor volta; a taxa de serviço, não.",
-    "held": "Por enquanto o valor fica apenas retido no seu cartão. A cobrança só acontece se {name} confirmar."
+    "held": "Por enquanto o valor fica apenas retido no seu cartão. A cobrança só acontece se {name} confirmar.",
+    "packageCharged": "Seu cartão é cobrado agora pelo pacote inteiro. {meeting, select, lesson {Aulas} other {Sessões}} não usadas podem ser reembolsadas a qualquer momento e são reembolsadas automaticamente depois de {months} meses; a taxa de serviço, não.",
+    "packageHeld": "Por enquanto o valor do pacote inteiro fica apenas retido no seu cartão. A cobrança só acontece se {name} confirmar a primeira {meeting, select, lesson {aula} other {sessão}}. {meeting, select, lesson {Aulas} other {Sessões}} não usadas podem ser reembolsadas a qualquer momento."
+  },
+  "package": {
+    "description": "{meeting, select, lesson {{lessons, plural, one {# aula} other {# aulas}}} other {{lessons, plural, one {# sessão} other {# sessões}}}} de {minutes} minutos{discounted, select, yes {, {off}% de desconto} other {}}. O horário que você escolheu é a primeira; reserve as outras em até {months} meses."
   }
 }

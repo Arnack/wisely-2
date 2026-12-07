@@ -4,6 +4,7 @@ import { BRAND } from "@/lib/brand"
 import { capitalise, fieldArgs, fieldWords } from "@/lib/expert-field"
 import { firstName } from "@/lib/format"
 import { DEFAULT_LOCALE, dateLocale, isLocale, type AppLocale } from "@/lib/i18n"
+import { lessonCounted } from "@/lib/packages-server"
 import { FREE_CANCEL_HOURS, formatCents } from "@/lib/payouts"
 import { callPlaceName } from "@/lib/scheduling"
 import { publicOrigin } from "@/lib/site"
@@ -246,7 +247,9 @@ export async function notifyBooking(
   }
   if (!view) return
 
-  const messages = await bookingEmails(view, event, await clientLocale(server, bookingId), publicOrigin(), extra)
+  // A lesson of a package that was cancelled: whether it was used, or went back to the package.
+  const counted = view.package && event === "cancelled" ? await lessonCounted(server, view) : null
+  const messages = await bookingEmails(view, event, await clientLocale(server, bookingId), publicOrigin(), extra, counted)
   await Promise.all(messages.map(send))
 }
 
@@ -255,10 +258,25 @@ export async function notifyBooking(
  * language, to the expert in English. Apart from `send`, so that what would
  * be sent can be looked at without sending it.
  */
-export async function bookingEmails(view: BookingView, event: BookingEvent, locale: AppLocale, origin: string, extra?: { series: number }): Promise<Message[]> {
+export async function bookingEmails(
+  view: BookingView,
+  event: BookingEvent,
+  locale: AppLocale,
+  origin: string,
+  extra?: { series: number },
+  /** For a cancelled lesson of a package: whether it was used (cancelled late), or went back to the package. */
+  counted: boolean | null = null,
+): Promise<Message[]> {
   const { t, common } = await clientWords(locale)
   const field = fieldArgs(view.expert.field)
   const meeting = field.meeting
+
+  // A lesson of a package. Once the package is charged, no money moves for its lessons; the first
+  // one carries the package's payment (and its checkout). The package's link is the client's only.
+  const pack = view.package && view.package.status !== "released" ? view.package : null
+  const fromPackage = pack !== null && view.payment_status === "captured"
+  const firstOfPackage = pack !== null && view.checkout_session !== null
+  const packageLink = pack?.token ? `${origin}/p/${pack.token}` : null
 
   // For the client, in their language. A name is put in as it is; where there is none, "your tutor" stands in.
   const tutor = view.expert.name || common("pro.your", { pro: field.pro })
@@ -272,9 +290,11 @@ export async function bookingEmails(view: BookingView, event: BookingEvent, loca
   const base: [string, string][] = [
     [t("rows.what"), t("whatWith", { what, name: tutor })],
     [t("rows.when"), t("when", { date: whenIs.date, zone: whenIs.zone, minutes: view.duration_minutes })],
+    ...(packageLink ? ([[t("rows.package"), packageLink]] as [string, string][]) : []),
   ]
-  const price =
-    view.price_cents > 0
+  const price = pack
+    ? t("price.package", { lessons: pack.lessons, price: formatCents(pack.price_cents), fee: formatCents(pack.service_fee_cents) })
+    : view.price_cents > 0
       ? t("price.card", { price: formatCents(view.price_cents), fee: formatCents(view.service_fee_cents) })
       : view.direct_price_cents
         ? t("price.direct", { price: formatCents(view.direct_price_cents), name: tutorFirst })
@@ -292,7 +312,11 @@ export async function bookingEmails(view: BookingView, event: BookingEvent, loca
     ...(view.expert.contact_note ? ([[t("rows.reach", { name: tutorFirst }), view.expert.contact_note]] as [string, string][]) : []),
     ...(view.direct_price_cents && view.expert.pay_note ? ([[t("rows.howToPay"), view.expert.pay_note]] as [string, string][]) : []),
   ]
-  const cancelNote = view.price_cents > 0 ? t("cancelNote.paid", { hours: FREE_CANCEL_HOURS }) : t("cancelNote.free")
+  const cancelNote = pack
+    ? t("cancelNote.package", { hours: FREE_CANCEL_HOURS, meeting })
+    : view.price_cents > 0
+      ? t("cancelNote.paid", { hours: FREE_CANCEL_HOURS })
+      : t("cancelNote.free")
   const open = { label: t("buttons.open"), url: clientLink }
 
   // For the expert, in English.
@@ -325,7 +349,15 @@ export async function bookingEmails(view: BookingView, event: BookingEvent, loca
     toClient({
       subject: t("requested.subject", { name: tutor }),
       heading: t("requested.heading", { name: tutorFirst }),
-      lines: [view.price_cents > 0 ? t("requested.held", { name: TutorFirst }) : t("requested.plain", { name: TutorFirst })],
+      lines: [
+        fromPackage
+          ? t("requested.package", { name: TutorFirst })
+          : pack
+            ? t("requested.packageHeld", { name: TutorFirst })
+            : view.price_cents > 0
+              ? t("requested.held", { name: TutorFirst })
+              : t("requested.plain", { name: TutorFirst }),
+      ],
       rows: [...base, [t("rows.price"), price]],
       button: open,
     })
@@ -340,7 +372,7 @@ export async function bookingEmails(view: BookingView, event: BookingEvent, loca
     toClient({
       subject: t("confirmed.subject", { name: tutor }),
       heading: t("confirmed.heading", { name: tutorFirst }),
-      lines: [t("confirmed.line")],
+      lines: [t("confirmed.line"), ...(packageLink && firstOfPackage ? [t("confirmed.packageLink", { meeting })] : [])],
       rows: confirmedRows,
       button: open,
       footnote: cancelNote,
@@ -397,7 +429,16 @@ export async function bookingEmails(view: BookingView, event: BookingEvent, loca
     toClient({
       subject: t("approved.subject", { meeting, name: Tutor }),
       heading: t("approved.heading", { meeting, name: TutorFirst }),
-      lines: [view.price_cents > 0 ? t("approved.charged") : t("approved.seeYou"), t("approved.line")],
+      lines: [
+        firstOfPackage
+          ? t("approved.packageCharged")
+          : fromPackage
+            ? t("approved.package")
+            : view.price_cents > 0
+              ? t("approved.charged")
+              : t("approved.seeYou"),
+        t("approved.line"),
+      ],
       rows: confirmedRows,
       button: open,
       footnote: cancelNote,
@@ -406,13 +447,21 @@ export async function bookingEmails(view: BookingView, event: BookingEvent, loca
     toClient({
       subject: t("declined.subject", { meeting, name: Tutor }),
       heading: t("declined.heading", { meeting, name: TutorFirst }),
-      lines: [view.payment_status === "released" ? t("declined.released") : t("declined.nothing"), t("declined.line")],
+      lines: [
+        fromPackage ? t("declined.package", { meeting }) : view.payment_status === "released" ? t("declined.released") : t("declined.nothing"),
+        t("declined.line"),
+      ],
       rows: base,
       button: { label: t("buttons.another"), url: `${origin}/${view.expert.handle}` },
     })
   } else if (event === "cancelled") {
-    const refunded =
-      view.payment_status === "refunded" && view.refunded_cents
+    const refunded = fromPackage
+      ? counted === true
+        ? t("cancelled.packageUsed", { hours: FREE_CANCEL_HOURS, meeting })
+        : counted === false
+          ? t("cancelled.packageBack", { meeting })
+          : ""
+      : view.payment_status === "refunded" && view.refunded_cents
         ? t("cancelled.refunded", { amount: formatCents(view.refunded_cents) })
         : view.payment_status === "released"
           ? t("cancelled.released")
@@ -423,7 +472,13 @@ export async function bookingEmails(view: BookingView, event: BookingEvent, loca
       toExpert({
         subject: `${view.client.name} cancelled`,
         heading: `${view.client.name} cancelled their ${words.meeting}`,
-        lines: [view.payment_status === "captured" ? `It was cancelled late, so you are still paid for it.` : "The time is open again on your booking page."],
+        lines: [
+          view.payment_status === "captured" && (!fromPackage || counted === true)
+            ? `It was cancelled late, so you are still paid for it.`
+            : fromPackage
+              ? `The ${words.meeting} went back to their package. The time is open again on your booking page.`
+              : "The time is open again on your booking page.",
+        ],
         rows: aboutClient,
         button: schedule,
       })

@@ -118,4 +118,18 @@ export interface BookingView {
   }
   client: { id: string; user_id: string | null; name: string; email: string | null; contact: string }
   service: { id: string; name: string; slug: string } | null
+  /** The package this lesson is one of, if it is. Its link (`token`) is the client's: never show it to the expert. */
+  package: {
+    id: string
+    token: string | null
+    status: "awaiting" | "active" | "released"
+    lessons: number
+    left: number
+    /** Which of the package's lessons this is, counting those used; 0 when it does not use one (given back). */
+    number: number
+    price_cents: number
+    service_fee_cents: number
+    lesson_cents: number
+    expires_at: string | null
+  } | null
 }

@@ -10,6 +10,11 @@
   },
   "submit": {
     "charged": "予約と同時にカードに請求されます。開始の{hours}時間前までにキャンセルすれば料金は返金されますが、サービス料は返金されません。",
-    "held": "現在はカードの与信枠を仮押さえしているだけです。{name}が承認した場合にのみ請求されます。"
+    "held": "現在はカードの与信枠を仮押さえしているだけです。{name}が承認した場合にのみ請求されます。",
+    "packageCharged": "パッケージ全体の料金が、今すぐカードに請求されます。未使用の{meeting, select, lesson {レッスン} other {セッション}}はいつでも返金でき、{months}か月が過ぎると自動的に返金されます。サービス料は返金されません。",
+    "packageHeld": "現在は、パッケージ全体の金額でカードの与信枠を仮押さえしているだけです。{name}が1回目の{meeting, select, lesson {レッスン} other {セッション}}を承認した場合にのみ請求されます。未使用の{meeting, select, lesson {レッスン} other {セッション}}はいつでも返金できます。"
+  },
+  "package": {
+    "description": "{minutes}分の{meeting, select, lesson {{lessons, plural, other {レッスン#回}}} other {{lessons, plural, other {セッション#回}}}}{discounted, select, yes {（{off}%オフ）} other {}}。選んだ時間が1回目です。残りは{months}か月以内に予約してください。"
   }
 }

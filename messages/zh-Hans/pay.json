@@ -10,6 +10,11 @@
   },
   "submit": {
     "charged": "预约时即从你的卡中扣款。在开始前至少 {hours} 小时取消，课费将退还，服务费不退。",
-    "held": "目前只是在你的卡上预授权冻结这笔金额。只有在{name}确认后才会扣款。"
+    "held": "目前只是在你的卡上预授权冻结这笔金额。只有在{name}确认后才会扣款。",
+    "packageCharged": "现在将从你的卡中扣除整个套餐的费用。未使用的{meeting, select, lesson {课程} other {会面}}随时可以退款，{months} 个月后会自动退款；服务费不退。",
+    "packageHeld": "目前只是在你的卡上为整个套餐预授权冻结这笔金额。只有在{name}确认第一{meeting, select, lesson {节课} other {次会面}}后才会扣款。未使用的{meeting, select, lesson {课程} other {会面}}随时可以退款。"
+  },
+  "package": {
+    "description": "{meeting, select, lesson {{lessons, plural, other {# 节 {minutes} 分钟的课程}}} other {{lessons, plural, other {# 次 {minutes} 分钟的会面}}}}{discounted, select, yes {，优惠 {off}%} other {}}。你选的时间是第一次，其余需在 {months} 个月内预约。"
   }
 }

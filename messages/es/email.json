@@ -6,7 +6,8 @@
     "price": "Precio",
     "where": "Dónde",
     "reach": "Contactar a {name}",
-    "howToPay": "Cómo pagar"
+    "howToPay": "Cómo pagar",
+    "package": "Tu paquete"
   },
   "meeting": "{meeting, select, lesson {Clase} other {Sesión}}",
   "whatWith": "{what} con {name}",
@@ -14,7 +15,8 @@
   "price": {
     "card": "{price} más {fee} de tarifa de servicio, con tarjeta",
     "direct": "{price}, se paga directamente a {name}",
-    "free": "Gratis"
+    "free": "Gratis",
+    "package": "Parte de un paquete de {lessons}: {price} más {fee} de tarifa de servicio, con tarjeta"
   },
   "where": {
     "link": "{place}: {url}",
@@ -22,7 +24,8 @@
   },
   "cancelNote": {
     "paid": "Puedes cancelar hasta {hours} horas antes del inicio y recuperar el precio. La tarifa de servicio no se reembolsa.",
-    "free": "Si no puedes asistir, cancela desde la página de tu reserva para que el horario quede libre para otra persona."
+    "free": "Si no puedes asistir, cancela desde la página de tu reserva para que el horario quede libre para otra persona.",
+    "package": "{meeting, select, lesson {Si cancelas hasta {hours} horas antes del inicio, la clase vuelve a tu paquete. Las clases sin usar se pueden reembolsar desde la página del paquete.} other {Si cancelas hasta {hours} horas antes del inicio, la sesión vuelve a tu paquete. Las sesiones sin usar se pueden reembolsar desde la página del paquete.}}"
   },
   "buttons": {
     "open": "Abrir tu reserva",
@@ -35,12 +38,15 @@
     "subject": "Tu solicitud está en manos de {name}",
     "heading": "Tu solicitud está en manos de {name}",
     "held": "{name} confirma cada solicitud. El monto queda retenido en tu tarjeta y solo se cobra si la confirma.",
-    "plain": "{name} confirma cada solicitud. Recibirás un correo electrónico en cuanto responda."
+    "plain": "{name} confirma cada solicitud. Recibirás un correo electrónico en cuanto responda.",
+    "package": "{name} confirma cada solicitud. Es de tu paquete, así que no se cobra nada más.",
+    "packageHeld": "{name} confirma cada solicitud. El monto de todo el paquete queda retenido en tu tarjeta y solo se cobra si la confirma."
   },
   "confirmed": {
     "subject": "Tu reserva con {name} está confirmada",
     "heading": "Tu reserva con {name} está confirmada",
-    "line": "Guarda este correo: el botón abre tu reserva, donde puedes entrar, agregarla a tu calendario o cancelar."
+    "line": "Guarda este correo: el botón abre tu reserva, donde puedes entrar, agregarla a tu calendario o cancelar.",
+    "packageLink": "{meeting, select, lesson {Tu paquete tiene su propia página: reserva desde ahí el resto de tus clases y guarda su enlace.} other {Tu paquete tiene su propia página: reserva desde ahí el resto de tus sesiones y guarda su enlace.}}"
   },
   "reminder": {
     "subjectSoon": "{meeting, select, lesson {Empieza pronto: tu clase con {name}} other {Empieza pronto: tu sesión con {name}}}",
@@ -71,14 +77,17 @@
     "heading": "{meeting, select, lesson {{name} confirmó tu clase} other {{name} confirmó tu sesión}}",
     "charged": "Ya se hizo el cobro en tu tarjeta.",
     "seeYou": "Nos vemos entonces.",
-    "line": "El botón abre tu reserva, donde puedes entrar, agregarla a tu calendario o cancelar."
+    "line": "El botón abre tu reserva, donde puedes entrar, agregarla a tu calendario o cancelar.",
+    "packageCharged": "Ya se hizo el cobro del paquete en tu tarjeta.",
+    "package": "Es de tu paquete, así que no se cobra nada más."
   },
   "declined": {
     "subject": "{meeting, select, lesson {{name} no puede aceptar esta clase} other {{name} no puede aceptar esta sesión}}",
     "heading": "{meeting, select, lesson {{name} no puede aceptar esta clase} other {{name} no puede aceptar esta sesión}}",
     "released": "Se liberó la retención en tu tarjeta; no se cobró nada.",
     "nothing": "No se cobró nada.",
-    "line": "Puedes elegir otro horario en su página de reservas."
+    "line": "Puedes elegir otro horario en su página de reservas.",
+    "package": "{meeting, select, lesson {La clase vuelve a tu paquete.} other {La sesión vuelve a tu paquete.}}"
   },
   "cancelled": {
     "refunded": "{amount} está en camino de vuelta a tu tarjeta.",
@@ -91,7 +100,9 @@
     "byExpertHeading": "{meeting, select, lesson {{name} canceló tu clase} other {{name} canceló tu sesión}}",
     "ranOutSubject": "Tu solicitud a {name} venció",
     "ranOutHeading": "Tu solicitud a {name} venció",
-    "another": "Puedes elegir otro horario en su página de reservas."
+    "another": "Puedes elegir otro horario en su página de reservas.",
+    "packageBack": "{meeting, select, lesson {La clase volvió a tu paquete.} other {La sesión volvió a tu paquete.}}",
+    "packageUsed": "{meeting, select, lesson {Se canceló menos de {hours} horas antes del inicio, así que la clase cuenta como usada.} other {Se canceló menos de {hours} horas antes del inicio, así que la sesión cuenta como usada.}}"
   },
   "message": {
     "subject": "Mensaje nuevo: {name} te escribió",

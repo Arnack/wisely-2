@@ -10,6 +10,11 @@
   },
   "submit": {
     "charged": "Your card is charged when you book. Cancel up to {hours, plural, one {# hour} other {# hours}} before the start and the price comes back; the service fee does not.",
-    "held": "Your card is held now. You are charged only if {name} confirms."
+    "held": "Your card is held now. You are charged only if {name} confirms.",
+    "packageCharged": "Your card is charged for the whole package now. Unused {meeting, select, lesson {lessons} other {sessions}} can be refunded at any time, and are refunded by themselves after {months} months; the service fee is not.",
+    "packageHeld": "Your card is held for the whole package now. You are charged only if {name} confirms the first {meeting, select, lesson {lesson} other {session}}. Unused {meeting, select, lesson {lessons} other {sessions}} can be refunded at any time."
+  },
+  "package": {
+    "description": "{meeting, select, lesson {{lessons, plural, one {# lesson} other {# lessons}}} other {{lessons, plural, one {# session} other {# sessions}}}} of {minutes} minutes{discounted, select, yes {, {off}% off} other {}}. The time you picked is the first; book the rest within {months} months."
   }
 }

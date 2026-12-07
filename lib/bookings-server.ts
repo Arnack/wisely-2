@@ -12,6 +12,8 @@ import { fieldArgs } from "@/lib/expert-field"
 import { BRAND } from "@/lib/brand"
 import { getTranslations } from "next-intl/server"
 import { checkoutLocale, type AppLocale } from "@/lib/i18n"
+import { PACKAGE_MONTHS, offPercent, paymentRisk } from "@/lib/packages"
+import { sweepPackages } from "@/lib/packages-server"
 
 /**
  * Server only: making bookings and moving the money that belongs to them.
@@ -47,6 +49,8 @@ export interface BookingRequest {
   /** A phone number or messenger name, if they left one. */
   contact: string | null
   note: string | null
+  /** Buy a package of this many lessons, the picked time being the first. One of the sizes the lesson type offers. */
+  lessons?: number | null
 }
 
 export interface Person {
@@ -70,12 +74,26 @@ interface RequestedBooking {
   minutes: number
 }
 
+/** A package bought while booking its first lesson: the booking, and the package around it. */
+interface RequestedPackage extends RequestedBooking {
+  package_id: string
+  /** The secret part of the package's own link. */
+  package_token: string
+  lessons: number
+  off_bps: number
+  lesson_cents: number
+  /** All its lessons together, without the service fee. */
+  price_cents: number
+}
+
 export interface BookingMade {
   id: string
   token: string
   status: "approved" | "pending"
   /** The Stripe page to pay on, when the lesson is paid by card. */
   checkoutUrl: string | null
+  /** The secret part of the package's own link, when a package was bought. */
+  packageToken?: string
 }
 
 /**
@@ -105,7 +123,7 @@ export async function requestBooking(
   /** The language the booking is made in: Stripe's page and our lines on it are shown in it. */
   locale: AppLocale,
 ): Promise<BookingMade> {
-  const made = await call<RequestedBooking>(server, "booking_request", {
+  const args = {
     p_expert_id: input.expertId,
     p_service_id: input.serviceId,
     p_start: input.start,
@@ -114,8 +132,11 @@ export async function requestBooking(
     p_email: input.email,
     p_contact: input.contact,
     p_note: input.note,
-  })
-  const booking = { id: made.id, token: made.token, status: made.status }
+  }
+  // A package is made with its first lesson, in one step; nothing is left behind if it is refused.
+  const pack = input.lessons ? await call<RequestedPackage>(server, "package_request", { ...args, p_lessons: input.lessons }) : null
+  const made: RequestedBooking = pack ?? (await call<RequestedBooking>(server, "booking_request", args))
+  const booking = { id: made.id, token: made.token, status: made.status, ...(pack ? { packageToken: pack.package_token } : {}) }
   if (!made.paid) return { ...booking, checkoutUrl: null }
 
   const stripe = getStripe()
@@ -129,13 +150,16 @@ export async function requestBooking(
       .eq("id", input.expertId)
       .single()
     const expertUser = expert?.users as { full_name?: string } | { full_name?: string }[] | undefined
-    const args = fieldArgs((expert as { field?: string } | null)?.field)
+    const field = fieldArgs((expert as { field?: string } | null)?.field)
     const [t, common] = await Promise.all([
       getTranslations({ locale, namespace: "pay" }),
       getTranslations({ locale, namespace: "common" }),
     ])
     const fullName = Array.isArray(expertUser) ? expertUser[0]?.full_name : expertUser?.full_name
-    const expertName = fullName || common("pro.your", args)
+    const expertName = fullName || common("pro.your", field)
+    const lessonName = made.trial
+      ? t("lesson.trialName", { meeting: field.meeting, name: expertName })
+      : t("lesson.name", { meeting: field.meeting, name: expertName })
 
     // An account pays as its own Stripe customer; a guest just gives the card.
     const payer =
@@ -149,19 +173,37 @@ export async function requestBooking(
       {
         mode: "payment",
         line_items: [
-          {
-            quantity: 1,
-            price_data: {
-              currency: "usd",
-              unit_amount: made.price_cents,
-              product_data: {
-                name: made.trial
-                  ? t("lesson.trialName", { meeting: args.meeting, name: expertName })
-                  : t("lesson.name", { meeting: args.meeting, name: expertName }),
-                description: t("lesson.description", { meeting: args.meeting, minutes: made.minutes, brand: BRAND.name }),
+          pack
+            ? {
+                // "Lesson with Anna × 5", at the package's price each.
+                quantity: pack.lessons,
+                price_data: {
+                  currency: "usd",
+                  unit_amount: pack.lesson_cents,
+                  product_data: {
+                    name: lessonName,
+                    description: t("package.description", {
+                      meeting: field.meeting,
+                      lessons: pack.lessons,
+                      off: offPercent(pack.off_bps),
+                      discounted: pack.off_bps > 0 ? "yes" : "no",
+                      minutes: made.minutes,
+                      months: PACKAGE_MONTHS,
+                    }),
+                  },
+                },
+              }
+            : {
+                quantity: 1,
+                price_data: {
+                  currency: "usd",
+                  unit_amount: made.price_cents,
+                  product_data: {
+                    name: lessonName,
+                    description: t("lesson.description", { meeting: field.meeting, minutes: made.minutes, brand: BRAND.name }),
+                  },
+                },
               },
-            },
-          },
           ...(made.service_fee_cents > 0
             ? [
                 {
@@ -184,8 +226,8 @@ export async function requestBooking(
           capture_method: "manual",
           // Ties the later transfer to the expert to this payment.
           transfer_group: `booking_${made.id}`,
-          description: `${BRAND.name} session ${made.id}`,
-          metadata: { booking_id: made.id },
+          description: pack ? `${BRAND.name} package ${pack.package_id}` : `${BRAND.name} session ${made.id}`,
+          metadata: pack ? { booking_id: made.id, package_id: pack.package_id } : { booking_id: made.id },
           // The card statement reads "<the account's prefix>* SPEAKPICK", so the charge is recognised.
           statement_descriptor_suffix: STATEMENT_SUFFIX,
         },
@@ -193,13 +235,17 @@ export async function requestBooking(
         ...payer,
         // For tracing in the Stripe Dashboard. The booking is found by the session id we store.
         client_reference_id: made.id,
-        metadata: { booking_id: made.id },
+        metadata: pack ? { booking_id: made.id, package_id: pack.package_id } : { booking_id: made.id },
         submit_type: "book",
         custom_text: {
           submit: {
-            message: made.auto_confirm
-              ? t("submit.charged", { hours: FREE_CANCEL_HOURS })
-              : t("submit.held", { name: firstName(fullName) || common("pro.the", args) }),
+            message: pack
+              ? made.auto_confirm
+                ? t("submit.packageCharged", { meeting: field.meeting, months: PACKAGE_MONTHS })
+                : t("submit.packageHeld", { meeting: field.meeting, name: firstName(fullName) || common("pro.the", field) })
+              : made.auto_confirm
+                ? t("submit.charged", { hours: FREE_CANCEL_HOURS })
+                : t("submit.held", { name: firstName(fullName) || common("pro.the", field) }),
           },
         },
         expires_at: Math.floor(Date.now() / 1000) + CHECKOUT_MINUTES * 60,
@@ -331,7 +377,8 @@ export async function abandonCheckout(server: BookingServer, sessionId: string):
 
 interface Plan {
   id: string
-  step: "none" | "capture" | "release" | "refund" | "keep"
+  /** credit: a lesson of a package goes back to it; no money moves. */
+  step: "none" | "capture" | "release" | "refund" | "keep" | "credit"
   payment_intent: string | null
   checkout_session: string | null
   payment_status: string
@@ -471,13 +518,19 @@ export async function expertTakesPayment(expertId: string): Promise<boolean> {
 
 interface Due {
   lapsed: { id: string; checkout_session: string | null; payment_intent: string | null }[]
-  /** Sessions paid through Stripe Connect, each with a transfer of its own. charged_cents: price plus service fee. */
+  /**
+   * Sessions paid through Stripe Connect, each with a transfer of its own.
+   * charged_cents: what the card was charged (for a lesson of a package, the
+   * whole package's payment); refunded_cents: what this site has given back of it.
+   */
   payouts: {
     id: string
     payment_intent: string
     account: string
     price_cents: number
     charged_cents: number
+    refunded_cents: number
+    package: boolean
     expert_cents: number
   }[]
   /** Experts paid to their bank instead, and the payouts to them already under way. */
@@ -488,6 +541,8 @@ interface Due {
 export interface SweepResult {
   released: number
   paidOut: number
+  /** Packages whose unused lessons were refunded (run out, or a refund left half done). */
+  refunded: number
   failed: number
 }
 
@@ -495,9 +550,10 @@ let lastSweep = 0
 const SWEEP_EVERY_MS = 5 * 60_000
 
 /**
- * The periodic clean-up: give up requests whose hold or checkout ran out, and
- * pay experts for sessions that ended over an hour ago (by transfer where
- * Stripe Connect reaches, by a weekly bank payout elsewhere). Runs from a daily
+ * The periodic clean-up: give up requests whose hold or checkout ran out, pay
+ * experts for sessions that ended over an hour ago (by transfer where Stripe
+ * Connect reaches, by a weekly bank payout elsewhere), and refund what is left
+ * of packages that ran out. Runs from a daily
  * cron and, at most every few minutes, after booking activity. Safe to run twice.
  */
 export async function sweepBookings(force = false): Promise<SweepResult | null> {
@@ -508,7 +564,7 @@ export async function sweepBookings(force = false): Promise<SweepResult | null> 
   lastSweep = Date.now()
 
   const due = await call<Due>(server, "bookings_due")
-  const result: SweepResult = { released: 0, paidOut: 0, failed: 0 }
+  const result: SweepResult = { released: 0, paidOut: 0, refunded: 0, failed: 0 }
 
   for (const row of due.lapsed) {
     try {
@@ -565,6 +621,15 @@ export async function sweepBookings(force = false): Promise<SweepResult | null> 
     result.failed += bank.failed
   }
 
+  // Packages that ran out with lessons left: what is left goes back.
+  try {
+    const packages = await sweepPackages(stripe, server)
+    result.refunded += packages.refunded
+    result.failed += packages.failed
+  } catch (error) {
+    console.error("[packages] could not list packages to refund", error)
+  }
+
   return result
 }
 
@@ -580,9 +645,11 @@ async function payExpert(stripe: Stripe, server: BookingServer, row: Due["payout
   const charge = intent.latest_charge
   if (!charge || typeof charge === "string") throw new Error("The payment has no charge")
 
-  // Money that went back to the client, or is being contested, is not paid on.
-  if (charge.disputed || charge.amount_refunded > 0) {
-    await recordBookingRisk(server, intent.id, charge.disputed ? "charge.dispute.created" : "charge.refunded")
+  // Money that went back to the client, or is being contested, is not paid on. A
+  // package's own refunds of unused lessons are expected; anything beyond them is not.
+  const risk = paymentRisk(charge, row)
+  if (risk) {
+    await recordBookingRisk(server, intent.id, risk)
     return false
   }
 

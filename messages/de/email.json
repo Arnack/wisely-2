@@ -6,7 +6,8 @@
     "price": "Preis",
     "where": "Wo",
     "reach": "Kontakt: {name}",
-    "howToPay": "So zahlst du"
+    "howToPay": "So zahlst du",
+    "package": "Dein Paket"
   },
   "meeting": "{meeting, select, lesson {Unterricht} other {Termin}}",
   "whatWith": "{what} – {name}",
@@ -14,7 +15,8 @@
   "price": {
     "card": "{price} plus {fee} Servicegebühr, per Karte",
     "direct": "{price}, die Zahlung bekommt {name} direkt",
-    "free": "Gratis"
+    "free": "Gratis",
+    "package": "Teil eines {lessons}er-Pakets: {price} plus {fee} Servicegebühr, per Karte"
   },
   "where": {
     "link": "{place}: {url}",
@@ -22,7 +24,8 @@
   },
   "cancelNote": {
     "paid": "Bis {hours} Stunden vor Beginn kannst du absagen und bekommst den Preis zurück. Die Servicegebühr wird nicht erstattet.",
-    "free": "Wenn du nicht kannst, sag über die Seite deiner Buchung ab, damit die Zeit für jemand anderen frei wird."
+    "free": "Wenn du nicht kannst, sag über die Seite deiner Buchung ab, damit die Zeit für jemand anderen frei wird.",
+    "package": "{meeting, select, lesson {Bis {hours} Stunden vor Beginn kannst du absagen, dann geht die Unterrichtsstunde zurück in dein Paket. Ungenutzte Unterrichtsstunden kannst du dir auf der Seite des Pakets erstatten lassen.} other {Bis {hours} Stunden vor Beginn kannst du absagen, dann geht der Termin zurück in dein Paket. Ungenutzte Termine kannst du dir auf der Seite des Pakets erstatten lassen.}}"
   },
   "buttons": {
     "open": "Buchung öffnen",
@@ -35,12 +38,15 @@
     "subject": "Deine Anfrage ist angekommen – jetzt entscheidet {name}",
     "heading": "Deine Anfrage ist angekommen – jetzt entscheidet {name}",
     "held": "{name} bestätigt jede Anfrage selbst. Der Betrag ist auf deiner Karte reserviert und wird erst bei einer Bestätigung abgebucht.",
-    "plain": "{name} bestätigt jede Anfrage selbst. Du bekommst eine E-Mail, sobald die Antwort da ist."
+    "plain": "{name} bestätigt jede Anfrage selbst. Du bekommst eine E-Mail, sobald die Antwort da ist.",
+    "package": "{name} bestätigt jede Anfrage selbst. Das läuft über dein Paket, daher wird nichts weiter abgebucht.",
+    "packageHeld": "{name} bestätigt jede Anfrage selbst. Der Betrag für das ganze Paket ist auf deiner Karte reserviert und wird erst bei einer Bestätigung abgebucht."
   },
   "confirmed": {
     "subject": "Deine Buchung steht: {name}",
     "heading": "Deine Buchung steht: {name}",
-    "line": "Heb diese E-Mail auf: Der Button öffnet deine Buchung. Dort trittst du bei, trägst den Termin in deinen Kalender ein oder sagst ab."
+    "line": "Heb diese E-Mail auf: Der Button öffnet deine Buchung. Dort trittst du bei, trägst den Termin in deinen Kalender ein oder sagst ab.",
+    "packageLink": "{meeting, select, lesson {Dein Paket hat eine eigene Seite: Dort buchst du den Rest deiner Unterrichtsstunden. Heb ihren Link gut auf.} other {Dein Paket hat eine eigene Seite: Dort buchst du den Rest deiner Termine. Heb ihren Link gut auf.}}"
   },
   "reminder": {
     "subjectSoon": "{meeting, select, lesson {Dein Unterricht beginnt gleich: {name}} other {Dein Termin beginnt gleich: {name}}}",
@@ -71,14 +77,17 @@
     "heading": "{meeting, select, lesson {{name} hat deinen Unterricht bestätigt} other {{name} hat deinen Termin bestätigt}}",
     "charged": "Der Betrag wurde von deiner Karte abgebucht.",
     "seeYou": "Bis dann.",
-    "line": "Der Button öffnet deine Buchung. Dort trittst du bei, trägst den Termin in deinen Kalender ein oder sagst ab."
+    "line": "Der Button öffnet deine Buchung. Dort trittst du bei, trägst den Termin in deinen Kalender ein oder sagst ab.",
+    "packageCharged": "Der Betrag für das Paket wurde von deiner Karte abgebucht.",
+    "package": "Das läuft über dein Paket, daher wird nichts weiter abgebucht."
   },
   "declined": {
     "subject": "{meeting, select, lesson {{name} kann diesen Unterricht nicht geben} other {{name} kann diesen Termin nicht annehmen}}",
     "heading": "{meeting, select, lesson {{name} kann diesen Unterricht nicht geben} other {{name} kann diesen Termin nicht annehmen}}",
     "released": "Der reservierte Betrag auf deiner Karte wurde freigegeben. Es wurde nichts abgebucht.",
     "nothing": "Es wurde nichts abgebucht.",
-    "line": "Auf der Buchungsseite kannst du eine andere Zeit wählen."
+    "line": "Auf der Buchungsseite kannst du eine andere Zeit wählen.",
+    "package": "{meeting, select, lesson {Die Unterrichtsstunde geht zurück in dein Paket.} other {Der Termin geht zurück in dein Paket.}}"
   },
   "cancelled": {
     "refunded": "Die Erstattung von {amount} ist auf dem Weg zurück auf deine Karte.",
@@ -91,7 +100,9 @@
     "byExpertHeading": "{meeting, select, lesson {{name} hat deinen Unterricht abgesagt} other {{name} hat deinen Termin abgesagt}}",
     "ranOutSubject": "Deine Anfrage ist abgelaufen, bevor {name} antworten konnte",
     "ranOutHeading": "Deine Anfrage ist abgelaufen, bevor {name} antworten konnte",
-    "another": "Auf der Buchungsseite kannst du eine andere Zeit wählen."
+    "another": "Auf der Buchungsseite kannst du eine andere Zeit wählen.",
+    "packageBack": "{meeting, select, lesson {Die Unterrichtsstunde ist zurück in deinem Paket.} other {Der Termin ist zurück in deinem Paket.}}",
+    "packageUsed": "{meeting, select, lesson {Die Absage kam weniger als {hours} Stunden vor Beginn, daher gilt die Unterrichtsstunde als verbraucht.} other {Die Absage kam weniger als {hours} Stunden vor Beginn, daher gilt der Termin als verbraucht.}}"
   },
   "message": {
     "subject": "Neue Nachricht: {name} hat dir geschrieben",

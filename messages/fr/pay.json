@@ -10,6 +10,11 @@
   },
   "submit": {
     "charged": "Votre carte est débitée dès la réservation. Annulez jusqu’à {hours, plural, one {# heure} other {# heures}} avant le début et le prix vous est rendu ; les frais de service, non.",
-    "held": "Le montant est pour l’instant seulement bloqué sur votre carte. Il n’est débité que si {name} confirme."
+    "held": "Le montant est pour l’instant seulement bloqué sur votre carte. Il n’est débité que si {name} confirme.",
+    "packageCharged": "Votre carte est débitée dès maintenant pour tout le forfait. {meeting, select, lesson {Les cours non utilisés sont remboursables à tout moment, et remboursés automatiquement au bout de {months} mois ; les frais de service, non.} other {Les séances non utilisées sont remboursables à tout moment, et remboursées automatiquement au bout de {months} mois ; les frais de service, non.}}",
+    "packageHeld": "Le montant de tout le forfait est pour l’instant seulement bloqué sur votre carte. Il n’est débité que si {name} confirme {meeting, select, lesson {le premier cours} other {la première séance}}. {meeting, select, lesson {Les cours non utilisés sont remboursables à tout moment.} other {Les séances non utilisées sont remboursables à tout moment.}}"
+  },
+  "package": {
+    "description": "{meeting, select, lesson {{lessons, plural, one {# cours} other {# cours}}} other {{lessons, plural, one {# séance} other {# séances}}}} de {minutes} minutes{discounted, select, yes {, avec {off} % de remise} other {}}. Le créneau choisi est le premier ; réservez les autres dans les {months} mois."
   }
 }

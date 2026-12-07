@@ -6,7 +6,8 @@
     "price": "Giá",
     "where": "Địa điểm",
     "reach": "Liên hệ {name}",
-    "howToPay": "Cách thanh toán"
+    "howToPay": "Cách thanh toán",
+    "package": "Gói của bạn"
   },
   "meeting": "{meeting, select, lesson {Buổi học} other {Buổi hẹn}}",
   "whatWith": "{what} với {name}",
@@ -14,7 +15,8 @@
   "price": {
     "card": "{price} cộng {fee} phí dịch vụ, trả bằng thẻ",
     "direct": "{price}, trả trực tiếp cho {name}",
-    "free": "Miễn phí"
+    "free": "Miễn phí",
+    "package": "Thuộc gói {lessons} buổi: {price} cộng {fee} phí dịch vụ, trả bằng thẻ"
   },
   "where": {
     "link": "{place}: {url}",
@@ -22,7 +24,8 @@
   },
   "cancelNote": {
     "paid": "Bạn có thể hủy chậm nhất {hours} giờ trước giờ bắt đầu và được hoàn lại tiền. Phí dịch vụ không được hoàn.",
-    "free": "Nếu không tham gia được, hãy hủy từ trang lịch hẹn của bạn để giờ này được mở cho người khác."
+    "free": "Nếu không tham gia được, hãy hủy từ trang lịch hẹn của bạn để giờ này được mở cho người khác.",
+    "package": "{meeting, select, lesson {Hủy chậm nhất {hours} giờ trước giờ bắt đầu thì buổi học được cộng lại vào gói của bạn. Các buổi học chưa dùng có thể được hoàn tiền từ trang của gói.} other {Hủy chậm nhất {hours} giờ trước giờ bắt đầu thì buổi hẹn được cộng lại vào gói của bạn. Các buổi hẹn chưa dùng có thể được hoàn tiền từ trang của gói.}}"
   },
   "buttons": {
     "open": "Mở lịch hẹn",
@@ -35,12 +38,15 @@
     "subject": "Yêu cầu đã được gửi đến {name}",
     "heading": "Yêu cầu đã được gửi đến {name}",
     "held": "{name} xác nhận từng yêu cầu. Tiền trên thẻ của bạn được tạm giữ và chỉ bị trừ khi yêu cầu được xác nhận.",
-    "plain": "{name} xác nhận từng yêu cầu. Bạn sẽ nhận email ngay khi có câu trả lời."
+    "plain": "{name} xác nhận từng yêu cầu. Bạn sẽ nhận email ngay khi có câu trả lời.",
+    "package": "{name} xác nhận từng yêu cầu. Lịch hẹn này được trừ vào gói của bạn, nên bạn không phải trả thêm.",
+    "packageHeld": "{name} xác nhận từng yêu cầu. Tiền cho cả gói được tạm giữ trên thẻ của bạn và chỉ bị trừ khi yêu cầu được xác nhận."
   },
   "confirmed": {
     "subject": "Đặt lịch với {name} thành công",
     "heading": "Đặt lịch với {name} thành công",
-    "line": "Hãy giữ email này: nút bên dưới mở lịch hẹn của bạn, nơi bạn tham gia, thêm vào lịch hoặc hủy."
+    "line": "Hãy giữ email này: nút bên dưới mở lịch hẹn của bạn, nơi bạn tham gia, thêm vào lịch hoặc hủy.",
+    "packageLink": "{meeting, select, lesson {Gói của bạn có trang riêng: hãy đặt các buổi học còn lại từ trang đó và lưu lại liên kết của nó.} other {Gói của bạn có trang riêng: hãy đặt các buổi hẹn còn lại từ trang đó và lưu lại liên kết của nó.}}"
   },
   "reminder": {
     "subjectSoon": "{meeting, select, lesson {Sắp bắt đầu: buổi học với {name}} other {Sắp bắt đầu: buổi hẹn với {name}}}",
@@ -71,14 +77,17 @@
     "heading": "{meeting, select, lesson {{name} đã xác nhận buổi học} other {{name} đã xác nhận buổi hẹn}}",
     "charged": "Thẻ của bạn đã bị trừ tiền.",
     "seeYou": "Hẹn gặp bạn nhé.",
-    "line": "Nút bên dưới mở lịch hẹn của bạn, nơi bạn tham gia, thêm vào lịch hoặc hủy."
+    "line": "Nút bên dưới mở lịch hẹn của bạn, nơi bạn tham gia, thêm vào lịch hoặc hủy.",
+    "packageCharged": "Thẻ của bạn đã bị trừ tiền cho cả gói.",
+    "package": "Lịch hẹn này được trừ vào gói của bạn, nên bạn không phải trả thêm."
   },
   "declined": {
     "subject": "{meeting, select, lesson {{name} không thể nhận buổi học này} other {{name} không thể nhận buổi hẹn này}}",
     "heading": "{meeting, select, lesson {{name} không thể nhận buổi học này} other {{name} không thể nhận buổi hẹn này}}",
     "released": "Khoản tạm giữ trên thẻ của bạn đã được hủy. Bạn không bị trừ tiền.",
     "nothing": "Bạn không bị trừ tiền.",
-    "line": "Bạn có thể chọn giờ khác trên trang đặt lịch của họ."
+    "line": "Bạn có thể chọn giờ khác trên trang đặt lịch của họ.",
+    "package": "{meeting, select, lesson {Buổi học được cộng lại vào gói của bạn.} other {Buổi hẹn được cộng lại vào gói của bạn.}}"
   },
   "cancelled": {
     "refunded": "{amount} đang được hoàn về thẻ của bạn.",
@@ -91,7 +100,9 @@
     "byExpertHeading": "{meeting, select, lesson {{name} đã hủy buổi học} other {{name} đã hủy buổi hẹn}}",
     "ranOutSubject": "Yêu cầu gửi đến {name} đã hết hạn",
     "ranOutHeading": "Yêu cầu gửi đến {name} đã hết hạn",
-    "another": "Bạn có thể chọn giờ khác trên trang đặt lịch của họ."
+    "another": "Bạn có thể chọn giờ khác trên trang đặt lịch của họ.",
+    "packageBack": "{meeting, select, lesson {Buổi học đã được cộng lại vào gói của bạn.} other {Buổi hẹn đã được cộng lại vào gói của bạn.}}",
+    "packageUsed": "{meeting, select, lesson {Lịch bị hủy khi còn chưa đầy {hours} giờ trước giờ bắt đầu, nên buổi học bị tính là đã dùng.} other {Lịch bị hủy khi còn chưa đầy {hours} giờ trước giờ bắt đầu, nên buổi hẹn bị tính là đã dùng.}}"
   },
   "message": {
     "subject": "Tin nhắn mới từ {name}",

@@ -6,7 +6,8 @@
     "price": "价格",
     "where": "地点",
     "reach": "联系{name}",
-    "howToPay": "付款方式"
+    "howToPay": "付款方式",
+    "package": "套餐"
   },
   "meeting": "{meeting, select, lesson {课程} other {会面}}",
   "whatWith": "{name}的{what}",
@@ -14,7 +15,8 @@
   "price": {
     "card": "{price}，另加 {fee} 服务费，银行卡支付",
     "direct": "{price}，直接付给{name}",
-    "free": "免费"
+    "free": "免费",
+    "package": "{lessons} 次套餐的一部分：{price}，另加 {fee} 服务费，银行卡支付"
   },
   "where": {
     "link": "{place}：{url}",
@@ -22,7 +24,8 @@
   },
   "cancelNote": {
     "paid": "在开始前 {hours} 小时之前取消，可以退款。服务费不予退还。",
-    "free": "如果来不了，请在你的预约详情页上取消，把这个时间留给其他人。"
+    "free": "如果来不了，请在你的预约详情页上取消，把这个时间留给其他人。",
+    "package": "{meeting, select, lesson {在开始前 {hours} 小时之前取消，这节课会回到你的套餐中。未使用的课程可以在套餐页面上申请退款。} other {在开始前 {hours} 小时之前取消，这次会面会回到你的套餐中。未使用的会面可以在套餐页面上申请退款。}}"
   },
   "buttons": {
     "open": "打开预约",
@@ -35,12 +38,15 @@
     "subject": "你的请求已发给{name}",
     "heading": "你的请求已发给{name}",
     "held": "每个请求都需要{name}确认。你的银行卡目前只是预授权，只有对方确认后才会扣款。",
-    "plain": "每个请求都需要{name}确认。对方一答复，你就会收到邮件。"
+    "plain": "每个请求都需要{name}确认。对方一答复，你就会收到邮件。",
+    "package": "每个请求都需要{name}确认。这次预约从你的套餐中扣除，不会再额外扣款。",
+    "packageHeld": "每个请求都需要{name}确认。你的银行卡已为整个套餐预授权，只有对方确认后才会扣款。"
   },
   "confirmed": {
     "subject": "你已成功预约{name}",
     "heading": "你已成功预约{name}",
-    "line": "请保留这封邮件：点击按钮可打开你的预约，在那里可以加入、添加到日历或取消。"
+    "line": "请保留这封邮件：点击按钮可打开你的预约，在那里可以加入、添加到日历或取消。",
+    "packageLink": "{meeting, select, lesson {你的套餐有一个专属页面：其余课程请在那里预约，并保存好它的链接。} other {你的套餐有一个专属页面：其余会面请在那里预约，并保存好它的链接。}}"
   },
   "reminder": {
     "subjectSoon": "{meeting, select, lesson {即将开始：你与{name}的课程} other {即将开始：你与{name}的会面}}",
@@ -71,14 +77,17 @@
     "heading": "{meeting, select, lesson {{name}确认了你的课程} other {{name}确认了你的会面}}",
     "charged": "你的银行卡已扣款。",
     "seeYou": "到时见。",
-    "line": "点击按钮可打开你的预约，在那里可以加入、添加到日历或取消。"
+    "line": "点击按钮可打开你的预约，在那里可以加入、添加到日历或取消。",
+    "packageCharged": "你的银行卡已扣除套餐费用。",
+    "package": "这次预约从你的套餐中扣除，不会再额外扣款。"
   },
   "declined": {
     "subject": "{meeting, select, lesson {{name}无法接受这次课程} other {{name}无法接受这次会面}}",
     "heading": "{meeting, select, lesson {{name}无法接受这次课程} other {{name}无法接受这次会面}}",
     "released": "银行卡的预授权已解除，没有产生任何扣款。",
     "nothing": "没有产生任何扣款。",
-    "line": "你可以在对方的预约页面上另选时间。"
+    "line": "你可以在对方的预约页面上另选时间。",
+    "package": "{meeting, select, lesson {这节课会回到你的套餐中。} other {这次会面会回到你的套餐中。}}"
   },
   "cancelled": {
     "refunded": "{amount} 正在退回你的银行卡。",
@@ -91,7 +100,9 @@
     "byExpertHeading": "{meeting, select, lesson {{name}取消了你的课程} other {{name}取消了你的会面}}",
     "ranOutSubject": "你发给{name}的请求已过期",
     "ranOutHeading": "你发给{name}的请求已过期",
-    "another": "你可以在对方的预约页面上另选时间。"
+    "another": "你可以在对方的预约页面上另选时间。",
+    "packageBack": "{meeting, select, lesson {这节课已回到你的套餐中。} other {这次会面已回到你的套餐中。}}",
+    "packageUsed": "{meeting, select, lesson {取消时距离开始已不足 {hours} 小时，因此这节课已算作使用。} other {取消时距离开始已不足 {hours} 小时，因此这次会面已算作使用。}}"
   },
   "message": {
     "subject": "新消息：{name}给你发来了消息",

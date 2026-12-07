@@ -11,6 +11,7 @@ import {
   syncSubscription,
 } from "@/lib/billing-server"
 import { abandonCheckout, bookingServer, confirmHold, recordBookingRisk } from "@/lib/bookings-server"
+import { recordPackageRefundFailed } from "@/lib/packages-server"
 import { refreshPayoutStatus } from "@/lib/payouts-server"
 
 export const runtime = "nodejs"
@@ -27,7 +28,8 @@ export const runtime = "nodejs"
  *   customer.subscription.created, customer.subscription.updated,
  *   customer.subscription.deleted, customer.subscription.paused,
  *   customer.subscription.resumed, invoice.paid, invoice.payment_failed,
- *   charge.refunded, charge.dispute.created, radar.early_fraud_warning.created
+ *   charge.refunded, charge.dispute.created, radar.early_fraud_warning.created,
+ *   refund.failed
  *
  * and a second destination, with the "thin" payload, for the expert accounts:
  *   v2.core.account[requirements].updated,
@@ -196,6 +198,17 @@ async function handle(stripe: Stripe, db: SupabaseClient, event: Stripe.Event) {
         if (await syncSubscription(stripe, db, subscriptionId)) {
           await recordRiskEvent(db, subscriptionId, event.type)
         }
+      }
+      return
+    }
+
+    case "refund.failed": {
+      // A refund of a package's unused lessons that the bank sent back (a closed card, say):
+      // the money is back on the platform's balance. Noted on the package for a person.
+      const paymentIntentId = idOf(event.data.object.payment_intent)
+      const server = bookingServer()
+      if (paymentIntentId && server && (await recordPackageRefundFailed(server, paymentIntentId))) {
+        console.error("[packages] a refund failed after it was made; the money is back with the platform", paymentIntentId)
       }
       return
     }
