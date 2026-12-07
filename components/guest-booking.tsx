@@ -334,11 +334,12 @@ export function GuestBooking({
                     : t("package.partOf", { meeting, lessons: pack.lessons })}
                 </p>
                 <p className="text-muted-foreground">
-                  {pack.state === "active"
+                  {/* As this booking's own payment stands: a checkout left unfinished, or a hold dropped, is neither. */}
+                  {booking.paymentStatus === "captured"
                     ? t("package.paid", { price: formatCents(pack.priceCents), fee: formatCents(pack.serviceFeeCents) })
-                    : pack.state === "released"
-                      ? t("package.released", { price: formatCents(pack.priceCents + pack.serviceFeeCents) })
-                      : t("package.held", { price: formatCents(pack.priceCents + pack.serviceFeeCents) })}
+                    : booking.paymentStatus === "authorized"
+                      ? t("package.held", { price: formatCents(pack.priceCents + pack.serviceFeeCents) })
+                      : t("details.priceByCard", { price: formatCents(pack.priceCents), fee: formatCents(pack.serviceFeeCents) })}
                 </p>
                 {pack.token && pack.state === "active" && (
                   <Link

@@ -47,7 +47,10 @@ export function PackagePage({ pack, bookings, expert, service, ownerView, emails
   const statusText = (booking: PackagePageProps["bookings"][number]) => {
     switch (booking.status) {
       case "approved":
-        return t("lesson.booked")
+        // Confirmed and over: it took place, whether or not anyone marked it.
+        return new Date(booking.scheduledAt).getTime() + pack.minutes * 60_000 < Date.now()
+          ? t("lesson.tookPlace")
+          : t("lesson.booked")
       case "pending":
         return booking.counted ? t("lesson.waiting", { name: expert.name }) : t("lesson.lapsed")
       case "completed":

@@ -96,7 +96,16 @@ export const loadBookingPage = cache(async (rawHandle: string): Promise<BookingP
   if (user && server && !viewer?.owner) {
     const packs = await packagesForUser(server, user.id).catch(() => [])
     ownPackages = packs
-      .filter((pack) => pack.expert.id === expert.id && pack.left > 0 && !pack.frozen && !pack.refunding)
+      // Booked only while its lesson type is offered as it was bought (the same length), as on the package's page.
+      .filter(
+        (pack) =>
+          pack.expert.id === expert.id &&
+          pack.left > 0 &&
+          !pack.frozen &&
+          !pack.refunding &&
+          pack.service?.active === true &&
+          pack.service.minutes === pack.minutes,
+      )
       .map((pack) => ({ id: pack.id, serviceId: pack.service?.id ?? null, left: pack.left, expiresAt: pack.expires_at }))
   }
 

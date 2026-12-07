@@ -115,8 +115,7 @@
     "wentBack": "{meeting, select, lesson {The lesson went back to your package.} other {The session went back to your package.}}",
     "used": "{meeting, select, lesson {{hours, plural, one {It was cancelled less than # hour before the start, so the lesson is used.} other {It was cancelled less than # hours before the start, so the lesson is used.}}} other {{hours, plural, one {It was cancelled less than # hour before the start, so the session is used.} other {It was cancelled less than # hours before the start, so the session is used.}}}}",
     "cancelBack": "{meeting, select, lesson {The lesson goes back to your package, to book at another time.} other {The session goes back to your package, to book at another time.}}",
-    "cancelUsed": "{meeting, select, lesson {{hours, plural, one {It starts in less than # hour, so the lesson is used and does not go back to your package.} other {It starts in less than # hours, so the lesson is used and does not go back to your package.}}} other {{hours, plural, one {It starts in less than # hour, so the session is used and does not go back to your package.} other {It starts in less than # hours, so the session is used and does not go back to your package.}}}}",
-    "released": "{price} was held for the package; the hold is released and nothing was charged"
+    "cancelUsed": "{meeting, select, lesson {{hours, plural, one {It starts in less than # hour, so the lesson is used and does not go back to your package.} other {It starts in less than # hours, so the lesson is used and does not go back to your package.}}} other {{hours, plural, one {It starts in less than # hour, so the session is used and does not go back to your package.} other {It starts in less than # hours, so the session is used and does not go back to your package.}}}}"
   },
   "pack": {
     "metaTitle": "Your package",

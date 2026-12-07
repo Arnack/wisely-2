@@ -111,7 +111,6 @@
     "partOf": "{meeting, select, lesson {Aus einem Paket mit {lessons} Unterrichtsstunden} other {Aus einem Paket mit {lessons} Terminen}}",
     "paid": "{price} für das Paket plus {fee} Servicegebühr, per Karte bezahlt",
     "held": "{price} auf deiner Karte reserviert, abgebucht, sobald diese erste Buchung bestätigt ist",
-    "released": "{price} waren für das Paket reserviert; die Reservierung ist aufgehoben, nichts wurde abgebucht",
     "open": "{meeting, select, lesson {Dein Paket · {left, plural, =0 {keine Unterrichtsstunde mehr übrig} one {noch # Unterrichtsstunde übrig} other {noch # Unterrichtsstunden übrig}}} other {Dein Paket · {left, plural, =0 {kein Termin mehr übrig} one {noch # Termin übrig} other {noch # Termine übrig}}}}",
     "wentBack": "{meeting, select, lesson {Die Unterrichtsstunde ist zurück in deinem Paket.} other {Der Termin ist zurück in deinem Paket.}}",
     "used": "{meeting, select, lesson {{hours, plural, one {Die Absage kam weniger als # Stunde vor Beginn, daher gilt die Unterrichtsstunde als verbraucht.} other {Die Absage kam weniger als # Stunden vor Beginn, daher gilt die Unterrichtsstunde als verbraucht.}}} other {{hours, plural, one {Die Absage kam weniger als # Stunde vor Beginn, daher gilt der Termin als verbraucht.} other {Die Absage kam weniger als # Stunden vor Beginn, daher gilt der Termin als verbraucht.}}}}",

@@ -111,7 +111,6 @@
     "partOf": "{meeting, select, lesson {{lessons}回分のレッスンパッケージから} other {{lessons}回分のセッションパッケージから}}",
     "paid": "パッケージ料金{price} + サービス料{fee}（カードで支払い済み）",
     "held": "{price}をカードで仮押さえ中、この1回目が承認されると請求されます",
-    "released": "パッケージ分の{price}を仮押さえしていましたが、解除されました。請求はありません",
     "open": "{meeting, select, lesson {パッケージ · {left, plural, =0 {残りのレッスンはありません} other {残り#回}}} other {パッケージ · {left, plural, =0 {残りのセッションはありません} other {残り#回}}}}",
     "wentBack": "{meeting, select, lesson {レッスンはパッケージに戻りました。} other {セッションはパッケージに戻りました。}}",
     "used": "{meeting, select, lesson {{hours, plural, other {開始まで#時間を切ってからのキャンセルのため、レッスンは使用済みとなりました。}}} other {{hours, plural, other {開始まで#時間を切ってからのキャンセルのため、セッションは使用済みとなりました。}}}}",

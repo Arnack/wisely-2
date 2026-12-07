@@ -111,7 +111,6 @@
     "partOf": "{meeting, select, lesson {De um pacote de {lessons} aulas} other {De um pacote de {lessons} sessões}}",
     "paid": "{price} pelo pacote mais {fee} de taxa de serviço, pago no cartão",
     "held": "{price} retido no seu cartão, cobrado quando esta primeira reserva for confirmada",
-    "released": "{price} ficou retido pelo pacote; a retenção foi liberada e nada foi cobrado",
     "open": "{meeting, select, lesson {Seu pacote · {left, plural, =0 {nenhuma aula restante} one {# aula restante} other {# aulas restantes}}} other {Seu pacote · {left, plural, =0 {nenhuma sessão restante} one {# sessão restante} other {# sessões restantes}}}}",
     "wentBack": "{meeting, select, lesson {A aula voltou para o seu pacote.} other {A sessão voltou para o seu pacote.}}",
     "used": "{meeting, select, lesson {{hours, plural, one {O cancelamento foi feito menos de # hora antes do início, então a aula conta como usada.} other {O cancelamento foi feito menos de # horas antes do início, então a aula conta como usada.}}} other {{hours, plural, one {O cancelamento foi feito menos de # hora antes do início, então a sessão conta como usada.} other {O cancelamento foi feito menos de # horas antes do início, então a sessão conta como usada.}}}}",

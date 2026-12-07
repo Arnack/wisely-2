@@ -111,7 +111,6 @@
     "partOf": "{meeting, select, lesson {Từ gói {lessons} buổi học} other {Từ gói {lessons} buổi hẹn}}",
     "paid": "{price} cho cả gói cộng {fee} phí dịch vụ, đã trả bằng thẻ",
     "held": "{price} tạm giữ trên thẻ của bạn, sẽ bị trừ khi buổi đầu tiên này được xác nhận",
-    "released": "{price} đã được tạm giữ cho gói; khoản tạm giữ đã được hủy, không bị trừ tiền",
     "open": "{meeting, select, lesson {Gói của bạn · {left, plural, =0 {không còn buổi học nào} other {còn # buổi học}}} other {Gói của bạn · {left, plural, =0 {không còn buổi hẹn nào} other {còn # buổi hẹn}}}}",
     "wentBack": "{meeting, select, lesson {Buổi học đã được cộng lại vào gói của bạn.} other {Buổi hẹn đã được cộng lại vào gói của bạn.}}",
     "used": "{meeting, select, lesson {{hours, plural, other {Lịch bị hủy khi còn chưa đầy # giờ trước giờ bắt đầu, nên buổi học bị tính là đã dùng.}}} other {{hours, plural, other {Lịch bị hủy khi còn chưa đầy # giờ trước giờ bắt đầu, nên buổi hẹn bị tính là đã dùng.}}}}",

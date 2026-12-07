@@ -111,7 +111,6 @@
     "partOf": "{meeting, select, lesson {Dans un forfait de {lessons} cours} other {Dans un forfait de {lessons} séances}}",
     "paid": "{price} pour le forfait plus {fee} de frais de service, payés par carte",
     "held": "Montant de {price} bloqué sur votre carte, débité dès que cette première réservation est confirmée",
-    "released": "Montant de {price} bloqué pour le forfait ; le blocage est levé et rien n’a été débité",
     "open": "{meeting, select, lesson {Votre forfait · {left, plural, =0 {plus aucun cours} one {# cours restant} other {# cours restants}}} other {Votre forfait · {left, plural, =0 {plus aucune séance} one {# séance restante} other {# séances restantes}}}}",
     "wentBack": "{meeting, select, lesson {Le cours est revenu dans votre forfait.} other {La séance est revenue dans votre forfait.}}",
     "used": "{meeting, select, lesson {{hours, plural, one {L’annulation a eu lieu moins de # heure avant le début : le cours est décompté.} other {L’annulation a eu lieu moins de # heures avant le début : le cours est décompté.}}} other {{hours, plural, one {L’annulation a eu lieu moins de # heure avant le début : la séance est décomptée.} other {L’annulation a eu lieu moins de # heures avant le début : la séance est décomptée.}}}}",
