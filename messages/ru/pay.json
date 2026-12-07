@@ -1,0 +1,15 @@
+{
+  "lesson": {
+    "name": "{meeting, select, lesson {Урок: {name}} other {Встреча: {name}}}",
+    "trialName": "{meeting, select, lesson {Пробный урок: {name}} other {Пробная встреча: {name}}}",
+    "description": "{meeting, select, lesson {Урок, {minutes} мин. Запись через {brand}} other {Встреча, {minutes} мин. Запись через {brand}}}"
+  },
+  "serviceFee": {
+    "name": "Сервисный сбор",
+    "description": "Покрывает оплату картой. При отмене не возвращается."
+  },
+  "submit": {
+    "charged": "Оплата списывается сразу при записи. Отмените не позднее чем за {hours, plural, one {# час} few {# часа} many {# часов} other {# часа}} до начала — и стоимость вернётся, а сервисный сбор нет.",
+    "held": "Сумма заморожена на карте. Списание — только если {name} подтвердит запись."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "lesson": {
+    "name": "{meeting, select, lesson {Урок: {name}} other {Зустріч: {name}}}",
+    "trialName": "{meeting, select, lesson {Пробний урок: {name}} other {Пробна зустріч: {name}}}",
+    "description": "{meeting, select, lesson {Урок, {minutes} хв. Запис через {brand}} other {Зустріч, {minutes} хв. Запис через {brand}}}"
+  },
+  "serviceFee": {
+    "name": "Сервісний збір",
+    "description": "Покриває оплату карткою. У разі скасування не повертається."
+  },
+  "submit": {
+    "charged": "Оплата списується одразу під час запису. Скасуйте не пізніше ніж за {hours, plural, one {# годину} few {# години} many {# годин} other {# години}} до початку — і вартість повернеться, а сервісний збір ні.",
+    "held": "Суму заморожено на картці. Її спишуть, лише якщо {name} підтвердить запис."
+  }
+}

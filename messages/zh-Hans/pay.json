@@ -1,0 +1,15 @@
+{
+  "lesson": {
+    "name": "{meeting, select, lesson {课程：{name}} other {会面：{name}}}",
+    "trialName": "{meeting, select, lesson {试听课：{name}} other {体验会面：{name}}}",
+    "description": "{meeting, select, lesson {{minutes} 分钟课程，通过 {brand} 预约} other {{minutes} 分钟会面，通过 {brand} 预约}}"
+  },
+  "serviceFee": {
+    "name": "服务费",
+    "description": "用于支付刷卡费用。取消后不予退还。"
+  },
+  "submit": {
+    "charged": "预约时即从你的卡中扣款。在开始前至少 {hours} 小时取消，课费将退还，服务费不退。",
+    "held": "目前只是在你的卡上预授权冻结这笔金额。只有在{name}确认后才会扣款。"
+  }
+}

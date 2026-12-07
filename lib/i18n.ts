@@ -92,6 +92,8 @@ export const NAMESPACES = [
   "directory",
   // messages between an expert and a client
   "chat",
+  // our own lines on Stripe's checkout page (server only)
+  "pay",
 ] as const
 export type Namespace = (typeof NAMESPACES)[number]
 
@@ -175,6 +177,37 @@ export function dateLocale(locale: string, english: "en-GB" | "en-US" = "en-GB")
   if (locale === "en") return english
   if (locale === "pt") return "pt-BR"
   return locale
+}
+
+/** The languages Stripe's checkout page can be shown in (Stripe's own list, as of 2026-12). */
+export const CHECKOUT_LOCALES = [
+  "auto", "bg", "cs", "da", "de", "el", "en", "en-GB", "es", "es-419", "et", "fi", "fil", "fr", "fr-CA", "hr", "hu",
+  "id", "it", "ja", "ko", "lt", "lv", "ms", "mt", "nb", "nl", "pl", "pt", "pt-BR", "ro", "ru", "sk", "sl", "sv",
+  "th", "tr", "vi", "zh", "zh-HK", "zh-TW",
+] as const
+export type CheckoutLocale = (typeof CHECKOUT_LOCALES)[number]
+
+const CHECKOUT_LOCALE: Record<AppLocale, CheckoutLocale> = {
+  en: "en",
+  ru: "ru",
+  // Stripe has no Ukrainian: the browser's language decides, which is never forced to be Russian.
+  uk: "auto",
+  es: "es",
+  pt: "pt-BR",
+  fr: "fr",
+  de: "de",
+  vi: "vi",
+  th: "th",
+  ja: "ja",
+  "zh-Hans": "zh",
+}
+
+/**
+ * The language for Stripe's checkout page. Only values from Stripe's own list
+ * come out: one it does not know would make the checkout, and so the booking, fail.
+ */
+export function checkoutLocale(locale: string): CheckoutLocale {
+  return isLocale(locale) ? CHECKOUT_LOCALE[locale] : "auto"
 }
 
 /**

@@ -37,17 +37,31 @@ const PLANS = [
   },
 ]
 
+// What a Pro renewal shows on the card statement, after the account's own prefix.
+// Keep in step with STATEMENT_SUFFIX in lib/bookings-server.ts.
+const STATEMENT = "SPEAKPICK"
+
 console.log(`Stripe mode: ${live ? "LIVE" : "test"}`)
 
 for (const plan of PLANS) {
   const existing = await stripe.prices.list({ lookup_keys: [plan.lookupKey], active: true, limit: 1 })
   if (existing.data[0]) {
     console.log(`= ${plan.name}: price ${existing.data[0].id} already exists`)
+    const productId = typeof existing.data[0].product === "string" ? existing.data[0].product : existing.data[0].product.id
+    const product = await stripe.products.retrieve(productId)
+    if (product.statement_descriptor !== STATEMENT) {
+      await stripe.products.update(productId, { statement_descriptor: STATEMENT })
+      console.log(`  ${plan.name}: card statement now shows ${STATEMENT} (was ${product.statement_descriptor ?? "the account's own"})`)
+    }
     continue
   }
 
   // One Product per plan, so Checkout and invoices show the right name.
-  const product = await stripe.products.create({ name: plan.name, description: plan.description })
+  const product = await stripe.products.create({
+    name: plan.name,
+    description: plan.description,
+    statement_descriptor: STATEMENT,
+  })
   const price = await stripe.prices.create({
     product: product.id,
     currency: "usd",

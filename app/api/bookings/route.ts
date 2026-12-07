@@ -59,6 +59,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid", detail: "Your name and email address are needed." }, { status: 400 })
   }
 
+  // The language the booking is made in: Stripe's page shows it, and the emails about it are written in it.
+  const locale = requestLocale(request.headers)
+
   try {
     const booking = await requestBooking(
       server,
@@ -74,11 +77,11 @@ export async function POST(request: Request) {
         note: text(body.note, 2000) || null,
       },
       origin,
+      locale,
     )
 
-    // The language the booking was made in, noted first: the emails about it are written in it.
-    const locale = requestLocale(request.headers)
     after(async () => {
+      // Noted first: the emails below are written in it.
       await rememberClientLocale(server, { id: booking.id }, locale)
       // A booking paid by card is announced once the card is held; the rest are settled now.
       if (!booking.checkoutUrl) {

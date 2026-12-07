@@ -1,0 +1,15 @@
+{
+  "lesson": {
+    "name": "{meeting, select, lesson {Lesson with {name}} other {Session with {name}}}",
+    "trialName": "{meeting, select, lesson {Trial lesson with {name}} other {Trial session with {name}}}",
+    "description": "{meeting, select, lesson {{minutes}-minute lesson, booked on {brand}} other {{minutes}-minute session, booked on {brand}}}"
+  },
+  "serviceFee": {
+    "name": "Service fee",
+    "description": "Covers the card payment. Not refunded if you cancel."
+  },
+  "submit": {
+    "charged": "Your card is charged when you book. Cancel up to {hours, plural, one {# hour} other {# hours}} before the start and the price comes back; the service fee does not.",
+    "held": "Your card is held now. You are charged only if {name} confirms."
+  }
+}

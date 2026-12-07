@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server"
 import { getStripe, stripeLivemode } from "@/lib/stripe"
 import { ENTITLED_STATUSES, planForRole } from "@/lib/billing"
 import { billingConfigured, customerParam, ensureCustomer, findPrice } from "@/lib/billing-server"
+import { checkoutLocale, requestLocale } from "@/lib/i18n"
 import { siteOrigin } from "@/lib/site"
 
 export const runtime = "nodejs"
@@ -67,6 +68,7 @@ export async function POST(request: Request) {
       success_url: `${origin}/billing?checkout=success`,
       cancel_url: `${origin}/billing`,
       integration_identifier: "wisely_pro_subscription_kqzvhmtw",
+      locale: checkoutLocale(requestLocale(request.headers)),
     })
 
     if (!session.url) throw new Error("Stripe returned no checkout URL")

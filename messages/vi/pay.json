@@ -1,0 +1,15 @@
+{
+  "lesson": {
+    "name": "{meeting, select, lesson {Buổi học với {name}} other {Buổi hẹn với {name}}}",
+    "trialName": "{meeting, select, lesson {Buổi học thử với {name}} other {Buổi thử với {name}}}",
+    "description": "{meeting, select, lesson {Buổi học {minutes} phút, đặt qua {brand}} other {Buổi hẹn {minutes} phút, đặt qua {brand}}}"
+  },
+  "serviceFee": {
+    "name": "Phí dịch vụ",
+    "description": "Chi trả cho việc thanh toán bằng thẻ. Không được hoàn nếu bạn hủy."
+  },
+  "submit": {
+    "charged": "Thẻ của bạn bị trừ tiền ngay khi đặt. Hủy trước giờ bắt đầu ít nhất {hours} giờ thì bạn được hoàn lại giá buổi học; phí dịch vụ thì không.",
+    "held": "Hiện số tiền chỉ được tạm giữ trên thẻ. Bạn chỉ bị trừ tiền nếu {name} xác nhận."
+  }
+}

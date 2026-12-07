@@ -1,0 +1,15 @@
+{
+  "lesson": {
+    "name": "{meeting, select, lesson {レッスン：{name}} other {セッション：{name}}}",
+    "trialName": "{meeting, select, lesson {体験レッスン：{name}} other {体験セッション：{name}}}",
+    "description": "{meeting, select, lesson {{minutes}分のレッスン（{brand}で予約）} other {{minutes}分のセッション（{brand}で予約）}}"
+  },
+  "serviceFee": {
+    "name": "サービス料",
+    "description": "カード決済の費用です。キャンセルしても返金されません。"
+  },
+  "submit": {
+    "charged": "予約と同時にカードに請求されます。開始の{hours}時間前までにキャンセルすれば料金は返金されますが、サービス料は返金されません。",
+    "held": "現在はカードの与信枠を仮押さえしているだけです。{name}が承認した場合にのみ請求されます。"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "lesson": {
+    "name": "{meeting, select, lesson {Cours avec {name}} other {Séance avec {name}}}",
+    "trialName": "{meeting, select, lesson {Cours d’essai avec {name}} other {Séance d’essai avec {name}}}",
+    "description": "{meeting, select, lesson {Cours de {minutes} minutes, réservé sur {brand}} other {Séance de {minutes} minutes, réservée sur {brand}}}"
+  },
+  "serviceFee": {
+    "name": "Frais de service",
+    "description": "Couvrent le paiement par carte. Non remboursés en cas d’annulation."
+  },
+  "submit": {
+    "charged": "Votre carte est débitée dès la réservation. Annulez jusqu’à {hours, plural, one {# heure} other {# heures}} avant le début et le prix vous est rendu ; les frais de service, non.",
+    "held": "Le montant est pour l’instant seulement bloqué sur votre carte. Il n’est débité que si {name} confirme."
+  }
+}

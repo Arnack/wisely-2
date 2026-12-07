@@ -1,0 +1,15 @@
+{
+  "lesson": {
+    "name": "{meeting, select, lesson {Unterricht – {name}} other {Termin – {name}}}",
+    "trialName": "{meeting, select, lesson {Probestunde – {name}} other {Probetermin – {name}}}",
+    "description": "{meeting, select, lesson {{minutes} Minuten Unterricht, gebucht über {brand}} other {{minutes}-Minuten-Termin, gebucht über {brand}}}"
+  },
+  "serviceFee": {
+    "name": "Servicegebühr",
+    "description": "Deckt die Kartenzahlung. Wird bei einer Absage nicht erstattet."
+  },
+  "submit": {
+    "charged": "Deine Karte wird bei der Buchung belastet. Sagst du bis {hours, plural, one {# Stunde} other {# Stunden}} vor Beginn ab, bekommst du den Preis zurück, die Servicegebühr nicht.",
+    "held": "Der Betrag wird auf deiner Karte vorerst nur reserviert. Belastet wird er erst, wenn {name} bestätigt."
+  }
+}

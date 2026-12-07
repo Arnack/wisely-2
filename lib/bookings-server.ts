@@ -8,8 +8,10 @@ import { getStripe } from "@/lib/stripe"
 import { FREE_CANCEL_HOURS, expertPart } from "@/lib/payouts"
 import { sweepGlobalPayouts, type GlobalDue, type PayoutBatch } from "@/lib/payouts-global"
 import { firstName } from "@/lib/format"
-import { capitalise, fieldWords } from "@/lib/expert-field"
+import { fieldArgs } from "@/lib/expert-field"
 import { BRAND } from "@/lib/brand"
+import { getTranslations } from "next-intl/server"
+import { checkoutLocale, type AppLocale } from "@/lib/i18n"
 
 /**
  * Server only: making bookings and moving the money that belongs to them.
@@ -76,6 +78,12 @@ export interface BookingMade {
   checkoutUrl: string | null
 }
 
+/**
+ * Put after the Stripe account's own prefix on a card statement. Ten
+ * characters or fewer always fit, whatever the prefix (Stripe keeps ten for it).
+ */
+export const STATEMENT_SUFFIX = "SPEAKPICK"
+
 /** How long a client has to finish paying before the time is offered to others. Stripe's minimum is 30 minutes. */
 const CHECKOUT_MINUTES = 31
 
@@ -94,6 +102,8 @@ export async function requestBooking(
   userDb: SupabaseClient | null,
   input: BookingRequest,
   origin: string,
+  /** The language the booking is made in: Stripe's page and our lines on it are shown in it. */
+  locale: AppLocale,
 ): Promise<BookingMade> {
   const made = await call<RequestedBooking>(server, "booking_request", {
     p_expert_id: input.expertId,
@@ -119,10 +129,13 @@ export async function requestBooking(
       .eq("id", input.expertId)
       .single()
     const expertUser = expert?.users as { full_name?: string } | { full_name?: string }[] | undefined
-    const words = fieldWords((expert as { field?: string } | null)?.field)
-    const expertName =
-      (Array.isArray(expertUser) ? expertUser[0]?.full_name : expertUser?.full_name) || `your ${words.pro}`
-    const meeting = made.trial ? `trial ${words.meeting}` : words.meeting
+    const args = fieldArgs((expert as { field?: string } | null)?.field)
+    const [t, common] = await Promise.all([
+      getTranslations({ locale, namespace: "pay" }),
+      getTranslations({ locale, namespace: "common" }),
+    ])
+    const fullName = Array.isArray(expertUser) ? expertUser[0]?.full_name : expertUser?.full_name
+    const expertName = fullName || common("pro.your", args)
 
     // An account pays as its own Stripe customer; a guest just gives the card.
     const payer =
@@ -142,8 +155,10 @@ export async function requestBooking(
               currency: "usd",
               unit_amount: made.price_cents,
               product_data: {
-                name: `${capitalise(meeting)} with ${expertName}`,
-                description: `${made.minutes}-minute ${meeting}, booked on ${BRAND.name}`,
+                name: made.trial
+                  ? t("lesson.trialName", { meeting: args.meeting, name: expertName })
+                  : t("lesson.name", { meeting: args.meeting, name: expertName }),
+                description: t("lesson.description", { meeting: args.meeting, minutes: made.minutes, brand: BRAND.name }),
               },
             },
           },
@@ -155,8 +170,8 @@ export async function requestBooking(
                     currency: "usd",
                     unit_amount: made.service_fee_cents,
                     product_data: {
-                      name: "Service fee",
-                      description: "Covers the card payment. Not refunded if you cancel.",
+                      name: t("serviceFee.name"),
+                      description: t("serviceFee.description"),
                     },
                   },
                 },
@@ -171,7 +186,10 @@ export async function requestBooking(
           transfer_group: `booking_${made.id}`,
           description: `${BRAND.name} session ${made.id}`,
           metadata: { booking_id: made.id },
+          // The card statement reads "<the account's prefix>* SPEAKPICK", so the charge is recognised.
+          statement_descriptor_suffix: STATEMENT_SUFFIX,
         },
+        locale: checkoutLocale(locale),
         ...payer,
         // For tracing in the Stripe Dashboard. The booking is found by the session id we store.
         client_reference_id: made.id,
@@ -180,8 +198,8 @@ export async function requestBooking(
         custom_text: {
           submit: {
             message: made.auto_confirm
-              ? `Your card is charged when you book. Cancel up to ${FREE_CANCEL_HOURS} hours before the start and the price comes back; the service fee does not.`
-              : `Your card is held now. You are charged only if ${firstName(expertName) || `the ${words.pro}`} confirms.`,
+              ? t("submit.charged", { hours: FREE_CANCEL_HOURS })
+              : t("submit.held", { name: firstName(fullName) || common("pro.the", args) }),
           },
         },
         expires_at: Math.floor(Date.now() / 1000) + CHECKOUT_MINUTES * 60,

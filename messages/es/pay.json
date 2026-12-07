@@ -1,0 +1,15 @@
+{
+  "lesson": {
+    "name": "{meeting, select, lesson {Clase con {name}} other {Sesión con {name}}}",
+    "trialName": "{meeting, select, lesson {Clase de prueba con {name}} other {Sesión de prueba con {name}}}",
+    "description": "{meeting, select, lesson {Clase de {minutes} minutos, reservada en {brand}} other {Sesión de {minutes} minutos, reservada en {brand}}}"
+  },
+  "serviceFee": {
+    "name": "Tarifa de servicio",
+    "description": "Cubre el pago con tarjeta. No se reembolsa si cancelas."
+  },
+  "submit": {
+    "charged": "Se cobra a tu tarjeta al reservar. Si cancelas hasta {hours, plural, one {# hora} other {# horas}} antes del inicio, recuperas el precio; la tarifa de servicio, no.",
+    "held": "Por ahora solo se retiene el importe en tu tarjeta. Se cobra únicamente si {name} confirma."
+  }
+}
