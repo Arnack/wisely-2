@@ -94,6 +94,24 @@
     "pickToSee": "{meeting, select, lesson {选择课程后即可查看可约时间。} other {选择会面后即可查看可约时间。}}",
     "continue": "继续",
     "prevMonth": "上个月",
-    "nextMonth": "下个月"
+    "nextMonth": "下个月",
+    "package": {
+      "choose": "{meeting, select, lesson {要几节课？} other {要几次会面？}}",
+      "useOwn": "使用已购套餐",
+      "ownLeft": "{meeting, select, lesson {{left, plural, other {还剩 # 节课}}} other {{left, plural, other {还剩 # 次会面}}}}",
+      "nothingToPay": "已支付",
+      "single": "{meeting, select, lesson {单节课} other {单次会面}}",
+      "size": "{meeting, select, lesson {{lessons} 节课} other {{lessons} 次会面}}",
+      "each": "每次 {price}",
+      "eachOff": "每次 {price} · 优惠 {off}%",
+      "fromYours": "套餐抵扣",
+      "leftAfter": "{meeting, select, lesson {{left, plural, =0 {这节课之后，套餐里就没有剩余课程了。} other {这节课之后，还剩 # 节课。}}} other {{left, plural, =0 {这次会面之后，套餐里就没有剩余会面了。} other {这次会面之后，还剩 # 次会面。}}}}",
+      "leftNow": "{meeting, select, lesson {{left, plural, other {套餐中还剩 # 节课}}} other {{left, plural, other {套餐中还剩 # 次会面}}}}",
+      "lines": "{name} × {lessons}",
+      "cancelNote": "{meeting, select, lesson {在开始前 {hours} 小时之前取消，这节课会回到你的套餐中。} other {在开始前 {hours} 小时之前取消，这次会面会回到你的套餐中。}}",
+      "refundNote": "{meeting, select, lesson {在开始前 {hours} 小时之前取消课程，这节课会回到你的套餐中。未使用的课程随时可以退款，每节 {price}；{months} 个月后会自动退款。服务费不予退还。} other {在开始前 {hours} 小时之前取消会面，这次会面会回到你的套餐中。未使用的会面随时可以退款，每次 {price}；{months} 个月后会自动退款。服务费不予退还。}}",
+      "afterPay": "{meeting, select, lesson {你选的时间就是第一节课。付款后，你的套餐会有一个专属页面，其余课程请在那里预约。} other {你选的时间就是第一次会面。付款后，你的套餐会有一个专属页面，其余会面请在那里预约。}}",
+      "cancelLate": "{meeting, select, lesson {距离开始已不足 {hours} 小时：如果现在取消，这节课将算作已使用，不会回到你的套餐中。} other {距离开始已不足 {hours} 小时：如果现在取消，这次会面将算作已使用，不会回到你的套餐中。}}"
+    }
   }
 }

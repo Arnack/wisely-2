@@ -20,6 +20,8 @@ export interface Service {
   newcomers_only: boolean
   is_active: boolean
   position: number
+  /** Packages of its lessons on offer: up to three sizes, each with a discount (see lib/packages.ts). */
+  packages?: unknown
 }
 
 /** One stretch of the weekly hours. Minutes count from midnight in the expert's time zone. */

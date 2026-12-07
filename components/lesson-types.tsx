@@ -4,7 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { Check, Copy, LoaderCircle, Pencil, Plus, Sparkles, Trash2 } from "lucide-react"
+import { Check, Copy, LoaderCircle, Pencil, Plus, Sparkles, Trash2, X } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -29,6 +29,18 @@ import { EmptyState } from "@/components/empty-state"
 import { BRAND } from "@/lib/brand"
 import { fieldArgs } from "@/lib/expert-field"
 import { durationText } from "@/lib/i18n-format"
+import {
+  MAX_LESSONS,
+  MAX_OFFERS,
+  MAX_OFF_BPS,
+  MIN_LESSONS,
+  PACKAGE_MAX_CENTS,
+  canOfferPackages,
+  offerProblem,
+  packageLessonCents,
+  readOffers,
+  type PackageOffer,
+} from "@/lib/packages"
 import { MIN_PAID_SESSION_CENTS, formatCents } from "@/lib/payouts"
 import { DURATIONS, bookingPath, slugify, type Service } from "@/lib/scheduling"
 import { cn } from "@/lib/utils"
@@ -52,6 +64,14 @@ interface Draft {
   dollars: string
   payOnline: boolean
   trial: boolean
+  /** Package sizes as typed: lessons, and a whole-percent discount. */
+  packages: { lessons: string; off: string }[]
+}
+
+/** A typed package size as the database keeps it; NaN where the text is not a whole number. */
+function offerOf(row: Draft["packages"][number]): PackageOffer {
+  const whole = (text: string) => (/^\d{1,3}$/.test(text.trim()) ? Number(text.trim()) : Number.NaN)
+  return { lessons: whole(row.lessons), off_bps: whole(row.off) * 100 }
 }
 
 const MAX_PRICE_CENTS = 100000
@@ -66,8 +86,12 @@ function draftOf(service: Service | null, takesPayment: boolean): Draft {
         dollars: String(service.price_cents / 100),
         payOnline: service.pay_online,
         trial: service.newcomers_only,
+        packages: readOffers(service.packages).map((offer) => ({
+          lessons: String(offer.lessons),
+          off: String(Math.round(offer.off_bps / 100)),
+        })),
       }
-    : { id: null, name: "", description: "", duration: 50, dollars: "0", payOnline: takesPayment, trial: false }
+    : { id: null, name: "", description: "", duration: 50, dollars: "0", payOnline: takesPayment, trial: false, packages: [] }
 }
 
 /** The kinds of lesson an expert offers: add, change, switch off, remove. Each has a link of its own. */
@@ -98,6 +122,21 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
       cents > MAX_PRICE_CENTS ||
       (draft.payOnline && cents !== 0 && cents < MIN_PAID_SESSION_CENTS))
   const nameInvalid = draft !== null && draft.name.trim().length === 0
+  // Packages: only for a lesson paid by card, not free, not a trial.
+  const packagesOpen = draft !== null && canOfferPackages({ pay_online: draft.payOnline, price_cents: cents, newcomers_only: draft.trial })
+  const offers = draft ? draft.packages.map(offerOf) : []
+  const problems = offers.map((offer, index) => offerProblem(cents, offer, offers.slice(0, index)))
+  const packagesInvalid = packagesOpen && !priceInvalid && problems.some((problem) => problem !== null)
+  const problemText = (problem: NonNullable<(typeof problems)[number]>) =>
+    problem === "lessons"
+      ? t("dialog.packages.problem.lessons", { meeting, min: MIN_LESSONS, max: MAX_LESSONS })
+      : problem === "discount"
+        ? t("dialog.packages.problem.discount", { max: MAX_OFF_BPS / 100 })
+        : problem === "repeated"
+          ? t("dialog.packages.problem.repeated")
+          : problem === "too-cheap"
+            ? t("dialog.packages.problem.tooCheap", { meeting, min: formatCents(MIN_PAID_SESSION_CENTS) })
+            : t("dialog.packages.problem.tooDear", { max: formatCents(PACKAGE_MAX_CENTS) })
 
   const failed = (title: string) =>
     toast({ title, description: t("failed.text"), variant: "destructive" })
@@ -113,7 +152,7 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
   }
 
   const save = async () => {
-    if (!draft || nameInvalid || priceInvalid) return
+    if (!draft || nameInvalid || priceInvalid || packagesInvalid) return
     setPending(true)
     try {
       const values = {
@@ -123,6 +162,7 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
         price_cents: cents,
         pay_online: draft.payOnline,
         newcomers_only: draft.trial,
+        packages: packagesOpen ? offers : [],
       }
 
       if (draft.id) {
@@ -217,6 +257,12 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
                   </p>
                   <p className="mt-0.5 text-[0.8125rem] leading-5 text-muted-foreground">
                     {durationText(common, service.duration_minutes)} · {servicePrice(service)}
+                    {canOfferPackages(service) && readOffers(service.packages).length > 0 && (
+                      <>
+                        {" · "}
+                        {t("row.packages", { sizes: readOffers(service.packages).map((offer) => offer.lessons).join(", ") })}
+                      </>
+                    )}
                   </p>
                 </div>
                 <div className="flex items-center gap-1">
@@ -364,6 +410,75 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
                   </fieldset>
                 )}
 
+                {packagesOpen && !priceInvalid && (
+                  <fieldset className="space-y-2">
+                    <legend className="text-sm font-medium">{t("dialog.packages.legend")}</legend>
+                    <p className="text-[0.8125rem] leading-5 text-muted-foreground">{t("dialog.packages.text", { meeting, client })}</p>
+                    {draft.packages.map((row, index) => {
+                      const offer = offers[index]
+                      const problem = problems[index]
+                      const each = problem === null ? packageLessonCents(cents, offer.off_bps) : 0
+                      const set = (change: Partial<Draft["packages"][number]>) =>
+                        setDraft({ ...draft, packages: draft.packages.map((r, i) => (i === index ? { ...r, ...change } : r)) })
+                      return (
+                        <div key={index} className="rounded-lg border p-2.5">
+                          <div className="flex items-center gap-2">
+                            <Input
+                              aria-label={t("dialog.packages.lessons", { meeting })}
+                              inputMode="numeric"
+                              value={row.lessons}
+                              onChange={(e) => set({ lessons: e.target.value })}
+                              aria-invalid={problem === "lessons" || problem === "repeated"}
+                              className="h-9 w-14 px-2 text-center tabular-nums"
+                            />
+                            <span className="text-sm text-muted-foreground">{t("dialog.packages.lessonsUnit", { meeting })}</span>
+                            <Input
+                              aria-label={t("dialog.packages.off")}
+                              inputMode="numeric"
+                              value={row.off}
+                              onChange={(e) => set({ off: e.target.value })}
+                              aria-invalid={problem === "discount"}
+                              className="ml-auto h-9 w-12 px-2 text-center tabular-nums"
+                            />
+                            <span className="text-sm text-muted-foreground">{t("dialog.packages.offUnit")}</span>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="size-9"
+                              onClick={() => setDraft({ ...draft, packages: draft.packages.filter((_, i) => i !== index) })}
+                              aria-label={t("dialog.packages.remove")}
+                            >
+                              <X aria-hidden />
+                            </Button>
+                          </div>
+                          <p className={cn("mt-1.5 text-[0.8125rem] leading-5", problem ? "text-destructive" : "text-muted-foreground")}>
+                            {problem
+                              ? problemText(problem)
+                              : t("dialog.packages.sum", { each: formatCents(each), total: formatCents(each * offer.lessons) })}
+                          </p>
+                        </div>
+                      )
+                    })}
+                    {draft.packages.length < MAX_OFFERS && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setDraft({
+                            ...draft,
+                            packages: [...draft.packages, { lessons: String([5, 10, 20].find((n) => !offers.some((o) => o.lessons === n)) ?? 4), off: "0" }],
+                          })
+                        }
+                      >
+                        <Plus aria-hidden />
+                        {t("dialog.packages.add")}
+                      </Button>
+                    )}
+                  </fieldset>
+                )}
+
                 <div className="space-y-2">
                   <Label htmlFor="service-description">
                     {t.rich("dialog.description", {
@@ -424,7 +539,7 @@ export function LessonTypes({ expertId, handle, field, pro, takesPayment, initia
                 ) : (
                   <span />
                 )}
-                <Button variant="pen" onClick={save} disabled={pending || nameInvalid || priceInvalid}>
+                <Button variant="pen" onClick={save} disabled={pending || nameInvalid || priceInvalid || packagesInvalid}>
                   {pending && <LoaderCircle className="animate-spin" aria-hidden />}
                   {pending ? common("actions.saving") : common("actions.save")}
                 </Button>

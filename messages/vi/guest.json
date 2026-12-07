@@ -104,5 +104,66 @@
     "open": "Mở {place}",
     "call": "Vào cuộc gọi",
     "opensBefore": "{minutes, plural, other {Cuộc gọi mở trước giờ bắt đầu # phút.}}"
+  },
+  "package": {
+    "label": "Gói",
+    "lessonOf": "{meeting, select, lesson {Buổi học thứ {number} trong {lessons} buổi} other {Buổi hẹn thứ {number} trong {lessons} buổi}}",
+    "partOf": "{meeting, select, lesson {Từ gói {lessons} buổi học} other {Từ gói {lessons} buổi hẹn}}",
+    "paid": "{price} cho cả gói cộng {fee} phí dịch vụ, đã trả bằng thẻ",
+    "held": "{price} tạm giữ trên thẻ của bạn, sẽ bị trừ khi buổi đầu tiên này được xác nhận",
+    "released": "{price} đã được tạm giữ cho gói; khoản tạm giữ đã được hủy, không bị trừ tiền",
+    "open": "{meeting, select, lesson {Gói của bạn · {left, plural, =0 {không còn buổi học nào} other {còn # buổi học}}} other {Gói của bạn · {left, plural, =0 {không còn buổi hẹn nào} other {còn # buổi hẹn}}}}",
+    "wentBack": "{meeting, select, lesson {Buổi học đã được cộng lại vào gói của bạn.} other {Buổi hẹn đã được cộng lại vào gói của bạn.}}",
+    "used": "{meeting, select, lesson {{hours, plural, other {Lịch bị hủy khi còn chưa đầy # giờ trước giờ bắt đầu, nên buổi học bị tính là đã dùng.}}} other {{hours, plural, other {Lịch bị hủy khi còn chưa đầy # giờ trước giờ bắt đầu, nên buổi hẹn bị tính là đã dùng.}}}}",
+    "cancelBack": "{meeting, select, lesson {Buổi học được cộng lại vào gói của bạn để đặt vào giờ khác.} other {Buổi hẹn được cộng lại vào gói của bạn để đặt vào giờ khác.}}",
+    "cancelUsed": "{meeting, select, lesson {{hours, plural, other {Còn chưa đầy # giờ nữa là bắt đầu, nên buổi học bị tính là đã dùng và không được cộng lại vào gói của bạn.}}} other {{hours, plural, other {Còn chưa đầy # giờ nữa là bắt đầu, nên buổi hẹn bị tính là đã dùng và không được cộng lại vào gói của bạn.}}}}"
+  },
+  "pack": {
+    "metaTitle": "Gói của bạn",
+    "kicker": "{meeting, select, lesson {Gói buổi học} other {Gói buổi hẹn}}",
+    "titleWith": "{title} với {name}",
+    "size": "{meeting, select, lesson {{lessons} buổi học, mỗi buổi {minutes} phút} other {{lessons} buổi hẹn, mỗi buổi {minutes} phút}}",
+    "sizeOff": "{meeting, select, lesson {{lessons} buổi học, mỗi buổi {minutes} phút, giảm {off}%} other {{lessons} buổi hẹn, mỗi buổi {minutes} phút, giảm {off}%}}",
+    "left": "{meeting, select, lesson {{left, plural, other {buổi học còn lại}}} other {{left, plural, other {buổi hẹn còn lại}}}}",
+    "state": {
+      "awaiting": "{meeting, select, lesson {Gói bắt đầu khi buổi học đầu tiên của bạn được xác nhận.} other {Gói bắt đầu khi buổi hẹn đầu tiên của bạn được xác nhận.}}",
+      "frozen": "Tạm dừng trong khi một vấn đề về thanh toán của gói đang được giải quyết.",
+      "refunding": "Khoản hoàn tiền đang được xử lý.",
+      "ranOut": "Gói này đã hết hạn.",
+      "bookBy": "{meeting, select, lesson {{used, plural, =0 {Hãy đặt lịch trước <date></date>.} other {Đã dùng # buổi · hãy đặt các buổi còn lại trước <date></date>.}}} other {{used, plural, =0 {Hãy đặt lịch trước <date></date>.} other {Đã dùng # buổi · hãy đặt các buổi còn lại trước <date></date>.}}}}",
+      "until": "{used, plural, =0 {Chưa dùng buổi nào · có hiệu lực đến <date></date>.} other {Đã dùng # buổi · có hiệu lực đến <date></date>.}}"
+    },
+    "refunded": "{meeting, select, lesson {{lessons, plural, other {Đã hoàn tiền # buổi học}} ({amount}).} other {{lessons, plural, other {Đã hoàn tiền # buổi hẹn}} ({amount}).}}",
+    "openPage": "{meeting, select, lesson {Đặt buổi học} other {Đặt buổi hẹn}}",
+    "bookNext": "{meeting, select, lesson {Đặt buổi học tiếp theo} other {Đặt buổi hẹn tiếp theo}}",
+    "closed": "{name} hiện chưa nhận đặt lịch. Hãy thử lại sau, hoặc hoàn tiền phần còn lại.",
+    "changed": "{meeting, select, lesson {Buổi học này không còn được cung cấp như trước nữa. Bạn có thể hoàn tiền phần còn lại.} other {Buổi hẹn này không còn được cung cấp như trước nữa. Bạn có thể hoàn tiền phần còn lại.}}",
+    "lessonsTitle": "{meeting, select, lesson {Các buổi học của bạn} other {Các buổi hẹn của bạn}}",
+    "lesson": {
+      "booked": "Đã đặt",
+      "waiting": "Đang chờ {name} xác nhận",
+      "lapsed": "Không được xác nhận kịp · không trừ vào gói",
+      "tookPlace": "Đã diễn ra",
+      "used": "Hủy muộn · đã trừ vào gói",
+      "back": "Hủy kịp lúc · không trừ vào gói",
+      "open": "Mở",
+      "declined": "Bị từ chối · không trừ vào gói"
+    },
+    "keepLink": "{meeting, select, lesson {Hãy lưu liên kết của trang này: đây là cách để bạn đặt các buổi học còn lại. Bất kỳ ai có liên kết đều có thể đặt các buổi đó.} other {Hãy lưu liên kết của trang này: đây là cách để bạn đặt các buổi hẹn còn lại. Bất kỳ ai có liên kết đều có thể đặt các buổi đó.}}",
+    "copyLink": "Sao chép liên kết",
+    "refund": {
+      "button": "{meeting, select, lesson {Hoàn tiền buổi học chưa dùng} other {Hoàn tiền buổi hẹn chưa dùng}}",
+      "title": "{meeting, select, lesson {{left, plural, other {Hoàn tiền # buổi học chưa dùng?}}} other {{left, plural, other {Hoàn tiền # buổi hẹn chưa dùng?}}}}",
+      "text": "{meeting, select, lesson {{amount} sẽ được hoàn về thẻ của bạn. Phí dịch vụ {fee} không được hoàn. Các buổi học đã đặt không nằm trong khoản này: hãy hủy chúng trước nếu muốn được hoàn tiền cả những buổi đó.} other {{amount} sẽ được hoàn về thẻ của bạn. Phí dịch vụ {fee} không được hoàn. Các buổi hẹn đã đặt không nằm trong khoản này: hãy hủy chúng trước nếu muốn được hoàn tiền cả những buổi đó.}}",
+      "textExpert": "{meeting, select, lesson {{client, select, student {{amount} sẽ được hoàn về thẻ của học viên. Các buổi học đã đặt không nằm trong khoản này.} other {{amount} sẽ được hoàn về thẻ của khách hàng. Các buổi học đã đặt không nằm trong khoản này.}}} other {{client, select, student {{amount} sẽ được hoàn về thẻ của học viên. Các buổi hẹn đã đặt không nằm trong khoản này.} other {{amount} sẽ được hoàn về thẻ của khách hàng. Các buổi hẹn đã đặt không nằm trong khoản này.}}}}",
+      "keep": "Giữ lại",
+      "confirm": "Hoàn tiền {amount}",
+      "doneTitle": "Đang hoàn tiền",
+      "doneText": "{amount} sẽ được hoàn về thẻ của bạn. Có thể mất từ 5 đến 10 ngày để tiền hiện trên thẻ.",
+      "doneTextExpert": "{client, select, student {{amount} sẽ được hoàn về thẻ của học viên.} other {{amount} sẽ được hoàn về thẻ của khách hàng.}}",
+      "failedTitle": "Không hoàn tiền được",
+      "failedText": "Chưa có gì thay đổi. Hãy thử lại sau giây lát.",
+      "connection": "Hãy kiểm tra kết nối rồi thử lại."
+    }
   }
 }

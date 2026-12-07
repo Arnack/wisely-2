@@ -104,5 +104,66 @@
     "open": "Ouvrir {place}",
     "call": "Rejoindre",
     "opensBefore": "{minutes, plural, one {L’appel ouvre # minute avant le début.} other {L’appel ouvre # minutes avant le début.}}"
+  },
+  "package": {
+    "label": "Forfait",
+    "lessonOf": "{meeting, select, lesson {Cours {number} sur {lessons}} other {Séance {number} sur {lessons}}}",
+    "partOf": "{meeting, select, lesson {Dans un forfait de {lessons} cours} other {Dans un forfait de {lessons} séances}}",
+    "paid": "{price} pour le forfait plus {fee} de frais de service, payés par carte",
+    "held": "Montant de {price} bloqué sur votre carte, débité dès que cette première réservation est confirmée",
+    "released": "Montant de {price} bloqué pour le forfait ; le blocage est levé et rien n’a été débité",
+    "open": "{meeting, select, lesson {Votre forfait · {left, plural, =0 {plus aucun cours} one {# cours restant} other {# cours restants}}} other {Votre forfait · {left, plural, =0 {plus aucune séance} one {# séance restante} other {# séances restantes}}}}",
+    "wentBack": "{meeting, select, lesson {Le cours est revenu dans votre forfait.} other {La séance est revenue dans votre forfait.}}",
+    "used": "{meeting, select, lesson {{hours, plural, one {L’annulation a eu lieu moins de # heure avant le début : le cours est décompté.} other {L’annulation a eu lieu moins de # heures avant le début : le cours est décompté.}}} other {{hours, plural, one {L’annulation a eu lieu moins de # heure avant le début : la séance est décomptée.} other {L’annulation a eu lieu moins de # heures avant le début : la séance est décomptée.}}}}",
+    "cancelBack": "{meeting, select, lesson {Le cours revient dans votre forfait, à réserver à un autre moment.} other {La séance revient dans votre forfait, à réserver à un autre moment.}}",
+    "cancelUsed": "{meeting, select, lesson {{hours, plural, one {Le début est dans moins de # heure : le cours est décompté et ne revient pas dans votre forfait.} other {Le début est dans moins de # heures : le cours est décompté et ne revient pas dans votre forfait.}}} other {{hours, plural, one {Le début est dans moins de # heure : la séance est décomptée et ne revient pas dans votre forfait.} other {Le début est dans moins de # heures : la séance est décomptée et ne revient pas dans votre forfait.}}}}"
+  },
+  "pack": {
+    "metaTitle": "Votre forfait",
+    "kicker": "{meeting, select, lesson {Forfait de cours} other {Forfait de séances}}",
+    "titleWith": "{title} avec {name}",
+    "size": "{meeting, select, lesson {{lessons} cours de {minutes} minutes} other {{lessons} séances de {minutes} minutes}}",
+    "sizeOff": "{meeting, select, lesson {{lessons} cours de {minutes} minutes, avec {off} % de remise} other {{lessons} séances de {minutes} minutes, avec {off} % de remise}}",
+    "left": "{meeting, select, lesson {{left, plural, one {cours restant} other {cours restants}}} other {{left, plural, one {séance restante} other {séances restantes}}}}",
+    "state": {
+      "awaiting": "{meeting, select, lesson {Le forfait démarre dès que votre premier cours est confirmé.} other {Le forfait démarre dès que votre première séance est confirmée.}}",
+      "frozen": "En suspens, le temps qu’une question sur son paiement soit réglée.",
+      "refunding": "Un remboursement est en route.",
+      "ranOut": "Ce forfait a expiré.",
+      "bookBy": "{meeting, select, lesson {{used, plural, =0 {À réserver d’ici le <date></date>.} one {# utilisé · réservez les autres d’ici le <date></date>.} other {# utilisés · réservez les autres d’ici le <date></date>.}}} other {{used, plural, =0 {À réserver d’ici le <date></date>.} one {# utilisée · réservez les autres d’ici le <date></date>.} other {# utilisées · réservez les autres d’ici le <date></date>.}}}}",
+      "until": "{used, plural, =0 {Pas encore entamé · valable jusqu’au <date></date>.} one {# réservation décomptée · valable jusqu’au <date></date>.} other {# réservations décomptées · valable jusqu’au <date></date>.}}"
+    },
+    "refunded": "{meeting, select, lesson {{lessons, plural, one {# cours remboursé} other {# cours remboursés}} ({amount}).} other {{lessons, plural, one {# séance remboursée} other {# séances remboursées}} ({amount}).}}",
+    "openPage": "{meeting, select, lesson {Réserver un cours} other {Réserver une séance}}",
+    "bookNext": "{meeting, select, lesson {Réservez votre prochain cours} other {Réservez votre prochaine séance}}",
+    "closed": "Pour le moment, {name} ne prend pas de réservations. Revenez plus tard, ou faites-vous rembourser le reste.",
+    "changed": "{meeting, select, lesson {Ce cours n’est plus proposé tel quel. Vous pouvez vous faire rembourser le reste.} other {Cette séance n’est plus proposée telle quelle. Vous pouvez vous faire rembourser le reste.}}",
+    "lessonsTitle": "{meeting, select, lesson {Vos cours} other {Vos séances}}",
+    "lesson": {
+      "booked": "Réservation confirmée",
+      "waiting": "En attente de confirmation par {name}",
+      "lapsed": "Demande expirée · non décomptée",
+      "tookPlace": "A eu lieu",
+      "used": "Annulation tardive · décomptée",
+      "back": "Annulation à temps · non décomptée",
+      "open": "Ouvrir",
+      "declined": "Demande refusée · non décomptée"
+    },
+    "keepLink": "{meeting, select, lesson {Gardez le lien de cette page : c’est par lui que vous réservez vos autres cours. Quiconque l’a peut les réserver.} other {Gardez le lien de cette page : c’est par lui que vous réservez vos autres séances. Quiconque l’a peut les réserver.}}",
+    "copyLink": "Copier le lien",
+    "refund": {
+      "button": "{meeting, select, lesson {Rembourser les cours non utilisés} other {Rembourser les séances non utilisées}}",
+      "title": "{meeting, select, lesson {{left, plural, one {Rembourser # cours non utilisé ?} other {Rembourser # cours non utilisés ?}}} other {{left, plural, one {Rembourser # séance non utilisée ?} other {Rembourser # séances non utilisées ?}}}}",
+      "text": "{meeting, select, lesson {Vous récupérez {amount} sur votre carte. Les {fee} de frais de service ne sont pas remboursés. Les cours déjà réservés ne sont pas inclus : annulez-les d’abord pour qu’ils soient remboursés aussi.} other {Vous récupérez {amount} sur votre carte. Les {fee} de frais de service ne sont pas remboursés. Les séances déjà réservées ne sont pas incluses : annulez-les d’abord pour qu’elles soient remboursées aussi.}}",
+      "textExpert": "{meeting, select, lesson {{client, select, student {L’élève récupère {amount} sur sa carte. Les cours déjà réservés ne sont pas inclus.} other {Le client récupère {amount} sur sa carte. Les cours déjà réservés ne sont pas inclus.}}} other {{client, select, student {L’élève récupère {amount} sur sa carte. Les séances déjà réservées ne sont pas incluses.} other {Le client récupère {amount} sur sa carte. Les séances déjà réservées ne sont pas incluses.}}}}",
+      "keep": "Les garder",
+      "confirm": "Rembourser {amount}",
+      "doneTitle": "Remboursement en route",
+      "doneText": "Vous récupérez {amount} sur votre carte. Comptez 5 à 10 jours pour le voir apparaître.",
+      "doneTextExpert": "{client, select, student {L’élève récupère {amount} sur sa carte.} other {Le client récupère {amount} sur sa carte.}}",
+      "failedTitle": "Remboursement impossible",
+      "failedText": "Rien n’a changé. Réessayez dans un instant.",
+      "connection": "Vérifiez votre connexion et réessayez."
+    }
   }
 }

@@ -58,7 +58,8 @@
     },
     "earlier": {
       "title": "Anteriores"
-    }
+    },
+    "packages": "Pacotes"
   },
   "record": {
     "label": "Ficha",

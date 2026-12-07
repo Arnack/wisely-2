@@ -94,6 +94,24 @@
     "pickToSee": "{meeting, select, lesson {Elige una clase para ver los horarios disponibles.} other {Elige una sesión para ver los horarios disponibles.}}",
     "continue": "Continuar",
     "prevMonth": "Ir al mes anterior",
-    "nextMonth": "Ir al mes siguiente"
+    "nextMonth": "Ir al mes siguiente",
+    "package": {
+      "choose": "{meeting, select, lesson {¿Cuántas clases?} other {¿Cuántas sesiones?}}",
+      "useOwn": "De tu paquete",
+      "ownLeft": "{meeting, select, lesson {{left, plural, one {Te queda # clase} other {Te quedan # clases}}} other {{left, plural, one {Te queda # sesión} other {Te quedan # sesiones}}}}",
+      "nothingToPay": "Pagado",
+      "single": "{meeting, select, lesson {Una clase} other {Una sesión}}",
+      "size": "{meeting, select, lesson {{lessons} clases} other {{lessons} sesiones}}",
+      "each": "{price} cada una",
+      "eachOff": "{price} cada una · {off}% de descuento",
+      "fromYours": "De tu paquete",
+      "leftAfter": "{meeting, select, lesson {{left, plural, =0 {Después de esta, no te quedan clases.} one {Después de esta, te queda # clase.} other {Después de esta, te quedan # clases.}}} other {{left, plural, =0 {Después de esta, no te quedan sesiones.} one {Después de esta, te queda # sesión.} other {Después de esta, te quedan # sesiones.}}}}",
+      "leftNow": "{meeting, select, lesson {{left, plural, one {Te queda # clase en tu paquete} other {Te quedan # clases en tu paquete}}} other {{left, plural, one {Te queda # sesión en tu paquete} other {Te quedan # sesiones en tu paquete}}}}",
+      "lines": "{lessons} × {name}",
+      "cancelNote": "{meeting, select, lesson {Si cancelas hasta {hours} horas antes del inicio, la clase vuelve a tu paquete.} other {Si cancelas hasta {hours} horas antes del inicio, la sesión vuelve a tu paquete.}}",
+      "refundNote": "{meeting, select, lesson {Si cancelas una clase hasta {hours} horas antes de que empiece, vuelve a tu paquete. Las clases sin usar se pueden reembolsar en cualquier momento, a {price} cada una; pasados {months} meses, se reembolsan automáticamente. La tarifa de servicio no se reembolsa.} other {Si cancelas una sesión hasta {hours} horas antes de que empiece, vuelve a tu paquete. Las sesiones sin usar se pueden reembolsar en cualquier momento, a {price} cada una; pasados {months} meses, se reembolsan automáticamente. La tarifa de servicio no se reembolsa.}}",
+      "afterPay": "{meeting, select, lesson {El horario que elegiste es tu primera clase. Después de pagar, tu paquete tendrá su propia página: reserva las demás desde ahí.} other {El horario que elegiste es tu primera sesión. Después de pagar, tu paquete tendrá su propia página: reserva las demás desde ahí.}}",
+      "cancelLate": "{meeting, select, lesson {Empieza en menos de {hours} horas: si la cancelas, la clase cuenta como usada y no vuelve a tu paquete.} other {Empieza en menos de {hours} horas: si la cancelas, la sesión cuenta como usada y no vuelve a tu paquete.}}"
+    }
   }
 }

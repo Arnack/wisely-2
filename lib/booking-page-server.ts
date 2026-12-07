@@ -1,7 +1,8 @@
 import { cache } from "react"
 import { notFound } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { expertTakesPayment } from "@/lib/bookings-server"
+import { bookingServer, expertTakesPayment } from "@/lib/bookings-server"
+import { packagesForUser } from "@/lib/packages-server"
 import { looksLikeHandle, type CallPlace, type ConfirmMode, type Service } from "@/lib/scheduling"
 
 /** Server only: what an expert's public booking page shows. */
@@ -48,6 +49,8 @@ export interface BookingPageData {
   takesPayment: boolean
   /** The person looking, when signed in. */
   viewer: { id: string; name: string; email: string; owner: boolean } | null
+  /** The signed-in visitor's packages with this expert that still have lessons to book. Never their links. */
+  ownPackages: { id: string; serviceId: string | null; left: number; expiresAt: string | null }[]
 }
 
 /**
@@ -87,6 +90,16 @@ export const loadBookingPage = cache(async (rawHandle: string): Promise<BookingP
     }
   }
 
+  // A lesson can be booked from a package the visitor already has with this expert.
+  let ownPackages: BookingPageData["ownPackages"] = []
+  const server = bookingServer()
+  if (user && server && !viewer?.owner) {
+    const packs = await packagesForUser(server, user.id).catch(() => [])
+    ownPackages = packs
+      .filter((pack) => pack.expert.id === expert.id && pack.left > 0 && !pack.frozen && !pack.refunding)
+      .map((pack) => ({ id: pack.id, serviceId: pack.service?.id ?? null, left: pack.left, expiresAt: pack.expires_at }))
+  }
+
   const pro = expert.subscription_type === "premium"
   // On Pro an expert may keep reviews off their page: then the page is given no rating and no count either
   // (the database already gives it no reviews). A lapsed plan shows them again.
@@ -121,5 +134,6 @@ export const loadBookingPage = cache(async (rawHandle: string): Promise<BookingP
     reviews: reviewsHidden ? [] : ((reviewRows ?? []) as PublicReview[]),
     takesPayment,
     viewer,
+    ownPackages,
   }
 })

@@ -94,6 +94,24 @@
     "pickToSee": "{meeting, select, lesson {Choisissez un cours pour voir les créneaux libres.} other {Choisissez une séance pour voir les créneaux libres.}}",
     "continue": "Continuer",
     "prevMonth": "Aller au mois précédent",
-    "nextMonth": "Aller au mois suivant"
+    "nextMonth": "Aller au mois suivant",
+    "package": {
+      "choose": "{meeting, select, lesson {Combien de cours ?} other {Combien de séances ?}}",
+      "useOwn": "Utiliser votre forfait",
+      "ownLeft": "{meeting, select, lesson {{left, plural, one {# cours restant} other {# cours restants}}} other {{left, plural, one {# séance restante} other {# séances restantes}}}}",
+      "nothingToPay": "Déjà payé",
+      "single": "{meeting, select, lesson {Un cours} other {Une séance}}",
+      "size": "{meeting, select, lesson {{lessons} cours} other {{lessons} séances}}",
+      "each": "{price} l’unité",
+      "eachOff": "{price} l’unité · {off} % de remise",
+      "fromYours": "Sur votre forfait",
+      "leftAfter": "{meeting, select, lesson {{left, plural, =0 {Après celui-ci, il ne vous restera plus de cours.} one {Après celui-ci, il vous restera # cours.} other {Après celui-ci, il vous restera # cours.}}} other {{left, plural, =0 {Après celle-ci, il ne vous restera plus de séances.} one {Après celle-ci, il vous restera # séance.} other {Après celle-ci, il vous restera # séances.}}}}",
+      "leftNow": "{meeting, select, lesson {{left, plural, one {Il reste # cours dans votre forfait} other {Il reste # cours dans votre forfait}}} other {{left, plural, one {Il reste # séance dans votre forfait} other {Il reste # séances dans votre forfait}}}}",
+      "lines": "{lessons} × {name}",
+      "cancelNote": "{meeting, select, lesson {Annulez jusqu’à {hours} heures avant le début et le cours revient dans votre forfait.} other {Annulez jusqu’à {hours} heures avant le début et la séance revient dans votre forfait.}}",
+      "refundNote": "{meeting, select, lesson {Annulez un cours jusqu’à {hours} heures avant son début et il revient dans votre forfait. Les cours non utilisés sont remboursables à tout moment, {price} l’unité ; au bout de {months} mois, ils sont remboursés automatiquement. Les frais de service ne sont pas remboursés.} other {Annulez une séance jusqu’à {hours} heures avant son début et elle revient dans votre forfait. Les séances non utilisées sont remboursables à tout moment, {price} l’unité ; au bout de {months} mois, elles sont remboursées automatiquement. Les frais de service ne sont pas remboursés.}}",
+      "afterPay": "{meeting, select, lesson {Le créneau choisi est votre premier cours. Après le paiement, votre forfait aura sa propre page : c’est là que vous réserverez les cours suivants.} other {Le créneau choisi est votre première séance. Après le paiement, votre forfait aura sa propre page : c’est là que vous réserverez les séances suivantes.}}",
+      "cancelLate": "{meeting, select, lesson {Le début est dans moins de {hours} heures : si vous annulez, le cours est décompté et ne revient pas dans votre forfait.} other {Le début est dans moins de {hours} heures : si vous annulez, la séance est décomptée et ne revient pas dans votre forfait.}}"
+    }
   }
 }

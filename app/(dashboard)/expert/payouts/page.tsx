@@ -212,6 +212,7 @@ export default async function ExpertPayoutsPage({
           : t("payouts.rules.shareGlobal", { meeting, days: GLOBAL_PAYOUT_EVERY_DAYS })
         : t("payouts.rules.shareConnect", { meeting }),
     t("payouts.rules.cancel", { client, hours: FREE_CANCEL_HOURS }),
+    t("payouts.rules.packages", { meeting }),
     t("payouts.rules.direct", { meeting }),
     t("payouts.rules.feeSet", { client }),
     ...(terms

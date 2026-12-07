@@ -42,6 +42,30 @@
         },
         "released": "{price} · Reservierung freigegeben, nichts abgebucht",
         "refunded": "{client, select, student {{amount} an dein Gegenüber erstattet} other {{amount} an dein Gegenüber erstattet}}"
+      },
+      "package": {
+        "name": "Das Paket",
+        "awaiting": "Paket · Zahlung nicht abgeschlossen",
+        "client": {
+          "held": "Paket auf deiner Karte reserviert · wird nur bei einer Bestätigung abgebucht",
+          "released": "Paket · Reservierung freigegeben, es wurde nichts abgebucht",
+          "from": "Aus deinem Paket",
+          "back": "{meeting, select, lesson {Zurück in deinem Paket} other {Zurück in deinem Paket}}",
+          "used": "{meeting, select, lesson {{hours, plural, one {Weniger als # Stunde vor Beginn abgesagt · die Unterrichtsstunde ist verbraucht} other {Weniger als # Stunden vor Beginn abgesagt · die Unterrichtsstunde ist verbraucht}}} other {{hours, plural, one {Weniger als # Stunde vor Beginn abgesagt · der Termin ist verbraucht} other {Weniger als # Stunden vor Beginn abgesagt · der Termin ist verbraucht}}}}"
+        },
+        "expert": {
+          "held": "{client, select, student {Paket auf der Karte deines Gegenübers reserviert · wird abgebucht, wenn du bestätigst} other {Paket auf der Karte deines Gegenübers reserviert · wird abgebucht, wenn du bestätigst}}",
+          "back": "{client, select, student {Zurück im Paket deines Gegenübers · du wirst nicht bezahlt} other {Zurück im Paket deines Gegenübers · du wirst nicht bezahlt}}",
+          "pending": "{meeting, select, lesson {Aus einem Paket · sobald du bestätigst, wird dein Anteil von {share} nach dem Unterricht gesendet} other {Aus einem Paket · sobald du bestätigst, wird dein Anteil von {share} nach dem Termin gesendet}}",
+          "due": "{meeting, select, lesson {Aus einem Paket · dein Anteil von {share} wird nach dem Unterricht gesendet} other {Aus einem Paket · dein Anteil von {share} wird nach dem Termin gesendet}}",
+          "sent": "Aus einem Paket · dein Anteil von {share} wurde gesendet",
+          "batched": "Aus einem Paket · dein Anteil von {share} ist in einer Auszahlung an deine Bank",
+          "late": {
+            "due": "{client, select, student {Aus einem Paket · von deinem Gegenüber spät abgesagt, dein Anteil von {share} wird trotzdem gesendet} other {Aus einem Paket · von deinem Gegenüber spät abgesagt, dein Anteil von {share} wird trotzdem gesendet}}",
+            "sent": "{client, select, student {Aus einem Paket · von deinem Gegenüber spät abgesagt, dein Anteil von {share} wurde gesendet} other {Aus einem Paket · von deinem Gegenüber spät abgesagt, dein Anteil von {share} wurde gesendet}}",
+            "batched": "{client, select, student {Aus einem Paket · von deinem Gegenüber spät abgesagt, dein Anteil von {share} ist in einer Auszahlung an deine Bank} other {Aus einem Paket · von deinem Gegenüber spät abgesagt, dein Anteil von {share} ist in einer Auszahlung an deine Bank}}"
+          }
+        }
       }
     },
     "direct": {
@@ -84,13 +108,16 @@
       "confirmed": {
         "title": "Buchung bestätigt",
         "charged": "{client, select, student {Der Betrag wurde von der Karte deines Gegenübers abgebucht. Der Anruf-Link steht in der Buchung.} other {Der Betrag wurde von der Karte deines Gegenübers abgebucht. Der Anruf-Link steht in der Buchung.}}",
-        "free": "Der Anruf-Link steht in der Buchung."
+        "free": "Der Anruf-Link steht in der Buchung.",
+        "package": "{client, select, student {Das läuft über das Paket deines Gegenübers, es wird nichts weiter abgebucht. Der Anruf-Link steht in der Buchung.} other {Das läuft über das Paket deines Gegenübers, es wird nichts weiter abgebucht. Der Anruf-Link steht in der Buchung.}}"
       },
       "declined": {
         "title": "Anfrage abgelehnt",
         "holdReleased": "{client, select, student {Der reservierte Betrag auf der Karte deines Gegenübers ist freigegeben.} other {Der reservierte Betrag auf der Karte deines Gegenübers ist freigegeben.}}",
-        "seen": "{client, select, student {Dein Gegenüber sieht die Anfrage als abgelehnt.} other {Dein Gegenüber sieht die Anfrage als abgelehnt.}}"
-      }
+        "seen": "{client, select, student {Dein Gegenüber sieht die Anfrage als abgelehnt.} other {Dein Gegenüber sieht die Anfrage als abgelehnt.}}",
+        "package": "{meeting, select, lesson {{client, select, student {Die Unterrichtsstunde geht zurück in das Paket deines Gegenübers.} other {Die Unterrichtsstunde geht zurück in das Paket deines Gegenübers.}}} other {{client, select, student {Der Termin geht zurück in das Paket deines Gegenübers.} other {Der Termin geht zurück in das Paket deines Gegenübers.}}}}"
+      },
+      "approveChargePackage": "Bestätigen und Paket abbuchen"
     },
     "cancel": {
       "request": "Anfrage zurückziehen",
@@ -105,7 +132,10 @@
         "holdReleased": "Der reservierte Betrag auf deiner Karte wird freigegeben. Es wird nichts abgebucht.",
         "refundByExpert": "{meeting, select, lesson {Dein Gegenüber bekommt alles zurück, auch die Servicegebühr, und du wirst für diesen Unterricht nicht bezahlt.} other {Dein Gegenüber bekommt alles zurück, auch die Servicegebühr, und du wirst für diesen Termin nicht bezahlt.}}",
         "refund": "Du bekommst {amount} zurück auf deine Karte. Die Servicegebühr von {fee} wird nicht erstattet.",
-        "noRefund": "{hours, plural, one {Das beginnt in weniger als # Stunde, daher wird der Preis von {price} nicht erstattet.} other {Das beginnt in weniger als # Stunden, daher wird der Preis von {price} nicht erstattet.}}"
+        "noRefund": "{hours, plural, one {Das beginnt in weniger als # Stunde, daher wird der Preis von {price} nicht erstattet.} other {Das beginnt in weniger als # Stunden, daher wird der Preis von {price} nicht erstattet.}}",
+        "packageByExpert": "{meeting, select, lesson {{client, select, student {Die Unterrichtsstunde geht zurück in das Paket deines Gegenübers, und du wirst dafür nicht bezahlt.} other {Die Unterrichtsstunde geht zurück in das Paket deines Gegenübers, und du wirst dafür nicht bezahlt.}}} other {{client, select, student {Der Termin geht zurück in das Paket deines Gegenübers, und du wirst dafür nicht bezahlt.} other {Der Termin geht zurück in das Paket deines Gegenübers, und du wirst dafür nicht bezahlt.}}}}",
+        "packageBack": "{meeting, select, lesson {Die Unterrichtsstunde geht zurück in dein Paket und lässt sich zu einer anderen Zeit buchen.} other {Der Termin geht zurück in dein Paket und lässt sich zu einer anderen Zeit buchen.}}",
+        "packageUsed": "{meeting, select, lesson {{hours, plural, one {Das beginnt in weniger als # Stunde, daher gilt die Unterrichtsstunde als verbraucht und geht nicht zurück in dein Paket.} other {Das beginnt in weniger als # Stunden, daher gilt die Unterrichtsstunde als verbraucht und geht nicht zurück in dein Paket.}}} other {{hours, plural, one {Das beginnt in weniger als # Stunde, daher gilt der Termin als verbraucht und geht nicht zurück in dein Paket.} other {Das beginnt in weniger als # Stunden, daher gilt der Termin als verbraucht und geht nicht zurück in dein Paket.}}}}"
       },
       "doneByExpert": "{meeting, select, lesson {Unterricht abgesagt} other {Termin abgesagt}}",
       "doneByClient": "Buchung storniert"
@@ -143,7 +173,8 @@
       "heldOn": "Treffpunkt: {place}",
       "heldInRoom": "Treffpunkt: Videoraum von {brand}"
     },
-    "rated": "{meeting, select, lesson {Dein Gegenüber hat diesen Unterricht mit {rating} von 5 bewertet} other {Dein Gegenüber hat diesen Termin mit {rating} von 5 bewertet}}"
+    "rated": "{meeting, select, lesson {Dein Gegenüber hat diesen Unterricht mit {rating} von 5 bewertet} other {Dein Gegenüber hat diesen Termin mit {rating} von 5 bewertet}}",
+    "package": "Paket"
   },
   "review": {
     "rated": "{meeting, select, lesson {Du hast diesen Unterricht mit {rating} von 5 bewertet} other {Du hast diesen Termin mit {rating} von 5 bewertet}}",
@@ -311,6 +342,7 @@
       "title": "Anstehend",
       "none": "Nichts steht an."
     },
-    "earlier": "Früher"
+    "earlier": "Früher",
+    "packages": "Deine Pakete"
   }
 }

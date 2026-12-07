@@ -14,7 +14,8 @@
       "byCard": "{price} per Karte",
       "paidDirectly": "{price}, direkt zu zahlen",
       "change": "{name} ändern",
-      "offer": "{name} anbieten"
+      "offer": "{name} anbieten",
+      "packages": "Pakete: {sizes}"
     },
     "dialog": {
       "titleNew": "{meeting, select, lesson {Neuer Unterricht} other {Neue Terminart}}",
@@ -42,6 +43,24 @@
         "label": "{client, select, student {Probestunde, nur für neue Lernende} other {Probetermin, nur für neue Kundschaft}}",
         "text": "Wird jeder Person einmal angeboten: für ihre erste Buchung bei dir.",
         "needsPro": "Gehört zum Pro-Tarif. <link>Pro ansehen</link>"
+      },
+      "packages": {
+        "legend": "Pakete",
+        "text": "{meeting, select, lesson {{client, select, student {Deine Lernenden können beim Buchen mehrere Unterrichtsstunden auf einmal kaufen, mit einem Rabatt, den du festlegst. Die gewählte Zeit ist die erste Unterrichtsstunde, den Rest buchen sie innerhalb von 6 Monaten. Ungenutzte Unterrichtsstunden lassen sich jederzeit erstatten.} other {Deine Kundschaft kann beim Buchen mehrere Unterrichtsstunden auf einmal kaufen, mit einem Rabatt, den du festlegst. Die gewählte Zeit ist die erste Unterrichtsstunde, den Rest bucht sie innerhalb von 6 Monaten. Ungenutzte Unterrichtsstunden lassen sich jederzeit erstatten.}}} other {{client, select, student {Deine Lernenden können beim Buchen mehrere Termine auf einmal kaufen, mit einem Rabatt, den du festlegst. Die gewählte Zeit ist der erste Termin, den Rest buchen sie innerhalb von 6 Monaten. Ungenutzte Termine lassen sich jederzeit erstatten.} other {Deine Kundschaft kann beim Buchen mehrere Termine auf einmal kaufen, mit einem Rabatt, den du festlegst. Die gewählte Zeit ist der erste Termin, den Rest bucht sie innerhalb von 6 Monaten. Ungenutzte Termine lassen sich jederzeit erstatten.}}}}",
+        "lessons": "{meeting, select, lesson {Unterrichtsstunden im Paket} other {Termine im Paket}}",
+        "lessonsUnit": "{meeting, select, lesson {Unterrichtsstunden} other {Termine}}",
+        "off": "Rabatt in Prozent",
+        "offUnit": "% Rabatt",
+        "remove": "Dieses Paket entfernen",
+        "add": "Paket hinzufügen",
+        "sum": "je {each} · {total} insgesamt",
+        "problem": {
+          "lessons": "{meeting, select, lesson {Zwischen {min} und {max} Unterrichtsstunden.} other {Zwischen {min} und {max} Terminen.}}",
+          "discount": "Eine ganze Zahl von 0 bis {max}.",
+          "repeated": "Ein Paket dieser Größe gibt es schon.",
+          "tooCheap": "{meeting, select, lesson {Mit diesem Rabatt kostet eine Unterrichtsstunde weniger als {min}.} other {Mit diesem Rabatt kostet ein Termin weniger als {min}.}}",
+          "tooDear": "Ein Paket darf höchstens {max} kosten."
+        }
       }
     },
     "remove": {

@@ -94,6 +94,24 @@
     "pickToSee": "{meeting, select, lesson {Escolha uma aula para ver os horários disponíveis.} other {Escolha uma sessão para ver os horários disponíveis.}}",
     "continue": "Continuar",
     "prevMonth": "Ir para o mês anterior",
-    "nextMonth": "Ir para o próximo mês"
+    "nextMonth": "Ir para o próximo mês",
+    "package": {
+      "choose": "{meeting, select, lesson {Quantas aulas?} other {Quantas sessões?}}",
+      "useOwn": "Do seu pacote",
+      "ownLeft": "{meeting, select, lesson {{left, plural, =0 {Nenhuma aula restante} one {Resta # aula} other {Restam # aulas}}} other {{left, plural, =0 {Nenhuma sessão restante} one {Resta # sessão} other {Restam # sessões}}}}",
+      "nothingToPay": "Pago",
+      "single": "{meeting, select, lesson {Uma aula} other {Uma sessão}}",
+      "size": "{meeting, select, lesson {{lessons} aulas} other {{lessons} sessões}}",
+      "each": "{price} cada",
+      "eachOff": "{price} cada · {off}% de desconto",
+      "fromYours": "Do seu pacote",
+      "leftAfter": "{meeting, select, lesson {{left, plural, =0 {Depois desta, não resta nenhuma aula.} one {Depois desta, resta # aula.} other {Depois desta, restam # aulas.}}} other {{left, plural, =0 {Depois desta, não resta nenhuma sessão.} one {Depois desta, resta # sessão.} other {Depois desta, restam # sessões.}}}}",
+      "leftNow": "{meeting, select, lesson {{left, plural, =0 {Nenhuma aula restante no seu pacote} one {Resta # aula no seu pacote} other {Restam # aulas no seu pacote}}} other {{left, plural, =0 {Nenhuma sessão restante no seu pacote} one {Resta # sessão no seu pacote} other {Restam # sessões no seu pacote}}}}",
+      "lines": "{lessons} × {name}",
+      "cancelNote": "{meeting, select, lesson {Cancele até {hours} horas antes do início e a aula volta para o seu pacote.} other {Cancele até {hours} horas antes do início e a sessão volta para o seu pacote.}}",
+      "refundNote": "{meeting, select, lesson {Cancele uma aula até {hours} horas antes do início e ela volta para o seu pacote. Aulas não usadas podem ser reembolsadas a qualquer momento, a {price} cada; depois de {months} meses, são reembolsadas automaticamente. A taxa de serviço não é reembolsada.} other {Cancele uma sessão até {hours} horas antes do início e ela volta para o seu pacote. Sessões não usadas podem ser reembolsadas a qualquer momento, a {price} cada; depois de {months} meses, são reembolsadas automaticamente. A taxa de serviço não é reembolsada.}}",
+      "afterPay": "{meeting, select, lesson {O horário que você escolheu é a sua primeira aula. Depois do pagamento, seu pacote ganha uma página própria: reserve as outras por lá.} other {O horário que você escolheu é a sua primeira sessão. Depois do pagamento, seu pacote ganha uma página própria: reserve as outras por lá.}}",
+      "cancelLate": "{meeting, select, lesson {Começa em menos de {hours} horas: se você cancelar, a aula conta como usada e não volta para o seu pacote.} other {Começa em menos de {hours} horas: se você cancelar, a sessão conta como usada e não volta para o seu pacote.}}"
+    }
   }
 }

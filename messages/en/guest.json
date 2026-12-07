@@ -104,5 +104,66 @@
     "open": "Open {place}",
     "call": "Join call",
     "opensBefore": "{minutes, plural, one {The call opens # minute before the start.} other {The call opens # minutes before the start.}}"
+  },
+  "package": {
+    "label": "Package",
+    "lessonOf": "{meeting, select, lesson {Lesson {number} of {lessons}} other {Session {number} of {lessons}}}",
+    "partOf": "{meeting, select, lesson {From a package of {lessons} lessons} other {From a package of {lessons} sessions}}",
+    "paid": "{price} for the package plus a {fee} service fee, paid by card",
+    "held": "{price} held on your card, charged when this first one is confirmed",
+    "open": "{meeting, select, lesson {Your package · {left, plural, =0 {no lessons left} one {# lesson left} other {# lessons left}}} other {Your package · {left, plural, =0 {no sessions left} one {# session left} other {# sessions left}}}}",
+    "wentBack": "{meeting, select, lesson {The lesson went back to your package.} other {The session went back to your package.}}",
+    "used": "{meeting, select, lesson {{hours, plural, one {It was cancelled less than # hour before the start, so the lesson is used.} other {It was cancelled less than # hours before the start, so the lesson is used.}}} other {{hours, plural, one {It was cancelled less than # hour before the start, so the session is used.} other {It was cancelled less than # hours before the start, so the session is used.}}}}",
+    "cancelBack": "{meeting, select, lesson {The lesson goes back to your package, to book at another time.} other {The session goes back to your package, to book at another time.}}",
+    "cancelUsed": "{meeting, select, lesson {{hours, plural, one {It starts in less than # hour, so the lesson is used and does not go back to your package.} other {It starts in less than # hours, so the lesson is used and does not go back to your package.}}} other {{hours, plural, one {It starts in less than # hour, so the session is used and does not go back to your package.} other {It starts in less than # hours, so the session is used and does not go back to your package.}}}}",
+    "released": "{price} was held for the package; the hold is released and nothing was charged"
+  },
+  "pack": {
+    "metaTitle": "Your package",
+    "kicker": "{meeting, select, lesson {Lesson package} other {Session package}}",
+    "titleWith": "{title} with {name}",
+    "size": "{meeting, select, lesson {{lessons} lessons of {minutes} minutes} other {{lessons} sessions of {minutes} minutes}}",
+    "sizeOff": "{meeting, select, lesson {{lessons} lessons of {minutes} minutes, {off}% off} other {{lessons} sessions of {minutes} minutes, {off}% off}}",
+    "left": "{meeting, select, lesson {{left, plural, one {lesson left} other {lessons left}}} other {{left, plural, one {session left} other {sessions left}}}}",
+    "state": {
+      "awaiting": "{meeting, select, lesson {The package starts once your first lesson is confirmed.} other {The package starts once your first session is confirmed.}}",
+      "frozen": "On hold while a question about its payment is settled.",
+      "refunding": "A refund is on its way.",
+      "ranOut": "This package has run out.",
+      "bookBy": "{meeting, select, lesson {{used, plural, =0 {Book by <date></date>.} one {# used · book the rest by <date></date>.} other {# used · book the rest by <date></date>.}}} other {{used, plural, =0 {Book by <date></date>.} one {# used · book the rest by <date></date>.} other {# used · book the rest by <date></date>.}}}}",
+      "until": "{used, plural, =0 {None used yet · open until <date></date>.} one {# used · open until <date></date>.} other {# used · open until <date></date>.}}"
+    },
+    "refunded": "{meeting, select, lesson {{lessons, plural, one {# lesson refunded} other {# lessons refunded}} ({amount}).} other {{lessons, plural, one {# session refunded} other {# sessions refunded}} ({amount}).}}",
+    "openPage": "{meeting, select, lesson {Book a lesson} other {Book a session}}",
+    "bookNext": "{meeting, select, lesson {Book your next lesson} other {Book your next session}}",
+    "closed": "{name} isn’t taking bookings right now. Try again later, or refund what is left.",
+    "changed": "{meeting, select, lesson {This lesson isn’t offered as it was any more. You can refund what is left.} other {This session isn’t offered as it was any more. You can refund what is left.}}",
+    "lessonsTitle": "{meeting, select, lesson {Your lessons} other {Your sessions}}",
+    "lesson": {
+      "booked": "Booked",
+      "waiting": "Waiting for {name} to confirm",
+      "lapsed": "Not confirmed in time · not used",
+      "tookPlace": "Took place",
+      "used": "Cancelled late · used",
+      "back": "Cancelled in time · not used",
+      "open": "Open",
+      "declined": "Declined · not used"
+    },
+    "keepLink": "{meeting, select, lesson {Keep this page’s link: it is how you book the rest of your lessons. Anyone who has it can book them.} other {Keep this page’s link: it is how you book the rest of your sessions. Anyone who has it can book them.}}",
+    "copyLink": "Copy link",
+    "refund": {
+      "button": "{meeting, select, lesson {Refund unused lessons} other {Refund unused sessions}}",
+      "title": "{meeting, select, lesson {{left, plural, one {Refund # unused lesson?} other {Refund # unused lessons?}}} other {{left, plural, one {Refund # unused session?} other {Refund # unused sessions?}}}}",
+      "text": "{meeting, select, lesson {{amount} goes back to your card. The {fee} service fee is not refunded. Lessons already booked are not included: cancel them first to have them refunded too.} other {{amount} goes back to your card. The {fee} service fee is not refunded. Sessions already booked are not included: cancel them first to have them refunded too.}}",
+      "textExpert": "{meeting, select, lesson {{client, select, student {{amount} goes back to the student’s card. Lessons already booked are not included.} other {{amount} goes back to the client’s card. Lessons already booked are not included.}}} other {{client, select, student {{amount} goes back to the student’s card. Sessions already booked are not included.} other {{amount} goes back to the client’s card. Sessions already booked are not included.}}}}",
+      "keep": "Keep them",
+      "confirm": "Refund {amount}",
+      "doneTitle": "Refund on its way",
+      "doneText": "{amount} goes back to your card. It can take 5 to 10 days to show.",
+      "doneTextExpert": "{client, select, student {{amount} goes back to the student’s card.} other {{amount} goes back to the client’s card.}}",
+      "failedTitle": "Couldn’t refund it",
+      "failedText": "Nothing changed. Try again in a moment.",
+      "connection": "Check your connection and try again."
+    }
   }
 }

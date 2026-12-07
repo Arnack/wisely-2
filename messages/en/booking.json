@@ -94,6 +94,24 @@
     "pickToSee": "{meeting, select, lesson {Pick a lesson to see the open times.} other {Pick a session to see the open times.}}",
     "continue": "Continue",
     "prevMonth": "Go to previous month",
-    "nextMonth": "Go to next month"
+    "nextMonth": "Go to next month",
+    "package": {
+      "choose": "{meeting, select, lesson {How many lessons?} other {How many sessions?}}",
+      "useOwn": "From your package",
+      "ownLeft": "{meeting, select, lesson {{left, plural, one {# lesson left} other {# lessons left}}} other {{left, plural, one {# session left} other {# sessions left}}}}",
+      "nothingToPay": "Paid",
+      "single": "{meeting, select, lesson {One lesson} other {One session}}",
+      "size": "{meeting, select, lesson {{lessons} lessons} other {{lessons} sessions}}",
+      "each": "{price} each",
+      "eachOff": "{price} each · {off}% off",
+      "fromYours": "From your package",
+      "leftAfter": "{meeting, select, lesson {{left, plural, =0 {No lessons left after this one.} one {# lesson left after this one.} other {# lessons left after this one.}}} other {{left, plural, =0 {No sessions left after this one.} one {# session left after this one.} other {# sessions left after this one.}}}}",
+      "leftNow": "{meeting, select, lesson {{left, plural, one {# lesson left in your package} other {# lessons left in your package}}} other {{left, plural, one {# session left in your package} other {# sessions left in your package}}}}",
+      "lines": "{lessons} × {name}",
+      "cancelNote": "{meeting, select, lesson {Cancel up to {hours} hours before the start and the lesson goes back to your package.} other {Cancel up to {hours} hours before the start and the session goes back to your package.}}",
+      "refundNote": "{meeting, select, lesson {Cancel a lesson up to {hours} hours before it starts and it goes back to your package. Unused lessons can be refunded at any time, {price} each; after {months} months they are refunded by themselves. The service fee is not refunded.} other {Cancel a session up to {hours} hours before it starts and it goes back to your package. Unused sessions can be refunded at any time, {price} each; after {months} months they are refunded by themselves. The service fee is not refunded.}}",
+      "afterPay": "{meeting, select, lesson {The time you picked is your first lesson. After paying, your package gets a page of its own: book the rest from it.} other {The time you picked is your first session. After paying, your package gets a page of its own: book the rest from it.}}",
+      "cancelLate": "{meeting, select, lesson {It starts in less than {hours} hours: if you cancel it, the lesson is used and does not go back to your package.} other {It starts in less than {hours} hours: if you cancel it, the session is used and does not go back to your package.}}"
+    }
   }
 }

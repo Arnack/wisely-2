@@ -42,6 +42,30 @@
         },
         "released": "{price} · 预授权已解除，没有扣款",
         "refunded": "{client, select, student {已向学生退款 {amount}} other {已向客户退款 {amount}}}"
+      },
+      "package": {
+        "name": "套餐",
+        "awaiting": "套餐 · 付款未完成",
+        "client": {
+          "held": "套餐费用已预授权 · 确认后才会扣款",
+          "released": "套餐 · 预授权已解除，没有扣款",
+          "from": "套餐抵扣",
+          "back": "{meeting, select, lesson {已回到你的套餐中} other {已回到你的套餐中}}",
+          "used": "{meeting, select, lesson {{hours, plural, other {距离开始不足 # 小时取消 · 这节课已算作使用}}} other {{hours, plural, other {距离开始不足 # 小时取消 · 这次会面已算作使用}}}}"
+        },
+        "expert": {
+          "held": "{client, select, student {已在学生的银行卡上预授权套餐费用 · 你确认后才会扣款} other {已在客户的银行卡上预授权套餐费用 · 你确认后才会扣款}}",
+          "back": "{client, select, student {已回到学生的套餐中 · 你不会收到款项} other {已回到客户的套餐中 · 你不会收到款项}}",
+          "pending": "{meeting, select, lesson {来自套餐 · 你确认后，你的 {share} 将在课后发出} other {来自套餐 · 你确认后，你的 {share} 将在会面后发出}}",
+          "due": "{meeting, select, lesson {来自套餐 · 你的 {share} 将在课后发出} other {来自套餐 · 你的 {share} 将在会面后发出}}",
+          "sent": "来自套餐 · 你的 {share} 已发出",
+          "batched": "来自套餐 · 你的 {share} 已计入一笔银行打款",
+          "late": {
+            "due": "{client, select, student {来自套餐 · 学生临时取消，你的 {share} 仍会照常发出} other {来自套餐 · 客户临时取消，你的 {share} 仍会照常发出}}",
+            "sent": "{client, select, student {来自套餐 · 学生临时取消，你的 {share} 已发出} other {来自套餐 · 客户临时取消，你的 {share} 已发出}}",
+            "batched": "{client, select, student {来自套餐 · 学生临时取消，你的 {share} 已计入一笔银行打款} other {来自套餐 · 客户临时取消，你的 {share} 已计入一笔银行打款}}"
+          }
+        }
       }
     },
     "direct": {
@@ -84,13 +108,16 @@
       "confirmed": {
         "title": "预约已确认",
         "charged": "{client, select, student {学生的银行卡已扣款。通话链接就在这次预约里。} other {客户的银行卡已扣款。通话链接就在这次预约里。}}",
-        "free": "通话链接就在这次预约里。"
+        "free": "通话链接就在这次预约里。",
+        "package": "{client, select, student {这次预约从学生的套餐中扣除，不会再额外扣款。通话链接就在这次预约里。} other {这次预约从客户的套餐中扣除，不会再额外扣款。通话链接就在这次预约里。}}"
       },
       "declined": {
         "title": "请求已拒绝",
         "holdReleased": "{client, select, student {学生银行卡的预授权已解除。} other {客户银行卡的预授权已解除。}}",
-        "seen": "{client, select, student {学生会看到请求已被拒绝。} other {客户会看到请求已被拒绝。}}"
-      }
+        "seen": "{client, select, student {学生会看到请求已被拒绝。} other {客户会看到请求已被拒绝。}}",
+        "package": "{meeting, select, lesson {{client, select, student {这节课会回到学生的套餐中。} other {这节课会回到客户的套餐中。}}} other {{client, select, student {这次会面会回到学生的套餐中。} other {这次会面会回到客户的套餐中。}}}}"
+      },
+      "approveChargePackage": "确认并收取套餐费用"
     },
     "cancel": {
       "request": "取消请求",
@@ -105,7 +132,10 @@
         "holdReleased": "银行卡的预授权将被解除，不会产生任何扣款。",
         "refundByExpert": "{meeting, select, lesson {学生将获得全额退款（含服务费），本次课程你不会收到款项。} other {客户将获得全额退款（含服务费），本次会面你不会收到款项。}}",
         "refund": "{amount} 将退回你的银行卡。{fee} 的服务费不予退还。",
-        "noRefund": "{hours, plural, other {距离开始已不足 # 小时，因此 {price} 不予退还。}}"
+        "noRefund": "{hours, plural, other {距离开始已不足 # 小时，因此 {price} 不予退还。}}",
+        "packageByExpert": "{meeting, select, lesson {{client, select, student {这节课会回到学生的套餐中，你不会收到这节课的款项。} other {这节课会回到客户的套餐中，你不会收到这节课的款项。}}} other {{client, select, student {这次会面会回到学生的套餐中，你不会收到这次会面的款项。} other {这次会面会回到客户的套餐中，你不会收到这次会面的款项。}}}}",
+        "packageBack": "{meeting, select, lesson {这节课会回到你的套餐中，你可以另约时间。} other {这次会面会回到你的套餐中，你可以另约时间。}}",
+        "packageUsed": "{meeting, select, lesson {{hours, plural, other {距离开始已不足 # 小时，因此这节课将算作已使用，不会回到你的套餐中。}}} other {{hours, plural, other {距离开始已不足 # 小时，因此这次会面将算作已使用，不会回到你的套餐中。}}}}"
       },
       "doneByExpert": "{meeting, select, lesson {课程已取消} other {会面已取消}}",
       "doneByClient": "预约已取消"
@@ -143,7 +173,8 @@
       "heldOn": "地点：{place}",
       "heldInRoom": "地点：{brand} 房间"
     },
-    "rated": "{meeting, select, lesson {学生给本次课程打了 {rating} 分（满分 5 分）} other {客户给本次会面打了 {rating} 分（满分 5 分）}}"
+    "rated": "{meeting, select, lesson {学生给本次课程打了 {rating} 分（满分 5 分）} other {客户给本次会面打了 {rating} 分（满分 5 分）}}",
+    "package": "套餐"
   },
   "review": {
     "rated": "{meeting, select, lesson {你给本次课程打了 {rating} 分（满分 5 分）} other {你给本次会面打了 {rating} 分（满分 5 分）}}",
@@ -311,6 +342,7 @@
       "title": "即将进行",
       "none": "暂无即将进行的预约。"
     },
-    "earlier": "更早"
+    "earlier": "更早",
+    "packages": "你购买的套餐"
   }
 }

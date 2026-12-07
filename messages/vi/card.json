@@ -42,6 +42,30 @@
         },
         "released": "{price} · đã hủy tạm giữ, không trừ tiền",
         "refunded": "{client, select, student {Đã hoàn {amount} cho học viên} other {Đã hoàn {amount} cho khách hàng}}"
+      },
+      "package": {
+        "name": "Gói",
+        "awaiting": "Gói · chưa thanh toán xong",
+        "client": {
+          "held": "Tiền gói tạm giữ trên thẻ của bạn · chỉ bị trừ khi được xác nhận",
+          "released": "Gói · đã hủy tạm giữ, bạn không bị trừ tiền",
+          "from": "Từ gói của bạn",
+          "back": "{meeting, select, lesson {Đã cộng lại vào gói của bạn} other {Đã cộng lại vào gói của bạn}}",
+          "used": "{meeting, select, lesson {{hours, plural, other {Hủy khi còn chưa đầy # giờ trước giờ bắt đầu · buổi học bị tính là đã dùng}}} other {{hours, plural, other {Hủy khi còn chưa đầy # giờ trước giờ bắt đầu · buổi hẹn bị tính là đã dùng}}}}"
+        },
+        "expert": {
+          "held": "{client, select, student {Tiền gói tạm giữ trên thẻ của học viên · được thu nếu bạn xác nhận} other {Tiền gói tạm giữ trên thẻ của khách hàng · được thu nếu bạn xác nhận}}",
+          "back": "{client, select, student {Đã cộng lại vào gói của học viên · bạn không được trả tiền} other {Đã cộng lại vào gói của khách hàng · bạn không được trả tiền}}",
+          "pending": "{meeting, select, lesson {Từ gói · khi bạn xác nhận, phần của bạn ({share}) được chuyển sau buổi học} other {Từ gói · khi bạn xác nhận, phần của bạn ({share}) được chuyển sau buổi hẹn}}",
+          "due": "{meeting, select, lesson {Từ gói · phần của bạn ({share}) được chuyển sau buổi học} other {Từ gói · phần của bạn ({share}) được chuyển sau buổi hẹn}}",
+          "sent": "Từ gói · phần của bạn ({share}) đã được chuyển",
+          "batched": "Từ gói · phần của bạn ({share}) nằm trong một lần chuyển tiền về ngân hàng",
+          "late": {
+            "due": "{client, select, student {Từ gói · học viên hủy muộn, phần của bạn ({share}) vẫn được chuyển} other {Từ gói · khách hàng hủy muộn, phần của bạn ({share}) vẫn được chuyển}}",
+            "sent": "{client, select, student {Từ gói · học viên hủy muộn, phần của bạn ({share}) đã được chuyển} other {Từ gói · khách hàng hủy muộn, phần của bạn ({share}) đã được chuyển}}",
+            "batched": "{client, select, student {Từ gói · học viên hủy muộn, phần của bạn ({share}) nằm trong một lần chuyển tiền về ngân hàng} other {Từ gói · khách hàng hủy muộn, phần của bạn ({share}) nằm trong một lần chuyển tiền về ngân hàng}}"
+          }
+        }
       }
     },
     "direct": {
@@ -84,13 +108,16 @@
       "confirmed": {
         "title": "Đã xác nhận lịch hẹn",
         "charged": "{client, select, student {Thẻ của học viên đã bị trừ tiền. Liên kết cuộc gọi có trong lịch hẹn.} other {Thẻ của khách hàng đã bị trừ tiền. Liên kết cuộc gọi có trong lịch hẹn.}}",
-        "free": "Liên kết cuộc gọi có trong lịch hẹn."
+        "free": "Liên kết cuộc gọi có trong lịch hẹn.",
+        "package": "{client, select, student {Lịch hẹn này được trừ vào gói của học viên; không thu thêm tiền. Liên kết cuộc gọi có trong lịch hẹn.} other {Lịch hẹn này được trừ vào gói của khách hàng; không thu thêm tiền. Liên kết cuộc gọi có trong lịch hẹn.}}"
       },
       "declined": {
         "title": "Đã từ chối yêu cầu",
         "holdReleased": "{client, select, student {Khoản tạm giữ trên thẻ của học viên đã được hủy.} other {Khoản tạm giữ trên thẻ của khách hàng đã được hủy.}}",
-        "seen": "{client, select, student {Học viên sẽ thấy yêu cầu đã bị từ chối.} other {Khách hàng sẽ thấy yêu cầu đã bị từ chối.}}"
-      }
+        "seen": "{client, select, student {Học viên sẽ thấy yêu cầu đã bị từ chối.} other {Khách hàng sẽ thấy yêu cầu đã bị từ chối.}}",
+        "package": "{meeting, select, lesson {{client, select, student {Buổi học được cộng lại vào gói của học viên.} other {Buổi học được cộng lại vào gói của khách hàng.}}} other {{client, select, student {Buổi hẹn được cộng lại vào gói của học viên.} other {Buổi hẹn được cộng lại vào gói của khách hàng.}}}}"
+      },
+      "approveChargePackage": "Duyệt và thu tiền gói"
     },
     "cancel": {
       "request": "Hủy yêu cầu",
@@ -105,7 +132,10 @@
         "holdReleased": "Khoản tạm giữ trên thẻ của bạn sẽ được hủy và bạn không bị trừ tiền.",
         "refundByExpert": "{meeting, select, lesson {Học viên được hoàn toàn bộ, kể cả phí dịch vụ, và bạn không được trả tiền cho buổi học này.} other {Khách hàng được hoàn toàn bộ, kể cả phí dịch vụ, và bạn không được trả tiền cho buổi hẹn này.}}",
         "refund": "{amount} sẽ được hoàn về thẻ của bạn. Phí dịch vụ {fee} không được hoàn.",
-        "noRefund": "{hours, plural, other {Còn chưa đầy # giờ nữa là bắt đầu, nên khoản {price} không được hoàn lại.}}"
+        "noRefund": "{hours, plural, other {Còn chưa đầy # giờ nữa là bắt đầu, nên khoản {price} không được hoàn lại.}}",
+        "packageByExpert": "{meeting, select, lesson {{client, select, student {Buổi học được cộng lại vào gói của học viên, và bạn không được trả tiền cho buổi này.} other {Buổi học được cộng lại vào gói của khách hàng, và bạn không được trả tiền cho buổi này.}}} other {{client, select, student {Buổi hẹn được cộng lại vào gói của học viên, và bạn không được trả tiền cho buổi này.} other {Buổi hẹn được cộng lại vào gói của khách hàng, và bạn không được trả tiền cho buổi này.}}}}",
+        "packageBack": "{meeting, select, lesson {Buổi học được cộng lại vào gói của bạn để đặt vào giờ khác.} other {Buổi hẹn được cộng lại vào gói của bạn để đặt vào giờ khác.}}",
+        "packageUsed": "{meeting, select, lesson {{hours, plural, other {Còn chưa đầy # giờ nữa là bắt đầu, nên buổi học bị tính là đã dùng và không được cộng lại vào gói của bạn.}}} other {{hours, plural, other {Còn chưa đầy # giờ nữa là bắt đầu, nên buổi hẹn bị tính là đã dùng và không được cộng lại vào gói của bạn.}}}}"
       },
       "doneByExpert": "{meeting, select, lesson {Đã hủy buổi học} other {Đã hủy buổi hẹn}}",
       "doneByClient": "Đã hủy lịch hẹn"
@@ -143,7 +173,8 @@
       "heldOn": "Diễn ra trên {place}",
       "heldInRoom": "Diễn ra trong phòng {brand}"
     },
-    "rated": "{meeting, select, lesson {Học viên chấm buổi học này {rating} trên 5} other {Khách hàng chấm buổi hẹn này {rating} trên 5}}"
+    "rated": "{meeting, select, lesson {Học viên chấm buổi học này {rating} trên 5} other {Khách hàng chấm buổi hẹn này {rating} trên 5}}",
+    "package": "Gói"
   },
   "review": {
     "rated": "{meeting, select, lesson {Bạn đã chấm buổi học này {rating} trên 5} other {Bạn đã chấm buổi hẹn này {rating} trên 5}}",
@@ -311,6 +342,7 @@
       "title": "Sắp tới",
       "none": "Chưa có gì sắp tới."
     },
-    "earlier": "Trước đây"
+    "earlier": "Trước đây",
+    "packages": "Gói của bạn"
   }
 }

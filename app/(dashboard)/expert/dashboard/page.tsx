@@ -82,7 +82,7 @@ export default async function ExpertSchedulePage() {
       // once it is over, whether or not anyone marked it completed.
       supabase
         .from("appointments")
-        .select("status, scheduled_at, duration_minutes, payment_status, payment_livemode, expert_cents, risk_event")
+        .select("status, scheduled_at, duration_minutes, payment_status, payout_status, payment_livemode, expert_cents, risk_event")
         .eq("expert_id", expert.id)
         .in("status", ["approved", "completed", "cancelled"])
         .lt("scheduled_at", new Date(now).toISOString()),
@@ -111,11 +111,13 @@ export default async function ExpertSchedulePage() {
 
   // What the expert has earned here: their share of lessons charged in this
   // Stripe mode. One cancelled too late for a refund is charged too; a payment
-  // that was refunded or is contested is not paid out, so it is not counted.
+  // that was refunded or is contested is not paid out, so it is not counted, nor
+  // is a lesson of a package that went back to it (nothing is owed for it).
   const livemode = stripeLivemode()
   const earning = past.filter(
     (row) =>
       row.payment_status === "captured" &&
+      row.payout_status !== "none" &&
       !row.risk_event &&
       row.payment_livemode === livemode &&
       (row.status === "cancelled" || tookPlace(row, now)),

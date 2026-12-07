@@ -58,7 +58,8 @@
     },
     "earlier": {
       "title": "Прошедшие"
-    }
+    },
+    "packages": "Пакеты"
   },
   "record": {
     "label": "Карточка",

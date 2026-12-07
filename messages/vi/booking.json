@@ -94,6 +94,24 @@
     "pickToSee": "{meeting, select, lesson {Chọn buổi học để xem giờ trống.} other {Chọn buổi hẹn để xem giờ trống.}}",
     "continue": "Tiếp tục",
     "prevMonth": "Về tháng trước",
-    "nextMonth": "Sang tháng sau"
+    "nextMonth": "Sang tháng sau",
+    "package": {
+      "choose": "{meeting, select, lesson {Bạn muốn đặt mấy buổi học?} other {Bạn muốn đặt mấy buổi hẹn?}}",
+      "useOwn": "Dùng gói của bạn",
+      "ownLeft": "{meeting, select, lesson {{left, plural, other {Còn # buổi học}}} other {{left, plural, other {Còn # buổi hẹn}}}}",
+      "nothingToPay": "Đã thanh toán",
+      "single": "{meeting, select, lesson {Một buổi học} other {Một buổi hẹn}}",
+      "size": "{meeting, select, lesson {{lessons} buổi học} other {{lessons} buổi hẹn}}",
+      "each": "{price} mỗi buổi",
+      "eachOff": "{price} mỗi buổi · giảm {off}%",
+      "fromYours": "Từ gói của bạn",
+      "leftAfter": "{meeting, select, lesson {{left, plural, =0 {Sau buổi này không còn buổi học nào.} other {Sau buổi này còn # buổi học.}}} other {{left, plural, =0 {Sau buổi này không còn buổi hẹn nào.} other {Sau buổi này còn # buổi hẹn.}}}}",
+      "leftNow": "{meeting, select, lesson {{left, plural, other {Gói của bạn còn # buổi học}}} other {{left, plural, other {Gói của bạn còn # buổi hẹn}}}}",
+      "lines": "{lessons} × {name}",
+      "cancelNote": "{meeting, select, lesson {Hủy chậm nhất {hours} giờ trước giờ bắt đầu thì buổi học được cộng lại vào gói của bạn.} other {Hủy chậm nhất {hours} giờ trước giờ bắt đầu thì buổi hẹn được cộng lại vào gói của bạn.}}",
+      "refundNote": "{meeting, select, lesson {Hủy một buổi học chậm nhất {hours} giờ trước khi bắt đầu thì buổi đó được cộng lại vào gói của bạn. Các buổi học chưa dùng có thể được hoàn tiền bất cứ lúc nào, {price} mỗi buổi; sau {months} tháng, chúng sẽ được hoàn tiền tự động. Phí dịch vụ không được hoàn.} other {Hủy một buổi hẹn chậm nhất {hours} giờ trước khi bắt đầu thì buổi đó được cộng lại vào gói của bạn. Các buổi hẹn chưa dùng có thể được hoàn tiền bất cứ lúc nào, {price} mỗi buổi; sau {months} tháng, chúng sẽ được hoàn tiền tự động. Phí dịch vụ không được hoàn.}}",
+      "afterPay": "{meeting, select, lesson {Giờ bạn đã chọn là buổi học đầu tiên. Sau khi thanh toán, gói của bạn sẽ có trang riêng: hãy đặt các buổi còn lại từ trang đó.} other {Giờ bạn đã chọn là buổi hẹn đầu tiên. Sau khi thanh toán, gói của bạn sẽ có trang riêng: hãy đặt các buổi còn lại từ trang đó.}}",
+      "cancelLate": "{meeting, select, lesson {Còn chưa đầy {hours} giờ nữa là bắt đầu: nếu hủy, buổi học bị tính là đã dùng và không được cộng lại vào gói của bạn.} other {Còn chưa đầy {hours} giờ nữa là bắt đầu: nếu hủy, buổi hẹn bị tính là đã dùng và không được cộng lại vào gói của bạn.}}"
+    }
   }
 }

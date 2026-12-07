@@ -19,6 +19,7 @@ import { fieldArgs } from "@/lib/expert-field"
 import { dateLocale } from "@/lib/i18n"
 import { useCalendarLocale } from "@/lib/i18n-calendar"
 import { durationText } from "@/lib/i18n-format"
+import { PACKAGE_MONTHS, offPercent, packageLessonCents, readOffers } from "@/lib/packages"
 import { FREE_CANCEL_HOURS, SERVICE_FEE_CENTS, formatCents } from "@/lib/payouts"
 import {
   addDays,
@@ -54,6 +55,48 @@ interface BookingFlowProps {
   viewer: { name: string; email: string; owner: boolean } | null
   /** Emails about bookings are sent here. When they are not, the page must not promise one. */
   emails: boolean
+  /** The visitor's own packages with this expert: a lesson can be booked from one instead of paid for. */
+  ownPackages?: { id: string; serviceId: string | null; left: number; expiresAt: string | null }[]
+  /**
+   * Booking the next lesson from a package, on the package's own page: its one
+   * lesson type, its link, nothing to pay, and only times before it runs out.
+   */
+  fromPackage?: { token: string; left: number; expiresAt: string | null } | null
+}
+
+/** One of the ways to pay for the lesson picked: one row of a radio group. */
+function Choice({
+  on,
+  onSelect,
+  title,
+  detail,
+  figure,
+}: {
+  on: boolean
+  onSelect: () => void
+  title: string
+  detail?: string
+  figure: string
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={on}
+      onClick={onSelect}
+      className={cn(
+        "flex min-h-11 w-full items-center gap-3 rounded-lg border-[1.5px] px-3 py-2 text-left text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        on ? "border-brand bg-brand-soft text-brand-soft-foreground" : "border-input bg-card hover:border-brand hover:bg-brand-soft/40",
+      )}
+    >
+      <span aria-hidden className={cn("size-4 shrink-0 rounded-full bg-card", on ? "border-[5px] border-brand" : "border-[1.5px] border-input")} />
+      <span className="min-w-0 flex-1">
+        <span className="block font-medium leading-5">{title}</span>
+        {detail && <span className={cn("block text-[0.8125rem] leading-[1.125rem]", !on && "text-muted-foreground")}>{detail}</span>}
+      </span>
+      <span className="type-figure shrink-0">{figure}</span>
+    </button>
+  )
 }
 
 const pad = (n: number) => String(n).padStart(2, "0")
@@ -89,7 +132,16 @@ function StepHeading({ n, children, aside }: { n: number; children: React.ReactN
  * person's details follow on a second step. Open times come from the database
  * for the month on screen and are shown in the visitor's zone.
  */
-export function BookingFlow({ expert, services, initialServiceId, takesPayment, viewer, emails }: BookingFlowProps) {
+export function BookingFlow({
+  expert,
+  services,
+  initialServiceId,
+  takesPayment,
+  viewer,
+  emails,
+  ownPackages = [],
+  fromPackage = null,
+}: BookingFlowProps) {
   const router = useRouter()
   const { toast } = useToast()
   const supabase = useMemo(() => createClient(), [])
@@ -120,8 +172,27 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
   const skippedEmptyMonth = useRef(false)
 
   const service = services.find((s) => s.id === serviceId) ?? null
-  const online = service !== null && service.pay_online && service.price_cents > 0 && takesPayment
+  const online = service !== null && service.pay_online && service.price_cents > 0 && takesPayment && !fromPackage
   const instant = expert.confirmMode === "instant"
+
+  // How the lesson is paid for: one lesson (1), a package of that many, or a lesson from the visitor's own package.
+  const [choice, setChoice] = useState<number | "own">(1)
+  const offers = service && online && !service.newcomers_only ? readOffers(service.packages) : []
+  const own = service
+    ? ownPackages.find(
+        (pack) => pack.serviceId === service.id && pack.left > 0 && (!pack.expiresAt || !start || start < pack.expiresAt),
+      )
+    : undefined
+  const offer = typeof choice === "number" ? (offers.find((o) => o.lessons === choice) ?? null) : null
+  const usingOwn = choice === "own" && own !== undefined
+  // Nothing to pay: the lesson comes out of a package.
+  const prepaid = fromPackage !== null || usingOwn
+  // A package of their own is offered first; otherwise one lesson.
+  useEffect(() => {
+    setChoice(own ? "own" : 1)
+    // Only when the lesson type changes, or a package of their own becomes usable or not.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serviceId, own?.id])
 
   useEffect(() => {
     const own = browserTimeZone()
@@ -192,6 +263,8 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
       if (!key.startsWith(`${serviceId}:`)) continue
       for (const iso of times) {
         if (seen.has(iso)) continue
+        // A package's lessons are booked before it runs out.
+        if (fromPackage?.expiresAt && iso >= new Date(fromPackage.expiresAt).toISOString()) continue
         seen.add(iso)
         const dayKey = dayKeyInZone(iso, zone)
         days.set(dayKey, [...(days.get(dayKey) ?? []), iso])
@@ -199,7 +272,7 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
     }
     for (const times of days.values()) times.sort()
     return days
-  }, [loaded, serviceId, zone])
+  }, [loaded, serviceId, zone, fromPackage?.expiresAt])
 
   const monthLoaded = serviceId ? loaded[`${serviceId}:${monthKey(month)}`] : undefined
 
@@ -259,7 +332,8 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
         ? formatCents(s.price_cents)
         : t("paidDirectly", { price: formatCents(s.price_cents) })
 
-  const guest = viewer === null
+  // From a package's own page the package knows who it is: no name or address to give.
+  const guest = viewer === null && !fromPackage
   const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())
   const canSubmit = !submitting && !viewer?.owner && (guest ? form.name.trim().length > 0 && emailOk : true)
 
@@ -268,20 +342,31 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
     if (!service || !start || !canSubmit) return
     setSubmitting(true)
     try {
-      const response = await fetch("/api/bookings", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          expertId: expert.id,
-          serviceId: service.id,
-          start,
-          name: form.name,
-          email: form.email,
-          contact: form.contact,
-          note: form.note,
-          website: form.website,
-        }),
-      })
+      const response = prepaid
+        ? await fetch("/api/packages/book", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              ...(fromPackage ? { token: fromPackage.token } : { packageId: own?.id }),
+              start,
+              note: form.note,
+            }),
+          })
+        : await fetch("/api/bookings", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              expertId: expert.id,
+              serviceId: service.id,
+              start,
+              name: form.name,
+              email: form.email,
+              contact: form.contact,
+              note: form.note,
+              website: form.website,
+              lessons: offer?.lessons ?? null,
+            }),
+          })
       const result = await response.json().catch(() => null)
 
       if (!response.ok) {
@@ -290,7 +375,12 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
           setStart(null)
           setStep("pick")
           void load(service.id, month, true)
-        } else if (result?.error === "limit" || result?.error === "slot-invalid" || result?.error === "invalid") {
+        } else if (
+          result?.error === "limit" ||
+          result?.error === "slot-invalid" ||
+          result?.error === "invalid" ||
+          result?.error === "not-now"
+        ) {
           toast({
             title: t("toast.failedTitle"),
             // What the server says is in English; in another language the plain advice is clearer than that.
@@ -335,7 +425,9 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
   }
 
   const end = service && start ? new Date(new Date(start).getTime() + service.duration_minutes * 60_000).toISOString() : null
-  const total = service ? service.price_cents + SERVICE_FEE_CENTS : 0
+  const each = service && offer ? packageLessonCents(service.price_cents, offer.off_bps) : 0
+  const total = service ? (offer ? each * offer.lessons : service.price_cents) + SERVICE_FEE_CENTS : 0
+  const left = fromPackage?.left ?? own?.left ?? 0
   const zoneName = zone.replace(/_/g, " ").split("/").pop() ?? zone
 
   /* ───────── 2. who: the summary on one side, the form on the other ───────── */
@@ -393,11 +485,56 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
             </div>
           </dl>
 
-          {service.price_cents > 0 ? (
+          {!fromPackage && (offers.length > 0 || own) && (
+            <div role="radiogroup" aria-label={t("package.choose", { meeting: field.meeting })} className="mt-5 space-y-2 border-t pt-4">
+              <p className="text-sm font-medium">{t("package.choose", { meeting: field.meeting })}</p>
+              {own && (
+                <Choice
+                  on={choice === "own"}
+                  onSelect={() => setChoice("own")}
+                  title={t("package.useOwn")}
+                  detail={t("package.ownLeft", { meeting: field.meeting, left: own.left })}
+                  figure={t("package.nothingToPay")}
+                />
+              )}
+              <Choice on={choice === 1} onSelect={() => setChoice(1)} title={t("package.single", { meeting: field.meeting })} figure={formatCents(service.price_cents)} />
+              {offers.map((o) => {
+                const price = packageLessonCents(service.price_cents, o.off_bps)
+                return (
+                  <Choice
+                    key={o.lessons}
+                    on={choice === o.lessons}
+                    onSelect={() => setChoice(o.lessons)}
+                    title={t("package.size", { meeting: field.meeting, lessons: o.lessons })}
+                    detail={
+                      o.off_bps > 0
+                        ? t("package.eachOff", { price: formatCents(price), off: offPercent(o.off_bps) })
+                        : t("package.each", { price: formatCents(price) })
+                    }
+                    figure={formatCents(price * o.lessons)}
+                  />
+                )
+              })}
+            </div>
+          )}
+
+          {prepaid ? (
             <dl className="mt-5 space-y-2 border-t pt-4 text-sm">
               <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-muted-foreground">{service.name}</dt>
-                <dd className="type-figure">{formatCents(service.price_cents)}</dd>
+                <dt className="text-muted-foreground">{t("package.fromYours")}</dt>
+                <dd className="type-figure">{t("package.nothingToPay")}</dd>
+              </div>
+              <p className="text-[0.8125rem] leading-5 text-muted-foreground">
+                {t("package.leftAfter", { meeting: field.meeting, left: Math.max(left - 1, 0) })}
+              </p>
+            </dl>
+          ) : service.price_cents > 0 ? (
+            <dl className="mt-5 space-y-2 border-t pt-4 text-sm">
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-muted-foreground">
+                  {offer ? t("package.lines", { lessons: offer.lessons, name: service.name }) : service.name}
+                </dt>
+                <dd className="type-figure">{formatCents(offer ? each * offer.lessons : service.price_cents)}</dd>
               </div>
               {online ? (
                 <>
@@ -422,13 +559,19 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
             </p>
           )}
 
-          {online && (
+          {(online || prepaid) && (
             <p className="mt-4 flex items-start gap-2 rounded-lg bg-brand-soft p-3 text-[0.8125rem] leading-5 text-brand-soft-foreground">
               <RotateCcw className="mt-0.5 size-3.5 shrink-0" aria-hidden />
               <span>
-                {refundOpen
-                  ? t("refund", { day: dayText(refundBy, zone, "long"), time: clock(refundBy), amount: formatCents(service.price_cents) })
-                  : t("noRefund", { hours: FREE_CANCEL_HOURS })}
+                {prepaid
+                  ? refundOpen
+                    ? t("package.cancelNote", { meeting: field.meeting, hours: FREE_CANCEL_HOURS })
+                    : t("package.cancelLate", { meeting: field.meeting, hours: FREE_CANCEL_HOURS })
+                  : offer
+                    ? t("package.refundNote", { meeting: field.meeting, price: formatCents(each), months: PACKAGE_MONTHS, hours: FREE_CANCEL_HOURS })
+                    : refundOpen
+                      ? t("refund", { day: dayText(refundBy, zone, "long"), time: clock(refundBy), amount: formatCents(service.price_cents) })
+                      : t("noRefund", { hours: FREE_CANCEL_HOURS })}
               </span>
             </p>
           )}
@@ -441,7 +584,7 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
             <p role="status" className="rounded-lg bg-warning-soft p-3.5 text-sm text-warning-soft-foreground">
               {t("ownPage", { client: field.client })}
             </p>
-          ) : guest ? (
+          ) : fromPackage ? null : guest ? (
             <div className="space-y-3">
               <div className="space-y-2">
                 <Label htmlFor="booking-name">{t("name")}</Label>
@@ -472,15 +615,15 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
                 </p>
               </div>
             </div>
-          ) : (
+          ) : viewer ? (
             <p className="text-sm text-muted-foreground">
               {t.rich("bookingAs", { who: () => <span className="font-medium text-foreground">{viewer.name || viewer.email}</span> })}
             </p>
-          )}
+          ) : null}
 
           {!viewer?.owner && (
             <>
-              <div className="space-y-2">
+              {!prepaid && <div className="space-y-2">
                 <Label htmlFor="booking-contact">
                   {t.rich("contact", { optional: (chunks) => <span className="font-normal text-muted-foreground">{chunks}</span> })}
                 </Label>
@@ -491,7 +634,7 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
                   value={form.contact}
                   onChange={(e) => setForm({ ...form, contact: e.target.value })}
                 />
-              </div>
+              </div>}
               <div className="space-y-2">
                 <Label htmlFor="booking-note">
                   {t.rich("note", { name: expert.name, optional: (chunks) => <span className="font-normal text-muted-foreground">{chunks}</span> })}
@@ -521,7 +664,7 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
                 {submitting && <LoaderCircle className="animate-spin" aria-hidden />}
                 {submitting
                   ? t("wait")
-                  : online
+                  : online && !prepaid
                     ? instant
                       ? t("payAndBook", { amount: formatCents(total) })
                       : t("holdAndRequest", { amount: formatCents(total) })
@@ -531,7 +674,8 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
               </Button>
 
               <p className="text-[0.8125rem] leading-5 text-muted-foreground">
-                {online
+                {offer && <span className="mb-1 block">{t("package.afterPay", { meeting: field.meeting })}</span>}
+                {online && !prepaid
                   ? instant
                     ? t("afterPayInstant")
                     : t("afterPayRequest", { name: expert.name })
@@ -592,9 +736,9 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
                   </span>
                   <span className="shrink-0 text-right">
                     <span className="type-figure block leading-[1.375rem]">
-                      {s.price_cents === 0 ? common("price.free") : formatCents(s.price_cents)}
+                      {fromPackage ? t("package.fromYours") : s.price_cents === 0 ? common("price.free") : formatCents(s.price_cents)}
                     </span>
-                    {s.price_cents > 0 && (
+                    {s.price_cents > 0 && !fromPackage && (
                       <span className={cn("block text-xs leading-[1.125rem]", !on && "text-muted-foreground")}>
                         {s.pay_online && takesPayment ? t("byCard") : t("paidTo", { name: expert.name })}
                       </span>
@@ -763,7 +907,11 @@ export function BookingFlow({ expert, services, initialServiceId, takesPayment, 
               </p>
               <p className="text-sm tabular-nums text-muted-foreground" aria-live="polite">
                 {start && end ? t("pickedLine", { day: dayText(start, zone, "short"), start: clock(start), end: clock(end) }) : t("pickDayTime")} ·{" "}
-                {online ? t("priceWithFee", { price: formatCents(service.price_cents), fee: formatCents(SERVICE_FEE_CENTS) }) : priceText(service)}
+                {fromPackage
+                  ? t("package.leftNow", { meeting: field.meeting, left: fromPackage.left })
+                  : online
+                    ? t("priceWithFee", { price: formatCents(service.price_cents), fee: formatCents(SERVICE_FEE_CENTS) })
+                    : priceText(service)}
               </p>
             </>
           ) : (

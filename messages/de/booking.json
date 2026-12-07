@@ -94,6 +94,24 @@
     "pickToSee": "{meeting, select, lesson {Wähle den Unterricht, um die freien Zeiten zu sehen.} other {Wähle die Terminart, um die freien Zeiten zu sehen.}}",
     "continue": "Weiter",
     "prevMonth": "Zum vorherigen Monat",
-    "nextMonth": "Zum nächsten Monat"
+    "nextMonth": "Zum nächsten Monat",
+    "package": {
+      "choose": "{meeting, select, lesson {Wie viele Unterrichtsstunden?} other {Wie viele Termine?}}",
+      "useOwn": "Aus deinem Paket",
+      "ownLeft": "{meeting, select, lesson {{left, plural, one {Noch # Unterrichtsstunde übrig} other {Noch # Unterrichtsstunden übrig}}} other {{left, plural, one {Noch # Termin übrig} other {Noch # Termine übrig}}}}",
+      "nothingToPay": "Bezahlt",
+      "single": "{meeting, select, lesson {Eine Unterrichtsstunde} other {Ein Termin}}",
+      "size": "{meeting, select, lesson {{lessons} Unterrichtsstunden} other {{lessons} Termine}}",
+      "each": "je {price}",
+      "eachOff": "je {price} · {off} % Rabatt",
+      "fromYours": "Aus deinem Paket",
+      "leftAfter": "{meeting, select, lesson {{left, plural, =0 {Danach ist keine Unterrichtsstunde mehr übrig.} one {Danach ist noch # Unterrichtsstunde übrig.} other {Danach sind noch # Unterrichtsstunden übrig.}}} other {{left, plural, =0 {Danach ist kein Termin mehr übrig.} one {Danach ist noch # Termin übrig.} other {Danach sind noch # Termine übrig.}}}}",
+      "leftNow": "{meeting, select, lesson {{left, plural, one {Noch # Unterrichtsstunde in deinem Paket} other {Noch # Unterrichtsstunden in deinem Paket}}} other {{left, plural, one {Noch # Termin in deinem Paket} other {Noch # Termine in deinem Paket}}}}",
+      "lines": "{lessons} × {name}",
+      "cancelNote": "{meeting, select, lesson {Bis {hours} Stunden vor Beginn kannst du absagen, dann geht die Unterrichtsstunde zurück in dein Paket.} other {Bis {hours} Stunden vor Beginn kannst du absagen, dann geht der Termin zurück in dein Paket.}}",
+      "refundNote": "{meeting, select, lesson {Sagst du eine Unterrichtsstunde bis {hours} Stunden vor Beginn ab, geht sie zurück in dein Paket. Ungenutzte Unterrichtsstunden kannst du dir jederzeit erstatten lassen, je {price}; nach {months} Monaten werden sie automatisch erstattet. Die Servicegebühr wird nicht erstattet.} other {Sagst du einen Termin bis {hours} Stunden vor Beginn ab, geht er zurück in dein Paket. Ungenutzte Termine kannst du dir jederzeit erstatten lassen, je {price}; nach {months} Monaten werden sie automatisch erstattet. Die Servicegebühr wird nicht erstattet.}}",
+      "afterPay": "{meeting, select, lesson {Die gewählte Zeit ist deine erste Unterrichtsstunde. Nach der Zahlung bekommt dein Paket eine eigene Seite: Dort buchst du den Rest.} other {Die gewählte Zeit ist dein erster Termin. Nach der Zahlung bekommt dein Paket eine eigene Seite: Dort buchst du den Rest.}}",
+      "cancelLate": "{meeting, select, lesson {Das beginnt in weniger als {hours} Stunden: Sagst du ab, gilt die Unterrichtsstunde als verbraucht und geht nicht zurück in dein Paket.} other {Das beginnt in weniger als {hours} Stunden: Sagst du ab, gilt der Termin als verbraucht und geht nicht zurück in dein Paket.}}"
+    }
   }
 }

@@ -9,6 +9,7 @@ import { ClientKept } from "@/components/client-kept"
 import { ClientHomework } from "@/components/client-homework"
 import { ClientRecord } from "@/components/client-record"
 import { MessageThread } from "@/components/message-thread"
+import { PackageCard } from "@/components/package-card"
 import { PageHeader } from "@/components/page-header"
 import { ShareLink } from "@/components/share-link"
 import { isUuid } from "@/lib/bookings-http"
@@ -21,6 +22,8 @@ import { requireExpert } from "@/lib/expert-server"
 import { dateLocale } from "@/lib/i18n"
 import { callPlaceText } from "@/lib/i18n-format"
 import { dashboardLocale } from "@/lib/i18n-server"
+import type { PackageView } from "@/lib/packages-server"
+import { packageSummary } from "@/lib/packages-server"
 import { formatInZone } from "@/lib/scheduling"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -48,7 +51,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
     .maybeSingle()
   if (!client) notFound()
 
-  const [{ data: rows }, { data: serviceRows }, { data: own }] = await Promise.all([
+  const [{ data: rows }, { data: serviceRows }, { data: own }, { data: packRows }] = await Promise.all([
     supabase
       .from("appointments")
       .select("*, clients(id, name, email, contact), reviews(rating, comment), session_notes(notes, words, homework, shared_at), homework(id, title, homework_attempts(n, score, total))")
@@ -64,7 +67,10 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
       .order("position")
       .order("created_at"),
     supabase.from("expert_private").select("call_link").eq("expert_id", expert.id).maybeSingle(),
+    // Their packages, without the links: those are the client's.
+    supabase.rpc("packages_of_client", { p_client_id: client.id }),
   ])
+  const packages = ((packRows ?? []) as unknown as PackageView[]).map((pack) => packageSummary(pack, false))
   const usualPlace = expert.call_place === "link" && own?.call_link ? callPlaceText(common, own.call_link) : t("clientPage.room", { brand: BRAND.name })
 
   // A request the client never paid for never reached this expert.
@@ -120,6 +126,17 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         </div>
 
         <div className="space-y-8">
+          {packages.length > 0 && (
+            <section aria-labelledby="client-packages" className="space-y-3">
+              <h2 id="client-packages" className="type-h3">
+                {t("clientPage.packages")}
+              </h2>
+              {packages.map((pack) => (
+                <PackageCard key={pack.id} pack={pack} side="expert" />
+              ))}
+            </section>
+          )}
+
           <section aria-labelledby="client-messages" className="space-y-3">
             <h2 id="client-messages" className="type-h3">
               {chat("title")}

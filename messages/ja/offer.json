@@ -14,7 +14,8 @@
       "byCard": "{price}（カード払い）",
       "paidDirectly": "{price}（直接支払い）",
       "change": "「{name}」を変更",
-      "offer": "「{name}」を受け付ける"
+      "offer": "「{name}」を受け付ける",
+      "packages": "パッケージ：{sizes}回"
     },
     "dialog": {
       "titleNew": "{meeting, select, lesson {新しいレッスン} other {新しいセッション}}",
@@ -42,6 +43,24 @@
         "label": "{client, select, student {体験（新規の生徒のみ）} other {体験（新規クライアントのみ）}}",
         "text": "1人につき1回、あなたへの初回予約のときだけ選べます。",
         "needsPro": "Proプランの機能です。<link>Proを見る</link>"
+      },
+      "packages": {
+        "legend": "パッケージ",
+        "text": "{meeting, select, lesson {{client, select, student {生徒は予約時に、あなたが決めた割引価格で、複数のレッスンをまとめて購入できます。選んだ時間が1回目になり、残りは6か月以内に予約します。未使用のレッスンは、いつでも返金できます。} other {クライアントは予約時に、あなたが決めた割引価格で、複数のレッスンをまとめて購入できます。選んだ時間が1回目になり、残りは6か月以内に予約します。未使用のレッスンは、いつでも返金できます。}}} other {{client, select, student {生徒は予約時に、あなたが決めた割引価格で、複数のセッションをまとめて購入できます。選んだ時間が1回目になり、残りは6か月以内に予約します。未使用のセッションは、いつでも返金できます。} other {クライアントは予約時に、あなたが決めた割引価格で、複数のセッションをまとめて購入できます。選んだ時間が1回目になり、残りは6か月以内に予約します。未使用のセッションは、いつでも返金できます。}}}}",
+        "lessons": "{meeting, select, lesson {パッケージのレッスン数} other {パッケージのセッション数}}",
+        "lessonsUnit": "{meeting, select, lesson {回} other {回}}",
+        "off": "割引率（%）",
+        "offUnit": "%オフ",
+        "remove": "このパッケージを削除",
+        "add": "パッケージを追加",
+        "sum": "1回あたり{each} · 合計{total}",
+        "problem": {
+          "lessons": "{meeting, select, lesson {レッスン数は{min}〜{max}回の範囲で設定できます。} other {セッション数は{min}〜{max}回の範囲で設定できます。}}",
+          "discount": "0〜{max}の整数で入力してください。",
+          "repeated": "この回数のパッケージはすでにあります。",
+          "tooCheap": "{meeting, select, lesson {この割引だと、レッスン1回の料金が{min}を下回ります。} other {この割引だと、セッション1回の料金が{min}を下回ります。}}",
+          "tooDear": "パッケージの料金は{max}までです。"
+        }
       }
     },
     "remove": {

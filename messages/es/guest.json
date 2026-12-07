@@ -104,5 +104,66 @@
     "open": "Abrir {place}",
     "call": "Entrar a la llamada",
     "opensBefore": "{minutes, plural, one {La llamada se abre # minuto antes del inicio.} other {La llamada se abre # minutos antes del inicio.}}"
+  },
+  "package": {
+    "label": "Paquete",
+    "lessonOf": "{meeting, select, lesson {Clase {number} de {lessons}} other {Sesión {number} de {lessons}}}",
+    "partOf": "{meeting, select, lesson {De un paquete de {lessons} clases} other {De un paquete de {lessons} sesiones}}",
+    "paid": "{price} por el paquete más {fee} de tarifa de servicio, pagado con tarjeta",
+    "held": "Retención de {price} en tu tarjeta; se cobra cuando se confirme esta primera reserva",
+    "released": "Se retuvieron {price} por el paquete; la retención se liberó y no se cobró nada",
+    "open": "{meeting, select, lesson {Tu paquete · {left, plural, =0 {no quedan clases} one {queda # clase} other {quedan # clases}}} other {Tu paquete · {left, plural, =0 {no quedan sesiones} one {queda # sesión} other {quedan # sesiones}}}}",
+    "wentBack": "{meeting, select, lesson {La clase volvió a tu paquete.} other {La sesión volvió a tu paquete.}}",
+    "used": "{meeting, select, lesson {{hours, plural, one {Se canceló menos de # hora antes del inicio, así que la clase cuenta como usada.} other {Se canceló menos de # horas antes del inicio, así que la clase cuenta como usada.}}} other {{hours, plural, one {Se canceló menos de # hora antes del inicio, así que la sesión cuenta como usada.} other {Se canceló menos de # horas antes del inicio, así que la sesión cuenta como usada.}}}}",
+    "cancelBack": "{meeting, select, lesson {La clase vuelve a tu paquete, para reservarla en otro momento.} other {La sesión vuelve a tu paquete, para reservarla en otro momento.}}",
+    "cancelUsed": "{meeting, select, lesson {{hours, plural, one {Empieza en menos de # hora, así que la clase cuenta como usada y no vuelve a tu paquete.} other {Empieza en menos de # horas, así que la clase cuenta como usada y no vuelve a tu paquete.}}} other {{hours, plural, one {Empieza en menos de # hora, así que la sesión cuenta como usada y no vuelve a tu paquete.} other {Empieza en menos de # horas, así que la sesión cuenta como usada y no vuelve a tu paquete.}}}}"
+  },
+  "pack": {
+    "metaTitle": "Tu paquete",
+    "kicker": "{meeting, select, lesson {Paquete de clases} other {Paquete de sesiones}}",
+    "titleWith": "{title} con {name}",
+    "size": "{meeting, select, lesson {{lessons} clases de {minutes} minutos} other {{lessons} sesiones de {minutes} minutos}}",
+    "sizeOff": "{meeting, select, lesson {{lessons} clases de {minutes} minutos, {off}% de descuento} other {{lessons} sesiones de {minutes} minutos, {off}% de descuento}}",
+    "left": "{meeting, select, lesson {{left, plural, one {clase restante} other {clases restantes}}} other {{left, plural, one {sesión restante} other {sesiones restantes}}}}",
+    "state": {
+      "awaiting": "{meeting, select, lesson {El paquete empieza en cuanto se confirme tu primera clase.} other {El paquete empieza en cuanto se confirme tu primera sesión.}}",
+      "frozen": "En pausa mientras se resuelve una consulta sobre su pago.",
+      "refunding": "Hay un reembolso en camino.",
+      "ranOut": "Este paquete venció.",
+      "bookBy": "{meeting, select, lesson {{used, plural, =0 {Reserva hasta el <date></date>.} one {# usada · reserva las demás hasta el <date></date>.} other {# usadas · reserva las demás hasta el <date></date>.}}} other {{used, plural, =0 {Reserva hasta el <date></date>.} one {# usada · reserva las demás hasta el <date></date>.} other {# usadas · reserva las demás hasta el <date></date>.}}}}",
+      "until": "{used, plural, =0 {Ninguna usada aún · válido hasta el <date></date>.} one {# usada · válido hasta el <date></date>.} other {# usadas · válido hasta el <date></date>.}}"
+    },
+    "refunded": "{meeting, select, lesson {{lessons, plural, one {# clase reembolsada} other {# clases reembolsadas}} ({amount}).} other {{lessons, plural, one {# sesión reembolsada} other {# sesiones reembolsadas}} ({amount}).}}",
+    "openPage": "{meeting, select, lesson {Reservar una clase} other {Reservar una sesión}}",
+    "bookNext": "{meeting, select, lesson {Reservar tu próxima clase} other {Reservar tu próxima sesión}}",
+    "closed": "{name} no acepta reservas por ahora. Vuelve más tarde, o pide el reembolso de lo que queda.",
+    "changed": "{meeting, select, lesson {Esta clase ya no se ofrece como antes. Puedes pedir el reembolso de lo que queda.} other {Esta sesión ya no se ofrece como antes. Puedes pedir el reembolso de lo que queda.}}",
+    "lessonsTitle": "{meeting, select, lesson {Tus clases} other {Tus sesiones}}",
+    "lesson": {
+      "booked": "Reservada",
+      "waiting": "Esperando la confirmación de {name}",
+      "lapsed": "No confirmada a tiempo · sin usar",
+      "tookPlace": "Realizada",
+      "used": "Cancelada tarde · usada",
+      "back": "Cancelada a tiempo · sin usar",
+      "open": "Abrir",
+      "declined": "Rechazada · sin usar"
+    },
+    "keepLink": "{meeting, select, lesson {Guarda el enlace de esta página: desde aquí reservas el resto de tus clases. Cualquiera que lo tenga puede reservarlas.} other {Guarda el enlace de esta página: desde aquí reservas el resto de tus sesiones. Cualquiera que lo tenga puede reservarlas.}}",
+    "copyLink": "Copiar enlace",
+    "refund": {
+      "button": "{meeting, select, lesson {Reembolsar clases sin usar} other {Reembolsar sesiones sin usar}}",
+      "title": "{meeting, select, lesson {{left, plural, one {¿Reembolsar # clase sin usar?} other {¿Reembolsar # clases sin usar?}}} other {{left, plural, one {¿Reembolsar # sesión sin usar?} other {¿Reembolsar # sesiones sin usar?}}}}",
+      "text": "{meeting, select, lesson {{amount} vuelve a tu tarjeta. La tarifa de servicio de {fee} no se reembolsa. Las clases ya reservadas no se incluyen: cancélalas primero para que también se reembolsen.} other {{amount} vuelve a tu tarjeta. La tarifa de servicio de {fee} no se reembolsa. Las sesiones ya reservadas no se incluyen: cancélalas primero para que también se reembolsen.}}",
+      "textExpert": "{meeting, select, lesson {{client, select, student {{amount} vuelve a la tarjeta de tu estudiante. Las clases ya reservadas no se incluyen.} other {{amount} vuelve a la tarjeta de tu cliente. Las clases ya reservadas no se incluyen.}}} other {{client, select, student {{amount} vuelve a la tarjeta de tu estudiante. Las sesiones ya reservadas no se incluyen.} other {{amount} vuelve a la tarjeta de tu cliente. Las sesiones ya reservadas no se incluyen.}}}}",
+      "keep": "Mantenerlas",
+      "confirm": "Reembolsar {amount}",
+      "doneTitle": "Reembolso en camino",
+      "doneText": "{amount} vuelve a tu tarjeta. Puede tardar de 5 a 10 días en aparecer.",
+      "doneTextExpert": "{client, select, student {{amount} vuelve a la tarjeta de tu estudiante.} other {{amount} vuelve a la tarjeta de tu cliente.}}",
+      "failedTitle": "No se pudo reembolsar",
+      "failedText": "No cambió nada. Inténtalo de nuevo en un momento.",
+      "connection": "Revisa tu conexión e inténtalo de nuevo."
+    }
   }
 }

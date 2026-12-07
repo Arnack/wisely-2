@@ -20,7 +20,7 @@ export async function BookingPage({ data, serviceId }: { data: BookingPageData; 
   const [t, common, locale] = await Promise.all([getTranslations("booking.page"), getTranslations("common"), getLocale()])
   // Emails about bookings go out only where a mail service is set up; the page must not promise one otherwise.
   const emails = emailConfigured()
-  const { expert, services, reviews, takesPayment, viewer } = data
+  const { expert, services, reviews, takesPayment, viewer, ownPackages } = data
   const field = fieldArgs(expert.field)
   const tutor = isTutorField(expert.field)
   const teaches = tutor ? expert.teaches : []
@@ -93,6 +93,7 @@ export async function BookingPage({ data, serviceId }: { data: BookingPageData; 
           takesPayment={takesPayment}
           viewer={viewer ? { name: viewer.name, email: viewer.email, owner: viewer.owner } : null}
           emails={emails}
+          ownPackages={ownPackages}
         />
       </section>
 

@@ -14,7 +14,8 @@
       "byCard": "{price} by card",
       "paidDirectly": "{price}, paid directly",
       "change": "Change {name}",
-      "offer": "Offer {name}"
+      "offer": "Offer {name}",
+      "packages": "Packages of {sizes}"
     },
     "dialog": {
       "titleNew": "{meeting, select, lesson {New lesson} other {New session}}",
@@ -42,6 +43,24 @@
         "label": "{client, select, student {A trial, for new students only} other {A trial, for new clients only}}",
         "text": "Offered to someone once: for their first booking with you.",
         "needsPro": "Part of the Pro plan. <link>See Pro</link>"
+      },
+      "packages": {
+        "legend": "Packages",
+        "text": "{meeting, select, lesson {{client, select, student {A student can buy several lessons at once while booking, at a discount you choose. The time they pick is the first; they book the rest within 6 months. Unused lessons can be refunded at any time.} other {A client can buy several lessons at once while booking, at a discount you choose. The time they pick is the first; they book the rest within 6 months. Unused lessons can be refunded at any time.}}} other {{client, select, student {A student can buy several sessions at once while booking, at a discount you choose. The time they pick is the first; they book the rest within 6 months. Unused sessions can be refunded at any time.} other {A client can buy several sessions at once while booking, at a discount you choose. The time they pick is the first; they book the rest within 6 months. Unused sessions can be refunded at any time.}}}}",
+        "lessons": "{meeting, select, lesson {Lessons in the package} other {Sessions in the package}}",
+        "lessonsUnit": "{meeting, select, lesson {lessons} other {sessions}}",
+        "off": "Discount, percent",
+        "offUnit": "% off",
+        "remove": "Remove this package",
+        "add": "Add a package",
+        "sum": "{each} each · {total} in all",
+        "problem": {
+          "lessons": "{meeting, select, lesson {From {min} to {max} lessons.} other {From {min} to {max} sessions.}}",
+          "discount": "A whole number from 0 to {max}.",
+          "repeated": "This size is already offered.",
+          "tooCheap": "{meeting, select, lesson {With this discount a lesson costs less than {min}.} other {With this discount a session costs less than {min}.}}",
+          "tooDear": "A package can cost at most {max}."
+        }
       }
     },
     "remove": {

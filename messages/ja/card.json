@@ -42,6 +42,30 @@
         },
         "released": "{price} · 仮押さえは解除、請求なし",
         "refunded": "{client, select, student {{amount}を生徒に返金済み} other {{amount}をクライアントに返金済み}}"
+      },
+      "package": {
+        "name": "パッケージ",
+        "awaiting": "パッケージ · 支払い未完了",
+        "client": {
+          "held": "パッケージ料金をカードで仮押さえ中 · 請求は確定した場合のみ",
+          "released": "パッケージ · 仮押さえは解除、請求なし",
+          "from": "パッケージから",
+          "back": "{meeting, select, lesson {パッケージに戻りました} other {パッケージに戻りました}}",
+          "used": "{meeting, select, lesson {{hours, plural, other {開始まで#時間を切ってからのキャンセル · レッスンは使用済み}}} other {{hours, plural, other {開始まで#時間を切ってからのキャンセル · セッションは使用済み}}}}"
+        },
+        "expert": {
+          "held": "{client, select, student {パッケージ料金を生徒のカードで仮押さえ中 · あなたが承認すると請求されます} other {パッケージ料金をクライアントのカードで仮押さえ中 · あなたが承認すると請求されます}}",
+          "back": "{client, select, student {生徒のパッケージに戻りました · あなたへの支払いなし} other {クライアントのパッケージに戻りました · あなたへの支払いなし}}",
+          "pending": "{meeting, select, lesson {パッケージ利用 · 承認すると、あなたの取り分{share}はレッスン後に送金されます} other {パッケージ利用 · 承認すると、あなたの取り分{share}はセッション後に送金されます}}",
+          "due": "{meeting, select, lesson {パッケージ利用 · あなたの取り分{share}はレッスン後に送金されます} other {パッケージ利用 · あなたの取り分{share}はセッション後に送金されます}}",
+          "sent": "パッケージ利用 · あなたの取り分{share}は送金済み",
+          "batched": "パッケージ利用 · あなたの取り分{share}は銀行口座への振込に含まれています",
+          "late": {
+            "due": "{client, select, student {パッケージ利用 · 生徒が期限後にキャンセル、あなたの取り分{share}は予定どおり送金されます} other {パッケージ利用 · クライアントが期限後にキャンセル、あなたの取り分{share}は予定どおり送金されます}}",
+            "sent": "{client, select, student {パッケージ利用 · 生徒が期限後にキャンセル、あなたの取り分{share}は送金済み} other {パッケージ利用 · クライアントが期限後にキャンセル、あなたの取り分{share}は送金済み}}",
+            "batched": "{client, select, student {パッケージ利用 · 生徒が期限後にキャンセル、あなたの取り分{share}は銀行口座への振込に含まれています} other {パッケージ利用 · クライアントが期限後にキャンセル、あなたの取り分{share}は銀行口座への振込に含まれています}}"
+          }
+        }
       }
     },
     "direct": {
@@ -84,13 +108,16 @@
       "confirmed": {
         "title": "予約が確定しました",
         "charged": "{client, select, student {生徒のカードに請求されました。通話リンクは予約に表示されています。} other {クライアントのカードに請求されました。通話リンクは予約に表示されています。}}",
-        "free": "通話リンクは予約に表示されています。"
+        "free": "通話リンクは予約に表示されています。",
+        "package": "{client, select, student {生徒のパッケージからの予約のため、追加の請求はありません。通話リンクは予約に表示されています。} other {クライアントのパッケージからの予約のため、追加の請求はありません。通話リンクは予約に表示されています。}}"
       },
       "declined": {
         "title": "リクエストを断りました",
         "holdReleased": "{client, select, student {生徒のカードの仮押さえは解除されました。} other {クライアントのカードの仮押さえは解除されました。}}",
-        "seen": "{client, select, student {生徒には「お断り」と表示されます。} other {クライアントには「お断り」と表示されます。}}"
-      }
+        "seen": "{client, select, student {生徒には「お断り」と表示されます。} other {クライアントには「お断り」と表示されます。}}",
+        "package": "{meeting, select, lesson {{client, select, student {レッスンは生徒のパッケージに戻ります。} other {レッスンはクライアントのパッケージに戻ります。}}} other {{client, select, student {セッションは生徒のパッケージに戻ります。} other {セッションはクライアントのパッケージに戻ります。}}}}"
+      },
+      "approveChargePackage": "承認してパッケージ料金を請求"
     },
     "cancel": {
       "request": "リクエストをキャンセル",
@@ -105,7 +132,10 @@
         "holdReleased": "カードの仮押さえは解除され、請求は発生しません。",
         "refundByExpert": "{meeting, select, lesson {生徒には、サービス料も含めて全額が返金されます。このレッスンの分は、あなたに支払われません。} other {クライアントには、サービス料も含めて全額が返金されます。このセッションの分は、あなたに支払われません。}}",
         "refund": "{amount}がカードに返金されます。サービス料{fee}は返金されません。",
-        "noRefund": "{hours, plural, other {開始まで#時間を切っているため、{price}は返金されません。}}"
+        "noRefund": "{hours, plural, other {開始まで#時間を切っているため、{price}は返金されません。}}",
+        "packageByExpert": "{meeting, select, lesson {{client, select, student {レッスンは生徒のパッケージに戻り、このレッスンの分はあなたに支払われません。} other {レッスンはクライアントのパッケージに戻り、このレッスンの分はあなたに支払われません。}}} other {{client, select, student {セッションは生徒のパッケージに戻り、このセッションの分はあなたに支払われません。} other {セッションはクライアントのパッケージに戻り、このセッションの分はあなたに支払われません。}}}}",
+        "packageBack": "{meeting, select, lesson {レッスンはパッケージに戻るので、別の時間に予約できます。} other {セッションはパッケージに戻るので、別の時間に予約できます。}}",
+        "packageUsed": "{meeting, select, lesson {{hours, plural, other {開始まで#時間を切っているため、レッスンは使用済みとなり、パッケージには戻りません。}}} other {{hours, plural, other {開始まで#時間を切っているため、セッションは使用済みとなり、パッケージには戻りません。}}}}"
       },
       "doneByExpert": "{meeting, select, lesson {レッスンをキャンセルしました} other {セッションをキャンセルしました}}",
       "doneByClient": "予約をキャンセルしました"
@@ -143,7 +173,8 @@
       "heldOn": "{place}で実施",
       "heldInRoom": "{brand}のルームで実施"
     },
-    "rated": "{meeting, select, lesson {生徒によるこのレッスンの評価は、5段階で{rating}です} other {クライアントによるこのセッションの評価は、5段階で{rating}です}}"
+    "rated": "{meeting, select, lesson {生徒によるこのレッスンの評価は、5段階で{rating}です} other {クライアントによるこのセッションの評価は、5段階で{rating}です}}",
+    "package": "パッケージ"
   },
   "review": {
     "rated": "{meeting, select, lesson {このレッスンを5段階で{rating}と評価しました} other {このセッションを5段階で{rating}と評価しました}}",
@@ -311,6 +342,7 @@
       "title": "今後",
       "none": "今後の予定はありません。"
     },
-    "earlier": "これまで"
+    "earlier": "これまで",
+    "packages": "購入したパッケージ"
   }
 }

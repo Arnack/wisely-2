@@ -94,6 +94,24 @@
     "pickToSee": "{meeting, select, lesson {レッスンを選ぶと、空き時間が表示されます。} other {セッションを選ぶと、空き時間が表示されます。}}",
     "continue": "次へ",
     "prevMonth": "前の月へ",
-    "nextMonth": "次の月へ"
+    "nextMonth": "次の月へ",
+    "package": {
+      "choose": "{meeting, select, lesson {レッスンは何回分にしますか？} other {セッションは何回分にしますか？}}",
+      "useOwn": "パッケージから",
+      "ownLeft": "{meeting, select, lesson {{left, plural, other {残り#回}}} other {{left, plural, other {残り#回}}}}",
+      "nothingToPay": "支払い済み",
+      "single": "{meeting, select, lesson {レッスン1回} other {セッション1回}}",
+      "size": "{meeting, select, lesson {レッスン{lessons}回} other {セッション{lessons}回}}",
+      "each": "1回あたり{price}",
+      "eachOff": "1回あたり{price} · {off}%オフ",
+      "fromYours": "パッケージから",
+      "leftAfter": "{meeting, select, lesson {{left, plural, =0 {このレッスンで、パッケージの残りは0回になります。} other {このレッスンのあと、残りは#回です。}}} other {{left, plural, =0 {このセッションで、パッケージの残りは0回になります。} other {このセッションのあと、残りは#回です。}}}}",
+      "leftNow": "{meeting, select, lesson {{left, plural, other {パッケージの残り：レッスン#回}}} other {{left, plural, other {パッケージの残り：セッション#回}}}}",
+      "lines": "{name} × {lessons}回",
+      "cancelNote": "{meeting, select, lesson {開始{hours}時間前までにキャンセルすると、レッスンはパッケージに戻ります。} other {開始{hours}時間前までにキャンセルすると、セッションはパッケージに戻ります。}}",
+      "refundNote": "{meeting, select, lesson {開始{hours}時間前までにキャンセルすると、そのレッスンはパッケージに戻ります。未使用のレッスンは、いつでも1回あたり{price}で返金を受けられます。{months}か月が過ぎると、自動的に返金されます。サービス料は返金されません。} other {開始{hours}時間前までにキャンセルすると、そのセッションはパッケージに戻ります。未使用のセッションは、いつでも1回あたり{price}で返金を受けられます。{months}か月が過ぎると、自動的に返金されます。サービス料は返金されません。}}",
+      "afterPay": "{meeting, select, lesson {選んだ時間が1回目のレッスンになります。支払い後、パッケージ専用のページができるので、残りはそこから予約してください。} other {選んだ時間が1回目のセッションになります。支払い後、パッケージ専用のページができるので、残りはそこから予約してください。}}",
+      "cancelLate": "{meeting, select, lesson {開始まで{hours}時間を切っているため、キャンセルするとレッスンは使用済みとなり、パッケージには戻りません。} other {開始まで{hours}時間を切っているため、キャンセルするとセッションは使用済みとなり、パッケージには戻りません。}}"
+    }
   }
 }

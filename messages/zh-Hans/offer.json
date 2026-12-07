@@ -14,7 +14,8 @@
       "byCard": "{price}，银行卡支付",
       "paidDirectly": "{price}，直接支付",
       "change": "修改“{name}”",
-      "offer": "启用“{name}”"
+      "offer": "启用“{name}”",
+      "packages": "套餐：{sizes} 次"
     },
     "dialog": {
       "titleNew": "{meeting, select, lesson {新建课程} other {新建会面}}",
@@ -42,6 +43,24 @@
         "label": "{client, select, student {试听课，仅面向新学生} other {体验会面，仅面向新客户}}",
         "text": "每个人只能约一次：用于对方第一次预约你。",
         "needsPro": "属于 Pro 套餐。<link>了解 Pro</link>"
+      },
+      "packages": {
+        "legend": "套餐",
+        "text": "{meeting, select, lesson {{client, select, student {学生可以在预约时一次购买多节课，享受你设定的折扣。所选的时间是第一节，其余课程需在 6 个月内预约。未使用的课程随时可以退款。} other {客户可以在预约时一次购买多节课，享受你设定的折扣。所选的时间是第一节，其余课程需在 6 个月内预约。未使用的课程随时可以退款。}}} other {{client, select, student {学生可以在预约时一次购买多次会面，享受你设定的折扣。所选的时间是第一次，其余会面需在 6 个月内预约。未使用的会面随时可以退款。} other {客户可以在预约时一次购买多次会面，享受你设定的折扣。所选的时间是第一次，其余会面需在 6 个月内预约。未使用的会面随时可以退款。}}}}",
+        "lessons": "{meeting, select, lesson {套餐包含的课程数} other {套餐包含的会面次数}}",
+        "lessonsUnit": "{meeting, select, lesson {节课} other {次会面}}",
+        "off": "优惠（%）",
+        "offUnit": "% 优惠",
+        "remove": "移除这个套餐",
+        "add": "添加套餐",
+        "sum": "每次 {each} · 共 {total}",
+        "problem": {
+          "lessons": "{meeting, select, lesson {课程数需在 {min} 到 {max} 节之间。} other {会面次数需在 {min} 到 {max} 次之间。}}",
+          "discount": "请输入 0 到 {max} 之间的整数。",
+          "repeated": "已有相同次数的套餐。",
+          "tooCheap": "{meeting, select, lesson {按这个折扣，每节课的价格会低于 {min}。} other {按这个折扣，每次会面的价格会低于 {min}。}}",
+          "tooDear": "套餐价格最多为 {max}。"
+        }
       }
     },
     "remove": {

@@ -104,5 +104,66 @@
     "open": "{place} öffnen",
     "call": "Beitreten",
     "opensBefore": "{minutes, plural, one {Der Anruf öffnet # Minute vor Beginn.} other {Der Anruf öffnet # Minuten vor Beginn.}}"
+  },
+  "package": {
+    "label": "Paket",
+    "lessonOf": "{meeting, select, lesson {Unterrichtsstunde {number} von {lessons}} other {Termin {number} von {lessons}}}",
+    "partOf": "{meeting, select, lesson {Aus einem Paket mit {lessons} Unterrichtsstunden} other {Aus einem Paket mit {lessons} Terminen}}",
+    "paid": "{price} für das Paket plus {fee} Servicegebühr, per Karte bezahlt",
+    "held": "{price} auf deiner Karte reserviert, abgebucht, sobald diese erste Buchung bestätigt ist",
+    "released": "{price} waren für das Paket reserviert; die Reservierung ist aufgehoben, nichts wurde abgebucht",
+    "open": "{meeting, select, lesson {Dein Paket · {left, plural, =0 {keine Unterrichtsstunde mehr übrig} one {noch # Unterrichtsstunde übrig} other {noch # Unterrichtsstunden übrig}}} other {Dein Paket · {left, plural, =0 {kein Termin mehr übrig} one {noch # Termin übrig} other {noch # Termine übrig}}}}",
+    "wentBack": "{meeting, select, lesson {Die Unterrichtsstunde ist zurück in deinem Paket.} other {Der Termin ist zurück in deinem Paket.}}",
+    "used": "{meeting, select, lesson {{hours, plural, one {Die Absage kam weniger als # Stunde vor Beginn, daher gilt die Unterrichtsstunde als verbraucht.} other {Die Absage kam weniger als # Stunden vor Beginn, daher gilt die Unterrichtsstunde als verbraucht.}}} other {{hours, plural, one {Die Absage kam weniger als # Stunde vor Beginn, daher gilt der Termin als verbraucht.} other {Die Absage kam weniger als # Stunden vor Beginn, daher gilt der Termin als verbraucht.}}}}",
+    "cancelBack": "{meeting, select, lesson {Die Unterrichtsstunde geht zurück in dein Paket und lässt sich zu einer anderen Zeit buchen.} other {Der Termin geht zurück in dein Paket und lässt sich zu einer anderen Zeit buchen.}}",
+    "cancelUsed": "{meeting, select, lesson {{hours, plural, one {Das beginnt in weniger als # Stunde, daher gilt die Unterrichtsstunde als verbraucht und geht nicht zurück in dein Paket.} other {Das beginnt in weniger als # Stunden, daher gilt die Unterrichtsstunde als verbraucht und geht nicht zurück in dein Paket.}}} other {{hours, plural, one {Das beginnt in weniger als # Stunde, daher gilt der Termin als verbraucht und geht nicht zurück in dein Paket.} other {Das beginnt in weniger als # Stunden, daher gilt der Termin als verbraucht und geht nicht zurück in dein Paket.}}}}"
+  },
+  "pack": {
+    "metaTitle": "Dein Paket",
+    "kicker": "{meeting, select, lesson {Unterrichtspaket} other {Terminpaket}}",
+    "titleWith": "{title} mit {name}",
+    "size": "{meeting, select, lesson {{lessons} Unterrichtsstunden à {minutes} Minuten} other {{lessons} Termine à {minutes} Minuten}}",
+    "sizeOff": "{meeting, select, lesson {{lessons} Unterrichtsstunden à {minutes} Minuten, {off} % Rabatt} other {{lessons} Termine à {minutes} Minuten, {off} % Rabatt}}",
+    "left": "{meeting, select, lesson {{left, plural, one {Unterrichtsstunde übrig} other {Unterrichtsstunden übrig}}} other {{left, plural, one {Termin übrig} other {Termine übrig}}}}",
+    "state": {
+      "awaiting": "{meeting, select, lesson {Das Paket startet, sobald deine erste Unterrichtsstunde bestätigt ist.} other {Das Paket startet, sobald dein erster Termin bestätigt ist.}}",
+      "frozen": "Pausiert, bis eine Frage zur Zahlung geklärt ist.",
+      "refunding": "Eine Erstattung ist unterwegs.",
+      "ranOut": "Dieses Paket ist abgelaufen.",
+      "bookBy": "{meeting, select, lesson {{used, plural, =0 {Buchbar bis <date></date>.} one {# verbraucht · buche den Rest bis <date></date>.} other {# verbraucht · buche den Rest bis <date></date>.}}} other {{used, plural, =0 {Buchbar bis <date></date>.} one {# verbraucht · buche den Rest bis <date></date>.} other {# verbraucht · buche den Rest bis <date></date>.}}}}",
+      "until": "{used, plural, =0 {Noch nichts verbraucht · gültig bis <date></date>.} one {# verbraucht · gültig bis <date></date>.} other {# verbraucht · gültig bis <date></date>.}}"
+    },
+    "refunded": "{meeting, select, lesson {{lessons, plural, one {# Unterrichtsstunde erstattet} other {# Unterrichtsstunden erstattet}} ({amount}).} other {{lessons, plural, one {# Termin erstattet} other {# Termine erstattet}} ({amount}).}}",
+    "openPage": "{meeting, select, lesson {Unterricht buchen} other {Termin buchen}}",
+    "bookNext": "{meeting, select, lesson {Buche deine nächste Unterrichtsstunde} other {Buche deinen nächsten Termin}}",
+    "closed": "Aktuell nimmt {name} keine Buchungen an. Schau später wieder vorbei, oder lass dir den Rest erstatten.",
+    "changed": "{meeting, select, lesson {Dieser Unterricht wird nicht mehr so angeboten wie bisher. Du kannst dir den Rest erstatten lassen.} other {Diese Terminart wird nicht mehr so angeboten wie bisher. Du kannst dir den Rest erstatten lassen.}}",
+    "lessonsTitle": "{meeting, select, lesson {Deine Unterrichtsstunden} other {Deine Termine}}",
+    "lesson": {
+      "booked": "Gebucht",
+      "waiting": "Warten, bis {name} bestätigt",
+      "lapsed": "Nicht rechtzeitig bestätigt · nicht verbraucht",
+      "tookPlace": "Hat stattgefunden",
+      "used": "Spät abgesagt · verbraucht",
+      "back": "Rechtzeitig abgesagt · nicht verbraucht",
+      "open": "Öffnen",
+      "declined": "Abgelehnt · nicht verbraucht"
+    },
+    "keepLink": "{meeting, select, lesson {Heb den Link zu dieser Seite gut auf: Darüber buchst du den Rest deiner Unterrichtsstunden. Wer ihn hat, kann sie buchen.} other {Heb den Link zu dieser Seite gut auf: Darüber buchst du den Rest deiner Termine. Wer ihn hat, kann sie buchen.}}",
+    "copyLink": "Link kopieren",
+    "refund": {
+      "button": "{meeting, select, lesson {Ungenutzte Stunden erstatten} other {Ungenutzte Termine erstatten}}",
+      "title": "{meeting, select, lesson {{left, plural, one {# ungenutzte Unterrichtsstunde erstatten?} other {# ungenutzte Unterrichtsstunden erstatten?}}} other {{left, plural, one {# ungenutzten Termin erstatten?} other {# ungenutzte Termine erstatten?}}}}",
+      "text": "{meeting, select, lesson {Du bekommst {amount} zurück auf deine Karte. Die Servicegebühr von {fee} wird nicht erstattet. Bereits gebuchte Unterrichtsstunden sind nicht dabei: Sag sie zuerst ab, damit auch sie erstattet werden.} other {Du bekommst {amount} zurück auf deine Karte. Die Servicegebühr von {fee} wird nicht erstattet. Bereits gebuchte Termine sind nicht dabei: Sag sie zuerst ab, damit auch sie erstattet werden.}}",
+      "textExpert": "{meeting, select, lesson {{client, select, student {Dein Gegenüber bekommt {amount} zurück auf die Karte. Bereits gebuchte Unterrichtsstunden sind nicht dabei.} other {Dein Gegenüber bekommt {amount} zurück auf die Karte. Bereits gebuchte Unterrichtsstunden sind nicht dabei.}}} other {{client, select, student {Dein Gegenüber bekommt {amount} zurück auf die Karte. Bereits gebuchte Termine sind nicht dabei.} other {Dein Gegenüber bekommt {amount} zurück auf die Karte. Bereits gebuchte Termine sind nicht dabei.}}}}",
+      "keep": "Behalten",
+      "confirm": "{amount} erstatten",
+      "doneTitle": "Erstattung ist unterwegs",
+      "doneText": "Du bekommst {amount} zurück auf deine Karte. Bis der Betrag dort erscheint, kann es 5 bis 10 Tage dauern.",
+      "doneTextExpert": "{client, select, student {Dein Gegenüber bekommt {amount} zurück auf die Karte.} other {Dein Gegenüber bekommt {amount} zurück auf die Karte.}}",
+      "failedTitle": "Erstattung hat nicht geklappt",
+      "failedText": "Nichts hat sich geändert. Versuch es gleich noch einmal.",
+      "connection": "Prüfe deine Verbindung und versuch es noch einmal."
+    }
   }
 }

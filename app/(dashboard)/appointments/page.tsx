@@ -5,6 +5,7 @@ import { CalendarPlus, CircleCheck, Search, TriangleAlert } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { getViewer } from "@/lib/viewer"
 import { AppointmentCard } from "@/components/appointment-card"
+import { PackageCard } from "@/components/package-card"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/page-header"
 import { EmptyState } from "@/components/empty-state"
@@ -12,6 +13,7 @@ import { bookingServer } from "@/lib/booking-db"
 import { CALL_OPENS_BEFORE_MIN, isAhead } from "@/lib/call-window"
 import { homeworkCounts } from "@/lib/homework-server"
 import { dashboardLocale } from "@/lib/i18n-server"
+import { packageSummary, packagesForUser } from "@/lib/packages-server"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations({ locale: await dashboardLocale(), namespace: "card.bookings" })
@@ -68,7 +70,12 @@ export default async function AppointmentsPage({
   // Exercises given after a booking: how many, and how many are finished. The rows
   // themselves hold the answers, so only these counts come to this page.
   const server = bookingServer()
-  const homework = server ? await homeworkCounts(server, user.id) : new Map<string, { total: number; done: number }>()
+  const [homework, packs] = await Promise.all([
+    server ? homeworkCounts(server, user.id) : new Map<string, { total: number; done: number }>(),
+    // Packages with lessons still to book or refund; their links are this account's own.
+    server ? packagesForUser(server, user.id).catch(() => []) : [],
+  ])
+  const packages = packs.filter((pack) => pack.left > 0 || pack.refunding).map((pack) => packageSummary(pack, true))
 
   const now = Date.now()
   const isUpcoming = (apt: any) => isAhead(apt, now)
@@ -110,6 +117,17 @@ export default async function AppointmentsPage({
           <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
           {booking === "held" ? t("sent.held") : t("sent.processing")}
         </p>
+      )}
+
+      {packages.length > 0 && (
+        <section aria-labelledby="packages" className="space-y-3">
+          <h2 id="packages" className="type-h3">
+            {t("packages")}
+          </h2>
+          {packages.map((pack) => (
+            <PackageCard key={pack.id} pack={pack} side="client" />
+          ))}
+        </section>
       )}
 
       {all.length === 0 ? (

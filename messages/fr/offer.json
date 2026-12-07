@@ -14,7 +14,8 @@
       "byCard": "{price} par carte",
       "paidDirectly": "{price}, en paiement direct",
       "change": "Modifier {name}",
-      "offer": "Proposer {name}"
+      "offer": "Proposer {name}",
+      "packages": "Forfaits de {sizes}"
     },
     "dialog": {
       "titleNew": "{meeting, select, lesson {Nouveau cours} other {Nouvelle séance}}",
@@ -42,6 +43,24 @@
         "label": "{client, select, student {Un essai, réservé aux nouveaux élèves} other {Un essai, réservé aux nouveaux clients}}",
         "text": "Proposé une seule fois à chaque personne : pour sa première réservation avec vous.",
         "needsPro": "Fait partie de la formule Pro. <link>Voir Pro</link>"
+      },
+      "packages": {
+        "legend": "Forfaits",
+        "text": "{meeting, select, lesson {{client, select, student {Un élève peut acheter plusieurs cours d’un coup en réservant, avec une remise que vous choisissez. Le créneau choisi est le premier cours ; les autres se réservent dans les 6 mois. Les cours non utilisés sont remboursables à tout moment.} other {Un client peut acheter plusieurs cours d’un coup en réservant, avec une remise que vous choisissez. Le créneau choisi est le premier cours ; les autres se réservent dans les 6 mois. Les cours non utilisés sont remboursables à tout moment.}}} other {{client, select, student {Un élève peut acheter plusieurs séances d’un coup en réservant, avec une remise que vous choisissez. Le créneau choisi est la première séance ; les autres se réservent dans les 6 mois. Les séances non utilisées sont remboursables à tout moment.} other {Un client peut acheter plusieurs séances d’un coup en réservant, avec une remise que vous choisissez. Le créneau choisi est la première séance ; les autres se réservent dans les 6 mois. Les séances non utilisées sont remboursables à tout moment.}}}}",
+        "lessons": "{meeting, select, lesson {Cours dans le forfait} other {Séances dans le forfait}}",
+        "lessonsUnit": "{meeting, select, lesson {cours} other {séances}}",
+        "off": "Remise, en pourcentage",
+        "offUnit": "% de remise",
+        "remove": "Supprimer ce forfait",
+        "add": "Ajouter un forfait",
+        "sum": "{each} l’unité · {total} au total",
+        "problem": {
+          "lessons": "{meeting, select, lesson {De {min} à {max} cours.} other {De {min} à {max} séances.}}",
+          "discount": "Un nombre entier de 0 à {max}.",
+          "repeated": "Un forfait de cette taille existe déjà.",
+          "tooCheap": "{meeting, select, lesson {Avec cette remise, un cours coûte moins de {min}.} other {Avec cette remise, une séance coûte moins de {min}.}}",
+          "tooDear": "Un forfait peut coûter au plus {max}."
+        }
       }
     },
     "remove": {

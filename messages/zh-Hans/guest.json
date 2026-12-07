@@ -104,5 +104,66 @@
     "open": "打开{place}",
     "call": "加入通话",
     "opensBefore": "{minutes, plural, other {通话将在开始前 # 分钟开放。}}"
+  },
+  "package": {
+    "label": "套餐",
+    "lessonOf": "{meeting, select, lesson {第 {number} 节课，共 {lessons} 节} other {第 {number} 次会面，共 {lessons} 次}}",
+    "partOf": "{meeting, select, lesson {来自 {lessons} 节课的套餐} other {来自 {lessons} 次会面的套餐}}",
+    "paid": "套餐 {price}，另加 {fee} 服务费，已用银行卡支付",
+    "held": "已在你的银行卡上预授权 {price}，首次预约确认后才会扣款",
+    "released": "曾为套餐预授权 {price}；预授权已取消，未扣款",
+    "open": "{meeting, select, lesson {你的套餐 · {left, plural, =0 {没有剩余课程} other {还剩 # 节课}}} other {你的套餐 · {left, plural, =0 {没有剩余会面} other {还剩 # 次会面}}}}",
+    "wentBack": "{meeting, select, lesson {这节课已回到你的套餐中。} other {这次会面已回到你的套餐中。}}",
+    "used": "{meeting, select, lesson {{hours, plural, other {取消时距离开始已不足 # 小时，因此这节课已算作使用。}}} other {{hours, plural, other {取消时距离开始已不足 # 小时，因此这次会面已算作使用。}}}}",
+    "cancelBack": "{meeting, select, lesson {这节课会回到你的套餐中，你可以另约时间。} other {这次会面会回到你的套餐中，你可以另约时间。}}",
+    "cancelUsed": "{meeting, select, lesson {{hours, plural, other {距离开始已不足 # 小时，因此这节课将算作已使用，不会回到你的套餐中。}}} other {{hours, plural, other {距离开始已不足 # 小时，因此这次会面将算作已使用，不会回到你的套餐中。}}}}"
+  },
+  "pack": {
+    "metaTitle": "你的套餐",
+    "kicker": "{meeting, select, lesson {课程套餐} other {会面套餐}}",
+    "titleWith": "{name}的{title}",
+    "size": "{meeting, select, lesson {{lessons} 节 {minutes} 分钟的课程} other {{lessons} 次 {minutes} 分钟的会面}}",
+    "sizeOff": "{meeting, select, lesson {{lessons} 节 {minutes} 分钟的课程，优惠 {off}%} other {{lessons} 次 {minutes} 分钟的会面，优惠 {off}%}}",
+    "left": "{meeting, select, lesson {{left, plural, other {剩余课程}}} other {{left, plural, other {剩余会面}}}}",
+    "state": {
+      "awaiting": "{meeting, select, lesson {第一节课确认后，套餐即开始生效。} other {第一次会面确认后，套餐即开始生效。}}",
+      "frozen": "付款方面的问题处理完毕前，暂停使用。",
+      "refunding": "退款处理中。",
+      "ranOut": "这个套餐已过期。",
+      "bookBy": "{meeting, select, lesson {{used, plural, =0 {请在 <date></date> 之前预约。} other {已使用 # 节 · 其余请在 <date></date> 之前预约。}}} other {{used, plural, =0 {请在 <date></date> 之前预约。} other {已使用 # 次 · 其余请在 <date></date> 之前预约。}}}}",
+      "until": "{used, plural, =0 {尚未使用 · 有效期至 <date></date>。} other {已使用 # 次 · 有效期至 <date></date>。}}"
+    },
+    "refunded": "{meeting, select, lesson {{lessons, plural, other {已退款 # 节课}}（{amount}）。} other {{lessons, plural, other {已退款 # 次会面}}（{amount}）。}}",
+    "openPage": "{meeting, select, lesson {预约课程} other {预约会面}}",
+    "bookNext": "{meeting, select, lesson {预约下一节课} other {预约下一次会面}}",
+    "closed": "{name}目前不接受预约。请过段时间再来看看，或者申请退还剩余部分。",
+    "changed": "{meeting, select, lesson {这个课程已不再按原样提供。剩余部分可以申请退款。} other {这个会面已不再按原样提供。剩余部分可以申请退款。}}",
+    "lessonsTitle": "{meeting, select, lesson {你的课程} other {你的会面}}",
+    "lesson": {
+      "booked": "已预约",
+      "waiting": "正在等待{name}确认",
+      "lapsed": "未及时确认 · 未使用",
+      "tookPlace": "已完成",
+      "used": "临时取消 · 已算作使用",
+      "back": "及时取消 · 未使用",
+      "open": "打开",
+      "declined": "已拒绝 · 未使用"
+    },
+    "keepLink": "{meeting, select, lesson {请保存好本页链接：其余课程都要通过它来预约。任何拿到这个链接的人都能预约这些课程。} other {请保存好本页链接：其余会面都要通过它来预约。任何拿到这个链接的人都能预约这些会面。}}",
+    "copyLink": "复制链接",
+    "refund": {
+      "button": "{meeting, select, lesson {退还未使用的课程} other {退还未使用的会面}}",
+      "title": "{meeting, select, lesson {{left, plural, other {要退还 # 节未使用的课程吗？}}} other {{left, plural, other {要退还 # 次未使用的会面吗？}}}}",
+      "text": "{meeting, select, lesson {{amount} 将退回你的银行卡。{fee} 的服务费不予退还。已预约的课程不包括在内：如需一并退款，请先取消它们。} other {{amount} 将退回你的银行卡。{fee} 的服务费不予退还。已预约的会面不包括在内：如需一并退款，请先取消它们。}}",
+      "textExpert": "{meeting, select, lesson {{client, select, student {{amount} 将退回学生的银行卡。已预约的课程不包括在内。} other {{amount} 将退回客户的银行卡。已预约的课程不包括在内。}}} other {{client, select, student {{amount} 将退回学生的银行卡。已预约的会面不包括在内。} other {{amount} 将退回客户的银行卡。已预约的会面不包括在内。}}}}",
+      "keep": "暂不退款",
+      "confirm": "退款 {amount}",
+      "doneTitle": "退款已发起",
+      "doneText": "{amount} 将退回你的银行卡，可能需要 5 到 10 天才会到账。",
+      "doneTextExpert": "{client, select, student {{amount} 将退回学生的银行卡。} other {{amount} 将退回客户的银行卡。}}",
+      "failedTitle": "无法退款",
+      "failedText": "没有任何更改。请稍后再试。",
+      "connection": "请检查网络连接后重试。"
+    }
   }
 }

@@ -14,7 +14,8 @@
       "byCard": "{price} con tarjeta",
       "paidDirectly": "{price}, pago directo",
       "change": "Cambiar {name}",
-      "offer": "Ofrecer {name}"
+      "offer": "Ofrecer {name}",
+      "packages": "Paquetes de {sizes}"
     },
     "dialog": {
       "titleNew": "{meeting, select, lesson {Nueva clase} other {Nueva sesión}}",
@@ -42,6 +43,24 @@
         "label": "{client, select, student {De prueba, solo para estudiantes nuevos} other {De prueba, solo para clientes nuevos}}",
         "text": "Se ofrece una sola vez a cada persona: en su primera reserva contigo.",
         "needsPro": "Parte del plan Pro. <link>Ver Pro</link>"
+      },
+      "packages": {
+        "legend": "Paquetes",
+        "text": "{meeting, select, lesson {{client, select, student {Tus estudiantes pueden comprar varias clases a la vez al reservar, con el descuento que elijas. El horario que eligen es la primera; las demás las reservan en un plazo de 6 meses. Las clases sin usar se pueden reembolsar en cualquier momento.} other {Tus clientes pueden comprar varias clases a la vez al reservar, con el descuento que elijas. El horario que eligen es la primera; las demás las reservan en un plazo de 6 meses. Las clases sin usar se pueden reembolsar en cualquier momento.}}} other {{client, select, student {Tus estudiantes pueden comprar varias sesiones a la vez al reservar, con el descuento que elijas. El horario que eligen es la primera; las demás las reservan en un plazo de 6 meses. Las sesiones sin usar se pueden reembolsar en cualquier momento.} other {Tus clientes pueden comprar varias sesiones a la vez al reservar, con el descuento que elijas. El horario que eligen es la primera; las demás las reservan en un plazo de 6 meses. Las sesiones sin usar se pueden reembolsar en cualquier momento.}}}}",
+        "lessons": "{meeting, select, lesson {Clases en el paquete} other {Sesiones en el paquete}}",
+        "lessonsUnit": "{meeting, select, lesson {clases} other {sesiones}}",
+        "off": "Descuento, en porcentaje",
+        "offUnit": "% desc.",
+        "remove": "Quitar este paquete",
+        "add": "Agregar un paquete",
+        "sum": "{each} cada una · {total} en total",
+        "problem": {
+          "lessons": "{meeting, select, lesson {De {min} a {max} clases.} other {De {min} a {max} sesiones.}}",
+          "discount": "Un número entero de 0 a {max}.",
+          "repeated": "Ya ofreces un paquete de este tamaño.",
+          "tooCheap": "{meeting, select, lesson {Con este descuento, una clase cuesta menos de {min}.} other {Con este descuento, una sesión cuesta menos de {min}.}}",
+          "tooDear": "Un paquete puede costar como máximo {max}."
+        }
       }
     },
     "remove": {

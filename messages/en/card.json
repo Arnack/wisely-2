@@ -42,6 +42,30 @@
         },
         "released": "{price} · hold released, nothing charged",
         "refunded": "{client, select, student {{amount} refunded to the student} other {{amount} refunded to the client}}"
+      },
+      "package": {
+        "name": "The package",
+        "awaiting": "Package · payment not finished",
+        "client": {
+          "held": "The package is held on your card · charged only if confirmed",
+          "released": "Package · hold released, you were not charged",
+          "from": "From your package",
+          "back": "{meeting, select, lesson {Went back to your package} other {Went back to your package}}",
+          "used": "{meeting, select, lesson {{hours, plural, one {Cancelled less than # hour before the start · the lesson is used} other {Cancelled less than # hours before the start · the lesson is used}}} other {{hours, plural, one {Cancelled less than # hour before the start · the session is used} other {Cancelled less than # hours before the start · the session is used}}}}"
+        },
+        "expert": {
+          "held": "{client, select, student {A package is held on the student’s card · charged if you confirm} other {A package is held on the client’s card · charged if you confirm}}",
+          "back": "{client, select, student {Went back to the student’s package · not paid} other {Went back to the client’s package · not paid}}",
+          "due": "{meeting, select, lesson {From a package · your {share} is sent after the lesson} other {From a package · your {share} is sent after the session}}",
+          "sent": "From a package · your {share} has been sent",
+          "batched": "From a package · your {share} is in a payout to your bank",
+          "late": {
+            "due": "{client, select, student {From a package · cancelled late by the student, your {share} is still sent} other {From a package · cancelled late by the client, your {share} is still sent}}",
+            "sent": "{client, select, student {From a package · cancelled late by the student, your {share} has been sent} other {From a package · cancelled late by the client, your {share} has been sent}}",
+            "batched": "{client, select, student {From a package · cancelled late by the student, your {share} is in a payout to your bank} other {From a package · cancelled late by the client, your {share} is in a payout to your bank}}"
+          },
+          "pending": "{meeting, select, lesson {From a package · once you confirm, your {share} is sent after the lesson} other {From a package · once you confirm, your {share} is sent after the session}}"
+        }
       }
     },
     "direct": {
@@ -84,13 +108,16 @@
       "confirmed": {
         "title": "Booking confirmed",
         "charged": "{client, select, student {The student’s card has been charged. The call link is on the booking.} other {The client’s card has been charged. The call link is on the booking.}}",
-        "free": "The call link is on the booking."
+        "free": "The call link is on the booking.",
+        "package": "{client, select, student {It is from the student’s package; nothing more is charged. The call link is on the booking.} other {It is from the client’s package; nothing more is charged. The call link is on the booking.}}"
       },
       "declined": {
         "title": "Request declined",
         "holdReleased": "{client, select, student {The hold on the student’s card is released.} other {The hold on the client’s card is released.}}",
-        "seen": "{client, select, student {The student will see it as declined.} other {The client will see it as declined.}}"
-      }
+        "seen": "{client, select, student {The student will see it as declined.} other {The client will see it as declined.}}",
+        "package": "{meeting, select, lesson {{client, select, student {The lesson goes back to the student’s package.} other {The lesson goes back to the client’s package.}}} other {{client, select, student {The session goes back to the student’s package.} other {The session goes back to the client’s package.}}}}"
+      },
+      "approveChargePackage": "Approve and charge the package"
     },
     "cancel": {
       "request": "Cancel request",
@@ -105,7 +132,10 @@
         "holdReleased": "The hold on your card is released and you are not charged.",
         "refundByExpert": "{meeting, select, lesson {The student is refunded in full, service fee included, and you are not paid for this lesson.} other {The client is refunded in full, service fee included, and you are not paid for this session.}}",
         "refund": "{amount} goes back to your card. The {fee} service fee is not refunded.",
-        "noRefund": "{hours, plural, one {It starts in less than # hour, so the {price} is not refunded.} other {It starts in less than # hours, so the {price} is not refunded.}}"
+        "noRefund": "{hours, plural, one {It starts in less than # hour, so the {price} is not refunded.} other {It starts in less than # hours, so the {price} is not refunded.}}",
+        "packageByExpert": "{meeting, select, lesson {{client, select, student {The lesson goes back to the student’s package, and you are not paid for it.} other {The lesson goes back to the client’s package, and you are not paid for it.}}} other {{client, select, student {The session goes back to the student’s package, and you are not paid for it.} other {The session goes back to the client’s package, and you are not paid for it.}}}}",
+        "packageBack": "{meeting, select, lesson {The lesson goes back to your package, to book at another time.} other {The session goes back to your package, to book at another time.}}",
+        "packageUsed": "{meeting, select, lesson {{hours, plural, one {It starts in less than # hour, so the lesson is used and does not go back to your package.} other {It starts in less than # hours, so the lesson is used and does not go back to your package.}}} other {{hours, plural, one {It starts in less than # hour, so the session is used and does not go back to your package.} other {It starts in less than # hours, so the session is used and does not go back to your package.}}}}"
       },
       "doneByExpert": "{meeting, select, lesson {Lesson cancelled} other {Session cancelled}}",
       "doneByClient": "Booking cancelled"
@@ -143,7 +173,8 @@
       "heldOn": "Held on {place}",
       "heldInRoom": "Held in the {brand} room"
     },
-    "rated": "{meeting, select, lesson {The student rated this lesson {rating} out of 5} other {The client rated this session {rating} out of 5}}"
+    "rated": "{meeting, select, lesson {The student rated this lesson {rating} out of 5} other {The client rated this session {rating} out of 5}}",
+    "package": "Package"
   },
   "review": {
     "rated": "{meeting, select, lesson {You rated this lesson {rating} out of 5} other {You rated this session {rating} out of 5}}",
@@ -311,6 +342,7 @@
       "title": "Upcoming",
       "none": "Nothing coming up."
     },
-    "earlier": "Earlier"
+    "earlier": "Earlier",
+    "packages": "Your packages"
   }
 }

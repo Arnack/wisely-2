@@ -104,5 +104,66 @@
     "open": "เปิด {place}",
     "call": "เข้าร่วมการโทร",
     "opensBefore": "{minutes, plural, other {การโทรจะเปิดก่อนเวลาเริ่ม # นาที}}"
+  },
+  "package": {
+    "label": "แพ็กเกจ",
+    "lessonOf": "{meeting, select, lesson {บทเรียนที่ {number} จาก {lessons}} other {เซสชันที่ {number} จาก {lessons}}}",
+    "partOf": "{meeting, select, lesson {จากแพ็กเกจ {lessons} บทเรียน} other {จากแพ็กเกจ {lessons} เซสชัน}}",
+    "paid": "ค่าแพ็กเกจ {price} บวกค่าธรรมเนียมบริการ {fee} ชำระด้วยบัตรแล้ว",
+    "held": "กันวงเงิน {price} ในบัตรของคุณ จะเรียกเก็บเมื่อครั้งแรกนี้ได้รับการยืนยัน",
+    "released": "เคยกันวงเงิน {price} สำหรับแพ็กเกจ ยกเลิกการกันวงเงินแล้ว ไม่มีการเรียกเก็บเงิน",
+    "open": "{meeting, select, lesson {แพ็กเกจของคุณ · {left, plural, =0 {ไม่เหลือบทเรียนแล้ว} other {เหลือ # บทเรียน}}} other {แพ็กเกจของคุณ · {left, plural, =0 {ไม่เหลือเซสชันแล้ว} other {เหลือ # เซสชัน}}}}",
+    "wentBack": "{meeting, select, lesson {บทเรียนคืนเข้าแพ็กเกจของคุณแล้ว} other {เซสชันคืนเข้าแพ็กเกจของคุณแล้ว}}",
+    "used": "{meeting, select, lesson {{hours, plural, other {ยกเลิกก่อนเริ่มไม่ถึง # ชั่วโมง จึงถือว่าใช้บทเรียนนี้แล้ว}}} other {{hours, plural, other {ยกเลิกก่อนเริ่มไม่ถึง # ชั่วโมง จึงถือว่าใช้เซสชันนี้แล้ว}}}}",
+    "cancelBack": "{meeting, select, lesson {บทเรียนจะคืนเข้าแพ็กเกจของคุณ เพื่อจองเวลาอื่นได้} other {เซสชันจะคืนเข้าแพ็กเกจของคุณ เพื่อจองเวลาอื่นได้}}",
+    "cancelUsed": "{meeting, select, lesson {{hours, plural, other {จะเริ่มในอีกไม่ถึง # ชั่วโมง จึงถือว่าใช้บทเรียนนี้แล้ว และไม่คืนเข้าแพ็กเกจของคุณ}}} other {{hours, plural, other {จะเริ่มในอีกไม่ถึง # ชั่วโมง จึงถือว่าใช้เซสชันนี้แล้ว และไม่คืนเข้าแพ็กเกจของคุณ}}}}"
+  },
+  "pack": {
+    "metaTitle": "แพ็กเกจของคุณ",
+    "kicker": "{meeting, select, lesson {แพ็กเกจบทเรียน} other {แพ็กเกจเซสชัน}}",
+    "titleWith": "{title} กับ {name}",
+    "size": "{meeting, select, lesson {{lessons} บทเรียน ครั้งละ {minutes} นาที} other {{lessons} เซสชัน ครั้งละ {minutes} นาที}}",
+    "sizeOff": "{meeting, select, lesson {{lessons} บทเรียน ครั้งละ {minutes} นาที ลด {off}%} other {{lessons} เซสชัน ครั้งละ {minutes} นาที ลด {off}%}}",
+    "left": "{meeting, select, lesson {{left, plural, other {บทเรียนที่เหลือ}}} other {{left, plural, other {เซสชันที่เหลือ}}}}",
+    "state": {
+      "awaiting": "{meeting, select, lesson {แพ็กเกจจะเริ่มเมื่อบทเรียนแรกของคุณได้รับการยืนยัน} other {แพ็กเกจจะเริ่มเมื่อเซสชันแรกของคุณได้รับการยืนยัน}}",
+      "frozen": "ระงับไว้ชั่วคราวระหว่างรอแก้ไขปัญหาเรื่องการชำระเงิน",
+      "refunding": "กำลังดำเนินการคืนเงิน",
+      "ranOut": "แพ็กเกจนี้หมดอายุแล้ว",
+      "bookBy": "{meeting, select, lesson {{used, plural, =0 {จองได้ภายใน <date></date>} other {ใช้ไปแล้ว # ครั้ง · จองที่เหลือได้ภายใน <date></date>}}} other {{used, plural, =0 {จองได้ภายใน <date></date>} other {ใช้ไปแล้ว # ครั้ง · จองที่เหลือได้ภายใน <date></date>}}}}",
+      "until": "{used, plural, =0 {ยังไม่ได้ใช้ · ใช้ได้ถึง <date></date>} other {ใช้ไปแล้ว # ครั้ง · ใช้ได้ถึง <date></date>}}"
+    },
+    "refunded": "{meeting, select, lesson {{lessons, plural, other {คืนเงินแล้ว # บทเรียน}} ({amount})} other {{lessons, plural, other {คืนเงินแล้ว # เซสชัน}} ({amount})}}",
+    "openPage": "{meeting, select, lesson {จองบทเรียน} other {จองเซสชัน}}",
+    "bookNext": "{meeting, select, lesson {จองบทเรียนถัดไป} other {จองเซสชันถัดไป}}",
+    "closed": "ตอนนี้ {name} ยังไม่เปิดรับการจอง ลองใหม่ภายหลัง หรือขอคืนเงินส่วนที่เหลือ",
+    "changed": "{meeting, select, lesson {บทเรียนนี้ไม่ได้เปิดให้จองแบบเดิมแล้ว คุณขอคืนเงินส่วนที่เหลือได้} other {เซสชันนี้ไม่ได้เปิดให้จองแบบเดิมแล้ว คุณขอคืนเงินส่วนที่เหลือได้}}",
+    "lessonsTitle": "{meeting, select, lesson {บทเรียนของคุณ} other {เซสชันของคุณ}}",
+    "lesson": {
+      "booked": "จองแล้ว",
+      "waiting": "กำลังรอ {name} ยืนยัน",
+      "lapsed": "ไม่ได้รับการยืนยันทันเวลา · ไม่นับ",
+      "tookPlace": "จบแล้ว",
+      "used": "ยกเลิกช้า · ถือว่าใช้แล้ว",
+      "back": "ยกเลิกทันเวลา · ไม่นับ",
+      "open": "เปิด",
+      "declined": "ถูกปฏิเสธ · ไม่นับ"
+    },
+    "keepLink": "{meeting, select, lesson {เก็บลิงก์ของหน้านี้ไว้ เพราะใช้จองบทเรียนที่เหลือของคุณ ใครที่มีลิงก์นี้ก็จองได้} other {เก็บลิงก์ของหน้านี้ไว้ เพราะใช้จองเซสชันที่เหลือของคุณ ใครที่มีลิงก์นี้ก็จองได้}}",
+    "copyLink": "คัดลอกลิงก์",
+    "refund": {
+      "button": "{meeting, select, lesson {คืนเงินบทเรียนที่ยังไม่ใช้} other {คืนเงินเซสชันที่ยังไม่ใช้}}",
+      "title": "{meeting, select, lesson {{left, plural, other {คืนเงิน # บทเรียนที่ยังไม่ใช้ใช่ไหม}}} other {{left, plural, other {คืนเงิน # เซสชันที่ยังไม่ใช้ใช่ไหม}}}}",
+      "text": "{meeting, select, lesson {{amount} จะคืนเข้าบัตรของคุณ ส่วนค่าธรรมเนียมบริการ {fee} จะไม่คืน บทเรียนที่จองไว้แล้วไม่รวมอยู่ในนี้ หากต้องการคืนเงินด้วย ให้ยกเลิกก่อน} other {{amount} จะคืนเข้าบัตรของคุณ ส่วนค่าธรรมเนียมบริการ {fee} จะไม่คืน เซสชันที่จองไว้แล้วไม่รวมอยู่ในนี้ หากต้องการคืนเงินด้วย ให้ยกเลิกก่อน}}",
+      "textExpert": "{meeting, select, lesson {{client, select, student {{amount} จะคืนเข้าบัตรของนักเรียน บทเรียนที่จองไว้แล้วไม่รวมอยู่ในนี้} other {{amount} จะคืนเข้าบัตรของลูกค้า บทเรียนที่จองไว้แล้วไม่รวมอยู่ในนี้}}} other {{client, select, student {{amount} จะคืนเข้าบัตรของนักเรียน เซสชันที่จองไว้แล้วไม่รวมอยู่ในนี้} other {{amount} จะคืนเข้าบัตรของลูกค้า เซสชันที่จองไว้แล้วไม่รวมอยู่ในนี้}}}}",
+      "keep": "เก็บไว้",
+      "confirm": "คืนเงิน {amount}",
+      "doneTitle": "กำลังคืนเงิน",
+      "doneText": "{amount} จะคืนเข้าบัตรของคุณ อาจใช้เวลา 5 ถึง 10 วันกว่าจะเห็นยอดในบัตร",
+      "doneTextExpert": "{client, select, student {{amount} จะคืนเข้าบัตรของนักเรียน} other {{amount} จะคืนเข้าบัตรของลูกค้า}}",
+      "failedTitle": "คืนเงินไม่สำเร็จ",
+      "failedText": "ยังไม่มีอะไรเปลี่ยนแปลง ลองอีกครั้งในอีกสักครู่",
+      "connection": "ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    }
   }
 }

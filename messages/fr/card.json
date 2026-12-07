@@ -42,6 +42,30 @@
         },
         "released": "{price} · blocage levé, rien n’a été débité",
         "refunded": "{client, select, student {Remboursé à l’élève : {amount}} other {Remboursé au client : {amount}}}"
+      },
+      "package": {
+        "name": "Le forfait",
+        "awaiting": "Forfait · paiement non terminé",
+        "client": {
+          "held": "Blocage du forfait sur votre carte · débit seulement en cas de confirmation",
+          "released": "Forfait · blocage levé, rien n’a été débité",
+          "from": "Sur votre forfait",
+          "back": "{meeting, select, lesson {Revenu dans votre forfait} other {Revenue dans votre forfait}}",
+          "used": "{meeting, select, lesson {{hours, plural, one {Annulation moins de # heure avant le début · le cours est décompté} other {Annulation moins de # heures avant le début · le cours est décompté}}} other {{hours, plural, one {Annulation moins de # heure avant le début · la séance est décomptée} other {Annulation moins de # heures avant le début · la séance est décomptée}}}}"
+        },
+        "expert": {
+          "held": "{client, select, student {Blocage d’un forfait sur la carte de l’élève · débit si vous confirmez} other {Blocage d’un forfait sur la carte du client · débit si vous confirmez}}",
+          "back": "{client, select, student {Retour dans le forfait de l’élève · rien ne vous est versé} other {Retour dans le forfait du client · rien ne vous est versé}}",
+          "pending": "{meeting, select, lesson {Sur un forfait · une fois confirmé, votre part de {share} est envoyée après le cours} other {Sur un forfait · une fois confirmée, votre part de {share} est envoyée après la séance}}",
+          "due": "{meeting, select, lesson {Sur un forfait · votre part de {share} est envoyée après le cours} other {Sur un forfait · votre part de {share} est envoyée après la séance}}",
+          "sent": "Sur un forfait · votre part de {share} a été envoyée",
+          "batched": "Sur un forfait · votre part de {share} est dans un versement vers votre banque",
+          "late": {
+            "due": "{client, select, student {Sur un forfait · annulation tardive par l’élève, votre part de {share} vous est versée quand même} other {Sur un forfait · annulation tardive par le client, votre part de {share} vous est versée quand même}}",
+            "sent": "{client, select, student {Sur un forfait · annulation tardive par l’élève, votre part de {share} a été envoyée} other {Sur un forfait · annulation tardive par le client, votre part de {share} a été envoyée}}",
+            "batched": "{client, select, student {Sur un forfait · annulation tardive par l’élève, votre part de {share} est dans un versement vers votre banque} other {Sur un forfait · annulation tardive par le client, votre part de {share} est dans un versement vers votre banque}}"
+          }
+        }
       }
     },
     "direct": {
@@ -84,13 +108,16 @@
       "confirmed": {
         "title": "Réservation confirmée",
         "charged": "{client, select, student {La carte de l’élève a été débitée. Le lien d’appel figure sur la réservation.} other {La carte du client a été débitée. Le lien d’appel figure sur la réservation.}}",
-        "free": "Le lien d’appel figure sur la réservation."
+        "free": "Le lien d’appel figure sur la réservation.",
+        "package": "{client, select, student {C’est décompté du forfait de l’élève : rien de plus n’est débité. Le lien d’appel figure sur la réservation.} other {C’est décompté du forfait du client : rien de plus n’est débité. Le lien d’appel figure sur la réservation.}}"
       },
       "declined": {
         "title": "Demande refusée",
         "holdReleased": "{client, select, student {Le blocage sur la carte de l’élève est levé.} other {Le blocage sur la carte du client est levé.}}",
-        "seen": "{client, select, student {L’élève la verra comme refusée.} other {Le client la verra comme refusée.}}"
-      }
+        "seen": "{client, select, student {L’élève la verra comme refusée.} other {Le client la verra comme refusée.}}",
+        "package": "{meeting, select, lesson {{client, select, student {Le cours revient dans le forfait de l’élève.} other {Le cours revient dans le forfait du client.}}} other {{client, select, student {La séance revient dans le forfait de l’élève.} other {La séance revient dans le forfait du client.}}}}"
+      },
+      "approveChargePackage": "Confirmer et débiter le forfait"
     },
     "cancel": {
       "request": "Annuler la demande",
@@ -105,7 +132,10 @@
         "holdReleased": "Le blocage sur votre carte est levé et rien n’est débité.",
         "refundByExpert": "{meeting, select, lesson {L’élève récupère la totalité, frais de service compris, et ce cours ne vous est pas payé.} other {Le client récupère la totalité, frais de service compris, et cette séance ne vous est pas payée.}}",
         "refund": "Vous récupérez {amount} sur votre carte. Les {fee} de frais de service ne sont pas remboursés.",
-        "noRefund": "{hours, plural, one {Le début est dans moins de # heure : le paiement de {price} n’est pas remboursé.} other {Le début est dans moins de # heures : le paiement de {price} n’est pas remboursé.}}"
+        "noRefund": "{hours, plural, one {Le début est dans moins de # heure : le paiement de {price} n’est pas remboursé.} other {Le début est dans moins de # heures : le paiement de {price} n’est pas remboursé.}}",
+        "packageByExpert": "{meeting, select, lesson {{client, select, student {Le cours revient dans le forfait de l’élève, et il ne vous est pas payé.} other {Le cours revient dans le forfait du client, et il ne vous est pas payé.}}} other {{client, select, student {La séance revient dans le forfait de l’élève, et elle ne vous est pas payée.} other {La séance revient dans le forfait du client, et elle ne vous est pas payée.}}}}",
+        "packageBack": "{meeting, select, lesson {Le cours revient dans votre forfait, à réserver à un autre moment.} other {La séance revient dans votre forfait, à réserver à un autre moment.}}",
+        "packageUsed": "{meeting, select, lesson {{hours, plural, one {Le début est dans moins de # heure : le cours est décompté et ne revient pas dans votre forfait.} other {Le début est dans moins de # heures : le cours est décompté et ne revient pas dans votre forfait.}}} other {{hours, plural, one {Le début est dans moins de # heure : la séance est décomptée et ne revient pas dans votre forfait.} other {Le début est dans moins de # heures : la séance est décomptée et ne revient pas dans votre forfait.}}}}"
       },
       "doneByExpert": "{meeting, select, lesson {Cours annulé} other {Séance annulée}}",
       "doneByClient": "Réservation annulée"
@@ -143,7 +173,8 @@
       "heldOn": "A lieu sur {place}",
       "heldInRoom": "A lieu dans la salle {brand}"
     },
-    "rated": "{meeting, select, lesson {L’élève a noté ce cours {rating} sur 5} other {Le client a noté cette séance {rating} sur 5}}"
+    "rated": "{meeting, select, lesson {L’élève a noté ce cours {rating} sur 5} other {Le client a noté cette séance {rating} sur 5}}",
+    "package": "Forfait"
   },
   "review": {
     "rated": "{meeting, select, lesson {Vous avez noté ce cours {rating} sur 5} other {Vous avez noté cette séance {rating} sur 5}}",
@@ -311,6 +342,7 @@
       "title": "À venir",
       "none": "Rien à venir."
     },
-    "earlier": "Précédemment"
+    "earlier": "Précédemment",
+    "packages": "Vos forfaits"
   }
 }

@@ -69,6 +69,8 @@ interface AppointmentCardProps {
     expert_cents?: number | null
     /** none | due | batched (on its way to the expert's bank) | paid */
     payout_status?: string | null
+    /** The package this lesson is one of, if it is. Its price is then one lesson's share of the package. */
+    package_id?: string | null
     /** Set when the lesson is held elsewhere (Zoom, Meet...) and not in the room on this site. */
     external_call_url?: string | null
     /** What went back to the client when a paid booking was refunded, in cents. */
@@ -110,6 +112,38 @@ interface AppointmentCardProps {
   homework?: { total: number; done: number } | null
   /** Called after the booking changed, with its new status. */
   onChanged?: (appointmentId: string, status: string) => void
+}
+
+/**
+ * Where the money stands for a lesson of a package, which carries no payment of
+ * its own once the package is charged: it is used, or goes back to the package.
+ */
+function packageMoneyLine(
+  t: CardT,
+  share: string,
+  payment: string,
+  payout: string,
+  status: string,
+  isExpert: boolean,
+  { meeting, client }: ReturnType<typeof fieldArgs>,
+): string {
+  if (payment === "awaiting") return t("money.package.awaiting")
+  if (payment === "authorized") return isExpert ? t("money.package.expert.held", { client }) : t("money.package.client.held")
+  if (payment === "released") return isExpert ? t("money.forExpert.released", { price: t("money.package.name") }) : t("money.package.client.released")
+  if (payment !== "captured") return ""
+  // Declined, or cancelled in time: back to the package, and nothing is owed for it.
+  const back = (status === "cancelled" || status === "declined") && payout === "none"
+  if (!isExpert) {
+    if (back) return t("money.package.client.back", { meeting })
+    if (status === "cancelled") return t("money.package.client.used", { meeting, hours: FREE_CANCEL_HOURS })
+    return t("money.package.client.from")
+  }
+  if (back) return t("money.package.expert.back", { client })
+  // Booked from the package, waiting for the expert's answer: nothing is owed for it yet.
+  if (status === "pending") return t("money.package.expert.pending", { meeting, share: share || "—" })
+  const sent = payout === "paid" ? "sent" : payout === "batched" ? "batched" : "due"
+  if (status === "cancelled") return t(`money.package.expert.late.${sent}`, { client, share: share || "—" })
+  return t(`money.package.expert.${sent}`, { meeting, share: share || "—" })
 }
 
 /** "in 2 h 15 min", for sessions starting within a day. Empty otherwise. */
@@ -251,7 +285,12 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
   // The client sees what their card is charged; the expert sees the price their share comes from.
   const price = formatCents((appointment.price_cents ?? 0) + (isExpert ? 0 : (appointment.service_fee_cents ?? 0)))
   const share = isExpert && appointment.expert_cents != null ? formatCents(appointment.expert_cents) : ""
-  const money = paid
+  const ofPackage = Boolean(appointment.package_id)
+  // A lesson of a package that has been paid for: no money moves for it.
+  const fromPackage = ofPackage && payment === "captured"
+  const money = ofPackage
+    ? packageMoneyLine(t, share, payment, appointment.payout_status ?? "none", appointment.status, isExpert, args)
+    : paid
     ? moneyLine(
         t,
         price,
@@ -282,7 +321,13 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
 
   // What cancelling does to the money, said before they confirm.
   let cancelNote = t("cancel.note.timeOpens")
-  if (paid && payment === "awaiting") {
+  if (fromPackage) {
+    cancelNote = isExpert
+      ? t("cancel.note.packageByExpert", { meeting, client: args.client })
+      : appointment.status === "pending" || (mounted && start.getTime() - now >= FREE_CANCEL_HOURS * 60 * 60_000)
+        ? t("cancel.note.packageBack", { meeting })
+        : t("cancel.note.packageUsed", { meeting, hours: FREE_CANCEL_HOURS })
+  } else if (paid && payment === "awaiting") {
     cancelNote = t("cancel.note.nothingHeld")
   } else if (paid && payment === "authorized") {
     cancelNote = t("cancel.note.holdReleased")
@@ -319,16 +364,20 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
       if (action === "approve") {
         toast({
           title: t("answer.confirmed.title"),
-          description: paid
-            ? t("answer.confirmed.charged", { client: args.client })
-            : t("answer.confirmed.free"),
+          description: fromPackage
+            ? t("answer.confirmed.package", { client: args.client })
+            : paid
+              ? t("answer.confirmed.charged", { client: args.client })
+              : t("answer.confirmed.free"),
         })
       } else if (action === "decline") {
         toast({
           title: t("answer.declined.title"),
-          description: paid
-            ? t("answer.declined.holdReleased", { client: args.client })
-            : t("answer.declined.seen", { client: args.client }),
+          description: fromPackage
+            ? t("answer.declined.package", { client: args.client, meeting })
+            : paid
+              ? t("answer.declined.holdReleased", { client: args.client })
+              : t("answer.declined.seen", { client: args.client }),
         })
       } else {
         toast({ title: isExpert ? t("cancel.doneByExpert", { meeting }) : t("cancel.doneByClient"), description: cancelNote })
@@ -505,7 +554,7 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
               <AvatarFallback>{initials(person.full_name)}</AvatarFallback>
             </Avatar>
             <div className="min-w-0 text-sm">
-              <p className="flex items-center gap-2 font-medium">
+              <div className="flex items-center gap-2 font-medium">
                 {isExpert && client ? (
                   <Link href={`/expert/clients/${client.id}`} className="truncate underline-offset-4 hover:underline">
                     {person.full_name}
@@ -518,7 +567,8 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
                   <span className="truncate">{person.full_name}</span>
                 )}
                 {appointment.is_trial && <Badge variant="secondary">{t("trial", { meeting })}</Badge>}
-              </p>
+                {ofPackage && <Badge variant="secondary">{t("package")}</Badge>}
+              </div>
               {!isExpert && appointment.expert_profiles && (
                 <p className="truncate text-[0.8125rem] leading-5 text-muted-foreground">{appointment.expert_profiles.title}</p>
               )}
@@ -707,7 +757,13 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
                 ) : (
                   <Check aria-hidden />
                 )}
-                {paid ? t("answer.approveCharge", { price }) : t("answer.approve")}
+                {fromPackage
+                  ? t("answer.approve")
+                  : ofPackage && paid
+                    ? t("answer.approveChargePackage")
+                    : paid
+                      ? t("answer.approveCharge", { price })
+                      : t("answer.approve")}
               </Button>
             )}
             <Button variant="outline" onClick={() => act("decline")} disabled={pendingAction !== null}>

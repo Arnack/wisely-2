@@ -63,6 +63,21 @@ export interface GuestBookingData {
    * mine, other, or expert (the expert is looking at their own client's link).
    */
   account: "none" | "can-claim" | "mine" | "other" | "expert"
+  /** The package this lesson is one of, if it is. */
+  package: {
+    /** The secret part of the package's link; null for anyone it is not shown to. */
+    token: string | null
+    /** awaiting: the first lesson's card is only held; active: charged; released: never charged (the hold was dropped). */
+    state: "awaiting" | "active" | "released"
+    lessons: number
+    /** Which of its lessons this is; 0 when it does not use one. */
+    number: number
+    left: number
+    priceCents: number
+    serviceFeeCents: number
+    /** A cancelled lesson: used (cancelled late), or back in the package. Null when not known. */
+    counted: boolean | null
+  } | null
 }
 
 type Tone = "good" | "wait" | "off"
@@ -113,6 +128,9 @@ export function GuestBooking({
   const unpaid = booking.status === "pending" && booking.paymentStatus === "awaiting"
   const live = (booking.status === "pending" || booking.status === "approved") && !over
   const canCancel = live && booking.account !== "other" && booking.account !== "expert"
+  const pack = booking.package
+  // A lesson of a package that has been paid for: no money moves for it, it goes back to the package or is used.
+  const fromPackage = pack !== null && booking.paymentStatus === "captured"
 
   // ---- where things stand, in one line ----
   let tone: Tone = "wait"
@@ -147,7 +165,11 @@ export function GuestBooking({
   } else if (booking.status === "declined") {
     tone = "off"
     heading = t("status.declined", { name: firstCapital })
-    line = booking.paymentStatus === "released" ? t("status.holdDropped") : t("status.nothingCharged")
+    line = fromPackage
+      ? t("package.wentBack", { meeting })
+      : booking.paymentStatus === "released"
+        ? t("status.holdDropped")
+        : t("status.nothingCharged")
   } else {
     tone = "off"
     heading =
@@ -156,8 +178,13 @@ export function GuestBooking({
         : booking.cancelledBy === "system"
           ? t("status.ranOut")
           : t("status.cancelled")
-    line =
-      booking.paymentStatus === "refunded" && booking.refundedCents
+    line = fromPackage
+      ? pack.counted === false
+        ? t("package.wentBack", { meeting })
+        : pack.counted === true
+          ? t("package.used", { meeting, hours: FREE_CANCEL_HOURS })
+          : ""
+      : booking.paymentStatus === "refunded" && booking.refundedCents
         ? t("status.refundOnWay", { amount: formatCents(booking.refundedCents) })
         : booking.paymentStatus === "released"
           ? t("status.nothingCharged")
@@ -170,8 +197,11 @@ export function GuestBooking({
 
   // ---- what cancelling does to the money, said before it is done ----
   const hoursLeft = (new Date(booking.scheduledAt).getTime() - Date.now()) / 3_600_000
-  const cancelEffect =
-    booking.paymentStatus === "captured"
+  const cancelEffect = fromPackage
+    ? booking.status === "pending" || hoursLeft >= FREE_CANCEL_HOURS
+      ? t("package.cancelBack", { meeting })
+      : t("package.cancelUsed", { meeting, hours: FREE_CANCEL_HOURS })
+    : booking.paymentStatus === "captured"
       ? hoursLeft >= FREE_CANCEL_HOURS
         ? t("cancel.refund", { amount: formatCents(booking.priceCents), fee: formatCents(booking.serviceFeeCents) })
         : t("cancel.noRefund", { hours: FREE_CANCEL_HOURS })
@@ -295,8 +325,31 @@ export function GuestBooking({
               {tutor}
             </Link>
           </Row>
-          <Row label={t("details.price")}>
-            {booking.priceCents > 0 ? (
+          <Row label={pack ? t("package.label") : t("details.price")}>
+            {pack ? (
+              <>
+                <p className="font-medium">
+                  {pack.number > 0
+                    ? t("package.lessonOf", { meeting, number: pack.number, lessons: pack.lessons })
+                    : t("package.partOf", { meeting, lessons: pack.lessons })}
+                </p>
+                <p className="text-muted-foreground">
+                  {pack.state === "active"
+                    ? t("package.paid", { price: formatCents(pack.priceCents), fee: formatCents(pack.serviceFeeCents) })
+                    : pack.state === "released"
+                      ? t("package.released", { price: formatCents(pack.priceCents + pack.serviceFeeCents) })
+                      : t("package.held", { price: formatCents(pack.priceCents + pack.serviceFeeCents) })}
+                </p>
+                {pack.token && pack.state === "active" && (
+                  <Link
+                    href={`/p/${pack.token}`}
+                    className="mt-1 inline-block font-medium text-brand underline-offset-4 hover:underline"
+                  >
+                    {t("package.open", { meeting, left: pack.left })}
+                  </Link>
+                )}
+              </>
+            ) : booking.priceCents > 0 ? (
               <>
                 <p className="type-figure">{formatCents(booking.priceCents + booking.serviceFeeCents)}</p>
                 <p className="text-muted-foreground">

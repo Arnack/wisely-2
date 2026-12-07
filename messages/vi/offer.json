@@ -14,7 +14,8 @@
       "byCard": "{price}, trả bằng thẻ",
       "paidDirectly": "{price}, trả trực tiếp",
       "change": "Sửa {name}",
-      "offer": "Mở {name} cho đặt lịch"
+      "offer": "Mở {name} cho đặt lịch",
+      "packages": "Gói {sizes} buổi"
     },
     "dialog": {
       "titleNew": "{meeting, select, lesson {Buổi học mới} other {Buổi hẹn mới}}",
@@ -42,6 +43,24 @@
         "label": "{client, select, student {Buổi thử, chỉ dành cho học viên mới} other {Buổi thử, chỉ dành cho khách hàng mới}}",
         "text": "Mỗi người chỉ đặt được một lần: cho lần đặt đầu tiên với bạn.",
         "needsPro": "Thuộc gói Pro. <link>Xem Pro</link>"
+      },
+      "packages": {
+        "legend": "Các gói",
+        "text": "{meeting, select, lesson {{client, select, student {Học viên có thể mua nhiều buổi học cùng lúc khi đặt lịch, với mức giảm giá do bạn chọn. Giờ họ chọn là buổi đầu tiên; các buổi còn lại họ đặt trong vòng 6 tháng. Các buổi học chưa dùng có thể được hoàn tiền bất cứ lúc nào.} other {Khách hàng có thể mua nhiều buổi học cùng lúc khi đặt lịch, với mức giảm giá do bạn chọn. Giờ họ chọn là buổi đầu tiên; các buổi còn lại họ đặt trong vòng 6 tháng. Các buổi học chưa dùng có thể được hoàn tiền bất cứ lúc nào.}}} other {{client, select, student {Học viên có thể mua nhiều buổi hẹn cùng lúc khi đặt lịch, với mức giảm giá do bạn chọn. Giờ họ chọn là buổi đầu tiên; các buổi còn lại họ đặt trong vòng 6 tháng. Các buổi hẹn chưa dùng có thể được hoàn tiền bất cứ lúc nào.} other {Khách hàng có thể mua nhiều buổi hẹn cùng lúc khi đặt lịch, với mức giảm giá do bạn chọn. Giờ họ chọn là buổi đầu tiên; các buổi còn lại họ đặt trong vòng 6 tháng. Các buổi hẹn chưa dùng có thể được hoàn tiền bất cứ lúc nào.}}}}",
+        "lessons": "{meeting, select, lesson {Số buổi học trong gói} other {Số buổi hẹn trong gói}}",
+        "lessonsUnit": "{meeting, select, lesson {buổi học} other {buổi hẹn}}",
+        "off": "Giảm giá, phần trăm",
+        "offUnit": "% giảm",
+        "remove": "Xóa gói này",
+        "add": "Thêm gói",
+        "sum": "{each} mỗi buổi · tổng {total}",
+        "problem": {
+          "lessons": "{meeting, select, lesson {Từ {min} đến {max} buổi học.} other {Từ {min} đến {max} buổi hẹn.}}",
+          "discount": "Một số nguyên từ 0 đến {max}.",
+          "repeated": "Gói với số buổi này đã có rồi.",
+          "tooCheap": "{meeting, select, lesson {Với mức giảm này, mỗi buổi học có giá thấp hơn {min}.} other {Với mức giảm này, mỗi buổi hẹn có giá thấp hơn {min}.}}",
+          "tooDear": "Giá một gói tối đa là {max}."
+        }
       }
     },
     "remove": {

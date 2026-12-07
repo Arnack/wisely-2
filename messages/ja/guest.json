@@ -104,5 +104,66 @@
     "open": "{place}を開く",
     "call": "通話に参加",
     "opensBefore": "{minutes, plural, other {通話には開始#分前から入れます。}}"
+  },
+  "package": {
+    "label": "パッケージ",
+    "lessonOf": "{meeting, select, lesson {全{lessons}回中{number}回目のレッスン} other {全{lessons}回中{number}回目のセッション}}",
+    "partOf": "{meeting, select, lesson {{lessons}回分のレッスンパッケージから} other {{lessons}回分のセッションパッケージから}}",
+    "paid": "パッケージ料金{price} + サービス料{fee}（カードで支払い済み）",
+    "held": "{price}をカードで仮押さえ中、この1回目が承認されると請求されます",
+    "released": "パッケージ分の{price}を仮押さえしていましたが、解除されました。請求はありません",
+    "open": "{meeting, select, lesson {パッケージ · {left, plural, =0 {残りのレッスンはありません} other {残り#回}}} other {パッケージ · {left, plural, =0 {残りのセッションはありません} other {残り#回}}}}",
+    "wentBack": "{meeting, select, lesson {レッスンはパッケージに戻りました。} other {セッションはパッケージに戻りました。}}",
+    "used": "{meeting, select, lesson {{hours, plural, other {開始まで#時間を切ってからのキャンセルのため、レッスンは使用済みとなりました。}}} other {{hours, plural, other {開始まで#時間を切ってからのキャンセルのため、セッションは使用済みとなりました。}}}}",
+    "cancelBack": "{meeting, select, lesson {レッスンはパッケージに戻るので、別の時間に予約できます。} other {セッションはパッケージに戻るので、別の時間に予約できます。}}",
+    "cancelUsed": "{meeting, select, lesson {{hours, plural, other {開始まで#時間を切っているため、レッスンは使用済みとなり、パッケージには戻りません。}}} other {{hours, plural, other {開始まで#時間を切っているため、セッションは使用済みとなり、パッケージには戻りません。}}}}"
+  },
+  "pack": {
+    "metaTitle": "あなたのパッケージ",
+    "kicker": "{meeting, select, lesson {レッスンパッケージ} other {セッションパッケージ}}",
+    "titleWith": "{name}さんとの{title}",
+    "size": "{meeting, select, lesson {{minutes}分のレッスン{lessons}回} other {{minutes}分のセッション{lessons}回}}",
+    "sizeOff": "{meeting, select, lesson {{minutes}分のレッスン{lessons}回、{off}%オフ} other {{minutes}分のセッション{lessons}回、{off}%オフ}}",
+    "left": "{meeting, select, lesson {{left, plural, other {残りのレッスン}}} other {{left, plural, other {残りのセッション}}}}",
+    "state": {
+      "awaiting": "{meeting, select, lesson {1回目のレッスンが承認されると、パッケージが有効になります。} other {1回目のセッションが承認されると、パッケージが有効になります。}}",
+      "frozen": "支払いに関する問い合わせが解決するまで、一時停止しています。",
+      "refunding": "返金手続き中です。",
+      "ranOut": "このパッケージは有効期限が切れました。",
+      "bookBy": "{meeting, select, lesson {{used, plural, =0 {<date></date>までに予約してください。} other {#回使用済み · 残りは<date></date>までに予約してください。}}} other {{used, plural, =0 {<date></date>までに予約してください。} other {#回使用済み · 残りは<date></date>までに予約してください。}}}}",
+      "until": "{used, plural, =0 {未使用 · <date></date>まで有効です。} other {#回使用済み · <date></date>まで有効です。}}"
+    },
+    "refunded": "{meeting, select, lesson {{lessons, plural, other {レッスン#回分を返金済み}}（{amount}）。} other {{lessons, plural, other {セッション#回分を返金済み}}（{amount}）。}}",
+    "openPage": "{meeting, select, lesson {レッスンを予約} other {セッションを予約}}",
+    "bookNext": "{meeting, select, lesson {次のレッスンを予約} other {次のセッションを予約}}",
+    "closed": "{name}さんは現在、予約を受け付けていません。また後で確認するか、残りの分を返金してください。",
+    "changed": "{meeting, select, lesson {このレッスンは、以前と同じ内容では提供されなくなりました。残りの分は返金できます。} other {このセッションは、以前と同じ内容では提供されなくなりました。残りの分は返金できます。}}",
+    "lessonsTitle": "{meeting, select, lesson {あなたのレッスン} other {あなたのセッション}}",
+    "lesson": {
+      "booked": "予約済み",
+      "waiting": "{name}さんの承認待ち",
+      "lapsed": "期限内に承認されず · 未使用",
+      "tookPlace": "実施済み",
+      "used": "期限後にキャンセル · 使用済み",
+      "back": "期限内にキャンセル · 未使用",
+      "open": "開く",
+      "declined": "お断り · 未使用"
+    },
+    "keepLink": "{meeting, select, lesson {このページのリンクを保存しておいてください。残りのレッスンは、このリンクから予約します。リンクを知っている人は誰でも予約できます。} other {このページのリンクを保存しておいてください。残りのセッションは、このリンクから予約します。リンクを知っている人は誰でも予約できます。}}",
+    "copyLink": "リンクをコピー",
+    "refund": {
+      "button": "{meeting, select, lesson {未使用のレッスンを返金} other {未使用のセッションを返金}}",
+      "title": "{meeting, select, lesson {{left, plural, other {未使用のレッスン#回分を返金しますか？}}} other {{left, plural, other {未使用のセッション#回分を返金しますか？}}}}",
+      "text": "{meeting, select, lesson {{amount}がカードに返金されます。サービス料{fee}は返金されません。予約済みのレッスンは含まれません。それらも返金を受けるには、先にキャンセルしてください。} other {{amount}がカードに返金されます。サービス料{fee}は返金されません。予約済みのセッションは含まれません。それらも返金を受けるには、先にキャンセルしてください。}}",
+      "textExpert": "{meeting, select, lesson {{client, select, student {{amount}が生徒のカードに返金されます。予約済みのレッスンは含まれません。} other {{amount}がクライアントのカードに返金されます。予約済みのレッスンは含まれません。}}} other {{client, select, student {{amount}が生徒のカードに返金されます。予約済みのセッションは含まれません。} other {{amount}がクライアントのカードに返金されます。予約済みのセッションは含まれません。}}}}",
+      "keep": "返金しない",
+      "confirm": "{amount}を返金",
+      "doneTitle": "返金を受け付けました",
+      "doneText": "{amount}がカードに返金されます。反映までに5〜10日ほどかかる場合があります。",
+      "doneTextExpert": "{client, select, student {{amount}が生徒のカードに返金されます。} other {{amount}がクライアントのカードに返金されます。}}",
+      "failedTitle": "返金できませんでした",
+      "failedText": "何も変更されていません。少し待ってからもう一度お試しください。",
+      "connection": "インターネット接続を確認して、もう一度お試しください。"
+    }
   }
 }

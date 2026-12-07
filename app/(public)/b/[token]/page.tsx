@@ -7,6 +7,7 @@ import { bookingByToken, bookingServer, confirmHold, sentNotesByToken } from "@/
 import { isBookingToken } from "@/lib/bookings-http"
 import { emailConfigured, rememberClientLocale } from "@/lib/email"
 import { homeworkProgress } from "@/lib/homework-server"
+import { lessonCounted } from "@/lib/packages-server"
 import { calendarWords, googleCalendarUrl } from "@/lib/ics"
 import { publicOrigin } from "@/lib/site"
 import { getStripe } from "@/lib/stripe"
@@ -64,6 +65,20 @@ export default async function BookingLinkPage({ params, searchParams }: Props) {
   }
 
   const confirmed = view.status === "approved"
+  const account: GuestBookingData["account"] =
+    view.user_id === null
+      ? user
+        ? user.id === view.expert.user_id
+          ? "expert"
+          : "can-claim"
+        : "none"
+      : user?.id === view.user_id
+        ? "mine"
+        : "other"
+  // A lesson of a package: its place in it. The package's link books and refunds its lessons, so it is
+  // the client's only: not for the expert looking at their client's booking, nor for another account.
+  const pack = view.package
+  const counted = pack && view.status === "cancelled" ? await lessonCounted(server, view) : null
   // The calendar event is worded in the visitor's language, like the page.
   const [guest, common] = await Promise.all([getTranslations("guest"), getTranslations("common")])
   const bookingUrl = `${publicOrigin()}/b/${token}`
@@ -94,16 +109,21 @@ export default async function BookingLinkPage({ params, searchParams }: Props) {
     clientName: view.client.name,
     payUrl,
     googleUrl: googleCalendarUrl(view, bookingUrl, calendarWords(guest, common, view, bookingUrl)),
-    account:
-      view.user_id === null
-        ? user
-          ? user.id === view.expert.user_id
-            ? "expert"
-            : "can-claim"
-          : "none"
-        : user?.id === view.user_id
-          ? "mine"
-          : "other",
+    account,
+    package: pack
+      ? {
+          // A package that was never charged has no page.
+          token: account === "expert" || account === "other" || pack.status === "released" ? null : pack.token,
+          state: pack.status,
+          lessons: pack.lessons,
+          // A lesson that went back to the package (declined, or cancelled in time) is none of its lessons.
+          number: view.status === "declined" || counted === false || pack.status === "released" ? 0 : pack.number,
+          left: pack.left,
+          priceCents: pack.price_cents,
+          serviceFeeCents: pack.service_fee_cents,
+          counted,
+        }
+      : null,
   }
 
   // The language this page is read in is the one emails about the booking are written in. The expert

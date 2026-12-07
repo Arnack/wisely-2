@@ -42,6 +42,30 @@
         },
         "released": "{price} · retenção liberada, nada foi cobrado",
         "refunded": "{client, select, student {{amount} reembolsado ao aluno} other {{amount} reembolsado ao cliente}}"
+      },
+      "package": {
+        "name": "O pacote",
+        "awaiting": "Pacote · pagamento não concluído",
+        "client": {
+          "held": "Pacote retido no seu cartão · cobrado só se houver confirmação",
+          "released": "Pacote · retenção liberada, nada foi cobrado",
+          "from": "Do seu pacote",
+          "back": "{meeting, select, lesson {Voltou para o seu pacote} other {Voltou para o seu pacote}}",
+          "used": "{meeting, select, lesson {{hours, plural, one {Cancelamento feito menos de # hora antes do início · a aula conta como usada} other {Cancelamento feito menos de # horas antes do início · a aula conta como usada}}} other {{hours, plural, one {Cancelamento feito menos de # hora antes do início · a sessão conta como usada} other {Cancelamento feito menos de # horas antes do início · a sessão conta como usada}}}}"
+        },
+        "expert": {
+          "held": "{client, select, student {Pacote retido no cartão do aluno · cobrado se você confirmar} other {Pacote retido no cartão do cliente · cobrado se você confirmar}}",
+          "back": "{client, select, student {Voltou para o pacote do aluno · você não recebe por ela} other {Voltou para o pacote do cliente · você não recebe por ela}}",
+          "pending": "{meeting, select, lesson {De um pacote · quando você confirmar, sua parte de {share} é enviada depois da aula} other {De um pacote · quando você confirmar, sua parte de {share} é enviada depois da sessão}}",
+          "due": "{meeting, select, lesson {De um pacote · sua parte de {share} é enviada depois da aula} other {De um pacote · sua parte de {share} é enviada depois da sessão}}",
+          "sent": "De um pacote · sua parte de {share} foi enviada",
+          "batched": "De um pacote · sua parte de {share} está em um repasse para o seu banco",
+          "late": {
+            "due": "{client, select, student {De um pacote · o aluno cancelou em cima da hora, sua parte de {share} é enviada mesmo assim} other {De um pacote · o cliente cancelou em cima da hora, sua parte de {share} é enviada mesmo assim}}",
+            "sent": "{client, select, student {De um pacote · o aluno cancelou em cima da hora, sua parte de {share} foi enviada} other {De um pacote · o cliente cancelou em cima da hora, sua parte de {share} foi enviada}}",
+            "batched": "{client, select, student {De um pacote · o aluno cancelou em cima da hora, sua parte de {share} está em um repasse para o seu banco} other {De um pacote · o cliente cancelou em cima da hora, sua parte de {share} está em um repasse para o seu banco}}"
+          }
+        }
       }
     },
     "direct": {
@@ -84,13 +108,16 @@
       "confirmed": {
         "title": "Reserva confirmada",
         "charged": "{client, select, student {O cartão do aluno foi cobrado. O link da chamada está na reserva.} other {O cartão do cliente foi cobrado. O link da chamada está na reserva.}}",
-        "free": "O link da chamada está na reserva."
+        "free": "O link da chamada está na reserva.",
+        "package": "{client, select, student {Faz parte do pacote do aluno; nada mais é cobrado. O link da chamada está na reserva.} other {Faz parte do pacote do cliente; nada mais é cobrado. O link da chamada está na reserva.}}"
       },
       "declined": {
         "title": "Solicitação recusada",
         "holdReleased": "{client, select, student {A retenção no cartão do aluno foi liberada.} other {A retenção no cartão do cliente foi liberada.}}",
-        "seen": "{client, select, student {O aluno vai ver a solicitação como recusada.} other {O cliente vai ver a solicitação como recusada.}}"
-      }
+        "seen": "{client, select, student {O aluno vai ver a solicitação como recusada.} other {O cliente vai ver a solicitação como recusada.}}",
+        "package": "{meeting, select, lesson {{client, select, student {A aula volta para o pacote do aluno.} other {A aula volta para o pacote do cliente.}}} other {{client, select, student {A sessão volta para o pacote do aluno.} other {A sessão volta para o pacote do cliente.}}}}"
+      },
+      "approveChargePackage": "Aprovar e cobrar o pacote"
     },
     "cancel": {
       "request": "Cancelar solicitação",
@@ -105,7 +132,10 @@
         "holdReleased": "A retenção no seu cartão é liberada e nada é cobrado.",
         "refundByExpert": "{meeting, select, lesson {O aluno recebe o reembolso integral, incluindo a taxa de serviço, e você não recebe por esta aula.} other {O cliente recebe o reembolso integral, incluindo a taxa de serviço, e você não recebe por esta sessão.}}",
         "refund": "{amount} volta para o seu cartão. A taxa de serviço de {fee} não é reembolsada.",
-        "noRefund": "{hours, plural, one {Começa em menos de # hora, então o valor de {price} não é reembolsado.} other {Começa em menos de # horas, então o valor de {price} não é reembolsado.}}"
+        "noRefund": "{hours, plural, one {Começa em menos de # hora, então o valor de {price} não é reembolsado.} other {Começa em menos de # horas, então o valor de {price} não é reembolsado.}}",
+        "packageByExpert": "{meeting, select, lesson {{client, select, student {A aula volta para o pacote do aluno, e você não recebe por ela.} other {A aula volta para o pacote do cliente, e você não recebe por ela.}}} other {{client, select, student {A sessão volta para o pacote do aluno, e você não recebe por ela.} other {A sessão volta para o pacote do cliente, e você não recebe por ela.}}}}",
+        "packageBack": "{meeting, select, lesson {A aula volta para o seu pacote, para você reservar em outro horário.} other {A sessão volta para o seu pacote, para você reservar em outro horário.}}",
+        "packageUsed": "{meeting, select, lesson {{hours, plural, one {Começa em menos de # hora, então a aula conta como usada e não volta para o seu pacote.} other {Começa em menos de # horas, então a aula conta como usada e não volta para o seu pacote.}}} other {{hours, plural, one {Começa em menos de # hora, então a sessão conta como usada e não volta para o seu pacote.} other {Começa em menos de # horas, então a sessão conta como usada e não volta para o seu pacote.}}}}"
       },
       "doneByExpert": "{meeting, select, lesson {Aula cancelada} other {Sessão cancelada}}",
       "doneByClient": "Reserva cancelada"
@@ -143,7 +173,8 @@
       "heldOn": "Local da chamada: {place}",
       "heldInRoom": "Local da chamada: sala do {brand}"
     },
-    "rated": "{meeting, select, lesson {O aluno deu nota {rating} de 5 a esta aula} other {O cliente deu nota {rating} de 5 a esta sessão}}"
+    "rated": "{meeting, select, lesson {O aluno deu nota {rating} de 5 a esta aula} other {O cliente deu nota {rating} de 5 a esta sessão}}",
+    "package": "Pacote"
   },
   "review": {
     "rated": "{meeting, select, lesson {Você deu nota {rating} de 5 a esta aula} other {Você deu nota {rating} de 5 a esta sessão}}",
@@ -311,6 +342,7 @@
       "title": "Próximas",
       "none": "Nada pela frente."
     },
-    "earlier": "Anteriores"
+    "earlier": "Anteriores",
+    "packages": "Seus pacotes"
   }
 }
