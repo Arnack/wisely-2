@@ -233,3 +233,42 @@ begin
 exception when insufficient_privilege then null;
 end $$;
 reset role;
+
+-- ---- a lesson paid by card: the expert moves it only to a day or more away ----------------
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+do $$
+declare
+  r jsonb;
+begin
+  r := public.booking_request(
+    'fixture-test-secret-0123456789abcdef0123', (select v from t_ids where k = 'tutor'), (select v from t_ids where k = 'lesson'),
+    ((current_date + 14) + time '09:00') at time zone 'Europe/Berlin', null, 'Ivy Guest', 'ivy@fixture.invalid', '', null
+  );
+  insert into t_ids (k, v, t) values ('ivy', (r ->> 'id')::uuid, r ->> 'token');
+end $$;
+reset role;
+update public.appointments set payment_status = 'captured' where id = (select v from t_ids where k = 'ivy');
+
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+do $$
+declare
+  s text := 'fixture-test-secret-0123456789abcdef0123';
+  ivy uuid := (select v from t_ids where k = 'ivy');
+  tutor_user uuid := '00000000-0000-4000-8000-0000000000e1';
+begin
+  begin
+    perform public.booking_move(s, ivy, null, tutor_user, now() + interval '3 hours');
+    raise exception 'TEST FAILED: a paid lesson moved to within a day';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+  perform public.booking_move(s, ivy, null, tutor_user, ((current_date + 15) + time '15:00') at time zone 'Europe/Berlin');
+end $$;
+reset role;
+
+do $$
+begin
+  assert (select moved_by from public.appointments where id = (select v from t_ids where k = 'ivy')) = 'expert',
+    'a paid lesson moved a day or more away';
+end $$;
