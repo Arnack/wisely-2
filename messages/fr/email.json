@@ -104,6 +104,12 @@
     "packageBack": "{meeting, select, lesson {Le cours est revenu dans votre forfait.} other {La séance est revenue dans votre forfait.}}",
     "packageUsed": "{meeting, select, lesson {L’annulation a eu lieu moins de {hours} heures avant le début : le cours est décompté.} other {L’annulation a eu lieu moins de {hours} heures avant le début : la séance est décomptée.}}"
   },
+  "moved": {
+    "subject": "{meeting, select, lesson {{name} a déplacé votre cours} other {{name} a déplacé votre séance}}",
+    "heading": "{meeting, select, lesson {{name} a déplacé votre cours} other {{name} a déplacé votre séance}}",
+    "line": "Ancien créneau : {date} (fuseau horaire {zone}). Le nouveau figure ci-dessous.",
+    "cancelFree": "{meeting, select, lesson {Si le nouveau créneau ne vous convient pas, vous pouvez annuler le cours depuis sa page, même peu avant le début : vous récupérez l’intégralité de votre paiement, ou le cours revient dans votre forfait.} other {Si le nouveau créneau ne vous convient pas, vous pouvez annuler la séance depuis sa page, même peu avant le début : vous récupérez l’intégralité de votre paiement, ou la séance revient dans votre forfait.}}"
+  },
   "message": {
     "subject": "Nouveau message : {name} vous a écrit",
     "heading": "{name} vous a écrit",

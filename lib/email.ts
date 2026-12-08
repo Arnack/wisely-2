@@ -205,6 +205,8 @@ export type BookingEvent =
   | "approved"
   | "declined"
   | "cancelled"
+  /** Moved to another time. The other person is told: the client when the expert moved it, the expert when the client did. */
+  | "moved"
 
 function whenDate(view: BookingView, locale: string = DEFAULT_LOCALE): { date: string; zone: string } {
   const zone = view.expert.timezone || "UTC"
@@ -332,7 +334,8 @@ export async function bookingEmails(
   ]
   const schedule = { label: "Open your schedule", url: origin }
 
-  const key = (who: string) => `booking-${view.id}-${event}-${who}`
+  // Each move is its own news: the count keeps a second one from being taken for the first.
+  const key = (who: string) => `booking-${view.id}-${event}${event === "moved" && view.moved ? `-${view.moved.count}` : ""}-${who}`
   const messages: Message[] = []
   const toClient = (message: Omit<Message, "to" | "replyTo" | "key" | "openLink">) => {
     if (view.client.email) {
@@ -454,6 +457,29 @@ export async function bookingEmails(
       rows: base,
       button: { label: t("buttons.another"), url: `${origin}/${view.expert.handle}` },
     })
+  } else if (event === "moved" && view.moved) {
+    if (view.moved.by === "expert") {
+      const was = whenDate({ ...view, scheduled_at: view.moved.from }, locale)
+      toClient({
+        subject: t("moved.subject", { meeting, name: Tutor }),
+        heading: t("moved.heading", { meeting, name: TutorFirst }),
+        lines: [t("moved.line", { date: was.date, zone: was.zone }), t("moved.cancelFree", { meeting })],
+        rows: view.status === "approved" ? confirmedRows : [...base, [t("rows.price"), price]],
+        button: open,
+      })
+    } else {
+      const was = whenDate({ ...view, scheduled_at: view.moved.from })
+      toExpert({
+        subject: `${view.client.name} moved their ${words.meeting}`,
+        heading: `${view.client.name} moved their ${words.meeting}`,
+        lines: [
+          `It was ${was.date} (${was.zone} time).`,
+          view.status === "approved" ? "It stays confirmed at the new time." : "It is still a request: confirm or decline it from your schedule.",
+        ],
+        rows: aboutClient,
+        button: schedule,
+      })
+    }
   } else if (event === "cancelled") {
     const refunded = fromPackage
       ? counted === true

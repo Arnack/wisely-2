@@ -104,6 +104,12 @@
     "packageBack": "{meeting, select, lesson {Buổi học đã được cộng lại vào gói của bạn.} other {Buổi hẹn đã được cộng lại vào gói của bạn.}}",
     "packageUsed": "{meeting, select, lesson {Lịch bị hủy khi còn chưa đầy {hours} giờ trước giờ bắt đầu, nên buổi học bị tính là đã dùng.} other {Lịch bị hủy khi còn chưa đầy {hours} giờ trước giờ bắt đầu, nên buổi hẹn bị tính là đã dùng.}}"
   },
+  "moved": {
+    "subject": "{meeting, select, lesson {{name} đã dời buổi học của bạn} other {{name} đã dời buổi hẹn của bạn}}",
+    "heading": "{meeting, select, lesson {{name} đã dời buổi học của bạn} other {{name} đã dời buổi hẹn của bạn}}",
+    "line": "Giờ cũ: {date} (giờ {zone}). Giờ mới ở bên dưới.",
+    "cancelFree": "{meeting, select, lesson {Nếu giờ mới không phù hợp, bạn có thể hủy buổi học từ trang lịch hẹn và được hoàn lại toàn bộ tiền hoặc được cộng lại buổi học vào gói, kể cả khi đã sát giờ bắt đầu.} other {Nếu giờ mới không phù hợp, bạn có thể hủy buổi hẹn từ trang lịch hẹn và được hoàn lại toàn bộ tiền hoặc được cộng lại buổi hẹn vào gói, kể cả khi đã sát giờ bắt đầu.}}"
+  },
   "message": {
     "subject": "Tin nhắn mới từ {name}",
     "heading": "{name} đã gửi tin nhắn cho bạn",

@@ -104,6 +104,8 @@ export interface BookingView {
   user_id: string | null
   room_key: string
   external_call_url: string | null
+  /** When and by whom it was last moved to another time, and how many times it has been. Null if never. */
+  moved: { from: string; at: string; by: "client" | "expert"; count: number } | null
   expert: {
     id: string
     user_id: string

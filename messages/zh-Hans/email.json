@@ -104,6 +104,12 @@
     "packageBack": "{meeting, select, lesson {这节课已回到你的套餐中。} other {这次会面已回到你的套餐中。}}",
     "packageUsed": "{meeting, select, lesson {取消时距离开始已不足 {hours} 小时，因此这节课已算作使用。} other {取消时距离开始已不足 {hours} 小时，因此这次会面已算作使用。}}"
   },
+  "moved": {
+    "subject": "{meeting, select, lesson {{name}更改了你的课程时间} other {{name}更改了你的会面时间}}",
+    "heading": "{meeting, select, lesson {{name}更改了你的课程时间} other {{name}更改了你的会面时间}}",
+    "line": "原时间为 {date}（{zone} 时间）。新时间见下方。",
+    "cancelFree": "{meeting, select, lesson {如果新时间不合适，你可以在预约详情页上取消这节课。即使临近开始，也能全额退款，或让这节课回到你的套餐中。} other {如果新时间不合适，你可以在预约详情页上取消这次会面。即使临近开始，也能全额退款，或让这次会面回到你的套餐中。}}"
+  },
   "message": {
     "subject": "新消息：{name}给你发来了消息",
     "heading": "{name}给你发来了消息",

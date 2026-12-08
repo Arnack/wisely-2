@@ -104,6 +104,12 @@
     "packageBack": "{meeting, select, lesson {La clase volvió a tu paquete.} other {La sesión volvió a tu paquete.}}",
     "packageUsed": "{meeting, select, lesson {Se canceló menos de {hours} horas antes del inicio, así que la clase cuenta como usada.} other {Se canceló menos de {hours} horas antes del inicio, así que la sesión cuenta como usada.}}"
   },
+  "moved": {
+    "subject": "{meeting, select, lesson {{name} reprogramó tu clase} other {{name} reprogramó tu sesión}}",
+    "heading": "{meeting, select, lesson {{name} reprogramó tu clase} other {{name} reprogramó tu sesión}}",
+    "line": "Antes: {date} (hora de {zone}). Abajo tienes el nuevo horario.",
+    "cancelFree": "{meeting, select, lesson {Si el nuevo horario no te conviene, puedes cancelar la clase desde su página aunque falte poco para el inicio: recuperas todo tu pago, o la clase vuelve a tu paquete.} other {Si el nuevo horario no te conviene, puedes cancelar la sesión desde su página aunque falte poco para el inicio: recuperas todo tu pago, o la sesión vuelve a tu paquete.}}"
+  },
   "message": {
     "subject": "Mensaje nuevo: {name} te escribió",
     "heading": "{name} te escribió",

@@ -104,6 +104,12 @@
     "packageBack": "{meeting, select, lesson {Die Unterrichtsstunde ist zurück in deinem Paket.} other {Der Termin ist zurück in deinem Paket.}}",
     "packageUsed": "{meeting, select, lesson {Die Absage kam weniger als {hours} Stunden vor Beginn, daher gilt die Unterrichtsstunde als verbraucht.} other {Die Absage kam weniger als {hours} Stunden vor Beginn, daher gilt der Termin als verbraucht.}}"
   },
+  "moved": {
+    "subject": "{meeting, select, lesson {{name} hat deinen Unterricht verschoben} other {{name} hat deinen Termin verschoben}}",
+    "heading": "{meeting, select, lesson {{name} hat deinen Unterricht verschoben} other {{name} hat deinen Termin verschoben}}",
+    "line": "Vorher: {date} (Zeitzone {zone}). Die neue Zeit steht unten.",
+    "cancelFree": "{meeting, select, lesson {Wenn dir die neue Zeit nicht passt, kannst du den Unterricht über die Seite deiner Buchung absagen, auch kurz vor Beginn: Du bekommst dein Geld vollständig zurück, oder die Unterrichtsstunde geht zurück in dein Paket.} other {Wenn dir die neue Zeit nicht passt, kannst du den Termin über die Seite deiner Buchung absagen, auch kurz vor Beginn: Du bekommst dein Geld vollständig zurück, oder der Termin geht zurück in dein Paket.}}"
+  },
   "message": {
     "subject": "Neue Nachricht: {name} hat dir geschrieben",
     "heading": "{name} hat dir geschrieben",

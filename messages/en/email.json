@@ -104,6 +104,12 @@
     "packageBack": "{meeting, select, lesson {The lesson went back to your package.} other {The session went back to your package.}}",
     "packageUsed": "{meeting, select, lesson {It was cancelled less than {hours} hours before the start, so the lesson is used.} other {It was cancelled less than {hours} hours before the start, so the session is used.}}"
   },
+  "moved": {
+    "subject": "{meeting, select, lesson {{name} moved your lesson} other {{name} moved your session}}",
+    "heading": "{meeting, select, lesson {{name} moved your lesson} other {{name} moved your session}}",
+    "line": "It was {date} ({zone} time). The new time is below.",
+    "cancelFree": "{meeting, select, lesson {If the new time does not suit you, you can cancel the lesson from its page and get your money or your package lesson back in full, even close to the start.} other {If the new time does not suit you, you can cancel the session from its page and get your money or your package session back in full, even close to the start.}}"
+  },
   "message": {
     "subject": "New message: {name} wrote to you",
     "heading": "{name} wrote to you",

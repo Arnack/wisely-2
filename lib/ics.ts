@@ -63,6 +63,8 @@ export function bookingIcs(view: BookingView, url: string, words: CalendarWords)
     "BEGIN:VEVENT",
     `UID:${view.id}@${new URL(BRAND.url).hostname.replace(/^www\./, "")}`,
     `DTSTAMP:${stamp(new Date())}`,
+    // Each move is a newer version of the same event, so a calendar updates it in place.
+    `SEQUENCE:${view.moved?.count ?? 0}`,
     `DTSTART:${stamp(view.scheduled_at)}`,
     `DTEND:${stamp(view.ends_at)}`,
     `SUMMARY:${escapeText(words.summary)}`,

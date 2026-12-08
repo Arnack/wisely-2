@@ -477,6 +477,32 @@ export async function actAsGuest(
   return plan.id
 }
 
+export interface BookingMoved {
+  id: string
+  token: string | null
+  role: "client" | "expert"
+  scheduled_at: string
+  moved_from: string
+}
+
+/**
+ * Move a booking to another time: by its secret link (its client), or as the
+ * person signed in (its client by account, or its expert). No money moves;
+ * which times are allowed to whom is decided in the database.
+ */
+export function moveBooking(
+  server: BookingServer,
+  who: { token: string } | { bookingId: string; actorId: string },
+  start: string,
+): Promise<BookingMoved> {
+  return call<BookingMoved>(server, "booking_move", {
+    p_id: "bookingId" in who ? who.bookingId : null,
+    p_token: "token" in who ? who.token : null,
+    p_actor_id: "actorId" in who ? who.actorId : null,
+    p_start: start,
+  })
+}
+
 /** Read a booking by its secret link, for the pages a guest sees. Null when the link is nobody's. */
 export async function bookingByToken(server: BookingServer, token: string): Promise<BookingView | null> {
   return call<BookingView | null>(server, "booking_by_token", { p_token: token })
