@@ -164,5 +164,37 @@
       "failedText": "Rien n’a changé. Réessayez dans un instant.",
       "connection": "Vérifiez votre connexion et réessayez."
     }
+  },
+  "move": {
+    "button": "Déplacer",
+    "buttonLong": "Changer de créneau",
+    "title": "{meeting, select, lesson {Déplacer le cours} other {Déplacer la séance}}",
+    "textClient": "Choisissez un autre créneau libre avec {name}. Rien ne change pour le paiement. Le déplacement est possible jusqu’à {hours} heures avant le début.",
+    "textExpert": "N’importe quel créneau libre, dans vos disponibilités ou non. {client, select, student {Votre élève} other {Votre client}} voit aussitôt le nouveau créneau et peut encore annuler sans rien perdre s’il ne lui convient pas.",
+    "now": "Actuellement : {when}",
+    "loading": "Recherche de créneaux libres…",
+    "failed": "Les créneaux libres n’ont pas pu être chargés.",
+    "retry": "Réessayer",
+    "none": "Aucun créneau libre dans les semaines à venir. Écrivez à {name} pour convenir d’un horaire.",
+    "pickDay": "Jour",
+    "pickTime": "Heure",
+    "zone": "Fuseau horaire : {zone}",
+    "date": "Date",
+    "time": "Heure de début",
+    "zoneLength": "Fuseau horaire : {zone}. La durée reste la même : {minutes} min.",
+    "newTime": "Nouveau créneau : {when}",
+    "confirm": "Valider ce créneau",
+    "moving": "Déplacement…",
+    "doneTitle": "Créneau modifié",
+    "doneText": "Nouveau créneau : {when}.",
+    "failedTitle": "Déplacement impossible",
+    "taken": "Ce créneau vient d’être pris. Choisissez-en un autre.",
+    "notNow": "Le déplacement n’est plus possible ici.",
+    "generic": "Rien n’a changé. Réessayez dans un instant.",
+    "connection": "Pas de connexion. Rien n’a changé.",
+    "movedByYou": "Vous avez changé le créneau. Avant : <was></was>.",
+    "movedBy": "{name} a changé le créneau. Avant : <was></was>.",
+    "lateNote": "Il reste moins de {hours} heures avant le début : pour changer l’horaire, écrivez à {name}.",
+    "paidNotice": "Payé par carte : choisissez un créneau dans {hours} heures au moins, pour que {client, select, student {votre élève} other {votre client}} ait une journée pour voir le nouveau créneau."
   }
 }

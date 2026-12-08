@@ -164,5 +164,37 @@
       "failedText": "Chưa có gì thay đổi. Hãy thử lại sau giây lát.",
       "connection": "Hãy kiểm tra kết nối rồi thử lại."
     }
+  },
+  "move": {
+    "button": "Dời lịch",
+    "buttonLong": "Dời sang giờ khác",
+    "title": "{meeting, select, lesson {Dời buổi học} other {Dời buổi hẹn}}",
+    "textClient": "Chọn một giờ trống khác với {name}. Khoản thanh toán không có gì thay đổi. Bạn có thể dời lịch chậm nhất {hours} giờ trước giờ bắt đầu.",
+    "textExpert": "Bất kỳ giờ nào còn trống, dù trong hay ngoài giờ làm việc của bạn. {client, select, student {Học viên của bạn} other {Khách hàng của bạn}} sẽ thấy giờ mới ngay, và nếu giờ đó không phù hợp thì vẫn có thể hủy và được hoàn lại toàn bộ.",
+    "now": "Lịch hiện tại: {when}",
+    "loading": "Đang tìm giờ trống…",
+    "failed": "Không tải được giờ trống.",
+    "retry": "Thử lại",
+    "none": "Không có giờ trống nào trong vài tuần tới. Hãy nhắn cho {name} để thống nhất một giờ.",
+    "pickDay": "Ngày",
+    "pickTime": "Giờ",
+    "zone": "Giờ theo múi giờ {zone}",
+    "date": "Ngày",
+    "time": "Giờ bắt đầu",
+    "zoneLength": "Theo múi giờ {zone}. Thời lượng giữ nguyên: {minutes} phút.",
+    "newTime": "Giờ mới: {when}",
+    "confirm": "Dời sang giờ này",
+    "moving": "Đang dời lịch…",
+    "doneTitle": "Đã dời lịch",
+    "doneText": "Giờ mới: {when}.",
+    "failedTitle": "Không dời được",
+    "taken": "Giờ đó vừa có người đặt. Hãy chọn giờ khác.",
+    "notNow": "Không thể dời lịch từ đây nữa.",
+    "generic": "Chưa có gì thay đổi. Hãy thử lại sau giây lát.",
+    "connection": "Mất kết nối. Chưa có gì thay đổi.",
+    "movedByYou": "Bạn đã dời lịch. Giờ cũ: <was></was>.",
+    "movedBy": "{name} đã dời lịch. Giờ cũ: <was></was>.",
+    "lateNote": "Còn chưa đầy {hours} giờ nữa là bắt đầu: muốn đổi giờ, hãy nhắn cho {name}.",
+    "paidNotice": "Đã thanh toán bằng thẻ: hãy dời sang thời điểm cách bây giờ ít nhất {hours} giờ, để {client, select, student {học viên} other {khách hàng}} có một ngày để thấy giờ mới."
   }
 }

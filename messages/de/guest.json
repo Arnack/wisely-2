@@ -164,5 +164,37 @@
       "failedText": "Nichts hat sich geändert. Versuch es gleich noch einmal.",
       "connection": "Prüfe deine Verbindung und versuch es noch einmal."
     }
+  },
+  "move": {
+    "button": "Verschieben",
+    "buttonLong": "Auf eine andere Zeit verschieben",
+    "title": "{meeting, select, lesson {Unterricht verschieben} other {Termin verschieben}}",
+    "textClient": "Wähle eine andere freie Zeit bei {name}. An der Zahlung ändert sich nichts. Bis {hours} Stunden vor Beginn kannst du verschieben.",
+    "textExpert": "Jede freie Zeit, ob innerhalb deiner Zeiten oder nicht. {client, select, student {Dein Gegenüber} other {Dein Gegenüber}} sieht die neue Zeit sofort und kann, falls sie nicht passt, trotzdem noch absagen und bekommt alles zurück.",
+    "now": "Aktuell: {when}",
+    "loading": "Suche nach freien Zeiten…",
+    "failed": "Die freien Zeiten konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "none": "In den nächsten Wochen gibt es keine freien Zeiten. Schreib {name}, um eine zu vereinbaren.",
+    "pickDay": "Tag",
+    "pickTime": "Uhrzeit",
+    "zone": "Zeitzone: {zone}",
+    "date": "Datum",
+    "time": "Beginn",
+    "zoneLength": "In der Zeitzone {zone}. Die Dauer bleibt gleich: {minutes} Min.",
+    "newTime": "Neue Zeit: {when}",
+    "confirm": "Hierhin verschieben",
+    "moving": "Wird verschoben…",
+    "doneTitle": "Verschoben",
+    "doneText": "Neue Zeit: {when}.",
+    "failedTitle": "Nicht verschoben",
+    "taken": "Diese Zeit wurde gerade vergeben. Wähle eine andere.",
+    "notNow": "Von hier aus lässt sich das nicht mehr verschieben.",
+    "generic": "Nichts hat sich geändert. Versuch es gleich noch einmal.",
+    "connection": "Keine Verbindung. Nichts hat sich geändert.",
+    "movedByYou": "Von dir verschoben. Vorher: <was></was>.",
+    "movedBy": "Von {name} verschoben. Vorher: <was></was>.",
+    "lateNote": "Weniger als {hours} Stunden bis zum Beginn: Um die Zeit zu ändern, schreib {name}.",
+    "paidNotice": "Per Karte bezahlt: Verschiebe auf eine Zeit mindestens {hours} Stunden im Voraus, damit {client, select, student {dein Gegenüber} other {dein Gegenüber}} einen Tag Zeit hat, die neue Zeit zu sehen."
   }
 }

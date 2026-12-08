@@ -164,5 +164,37 @@
       "failedText": "没有任何更改。请稍后再试。",
       "connection": "请检查网络连接后重试。"
     }
+  },
+  "move": {
+    "button": "改期",
+    "buttonLong": "改到其他时间",
+    "title": "{meeting, select, lesson {课程改期} other {会面改期}}",
+    "textClient": "另选一个{name}的可约时间。付款不受影响。最晚可在开始前 {hours} 小时改期。",
+    "textExpert": "任何空闲时间都可以，不论是否在你的工作时间内。{client, select, student {你的学生} other {你的客户}}会立即看到新时间；如果不合适，仍可取消并全额退回。",
+    "now": "当前预约时间：{when}",
+    "loading": "正在查找可约时间…",
+    "failed": "可约时间加载失败。",
+    "retry": "重试",
+    "none": "接下来几周都没有可约时间。请给{name}发消息，商定一个时间。",
+    "pickDay": "日期",
+    "pickTime": "时间",
+    "zone": "时区：{zone}",
+    "date": "日期",
+    "time": "开始时间",
+    "zoneLength": "时区：{zone}。时长不变：{minutes} 分钟。",
+    "newTime": "新时间：{when}",
+    "confirm": "改到这个时间",
+    "moving": "正在改期…",
+    "doneTitle": "已改期",
+    "doneText": "新时间：{when}。",
+    "failedTitle": "未能改期",
+    "taken": "这个时间刚刚被约走了。请另选一个时间。",
+    "notNow": "已无法在这里改期。",
+    "generic": "没有任何更改。请稍后再试。",
+    "connection": "网络未连接。没有任何更改。",
+    "movedByYou": "你已改期。原时间：<was></was>。",
+    "movedBy": "{name}已改期。原时间：<was></was>。",
+    "lateNote": "距离开始已不足 {hours} 小时：如需更改时间，请给{name}发消息。",
+    "paidNotice": "已用银行卡付款：请改到至少{hours}小时之后，让{client, select, student {学生} other {客户}}有一天时间看到新的时间。"
   }
 }

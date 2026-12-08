@@ -25,6 +25,7 @@ import { JoinCallButton, useCallWindow } from "@/components/join-call-button"
 import { MessageButton } from "@/components/message-thread"
 import { LocalTime } from "@/components/local-time"
 import { SessionNotesView } from "@/components/session-notes"
+import { MoveBooking } from "@/components/move-booking"
 import { ShareLink } from "@/components/share-link"
 import { BRAND } from "@/lib/brand"
 import { capitalise, fieldArgs } from "@/lib/expert-field"
@@ -36,6 +37,7 @@ import { cn } from "@/lib/utils"
 
 /** What the page about one booking shows to whoever holds its link. Nothing here is private to the expert. */
 export interface GuestBookingData {
+  id: string
   token: string
   status: "pending" | "approved" | "declined" | "completed" | "cancelled"
   paymentStatus: "none" | "awaiting" | "authorized" | "captured" | "released" | "refunded"
@@ -63,6 +65,8 @@ export interface GuestBookingData {
    * mine, other, or expert (the expert is looking at their own client's link).
    */
   account: "none" | "can-claim" | "mine" | "other" | "expert"
+  /** When it was last moved to another time, from where, and by whom. */
+  moved: { from: string; by: "client" | "expert" } | null
   /** The package this lesson is one of, if it is. */
   package: {
     /** The secret part of the package's link; null for anyone it is not shown to. */
@@ -197,12 +201,16 @@ export function GuestBooking({
 
   // ---- what cancelling does to the money, said before it is done ----
   const hoursLeft = (new Date(booking.scheduledAt).getTime() - Date.now()) / 3_600_000
+  // In good time, or the expert moved it last: the client cancels as if early.
+  const inTime = hoursLeft >= FREE_CANCEL_HOURS || booking.moved?.by === "expert"
+  // The client moves it themselves up to the same point; later, they write to the expert.
+  const canMove = canCancel && !unpaid
   const cancelEffect = fromPackage
-    ? booking.status === "pending" || hoursLeft >= FREE_CANCEL_HOURS
+    ? booking.status === "pending" || inTime
       ? t("package.cancelBack", { meeting })
       : t("package.cancelUsed", { meeting, hours: FREE_CANCEL_HOURS })
     : booking.paymentStatus === "captured"
-      ? hoursLeft >= FREE_CANCEL_HOURS
+      ? inTime
         ? t("cancel.refund", { amount: formatCents(booking.priceCents), fee: formatCents(booking.serviceFeeCents) })
         : t("cancel.noRefund", { hours: FREE_CANCEL_HOURS })
       : booking.paymentStatus === "authorized"
@@ -315,6 +323,14 @@ export function GuestBooking({
                 end: () => <LocalTime iso={booking.endsAt} variant="time" />,
               })}
             </p>
+            {booking.moved && (
+              <p className="text-muted-foreground">
+                {t.rich(booking.moved.by === "client" ? "move.movedByYou" : "move.movedBy", {
+                  name: firstCapital,
+                  was: () => <LocalTime iso={(booking.moved as { from: string }).from} variant="datetime" />,
+                })}
+              </p>
+            )}
           </Row>
           <Row label={t("details.with")}>
             <Link href={page} className="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
@@ -491,33 +507,51 @@ export function GuestBooking({
           {live ? t("again.another", { name: first }) : t("again.again", { name: first })}
         </Link>
 
-        {canCancel && (
-          <AlertDialog open={cancelOpen} onOpenChange={(open) => pending === null && setCancelOpen(open)}>
-            <AlertDialogTrigger asChild>
-              <Button variant="ghost" className="text-destructive hover:text-destructive">
-                {booking.status === "pending" ? t("cancel.request") : t("cancel.booking")}
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>{t("cancel.title", { meeting })}</AlertDialogTitle>
-                <AlertDialogDescription>{cancelEffect}</AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel disabled={pending !== null}>{t("cancel.keep")}</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={(event) => {
-                    event.preventDefault()
-                    void cancel()
-                  }}
-                  disabled={pending !== null}
-                >
-                  {pending === "cancel" ? t("cancel.cancelling") : t("cancel.confirm")}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        )}
+        <div className="flex flex-wrap items-center gap-1">
+          {canMove &&
+            (hoursLeft >= FREE_CANCEL_HOURS ? (
+              <MoveBooking
+                bookingId={booking.id}
+                token={booking.token}
+                scheduledAt={booking.scheduledAt}
+                durationMinutes={booking.durationMinutes}
+                side="client"
+                meeting={meeting}
+                name={first}
+                size="default"
+                label={t("move.buttonLong")}
+              />
+            ) : (
+              <p className="max-w-xs text-sm text-muted-foreground">{t("move.lateNote", { hours: FREE_CANCEL_HOURS, name: first })}</p>
+            ))}
+          {canCancel && (
+            <AlertDialog open={cancelOpen} onOpenChange={(open) => pending === null && setCancelOpen(open)}>
+              <AlertDialogTrigger asChild>
+                <Button variant="ghost" className="text-destructive hover:text-destructive">
+                  {booking.status === "pending" ? t("cancel.request") : t("cancel.booking")}
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{t("cancel.title", { meeting })}</AlertDialogTitle>
+                  <AlertDialogDescription>{cancelEffect}</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel disabled={pending !== null}>{t("cancel.keep")}</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={(event) => {
+                      event.preventDefault()
+                      void cancel()
+                    }}
+                    disabled={pending !== null}
+                  >
+                    {pending === "cancel" ? t("cancel.cancelling") : t("cancel.confirm")}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
+        </div>
       </div>
     </div>
   )

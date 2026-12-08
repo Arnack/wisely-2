@@ -83,6 +83,7 @@ export default async function BookingLinkPage({ params, searchParams }: Props) {
   const [guest, common] = await Promise.all([getTranslations("guest"), getTranslations("common")])
   const bookingUrl = `${publicOrigin()}/b/${token}`
   const data: GuestBookingData = {
+    id: view.id,
     token,
     status: view.status,
     paymentStatus: view.payment_status,
@@ -110,6 +111,7 @@ export default async function BookingLinkPage({ params, searchParams }: Props) {
     payUrl,
     googleUrl: googleCalendarUrl(view, bookingUrl, calendarWords(guest, common, view, bookingUrl)),
     account,
+    moved: view.moved ? { from: view.moved.from, by: view.moved.by } : null,
     package: pack
       ? {
           // A package that was never charged has no page.

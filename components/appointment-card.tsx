@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
-import { Check, CreditCard, HandCoins, LoaderCircle, MapPin, NotebookPen, Puzzle, X } from "lucide-react"
+import { CalendarClock, Check, CreditCard, HandCoins, LoaderCircle, MapPin, NotebookPen, Puzzle, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
@@ -21,6 +21,8 @@ import {
 import { StatusBadge } from "@/components/status-badge"
 import { Badge } from "@/components/ui/badge"
 import { JoinCallButton } from "@/components/join-call-button"
+import { LocalTime } from "@/components/local-time"
+import { MoveBooking } from "@/components/move-booking"
 import { HomeworkManager } from "@/components/homework-manager"
 import { MessageButton } from "@/components/message-thread"
 import { useUnreadMessages } from "@/hooks/use-unread-messages"
@@ -39,7 +41,7 @@ import { dateLocale } from "@/lib/i18n"
 import { callPlaceText } from "@/lib/i18n-format"
 import { FREE_CANCEL_HOURS, formatCents } from "@/lib/payouts"
 import { hasNotes, readNotes } from "@/lib/session-notes"
-import { fieldArgs } from "@/lib/expert-field"
+import { capitalise, fieldArgs } from "@/lib/expert-field"
 
 type Action = "approve" | "decline" | "cancel"
 
@@ -71,6 +73,9 @@ interface AppointmentCardProps {
     payout_status?: string | null
     /** The package this lesson is one of, if it is. Its price is then one lesson's share of the package. */
     package_id?: string | null
+    /** When it was last moved to another time: from where, and by whom (client | expert). */
+    moved_from?: string | null
+    moved_by?: string | null
     /** Set when the lesson is held elsewhere (Zoom, Meet...) and not in the room on this site. */
     external_call_url?: string | null
     /** What went back to the client when a paid booking was refunded, in cents. */
@@ -232,6 +237,7 @@ function failure(t: CardT, locale: string, error: string | undefined, detail: st
 export function AppointmentCard({ appointment, isExpert = false, field, onChanged, pro = false, homework = null }: AppointmentCardProps) {
   const t = useTranslations("card.booking")
   const common = useTranslations("common")
+  const moveWords = useTranslations("guest.move")
   const locale = useLocale()
   // In English a date is written the browser's own way, as before; otherwise in the page's language.
   const dateTag = locale === "en" ? undefined : dateLocale(locale)
@@ -319,12 +325,40 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
     now < end &&
     (appointment.status === "approved" || (!isExpert && appointment.status === "pending"))
 
+  // Moving to another time: the expert, any time before it starts; the client, up to a day before
+  // (later, they write to the expert). Not a request still waiting for its payment.
+  const canMove =
+    mounted &&
+    !unpaid &&
+    (appointment.status === "approved" || appointment.status === "pending") &&
+    (isExpert ? now < start.getTime() : start.getTime() - now >= FREE_CANCEL_HOURS * 60 * 60_000)
+  const otherFirst = isExpert
+    ? firstName(client?.name) || t("yourClient", { client: args.client })
+    : firstName(person?.full_name) || common("pro.your", args)
+  const moveButton = canMove ? (
+    <MoveBooking
+      bookingId={appointment.id}
+      scheduledAt={appointment.scheduled_at}
+      durationMinutes={appointment.duration_minutes}
+      side={isExpert ? "expert" : "client"}
+      meeting={meeting}
+      name={otherFirst}
+      client={args.client}
+      paidNotice={isExpert && (payment === "authorized" || payment === "captured")}
+    />
+  ) : null
+  // Who moved it last: you, or the other person.
+  const movedYourself = appointment.moved_by === (isExpert ? "expert" : "client")
+
+  // The client cancels as if early: in good time, or the expert moved it last.
+  const clientInTime = mounted && (start.getTime() - now >= FREE_CANCEL_HOURS * 60 * 60_000 || appointment.moved_by === "expert")
+
   // What cancelling does to the money, said before they confirm.
   let cancelNote = t("cancel.note.timeOpens")
   if (fromPackage) {
     cancelNote = isExpert
       ? t("cancel.note.packageByExpert", { meeting, client: args.client })
-      : appointment.status === "pending" || (mounted && start.getTime() - now >= FREE_CANCEL_HOURS * 60 * 60_000)
+      : appointment.status === "pending" || clientInTime
         ? t("cancel.note.packageBack", { meeting })
         : t("cancel.note.packageUsed", { meeting, hours: FREE_CANCEL_HOURS })
   } else if (paid && payment === "awaiting") {
@@ -334,7 +368,7 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
   } else if (paid && payment === "captured") {
     if (isExpert) {
       cancelNote = t("cancel.note.refundByExpert", { meeting })
-    } else if (mounted && start.getTime() - now >= FREE_CANCEL_HOURS * 60 * 60_000) {
+    } else if (clientInTime) {
       cancelNote = t("cancel.note.refund", {
         amount: formatCents(appointment.price_cents ?? 0),
         fee: formatCents(appointment.service_fee_cents ?? 0),
@@ -623,6 +657,18 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
           </p>
         )}
 
+        {appointment.moved_from && appointment.moved_by && (
+          <p className="flex items-start gap-2 text-sm text-muted-foreground">
+            <CalendarClock className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <span>
+              {moveWords.rich(movedYourself ? "movedByYou" : "movedBy", {
+                name: isExpert ? client?.name || otherFirst : capitalise(otherFirst),
+                was: () => <LocalTime iso={appointment.moved_from as string} variant="datetime" />,
+              })}
+            </span>
+          </p>
+        )}
+
         {appointment.description && (
           <p className="max-w-prose text-sm leading-6 text-muted-foreground">{appointment.description}</p>
         )}
@@ -638,6 +684,7 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
               variant="pen"
             />
             <div className="ml-auto flex flex-wrap items-center gap-1">
+              {moveButton}
               {cancelButton}
               {messageButton}
               {notesButton}
@@ -770,6 +817,7 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
               {pendingAction === "decline" ? <LoaderCircle className="animate-spin" aria-hidden /> : <X aria-hidden />}
               {t("answer.decline")}
             </Button>
+            {moveButton}
           </div>
         )}
 
@@ -800,6 +848,7 @@ export function AppointmentCard({ appointment, isExpert = false, field, onChange
                 <a href={`/api/bookings/${appointment.id}/pay`}>{t("pay.finish")}</a>
               </Button>
             )}
+            {moveButton}
             {cancelButton}
             {unpaid && (
               <p className="basis-full text-[0.8125rem] leading-5 text-muted-foreground">{t("pay.note", { pro: args.pro })}</p>

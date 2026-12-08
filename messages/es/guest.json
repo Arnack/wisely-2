@@ -164,5 +164,37 @@
       "failedText": "No cambió nada. Inténtalo de nuevo en un momento.",
       "connection": "Revisa tu conexión e inténtalo de nuevo."
     }
+  },
+  "move": {
+    "button": "Reprogramar",
+    "buttonLong": "Cambiar a otro horario",
+    "title": "{meeting, select, lesson {Reprogramar la clase} other {Reprogramar la sesión}}",
+    "textClient": "Elige otro horario disponible con {name}. El pago no cambia. Puedes reprogramar hasta {hours} horas antes del inicio.",
+    "textExpert": "Cualquier horario libre, dentro o fuera de tus horas. {client, select, student {Tu estudiante} other {Tu cliente}} ve el nuevo horario al instante y, si no le conviene, aún puede cancelar con devolución completa.",
+    "now": "Horario actual: {when}",
+    "loading": "Buscando horarios disponibles…",
+    "failed": "No se pudieron cargar los horarios disponibles.",
+    "retry": "Reintentar",
+    "none": "No hay horarios disponibles en las próximas semanas. Escríbele a {name} para acordar uno.",
+    "pickDay": "Día",
+    "pickTime": "Hora",
+    "zone": "Zona horaria: {zone}",
+    "date": "Fecha",
+    "time": "Hora de inicio",
+    "zoneLength": "Zona horaria: {zone}. Mantiene su duración: {minutes} min.",
+    "newTime": "Nuevo horario: {when}",
+    "confirm": "Confirmar horario",
+    "moving": "Reprogramando…",
+    "doneTitle": "Horario cambiado",
+    "doneText": "Nuevo horario: {when}.",
+    "failedTitle": "No se pudo reprogramar",
+    "taken": "Ese horario acaba de ocuparse. Elige otro.",
+    "notNow": "Ya no se puede reprogramar desde aquí.",
+    "generic": "No cambió nada. Inténtalo de nuevo en un momento.",
+    "connection": "Sin conexión. No cambió nada.",
+    "movedByYou": "Cambiaste el horario. Antes era <was></was>.",
+    "movedBy": "{name} cambió el horario. Antes era <was></was>.",
+    "lateNote": "Faltan menos de {hours} horas: para cambiar el horario, escríbele a {name}.",
+    "paidNotice": "Pagado con tarjeta: cámbialo a un horario dentro de al menos {hours} horas, para que {client, select, student {tu estudiante} other {tu cliente}} tenga un día para ver el nuevo horario."
   }
 }

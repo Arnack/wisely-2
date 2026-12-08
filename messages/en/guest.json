@@ -164,5 +164,37 @@
       "failedText": "Nothing changed. Try again in a moment.",
       "connection": "Check your connection and try again."
     }
+  },
+  "move": {
+    "button": "Move",
+    "buttonLong": "Move to another time",
+    "title": "{meeting, select, lesson {Move the lesson} other {Move the session}}",
+    "textClient": "Pick another open time with {name}. Nothing changes about the payment. It can be moved up to {hours} hours before the start.",
+    "textExpert": "Any free time, in your hours or not. {client, select, student {Your student} other {Your client}} sees the new time at once and can still cancel in full if it does not suit them.",
+    "now": "Now: {when}",
+    "loading": "Looking for open times…",
+    "failed": "The open times did not load.",
+    "retry": "Try again",
+    "none": "No open times in the next weeks. Write to {name} to agree on one.",
+    "pickDay": "Day",
+    "pickTime": "Time",
+    "zone": "Times in {zone}",
+    "date": "Date",
+    "time": "Start time",
+    "zoneLength": "In {zone}. It keeps its length: {minutes} min.",
+    "newTime": "New time: {when}",
+    "confirm": "Move here",
+    "moving": "Moving…",
+    "doneTitle": "Moved",
+    "doneText": "Now {when}.",
+    "failedTitle": "Not moved",
+    "taken": "That time was just taken. Pick another.",
+    "notNow": "It can no longer be moved from here.",
+    "generic": "Nothing changed. Try again in a moment.",
+    "connection": "No connection. Nothing changed.",
+    "movedByYou": "You moved it. It was <was></was>.",
+    "movedBy": "{name} moved it. It was <was></was>.",
+    "lateNote": "Less than {hours} hours to go: to change the time, write to {name}.",
+    "paidNotice": "Paid by card: move it to a time at least {hours} hours away, so {client, select, student {your student} other {your client}} has a day to see the new time."
   }
 }
